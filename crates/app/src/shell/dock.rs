@@ -701,7 +701,7 @@ pub fn left(s: &State, frame: &Frame) -> Option<El> {
         return None;
     }
     let c = &s.theme.c;
-    let content_h = frame.free()[3] + frame.dock;
+    let content_h = frame.free()[3] + frame.dock + frame.terminal;
     let width = frame.sidebar;
     let body = if let Some(vcs) = crate::vcs::view(s, content_h) {
         col().key("sidebar-vcs").grow(1.0).min_h(96.0).min_w(0.0).child(vcs)
@@ -759,7 +759,7 @@ pub fn right(s: &State, frame: &Frame) -> Option<El> {
         return None;
     }
     let c = &s.theme.c;
-    let content_h = frame.free()[3] + frame.dock + frame.rail;
+    let content_h = frame.free()[3] + frame.dock + frame.rail + frame.terminal;
     let body: El = match s.ui.view {
         _ if checks_open(s) => checks::right_panel(s, frame.inspector, content_h),
         View::Gerber => gerbview::right(s, content_h),

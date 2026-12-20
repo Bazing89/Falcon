@@ -94,7 +94,8 @@ pub(super) fn poll(s: &mut State) -> bool {
     let mut ended = Vec::new();
     let mut changed = false;
     if s.terminal.open {
-        let [width, height] = s.ui.window_size;
+        let [_, height] = s.ui.window_size;
+        let width = super::frame::Frame::of(s, s.ui.window_size).free()[2];
         let (cols, rows) =
             view::grid_size(width, visible_height(s, height), s.terminal.error.is_some());
         if s.terminal.size != Some((cols, rows)) {
@@ -223,7 +224,8 @@ fn spawn_tab(s: &mut State, kind: Kind) -> Result<TerminalTab, String> {
             .flatten();
     let profile = launch::build(kind, &cwd, &home, attach, &run)?;
     let name = profile.name.clone();
-    let [width, height] = s.ui.window_size;
+    let [_, height] = s.ui.window_size;
+    let width = super::frame::Frame::of(s, s.ui.window_size).free()[2];
     let (cols, rows) =
         view::grid_size(width, visible_height(s, height), s.terminal.error.is_some());
     let session = TerminalSession::spawn(profile, cols, rows, s.waker.clone())

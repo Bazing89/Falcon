@@ -25,7 +25,7 @@ impl Frame {
     pub fn of(s: &State, window: [f32; 2]) -> Frame {
         let rail = super::dock::rail_of(s);
         let terminal = super::terminal::visible_height(s, window[1]);
-        let r = super::dock::resolved(s, [window[0], window[1] - terminal], rail);
+        let r = super::dock::resolved(s, window, rail);
         Frame { window, sidebar: r.sidebar, inspector: r.inspector, dock: r.dock, rail, terminal }
     }
 
@@ -39,7 +39,7 @@ impl Frame {
     }
 
     pub fn board_slot(&self, s: &State) -> [f32; 4] {
-        let r = super::dock::board_resolved(s, [self.window[0], self.window[1] - self.terminal], self.rail);
+        let r = super::dock::board_resolved(s, self.window, self.rail);
         Frame { window: self.window, sidebar: r.sidebar, inspector: r.inspector, dock: r.dock, rail: self.rail, terminal: self.terminal }.free()
     }
 
