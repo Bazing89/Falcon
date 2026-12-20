@@ -48,7 +48,7 @@ Press `Ctrl+Alt+Left` and `Ctrl+Alt+Right` to move focus between the two sides, 
 
 ## The tool strip
 
-Editing tools sit in a strip at the bottom of the canvas. The tools match the active view, and the strip hides while the agent bar is open (see [Working with AI](ai.md#the-agent-bar-inside-kelvin)).
+Editing tools sit in a strip at the bottom of the canvas. The tools match the active view. The [terminal drawer](ai.md#the-terminal-drawer-inside-kelvin) opens below the canvas and its tools.
 
 - **Board view:** **Select**, **Place** (footprints and vias), **Route** (single track, differential pair, and the three length tuners), **Zone** (filled zones and rule areas), **Draw** (line, rectangle, circle, arc, Bezier, polygon, text, text box, and table), and **Measure**.
 - **Schematic view:** **Select**, **Symbol**, **Wire** (wires, buses, bus entries, junctions, and no-connect flags), **Power**, **Label** (label, global label, hierarchical label, and directive label), **Text**, and **Draw** (sheets, sheet pins, lines, rectangles, circles, arcs, Bezier curves, rule areas, and images).

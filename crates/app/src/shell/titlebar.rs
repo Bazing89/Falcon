@@ -261,7 +261,7 @@ fn split_control(s: &State, frame: &Frame) -> Option<El> {
 }
 
 fn right_cluster(s: &State, window_w: f32, editing: bool, frame: &Frame) -> El {
-    let presence = s.doc.agent.session.as_ref().filter(|_| editing && !super::agentbar::occupies_palette(s) && window_w >= NARROW).map(|session| agent::presence(s, session));
+    let presence = s.doc.agent.session.as_ref().filter(|_| editing && !super::proposal_review::occupies_palette(s) && window_w >= NARROW).map(|session| agent::presence(s, session));
     stop(row().key("bar-right"), 3)
         .pin(None, Some(ITEM_Y), Some(space::EDGE), None)
         .h(space::ROW_H)

@@ -432,8 +432,8 @@ impl State {
 
     pub(super) fn panel_insets(&self, _view: View) -> Insets {
         let [left, fit_top, right, fit_bottom] = fit_margins();
-        let top = f64::from(fit_top.max(super::agentbar::covered_above(self)));
-        let bottom = f64::from(fit_bottom.max(super::agentbar::covered_below(self) + super::frame::PALETTE_BOTTOM));
+        let top = f64::from(fit_top);
+        let bottom = f64::from(fit_bottom.max(super::proposal_review::covered_below(self) + super::frame::PALETTE_BOTTOM));
         [f64::from(left), top, f64::from(right), bottom]
     }
 
@@ -704,7 +704,7 @@ pub fn view(s: &State, frame: &Frame, scale: f32) -> El {
     let fits = |shown: &super::first_picture::Shown| shown.fits([free_w, free_h], scale, s.adapter);
     let area = el()
         .key("canvas")
-        .pin(Some(free_x), Some(free_y), Some(frame.inspector), Some(frame.dock + frame.rail))
+        .pin(Some(free_x), Some(free_y), Some(frame.inspector), Some(frame.dock + frame.rail + frame.terminal))
         .fill(s.theme.c.ground)
         .clip_rounded(0.0);
     let content = match (&s.opening, s.ui.view) {

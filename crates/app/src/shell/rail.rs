@@ -119,7 +119,7 @@ fn corner_chips(s: &State) -> Vec<El> {
     {
         chips.push(mode_chip::mode_chip(c, &format!("{name} hidden"), "Show layers").cursor(Cursor::Pointer).hover(c.active).press(c.pressed).on_press(|s: &mut State| s.run(Action::ToggleLayers)));
     }
-    if s.tools.active.is_none() && !super::agentbar::occupies_palette(s) && chips.is_empty() {
+    if s.tools.active.is_none() && !super::proposal_review::occupies_palette(s) && chips.is_empty() {
         chips.extend(crate::update_notice::notice(s));
     }
     chips.extend(super::background_jobs::status_item(s, true));
@@ -133,7 +133,7 @@ fn corners(s: &State, frame: &Frame) -> El {
         View::Schematic => s.sheets.is_some(),
         _ => false,
     };
-    if !view_strip::corners_shown(s, frame) || !drawn || (super::agentbar::occupies_palette(s) && frame.focus_rect(s)[2] < 480.0) {
+    if !view_strip::corners_shown(s, frame) || !drawn || (super::proposal_review::occupies_palette(s) && frame.focus_rect(s)[2] < 480.0) {
         return el().key("status-corners").size(0.0, 0.0);
     }
     let layout = view_strip::corners_for(s, frame.focus_rect(s)[2]);
@@ -438,7 +438,7 @@ pub fn view(s: &State, frame: &Frame) -> El {
         .fill(c.panel)
         .border_sides([0.5, 0.0, 0.0, 0.0], c.rule)
         .children(items)
-        .pin(Some(frame.sidebar), None, Some(frame.inspector), Some(0.0))
+        .pin(Some(frame.sidebar), None, Some(frame.inspector), Some(frame.terminal))
 }
 
 #[cfg(test)]

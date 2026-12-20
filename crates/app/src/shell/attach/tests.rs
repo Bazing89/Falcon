@@ -298,13 +298,10 @@
     }
 
     fn apply_mode(s: &mut State) {
-        use crate::shell::agentbar;
+        use crate::shell::terminal::launch::Home;
         let root = s.engine.as_ref().unwrap().design().dir.clone();
-        s.agent_bar.home = Some(agentbar::Home::in_folder(&root, Vec::new(), None));
-        agentbar::follow_project(s);
-        agentbar::set_mode(s, AgentMode::ApplyThenReview);
-        s.agent_bar.project = None;
-        s.doc.agent.mode = AgentMode::Review;
+        s.agent_bar.home = Some(Home::in_folder(&root, Vec::new(), None));
+        s.doc.agent.mode = AgentMode::ApplyThenReview;
     }
 
     fn wait_for_script(s: &mut State) {
@@ -456,3 +453,23 @@
         assert_eq!(u1_x(&s), start);
         std::fs::remove_dir_all(project.parent().unwrap()).unwrap();
     }
+
+#[test]
+fn retiring_a_terminal_run_withdraws_its_proposal_and_denies_reconnect() {
+    let mut state = State::blank();
+    let run = "terminal-under-test";
+    state.register_terminal_run(run);
+    state.agents.queue(Event::Connected { session: 23, name: "Shell".into(), run: Some(run.into()), level: None });
+    state.agents.queue(Event::Connected { session: 24, name: "Other agent".into(), run: None, level: None });
+    state.agent_events();
+    let (reply, answer) = channel();
+    state.propose_write(23, "Save".into());
+    state.agents.pending.as_mut().unwrap().reply = Some(reply);
+    state.retire_terminal_run(run);
+    assert!(state.agents.pending.is_none());
+    assert!(state.doc.agent.proposal.is_none());
+    assert!(answer.try_recv().unwrap().unwrap_err().contains("proposal was dropped"));
+    state.agents.queue(Event::Connected { session: 25, name: "Shell".into(), run: Some(run.into()), level: None });
+    state.agent_events();
+    assert_eq!(state.agents.sessions.iter().map(|s| s.0).collect::<Vec<_>>(), [24]);
+}

@@ -83,11 +83,11 @@ fn cancelling_bring_it_again_leaves_the_settings_folder_unchanged() {
 }
 
 #[test]
-fn showing_the_screen_again_keeps_the_keymap_preset_and_the_agent_bar_of_a_set_up_user() {
+fn showing_the_screen_again_keeps_the_keymap_preset_and_terminal_drawer() {
     let (mut s, dir, environment) = open("shown-again");
     s.first_run_start_fresh();
     s.keymap.preset = Preset::KiCad;
-    s.agent_bar.edit = rune::TextEdit::new("mine");
+    s.terminal.open = true;
     s.open_first_run(FirstRun::new_forced(dir, environment, Agents::default(), false));
     let source = crate::test_ref::scratch("shown-again-kicad").join("kicad").join("10.0");
     std::fs::create_dir_all(&source).unwrap();
@@ -97,7 +97,7 @@ fn showing_the_screen_again_keeps_the_keymap_preset_and_the_agent_bar_of_a_set_u
     s.first_run_start_fresh();
     assert!(s.first_run.is_none());
     assert_eq!(s.keymap.preset, Preset::KiCad, "a preset the user chose is not reset");
-    assert_eq!(s.agent_bar.edit.text, "mine", "the sample conversation does not replace the user's");
+    assert!(s.terminal.open, "the terminal drawer is not replaced by first-run state");
 }
 
 fn snapshot(dir: &Path) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {

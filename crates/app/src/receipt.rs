@@ -9,7 +9,6 @@ use kelvin_engine::project::first_save::existing_copy;
 use rune::Tx;
 
 use crate::ledger::{self, Event};
-use crate::shell::agentbar::{self, Offer};
 use crate::shell::keymap::Action;
 use crate::shell::open::Opening;
 use crate::shell::{BOARD, State, View, toasts};
@@ -18,7 +17,6 @@ use crate::shell::{BOARD, State, View, toasts};
 pub(crate) struct Pending {
     open_timer: Option<FirstOpen>,
     check: Option<u64>,
-    pub(crate) offer: Option<Offer>,
     old_format: Option<OldFormat>,
 }
 
@@ -73,12 +71,6 @@ pub(crate) fn installed(s: &mut State, elapsed: f64) {
     let own = !crate::project_manager::demo::is_copy(project);
     let (footprints, layers) = (board.footprints.len(), board.copper_layer_count);
     ledger::record(Event::FirstBoard { own, open_ms: press_to_live_board_ms, footprints, layers });
-    if own && s.ui.ai && !crate::dialogs::session_only() {
-        let ledger = ledger::read();
-        if ledger.first_board.is_some_and(|board| board.own) && !ledger.agents.contains_key("offered") && !ledger.agents.contains_key("first_message") {
-            s.receipt.offer = Some(Offer::Waiting(s.ui.now + 90.0));
-        }
-    }
     if !crate::dialogs::session_only() && let Some(major) = major_of(board.file_format_version_at_load) {
         s.receipt.old_format = Some(OldFormat { project: project.to_owned(), major, copy: None });
     }
@@ -106,9 +98,6 @@ pub(crate) fn opened(s: &mut State, name: &str, ms: u64, footprints: usize, laye
 }
 
 pub(crate) fn check_finished(s: &mut State, ms: u64, violations: usize) {
-    if let Some(Offer::Waiting(due)) = &mut s.receipt.offer {
-        *due = s.ui.now;
-    }
     let Some(id) = s.receipt.check.take() else { return };
     ledger::record(Event::FirstCheck { ms, violations });
     let detail = match violations {
@@ -139,7 +128,7 @@ pub(crate) fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
     if let Opening::Loading { clock, .. } = &mut s.opening {
         return clock.tick(now, tx);
     }
-    let Some(notice) = &mut s.receipt.old_format else { return agentbar::agent_offer(s, now, tx) };
+    let Some(notice) = &mut s.receipt.old_format else { return false };
     if s.engine.as_ref().is_none_or(|engine| engine.first_save_backup_running()) || !s.ui.toasts.is_empty() || s.checks.running.is_some() {
         return false;
     }

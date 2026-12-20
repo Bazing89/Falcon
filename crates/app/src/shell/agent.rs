@@ -90,7 +90,7 @@ pub(super) fn agent_run_card(s: &State, frame: &super::frame::Frame, notices: Op
         return None;
     }
     let [_, _, free_w, free_h] = frame.focus_rect(s);
-    let below = if super::agentbar::occupies_palette(s) { super::agentbar::LIFT + 2.0 * space::ROW_H } else { 0.0 };
+    let below = if super::proposal_review::occupies_palette(s) { super::proposal_review::LIFT + 2.0 * space::ROW_H } else { 0.0 };
     let width = CARD_W.min((free_w - 2.0 * space::EDGE).max(0.0));
     let top = 56.0 + notices.map_or(0.0, |[_, h]| h + space::ROW_PAD);
     Some(frame.pin_in_focus(s, row().key("run-row").justify_end().child(run_card(s, card, width, free_h - top - space::ROW_PAD - below)), Some(top), Some(space::EDGE), None, None))

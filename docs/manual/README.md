@@ -15,9 +15,9 @@ A new board follows the same path as in KiCad, inside one window:
 
 ## Using an AI agent with Kelvin
 
-AI is optional. You can design, check, and export a board without an agent, an account, or an internet connection. Kelvin has no built-in model and no built-in terminal. If you want an agent to help, pick one of three workflows:
+AI is optional. You can design, check, and export a board without an agent, an account, or an internet connection. If you want an agent to help, pick one of three workflows:
 
-- **Inside Kelvin (the agent bar):** Press `Ctrl+J` to open the agent bar at the bottom of the canvas. Kelvin runs an agent already installed on your computer (`claude`, `codex`, or `droid`) against the open design and shows each proposed edit on the canvas for you to accept or reject. See [The agent bar inside Kelvin](ai.md#the-agent-bar-inside-kelvin).
+- **Inside Kelvin:** Open the terminal drawer with Ctrl+J (Cmd+J on macOS) and start Claude Code or Codex. Kelvin shows proposals from the attached agent on the canvas for review. See [The terminal drawer inside Kelvin](ai.md#the-terminal-drawer-inside-kelvin).
 - **From your own terminal or editor (MCP):** Run Claude Code, Codex, Cursor, or another MCP client where you already work. Connect it to project files on disk with `kelvin mcp`, or connect it to the open window with `kelvin mcp --attach` so edits appear in Kelvin for review. See [An outside agent over MCP](ai.md#an-outside-agent-over-mcp).
 - **From a shell or CI (headless command line):** Run scripts, checks, diffs, and exports with `kelvin do`, `kelvin ax`, and KiCad-compatible commands without opening the app. See [The headless command line](ai.md#the-headless-command-line) and [Command line](command-line.md).
 
@@ -30,7 +30,7 @@ AI is optional. You can design, check, and export a board without an agent, an a
 | [Board layout and routing](board.md) | Placing footprints, moving and rotating, routing, vias, length tuning, the autorouter, zones, layers, and board setup |
 | [Checks](checks.md) | DRC, ERC, and schematic parity in the Checks panel, markers, exclusions, and reports |
 | [Fabrication output](fabrication.md) | Gerbers, drill files, placement, BOM, the fab bundle for JLCPCB, PCBWay, and OSH Park, 3D exports, and the Gerber viewer |
-| [Working with AI](ai.md) | The agent bar inside Kelvin, outside agents over MCP, the headless command line, and review, accept, reject, and undo |
+| [Working with AI](ai.md) | The terminal drawer inside Kelvin, outside agents over MCP, the headless command line, and review, accept, reject, and undo |
 | [Coming from KiCad and Altium](from-kicad-and-altium.md) | Where KiCad features live in Kelvin, shortcut differences, importing settings, and Altium terms and keys |
 | [Keyboard shortcuts](keyboard-shortcuts.md) | Every default shortcut across all editors, generated from the keymap |
 | [Command line](command-line.md) | `kelvin` commands, flags, exit codes, and the MCP server |

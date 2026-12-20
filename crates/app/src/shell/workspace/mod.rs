@@ -436,7 +436,7 @@ pub fn poll(s: &mut State, now: f64) -> bool {
     shared::ask_when_due(s);
     for tab in &mut s.workspace.tabs {
         if let Some(parked) = tab.parked.as_deref_mut() {
-            changed |= parked.autosave_tick(now) | parked.agent_events() | super::agentbar::poll(parked);
+            changed |= parked.autosave_tick(now) | super::terminal::poll(parked) | parked.agent_events() | super::proposal_review::poll(parked);
         }
     }
     changed

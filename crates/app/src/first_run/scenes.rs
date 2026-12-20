@@ -7,7 +7,7 @@ use kelvin_engine::project::env_vars::Environment;
 use kelvin_engine::settings::settings_manager::Platform;
 
 use super::boards::{self, Thumbs};
-use super::{Failure, FirstRun, Step, sample_agents};
+use super::{Failure, FirstRun, Step};
 use crate::connect_agents::Agents;
 use crate::shell::State;
 
@@ -81,7 +81,6 @@ fn at(s: &mut State, step: Step) {
     if let Some(open) = s.first_run.as_mut() {
         open.step = step;
     }
-    sample_agents(s);
 }
 
 pub fn intro(s: &mut State) {

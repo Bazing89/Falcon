@@ -2,16 +2,16 @@
 
 This page explains how to enable or disable AI in Kelvin, pick between the three ways to run an agent, connect an external agent such as Claude Code or Codex, and review, accept, reject, or undo every edit an agent proposes.
 
-AI is optional. Designing, checking, and exporting a board need no AI, no account, and no internet connection. Kelvin has no built-in model and no built-in terminal. Instead, it gives an agent tools to read and edit the design and lets you review each change before it lands.
+AI is optional. Designing, checking, and exporting a board need no AI, no account, and no internet connection. Kelvin gives installed agents tools to read and edit the design. You can review proposed changes in the app.
 
 ## Three ways to use an agent
 
-| | Agent bar | Outside agent over MCP | Headless command line |
+| | Terminal drawer | Outside agent over MCP | Headless command line |
 | --- | --- | --- | --- |
 | Where you type | Inside Kelvin (`Ctrl+J`) | In your agent's own terminal or editor (for example, Claude Code, Codex, or Cursor) | In a shell or script |
-| Who starts the agent | Kelvin launches an agent you installed (`claude`, `codex`, or `droid`) | You start it | You, or CI |
-| What it can touch | The design open in Kelvin, through Kelvin's tools only | Project files on disk (`kelvin mcp`) or the design open in the app (`kelvin mcp --attach`) | Project files on disk |
-| Who reviews changes | You, in Kelvin (**Review** or **Auto-apply**) | With `--attach`: you, in Kelvin. With `kelvin mcp`: the checked save, then you in the app or git | The checked save, then you |
+| Who starts the agent | Kelvin launches an agent you installed (`claude` or `codex`) | You start it | You, or CI |
+| What it can touch | The live design through Kelvin MCP | Project files on disk (`kelvin mcp`) or the design open in the app (`kelvin mcp --attach`) | Project files on disk |
+| Who reviews changes | You, in Kelvin | With `--attach`: you, in Kelvin. With `kelvin mcp`: the checked save, then you in the app or git | The checked save, then you |
 | Needs the app open | Yes | Only for `--attach` | No |
 | Best for | Quick edits to the board in front of you | Long jobs, scripts, and agents that also edit code or other files | CI, batch jobs, and tools without MCP |
 
@@ -19,28 +19,18 @@ AI is optional. Designing, checking, and exporting a board need no AI, no accoun
 
 The first-run screen asks **Use AI in Kelvin?** with two choices: **Use AI agents** and **No AI**. You can change this setting at any time from the command palette:
 
-- **Turn AI off** closes the agent bar, stops listening for agents, and ends running sessions.
-- **Turn AI on** restores them.
+- **Turn AI off** closes running terminal tabs and stops listening for agents.
+- **Turn AI on** enables agent tabs and starts the listener.
 
-Kelvin saves your choice. While AI is off, the agent bar, agent commands, and MCP connections to the app are unavailable.
+Kelvin saves your choice. You can open shell tabs with AI off.
 
-## The agent bar inside Kelvin
+## The terminal drawer inside Kelvin
 
-Press `Ctrl+J` (`Cmd+J` on macOS) or click the sparkle button at the right end of the tool strip. The agent bar replaces the tool strip at the bottom of the canvas. Type a request and press `Enter` (press `Shift+Enter` for a new line).
+Press Ctrl+J (Cmd+J on macOS), drag up from the bottom edge, or click the terminal button in the tool strip. Drag the splitter at the top of the drawer to resize it. Hiding the drawer keeps the tabs running.
 
-![The agent bar at the bottom of the canvas with a request typed in, the agent picker at its left, and the mode, Review, at its right.](images/agent-bar.png)
+Choose **+ Claude** or **+ Codex** to use an installed CLI with its usual sign-in and interactive controls. Kelvin configures its MCP connection to the open project. Choose **+ Shell** to start your shell in the project directory. From that shell, `kelvin mcp --attach` uses the tab’s connection settings when AI is enabled.
 
-### What it needs
-
-The bar contains no model. It runs an agent program already installed on your computer and signed in with your own account:
-
-| Program | Looked up as | Notes |
-| --- | --- | --- |
-| Claude Code | `claude` | |
-| Codex | `codex` | Not offered on Windows yet. Kelvin starts Codex without your `config.toml`, so sign in with `codex login` or set your key in `agents.json` |
-| Droid | `droid` | |
-
-Kelvin searches your `PATH` and common install folders for these programs. Open the provider menu in the bar to see what Kelvin found, or choose **Rescan for agents** to search again.
+Kelvin searches your `PATH` and common install folders for the CLIs when you open an agent tab.
 
 To add another copy, or an agent with its own API key, create `agents.json` inside the `agent` folder of Kelvin's settings folder (`~/Library/Preferences/kelvin/10.0` on macOS, `%APPDATA%\kelvin\10.0` on Windows, and `~/.config/kelvin/10.0` on Linux):
 
@@ -53,30 +43,24 @@ To add another copy, or an agent with its own API key, create `agents.json` insi
 }
 ```
 
-Set `like` to `claude`, `codex`, or `droid` to pick the command-line syntax Kelvin uses. Set `program` to a name on your `PATH` or a full path. Any value in `env` starting with `$` is read from your environment, and `$$` writes a literal `$`.
-
-For each request, Kelvin starts the agent with Kelvin's tools only, so the agent cannot run shell commands from the bar. Claude Code runs with its own tools disabled and only Kelvin allowed, Droid runs with `--only-tools MCP:kelvin`, and Codex runs with its shell, browser, and web search disabled and read-only file access.
+Set `like` to `claude` or `codex` to configure the corresponding launch button. Set `program` to a name on your `PATH` or a full path. Any value in `env` starting with `$` is read from your environment, and `$$` writes a literal `$`.
 
 ### Review, accept, reject and undo
 
-Use the mode button on the right of the bar to choose how edits apply:
+A proposal through Kelvin MCP appears above the drawer. The board or schematic shows the proposed geometry and the details can show field changes and nearby DRC findings. Use the eye button to toggle the preview.
 
-- **Review** ("Accept or reject each proposal before it applies."): Each proposal appears as a card above the bar titled with the agent's name, for example **Proposal from Claude**. The card shows how many items were added, changed, and removed, whether DRC found anything new near the change (**DRC near the change**), and each field change as old value and new value. Kelvin previews the change on the canvas before you accept it; click the eye button to hide the preview.
-  - To apply the proposal, click **Accept** or press `Ctrl+Enter`.
-  - To discard it, click **Reject** or press `Ctrl+Backspace`.
-  - To step through the edits inside a proposal, click the arrows on the card.
-  - To stop a running agent, click **Stop** in the bar or press `Ctrl+.`.
-  - To undo an accepted proposal, press `Ctrl+Z`. A proposal containing several edits undoes in one step.
-  - When an agent asks to run a non-edit action (for example, a plugin or an operation), the buttons read **Allow** and **Don't allow**; **Allow** runs the operation once. If you edited the design while a proposal was waiting so it no longer fits, you can only dismiss it.
-- **Auto-apply** ("Apply edits immediately. Keep or undo the whole run at the end."): Edits apply as the agent works, and the run ends with **Keep** (`Ctrl+Shift+Enter`) or **Undo run** (`Ctrl+Shift+Backspace`). **Undo run** reverts every edit made during the run.
+- Click **Accept** to apply the proposal or **Reject** to discard it. Accepted edits undo as one step.
+- Open the proposal details to step through the edits.
+- **Allow** and **Don’t allow** appear for file operations. **Dismiss** appears when a proposal is stale.
+- Close an agent tab to stop its process and withdraw any pending proposal from that tab.
 
 ### Access
 
-The access level limits what an agent can do regardless of the review mode. In the mode menu, this appears as **Session access**:
+The access level controls what the agent can do through Kelvin MCP. The terminal CLI also uses its own permissions for direct operating-system operations.
 
 | Level | What the agent can do |
 | --- | --- |
-| `read` | Inspect the design. The bar shows **Read-only** |
+| `read` | Inspect the design |
 | `design` | Read and edit the board and the schematic |
 | `project` | Edit the design and write project files (default) |
 | `all` | Edit files, use the network, and open programs |
@@ -85,11 +69,11 @@ Set your default level in `agents.json` (for example, `"level": "design"`). A pr
 
 ### Conversations
 
-Follow-up requests continue the same agent session until you start a new one. Open the provider menu in the bar for **Stop the run**, **History**, **New conversation**, **Rescan for agents**, and **Connect agents outside Kelvin...**.
+Use the CLI’s commands to manage its conversation. Open a new tab for a separate terminal session.
 
 ## An outside agent over MCP
 
-Kelvin includes an MCP server that works with any MCP client. Kelvin can configure Claude Code, Codex, Cursor, Droid, Claude Desktop, VS Code, Windsurf, Gemini CLI, and Zed automatically. There is no terminal inside Kelvin for this: you work in your agent's terminal or editor, while Kelvin acts as the tool server and (with `--attach`) the window where you review edits.
+Kelvin includes an MCP server that works with any MCP client. Kelvin can configure Claude Code, Codex, Cursor, Droid, Claude Desktop, VS Code, Windsurf, Gemini CLI, and Zed automatically. You can work in your agent’s terminal or editor while Kelvin serves tools and shows proposals from attached agents.
 
 ### Connect an agent
 
@@ -119,7 +103,7 @@ If the same project is open in Kelvin when an agent saves it, Kelvin displays `<
 
 ### Work in the open design: `kelvin mcp --attach`
 
-`kelvin mcp --attach [PORT]` connects an outside agent to the design currently open in Kelvin over a local port (`47913` unless `KELVIN_ATTACH_PORT` sets another port). Edits appear in the app for review in the same way as edits from the agent bar, with the same mode, access level, **Accept**, and **Reject** controls.
+`kelvin mcp --attach [PORT]` connects an outside agent to the design currently open in Kelvin over a local port (`47913` unless `KELVIN_ATTACH_PORT` sets another port). Edits appear in the app for review with the same access level and **Accept** and **Reject** controls as terminal tabs.
 
 The app listens only while AI is on and the first-run steps are complete. Each time it starts listening, it writes a token to the settings folder, which `kelvin mcp --attach` reads. On macOS and Linux, only your account can read that file.
 

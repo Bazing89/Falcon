@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-20 · Interactive terminal drawer
+
+Replaced the Agent Bar with project-local PTY tabs for Claude Code, Codex and the user's shell. Kelvin tracks attach connections by tab UUID. The proposal card and ghost preview remain in the editor above the drawer. Closing an attached tab retires its connections and withdraws its proposed edits. The five protected MCP, access and ghost-diff files match the baseline bytes.
+
+On macOS, replayed a bottom-edge drag, Cmd+J, paste, splitter resize, and proposal decisions on a copy of the PIC programmer. The shell reported 12 × 197 cells before the splitter drag, 20 × 197 after it, and 12 × 131 at the narrow width. A local `kelvin mcp --attach` client received Accept and Reject replies for a real board move. Closing its tab removed the pending review and stopped the child process. Native Claude and Codex sessions and Windows and Linux interactions still need a desktop run.
+
+Reviewed `screen.png` under `/tmp/kelvin-terminal-verification/after/terminal-1440-light`, `terminal-1440-dark`, `terminal-960-light`, and `terminal-960-dark`, and under `/tmp/kelvin-terminal-verification/proof/pending-ghost` and `close-pending`. The drawer earns B across the captured widths and themes. Controls and review stay in view. The splitter's small grip relies on hover to explain its action.
+
+`cargo check --workspace` passed. The full test run passed 5,639, failed eight, and ignored 267. Seven failures passed targeted reruns with the required reference files, isolated app settings or Python 3.12. The remaining xtask test expects a Windows crash status from a POSIX shell. Both new regression tests passed on the restored sources and failed at their intended assertions when resize or proposal withdrawal was disabled.
+
 ## 2026-12-17 · Mac installer
 
 The disk image now opens in Finder with Kelvin on the left and Applications on the right. The background uses the site wordmark, a copper trace and one drag instruction. Verified the 680 × 442 window with the path bar visible on macOS 27.0.1 and checked the 1× and 2× artwork. The mounted app matches the signed 0.2.0 bundle. Apple notarized the disk image. Downloaded the replacement from GitHub, verified SHA256SUMS and Gatekeeper, and compared all 16,181 files after copying the app. The release tag stayed at 4a1a8266d.

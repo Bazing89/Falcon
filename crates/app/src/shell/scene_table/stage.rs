@@ -12,6 +12,11 @@ pub fn palette_commands(s: &mut State) {
     s.ui.palette_index = 1;
 }
 
+pub fn terminal_drawer(s: &mut State) {
+    s.terminal.open = true;
+    s.terminal.height = 320.0;
+}
+
 fn two_plugins(s: &mut State) {
     let entry = |index: usize, name: &str| plugin_runner::Entry { index, name: name.to_owned(), category: String::new(), class_name: String::new(), description: String::new(), path: name.to_owned(), show_toolbar_button: true };
     s.plugins.entries = vec![entry(0, "Round Tracks"), entry(1, "Nudge R1")];
@@ -430,28 +435,22 @@ pub fn propose_move(s: &mut State) {
 
 pub fn agent_run_split(s: &mut State) {
     workspace::scenes::split_board(s);
-    agentbar::scenes::run_card(s);
+    proposal_review::scenes::run_card(s);
 }
 
 pub fn agent_run_history(s: &mut State) {
-    agentbar::scenes::run_card(s);
+    proposal_review::scenes::run_card(s);
     s.keep_agent_run();
     s.ui.feedback.history_open = true;
 }
 
 pub fn agent_run_dark(s: &mut State) {
     s.show_appearance_of_app(crate::theme::Appearance::Cold);
-    agentbar::scenes::run_card(s);
-}
-
-pub fn agent_bar_dark(s: &mut State) {
-    agentbar::scenes::bar(s);
-    s.doc.agent.mode = crate::shell::model::AgentMode::ApplyThenReview;
-    s.show_appearance_of_app(crate::theme::Appearance::Cold);
+    proposal_review::scenes::run_card(s);
 }
 
 pub fn agent_ghost_dark(s: &mut State) {
-    agentbar::scenes::ghost(s);
+    proposal_review::scenes::ghost(s);
     s.show_appearance_of_app(crate::theme::Appearance::Cold);
 }
 

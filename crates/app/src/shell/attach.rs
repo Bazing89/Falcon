@@ -208,6 +208,19 @@ fn reply_value(reply: Reply) -> Value {
 }
 
 impl State {
+    pub(crate) fn register_terminal_run(&mut self, run: &str) {
+        self.terminal_runs.entry(run.to_owned()).or_default();
+    }
+
+    pub(crate) fn retire_terminal_run(&mut self, run: &str) {
+        let Some(sessions) = self.terminal_runs.remove(run) else { return };
+        self.agents.deny(run, &sessions);
+        for session in sessions {
+            self.agent_left(session);
+            self.agent_cancel(session);
+        }
+    }
+
     pub(crate) fn start_agent_listener(&mut self) {
         if self.retiring_listener.is_some() || self.support.helper_launch || (rune::is_headless() && std::env::var_os(PORT_VAR).is_none()) {
             return;
@@ -230,8 +243,10 @@ impl State {
 
     pub(crate) fn owns_agent_event(&self, event: &Event) -> bool {
         match event {
-            Event::Connected { run: Some(run), .. } => self.agent_bar.running.as_ref().is_some_and(|running| &running.run == run),
-            _ => self.agents.serves(event),
+            Event::Connected { run: Some(run), .. } => self.terminal_runs.contains_key(run),
+            _ => self.agents.serves(event) || event.session().is_some_and(|id| {
+                self.agents.queued.iter().any(|queued| matches!(queued, Event::Connected { session, .. } if *session == id))
+            }),
         }
     }
 
@@ -263,19 +278,28 @@ impl State {
         self.agents.queued = queued;
         while self.agents.running.is_none() {
             let Some(event) = self.agents.queued.pop_front() else { break };
+            if self.agents.denies(&event) {
+                self.agents.turn_away(event);
+                continue;
+            }
             match event {
                 Event::Connected { session, name, run, level } => {
+                    if let Some(sessions) = run.as_ref().and_then(|run| self.terminal_runs.get_mut(run)) {
+                        sessions.push(session);
+                    }
                     self.agents.levels.insert(session, level::SessionLevel::asked(level));
                     if self.engine.is_some() {
-                        super::agentbar::follow_project(self);
-                        let effective = self.level_of(session);
-                        self.agent_bar.level = effective;
+                        self.agent_bar.home.get_or_insert_with(super::terminal::launch::Home::of_this_computer);
+                        self.level_of(session);
                     }
                     let taken = self.agents.named.iter().filter(|known| **known == name).count();
                     self.agents.named.push(name.clone());
                     let shown = if taken == 0 { name } else { format!("{name} {}", taken + 1) };
                     self.agents.sessions.push((session, shown, self.ui.now));
-                    super::agentbar::joined(self, session, run.as_deref());
+                }
+                Event::Disconnected { session } if self.terminal_run_of(session).is_some() => {
+                    self.agents.sessions.retain(|known| known.0 != session);
+                    self.agents.levels.remove(&session);
                 }
                 Event::Disconnected { session } => self.agent_left(session),
                 Event::Cancel { session } => self.agent_cancel(session),
@@ -287,9 +311,6 @@ impl State {
                         self.agents.sessions.push(entry);
                     }
                     self.doc.agent.session = None;
-                    for (tool, args) in steps {
-                        super::agentbar::called(self, session, tool, args);
-                    }
                     self.agent_status(activity);
                     self.agent_call(session, &tool, &args, reply);
                 }
@@ -351,13 +372,21 @@ impl State {
         }
     }
 
+    pub(super) fn terminal_run_of(&self, session: u64) -> Option<&str> {
+        self.terminal_runs.iter().find(|(_, sessions)| sessions.contains(&session)).map(|(run, _)| run.as_str())
+    }
+
     pub(super) fn stop_agent(&mut self) {
-        if self.agent_bar.running.is_some() {
-            super::agentbar::stop(self);
-        } else if let Some(&(session, _, _)) = self.agents.sessions.last() {
-            self.agents.denied.push(session);
-            self.agent_cancel(session);
-            self.agent_left(session);
+        if let Some(&(session, _, _)) = self.agents.sessions.last() {
+            if let Some(run) = self.terminal_run_of(session).map(str::to_owned) {
+                super::terminal::stop(self, &run);
+            } else {
+                self.agents.denied.push(session);
+                self.agent_cancel(session);
+                self.agent_left(session);
+            }
+        } else {
+            super::terminal::stop_active(self);
         }
     }
 
@@ -368,6 +397,12 @@ impl State {
         self.drop_proposal_in_flight(Some(&[session]), "the agent left");
         if let Some(pending) = self.agents.pending.take_if(|pending| pending.session == session) {
             self.doc.agent.proposal = None;
+            self.agents.ghost = None;
+            self.agents.ghost_job = None;
+            self.agents.sheet_ghost = SheetGhost::default();
+            if let Some(reply) = pending.reply {
+                let _ = reply.send(Err(refused(pending.named, "the agent left; the proposal was dropped", "start a new terminal tab to reconnect")));
+            }
             self.say(Kind::Info, "The agent left", format!("{} disconnected; its proposal was dropped.", pending.author));
             match pending.change {
                 Change::Parked(change) if !change.on_board.is_empty() => self.rebuild_board(BoardChange::Items(change.on_board)),
@@ -378,7 +413,7 @@ impl State {
 
     pub(crate) fn agents_forget_project(&mut self) {
         self.agents.run_card = None;
-        super::agentbar::stop(self);
+        super::terminal::close_all(self);
         *self.agents.project.lock().unwrap_or_else(PoisonError::into_inner) += 1;
         self.agents.running = None;
         self.agents.running_session = None;
@@ -402,10 +437,9 @@ impl State {
     }
 
     pub(crate) fn hand_sessions_to(&mut self, other: &mut State) {
-        super::agentbar::stop(self);
+        self.agents_forget_project();
         other.agents.denied.extend(std::mem::take(&mut self.agents.denied));
         other.agents.stopped_runs.extend(std::mem::take(&mut self.agents.stopped_runs));
-        self.agents_forget_project();
         other.agents.sessions.extend(std::mem::take(&mut self.agents.sessions));
         other.agents.named.extend(std::mem::take(&mut self.agents.named));
         other.agents.queued.extend(std::mem::take(&mut self.agents.queued));
@@ -429,7 +463,7 @@ impl State {
         }
         self.agent_joined(true);
         if self.engine.is_some() {
-            super::agentbar::follow_project(self);
+            self.agent_bar.home.get_or_insert_with(super::terminal::launch::Home::of_this_computer);
         }
         let author = Author::Agent { name: self.agent_name(session) };
         let Some(engine) = self.engine.as_mut() else {

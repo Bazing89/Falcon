@@ -29,7 +29,7 @@ const SCENE_NAMES: [&str; 22] = [
     "schematic-tools-flyout",
     "update-notice",
     "background-jobs",
-    "agent-bar-waiting",
+    "agent-ghost",
     "plugin-form",
     "chooser-header",
     "find",

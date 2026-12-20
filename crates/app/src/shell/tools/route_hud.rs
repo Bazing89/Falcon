@@ -32,7 +32,7 @@ const LOOK_BACK: f32 = 60.0;
 const PADS_WITHIN: f32 = 480.0;
 const MATCHED_NM: i64 = 500;
 const SAME_LENGTH_NM: i64 = 1_000;
-const FLOATING: &[&str] = &["layers", "board-tools", "inspector", "history", "proposal", "toasts", "console-panel", "find-bar", "search-pane", "net-inspector", "design-blocks", "vertex-pane", "autoplace-progress", "agent-bar", "assembly", "plugin", "status-modes", "sync", "bom"];
+const FLOATING: &[&str] = &["layers", "board-tools", "inspector", "history", "proposal", "toasts", "console-panel", "find-bar", "search-pane", "net-inspector", "design-blocks", "vertex-pane", "autoplace-progress", "proposal-bar", "terminal-drawer", "assembly", "plugin", "status-modes", "sync", "bom"];
 
 #[derive(Default)]
 pub struct Hud {

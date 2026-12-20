@@ -47,7 +47,9 @@ mod console_syntax;
 mod find_bar;
 mod zone_fill;
 pub mod ghost_diff;
-pub mod agentbar;
+pub mod proposal_review;
+pub use proposal_review as agentbar;
+pub(crate) mod terminal;
 mod number_step;
 mod states_scene;
 mod scene_table;
@@ -698,7 +700,9 @@ pub struct State {
     Tab pub vcs: Box<crate::vcs::Vcs>,
     Tab pub autosave: crate::autosave::Autosave,
     Tab pub find_bar: Option<Box<find_bar::FindBar>>,
-    Tab pub agent_bar: agentbar::Bar,
+    Tab pub agent_bar: proposal_review::Review,
+    Tab pub terminal: terminal::Drawer,
+    Tab terminal_runs: std::collections::BTreeMap<String, Vec<u64>>,
     Tab pub console: Option<Box<console::Console>>,
     Tab pub auto_repeat: Box<auto_repeat::AutoRepeat>,
     Tab pub local_origins: [V2; 5],
@@ -1016,7 +1020,9 @@ impl State {
             leaving: Default::default(),
             native_menu: Default::default(),
             find_bar: None,
-            agent_bar: agentbar::Bar::default(),
+            agent_bar: proposal_review::Review::default(),
+            terminal: terminal::Drawer::default(),
+            terminal_runs: std::collections::BTreeMap::new(),
             console: None,
             auto_repeat: Default::default(),
             local_origins: [V2::ZERO; 5],
@@ -2542,7 +2548,7 @@ impl State {
             }
             Action::AcceptProposal if self.proposal_stale() => self.say(feedback::Kind::Refusal { near: None }, "This proposal no longer applies", "Dismiss it, or ask the agent to propose it again."),
             Action::AcceptProposal => self.settle_proposal(true),
-            Action::AgentBar => agentbar::toggle(self),
+            Action::Terminal => terminal::toggle(self),
             Action::StopAgent => self.stop_agent(),
             Action::KeepAgentRun => self.keep_agent_run(),
             Action::UndoAgentRun => self.undo_agent_run(),
@@ -2855,6 +2861,14 @@ fn key_beside_rebuild(s: &State, ev: &KeyEvent, tx: &Tx) -> bool {
 }
 
 pub fn on_key(s: &mut State, ev: &KeyEvent, tx: &mut Tx) -> bool {
+    if s.first_run.is_none() && !modal_open(s) && !s.confirm.is_open() && terminal::shortcut(ev, tx) {
+        if !tx.key_repeat() {
+            terminal::toggle(s);
+            terminal::focus(s, tx);
+            tx.instant();
+        }
+        return true;
+    }
     if s.end_intro() {
         return true;
     }
@@ -3044,7 +3058,8 @@ fn poll_shell(s: &mut State, now: f64, tx: &mut Tx) -> bool {
     if s.engine_running() {
         s.hand_shown_board_over();
         let shown = s.show_first_sheet();
-        frame::sync_window(s, tx, now);
+        terminal::focus(s, tx);
+    frame::sync_window(s, tx, now);
         return shown;
     }
     native_menu::refresh(s);
@@ -3072,7 +3087,7 @@ fn poll_shell(s: &mut State, now: f64, tx: &mut Tx) -> bool {
     let asked = crate::project_manager::poll(s, now, tx) | s.take_python_check() | palette::form_export::poll(s) | print_board::take_printers(s) | crate::pcm_dialog::poll(s) | crate::update_notice::poll(&mut s.updates) | crate::connect_agents::poll(s) | first_run | restyled | crate::remote_symbols::poll(s) | crate::remote_panel::poll(s);
     let built = s.take_3d_build(now) | s.take_studio_capture() | s.take_stock_models() | s.take_footprint_3d(now) | s.take_3d_export(tx) | s.take_models_browse(tx) | s.take_3d_scene_aim() | s.take_3d_scene_viewports() | s.step_3d_camera(now, tx);
     let gerbers = s.take_gerbers(tx) | s.track_measure() | crate::navlib::poll(s);
-    let called = s.agent_events() | agentbar::poll(s) | s.plugins_poll() | s.take_plugin_run() | s.take_api() | s.take_console_output();
+    let called = terminal::poll(s) | s.agent_events() | proposal_review::poll(s) | s.plugins_poll() | s.take_plugin_run() | s.take_api() | s.take_console_output();
     let toasts_expired = feedback::poll(s, now, tx) | crate::receipt::poll(s, now, tx);
     s.update_readouts();
     stage::stop_idle_auto_pan(s);
@@ -3103,6 +3118,7 @@ fn poll_shell(s: &mut State, now: f64, tx: &mut Tx) -> bool {
     if toasts_expired || toasts_before != (s.ui.toasts.len(), s.ui.next_toast) || tools::autoroute_running(s) {
         tx.animated();
     }
+    terminal::focus(s, tx);
     frame::sync_window(s, tx, now);
     finished || opened || connected || copied || checked || versioned || asked || built || called || ticked || detailed || tooled || flashed || gerbers || toasts_expired || inspected || sliding
 }
@@ -3143,6 +3159,9 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let e = space::EDGE;
     let simulator_over = s.simulator.as_ref().is_some_and(|simulator| simulator.expanded);
     let mut root = el().key("shell").w_full().h_full().fill(s.theme.c.ground).accepts_files(os_open::accepts_drop).on_drop_files(|s: &mut State, files, _| s.dropped_files(files)).children((!s.manager.shown).then(|| stage::view(s, &frame, cx.env().scale)));
+    if s.terminal.open {
+        root = root.on_paste(terminal::paste);
+    }
     let welcome = crate::project_manager::welcome_shown(s);
     let manager = (s.manager.shown && !welcome).then(|| crate::project_manager::view(s, [window_w, window_h]));
     if welcome {
@@ -3163,7 +3182,7 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
     let strips = !s.manager.shown && !welcome;
     let mut free_notices = col().key("free-notices").gap(8.0).items_center();
     let mut has_notice = false;
-    if strips && !agentbar::occupies_palette(s) && window_w < titlebar::NARROW && s.agents.run_card.is_none() && s.doc.agent.proposal.is_none()
+    if strips && !proposal_review::occupies_palette(s) && window_w < titlebar::NARROW && s.agents.run_card.is_none() && s.doc.agent.proposal.is_none()
         && let Some(session) = &s.doc.agent.session
     {
         free_notices = free_notices.child(agent::presence(s, session).fill(s.theme.c.panel));
@@ -3183,17 +3202,18 @@ pub fn view(s: &State, cx: &mut Cx<State>) -> El {
         free_notices = free_notices.child(row().key("autoplace").justify_center().child(panel));
         has_notice = true;
     }
-    let strips = strips && !agentbar::occupies_palette(s);
+    let strips = strips && !proposal_review::occupies_palette(s);
     root.children(strips.then(|| symbol_editor::tool_strip(s, &frame)).flatten().map(|strip| chrome_stop(strip, 2)))
         .children(strips.then(|| sheet_strip::row_of(s, &frame)).flatten().map(|strip| chrome_stop(strip, 2)))
         .children(strips.then(|| board_strip::row_of(s, &frame)).flatten().map(|strip| chrome_stop(strip, 2)))
         .children(strips.then(|| gerbview::strip::row_of(s, &frame)).flatten().map(|strip| chrome_stop(strip, 2)))
         .children(strips.then(|| viewer3d::strip::row_of(s, &frame)).flatten().map(|strip| chrome_stop(strip, 2)))
         .children(has_notice.then(|| frame.pin_in_focus(s, free_notices, Some(workspace::split::pane_top(s)), Some(0.0), None, Some(0.0))))
-        .children(agentbar::layer(s, &frame, cx.layout_size("free-notices").filter(|_| has_notice)))
+        .children(proposal_review::layer(s, &frame, cx.layout_size("free-notices").filter(|_| has_notice)))
         .children(history::popover(s, &frame).map(|p| chrome_stop(p, 7)))
         .child(frame.pin_in_free(col().key("notices").gap(8.0).items_end().children(crate::support::card(s)).child(toasts::view(s)), None, Some(e), Some(frame::ABOVE_PALETTE), None))
         .children((!welcome).then(|| chrome_stop(rail::view(s, &frame), 8)))
+        .child(terminal::view(s, cx))
         .children(tools::layer(s))
         .children(s.calculator.as_ref().map(|calculator| crate::calculator::view(s, calculator, cx.layout_size("shell").unwrap_or([1280.0, window_h]))))
         .children(s.ui.palette_open.then(|| palette::view(s, window_h)))

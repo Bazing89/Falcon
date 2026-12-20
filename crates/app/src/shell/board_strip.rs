@@ -255,7 +255,7 @@ fn strip(s: &State, room: f32) -> Option<El> {
     if !footprint && (s.ui.view != View::Board || s.engine.as_ref().is_none_or(|engine| engine.design().board.is_none())) {
         return None;
     }
-    if !footprint && super::agentbar::occupies_palette(s) {
+    if !footprint && super::proposal_review::occupies_palette(s) {
         return None;
     }
     let c = &s.theme.c;
@@ -285,7 +285,7 @@ fn strip(s: &State, room: f32) -> Option<El> {
             })
             .collect()
     };
-    let agent = if footprint { None } else { super::agentbar::palette_button(s) };
+    let agent = super::terminal::launcher(s);
     let spec = Palette { key: "board-tools", prefix: "board-tool", more: MORE, flyout: if footprint { &FLYOUT[..] } else { &BOARD_FLYOUT[..] }, running, underline: s.layer_color(s.doc.active_layer), creating, glyph: &glyph };
     Some(view_strip::palette(s, &spec, Extras { select, plugins, agent }, entries, room))
 }

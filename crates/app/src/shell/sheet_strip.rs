@@ -165,7 +165,7 @@ fn curated() -> Vec<Entry> {
 }
 
 fn strip(s: &State, room: f32) -> Option<El> {
-    if s.ui.view != View::Schematic || s.sheets.is_none() || super::agentbar::occupies_palette(s) {
+    if s.ui.view != View::Schematic || s.sheets.is_none() || super::proposal_review::occupies_palette(s) {
         return None;
     }
     let c = &s.theme.c;
@@ -178,7 +178,7 @@ fn strip(s: &State, room: f32) -> Option<El> {
         .on_press(|s: &mut State| tools::selection_tool(s));
     let entries = if s.ui.toolbars.customized(ToolbarEditor::Schematic) { view_strip::flat_entries(s, ToolbarEditor::Schematic) } else { curated() };
     let spec = Palette { key: "sch-tools", prefix: "sch-tool", more: MORE, flyout: &SHEET_FLYOUT[..], running, underline: c.ink, creating, glyph: &glyph_of };
-    Some(view_strip::palette(s, &spec, Extras { select, plugins: Vec::new(), agent: super::agentbar::palette_button(s) }, entries, room))
+    Some(view_strip::palette(s, &spec, Extras { select, plugins: Vec::new(), agent: super::terminal::launcher(s) }, entries, room))
 }
 
 pub fn row_of(s: &State, frame: &frame::Frame) -> Option<El> {

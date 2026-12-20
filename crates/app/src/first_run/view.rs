@@ -9,7 +9,7 @@ use rune_kit::glyphs;
 use super::boards::{self, Board, Plate, Source};
 use super::{Blocked, FirstRun, Step, rows};
 use crate::project_manager::wordmark::wordmark;
-use crate::shell::{BOARD, State, agentbar, canvases};
+use crate::shell::{BOARD, State, canvases};
 use crate::theme::{Colors, motion, radius, space, step, stroke, text as ty};
 
 const PANEL_W: f32 = 440.0;
@@ -109,7 +109,7 @@ fn ai_step(open: &FirstRun, c: &Colors) -> El {
     let with = choice(c, "first-run-ai-on", "Use AI agents", &format!("When you open a board, Kelvin adds itself to the agents on {here} listed below, so they can read your designs and propose edits."), open.ai)
         .child(agent_lines(open, c))
         .on_press(|s: &mut State| s.first_run_ai(true));
-    let without = choice(c, "first-run-ai-off", "No AI", "No agent bar, no agent commands, no MCP. You can turn it on later in Preferences.", !open.ai).on_press(|s: &mut State| s.first_run_ai(false));
+    let without = choice(c, "first-run-ai-off", "No AI", "Agent tabs and MCP are disabled. You can turn them on later in Preferences.", !open.ai).on_press(|s: &mut State| s.first_run_ai(false));
     col().gap(step::S2H).role("radiogroup").label("AI in Kelvin").child(with).child(without)
 }
 
@@ -469,10 +469,6 @@ fn stage(s: &State, open: &FirstRun) -> Vec<El> {
     }
     if preview && open.preview.shown != board {
         layers.push(area("first-run-cover").fill(c.ground).transition(motion::fade(motion::FAST, motion::MODERATE_EXIT)));
-    }
-    if open.step == Step::Ai && open.ai && s.agent_bar.open {
-        let bar = col().key("first-run-agent").pin(Some(PANEL_W), None, Some(0.0), Some(BAR_BOTTOM)).inert().transition(motion::fade(motion::MODERATE, motion::MODERATE_EXIT));
-        layers.push(bar.items_center().children(agentbar::onboarding_preview(s, s.ui.window_size[0] - PANEL_W - 2.0 * space::EDGE)));
     }
     layers
 }

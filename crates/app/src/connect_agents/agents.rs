@@ -3,7 +3,7 @@ use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use kelvin_ax::ax::{Client, Link, Machine, Seen, connect, survey};
 
 use crate::shell::State;
-use crate::shell::agentbar;
+use crate::shell::terminal::launch::Home;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Progress {
@@ -46,7 +46,7 @@ impl Agents {
     }
 
     pub fn of_this_computer() -> Agents {
-        let exe = agentbar::Home::of_this_computer().kelvin.map(|path| path.to_string_lossy().into_owned());
+        let exe = Home::of_this_computer().kelvin.map(|path| path.to_string_lossy().into_owned());
         Machine::here().map_or_else(Agents::default, |machine| Agents::of(machine, exe))
     }
 

@@ -672,7 +672,6 @@ agent-run-stale	shows	You changed the design during this run	Undo stops at the u
 agent-run-stale	shows	1 board update from the schematic	Wait for the board check after the manual deletion.
 agent-run-split	shows	Undo run	Keep run decisions in the focused board pane.
 agent-run-history	shows	Claude, 12 steps	One row covers the run.
-agent-bar	extra	small	The agent mark, prompt and review mode fit on one line.
 agent-presence	extra	dark	The activity stays legible in the dark theme.
 agent-run-stale	extra	dark	The warning stays legible in the dark theme.
 agent-run-history	extra	small	The folded run fits in a narrow window.
@@ -712,7 +711,6 @@ assembly	extra	matrix	U5 panel
 plugin-panel-preview	extra	matrix	U5 panel
 plugin-fab-written	extra	matrix	U5 panel
 plugin-form	extra	matrix	U5 panel
-agent-bar	extra	matrix	U5 panel
 nets	extra	matrix	U5 panel
 search-pane-symbols	extra	matrix	U5 panel
 route-autoroute-running	extra	matrix	U5 panel
@@ -755,11 +753,8 @@ welcome-newer-kicad	design	none	The scene supplies its own project or has none.
 preferences-agents	design	none	The scene supplies its own project or has none.
 ai-off-preferences	design	none	The scene supplies its own project or has none.
 ai-turn-off-confirm	design	none	The scene supplies its own project or has none.
-agent-bar-no-project	design	none	The agent bar has no board to work on.
-agent-bar-no-project	shows	Open a project to ask an agent	The bar explains why a prompt cannot be sent.
-agent-bar-working	shows	Stop	A running agent can be stopped.
-agent-bar-mode-menu	shows	Auto-apply	The edit policy is an explicit choice.
-agent-bar-mode-menu-read-only	shows	Read-only	The access limit remains visible.
 agent-ghost-fields	shows	Field changes	Review includes the old and proposed property values.
 agent-ghost-edits	shows	1 of 2	The selection identifies the edit being reviewed.
 checks-refill	shows	Refill all zones	The check options show the active refill setting.
+terminal-drawer	extra	matrix	The bottom drawer and terminal controls fit at both viewport widths.
+terminal-drawer	shows	+ Shell	A shell tab can be started from the drawer.

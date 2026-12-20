@@ -48,7 +48,7 @@ fn fitted_board_shift(s: &State, before: [f32; 4], next: [f32; 4]) -> f64 {
     }
 }
 
-pub(super) fn preserve(s: &mut State, previous: Frame) {
+pub(in crate::shell) fn preserve(s: &mut State, previous: Frame) {
     let old = previous.free();
     let new = Frame::of(s, s.ui.window_size).free();
     if old == new {

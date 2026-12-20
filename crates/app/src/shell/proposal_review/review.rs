@@ -1,5 +1,5 @@
 use kelvin_engine::core::describe;
-use rune::{El, ScrollSpec, col, el, icon, row, spacer, text};
+use rune::{Cursor, El, Icon, ScrollSpec, col, el, icon, row, spacer, text};
 use rune_kit::glyphs;
 
 use super::super::State;
@@ -10,11 +10,11 @@ use super::super::ghost_diff::{Drc, Ghost};
 use super::super::icons;
 use super::super::keymap::Action;
 use super::super::plugins::Change;
-use super::agents::Like;
-use super::menus::card;
-use super::view::{action_button, action_button_if, divider, mark_icon, pill, soft, SEG_H};
-use super::{Menu, toggle_menu, waiting};
-use crate::theme::{Colors, radius, text as ty};
+use super::super::terminal::launch::Like;
+use super::waiting;
+use crate::theme::{Colors, motion, radius, space, text as ty};
+use super::super::chrome::{Weight, button_caps, button_caps_if, surface};
+use crate::connect_agents::marks;
 
 pub(super) const DETAILS_W: f32 = 480.0;
 const DETAILS_CHROME: f32 = 170.0;
@@ -45,10 +45,6 @@ pub(super) fn kind(s: &State) -> Kind {
 pub(super) fn like_named(name: &str) -> Option<Like> {
     let lower = name.to_lowercase();
     Like::ALL.into_iter().find(|like| lower.contains(&like.shown().to_lowercase()))
-}
-
-fn author_like(s: &State, author: &str) -> Option<Like> {
-    s.agent_bar.agents.iter().find(|agent| agent.name == author).map(|agent| agent.like).or_else(|| like_named(author))
 }
 
 pub(super) fn edit_lines(s: &State) -> Vec<String> {
@@ -113,7 +109,7 @@ fn stale_words(s: &State) -> Option<String> {
 
 pub(super) fn bar_row(s: &State, width: f32, compact: bool) -> El {
     let c = &s.theme.c;
-    let Some(proposal) = s.doc.agent.proposal.as_ref() else { return pill(c, "agent-bar", width) };
+    let Some(proposal) = s.doc.agent.proposal.as_ref() else { return pill(c, "proposal-bar", width) };
     let stale = stale_words(s);
     let operation = kind(s) == Kind::Operation;
     let count = edit_lines(s).len();
@@ -141,7 +137,7 @@ pub(super) fn bar_row(s: &State, width: f32, compact: bool) -> El {
                 .label(words.clone()).help(words)
         }))
         .child(icon(&icons::CHEVRON_DOWN, 12.0).color(c.ink_muted))
-        .on_press(|s: &mut State| toggle_menu(s, Menu::Edits));
+        .on_press(|s: &mut State| s.agent_bar.details = !s.agent_bar.details);
     let eye = previewable(s).then(|| {
         soft(c, "agent-preview", if hidden { "Show the change on the design" } else { "Hide the change on the design" })
             .w(SEG_H)
@@ -153,8 +149,8 @@ pub(super) fn bar_row(s: &State, width: f32, compact: bool) -> El {
     let reject = action_button(s, "agent-reject", if stale.is_some() { "Dismiss" } else if operation { "Don't allow" } else { "Reject" }, Action::RejectProposal, false, compact);
     let accept = action_button_if(s, "agent-accept", if operation { "Allow" } else { "Accept" }, Action::AcceptProposal, true, compact, stale.is_none());
     let stop = (waiting(s) && !compact).then(|| action_button(s, "agent-stop-run", "Stop", Action::StopAgent, false, true));
-    let mark = el().w(SEG_H).h(SEG_H).items_center().justify_center().a11y_hidden().child(mark_icon(c, author_like(s, &proposal.author), 16.0));
-    pill(c, "agent-bar", width).child(row().gap(4.0).items_center().h(SEG_H).child(mark).child(divider(c)).child(summary).children(eye).children(stop).child(reject).child(accept))
+    let mark = el().w(SEG_H).h(SEG_H).items_center().justify_center().a11y_hidden().child(mark_icon(c, like_named(&proposal.author), 16.0));
+    pill(c, "proposal-bar", width).child(row().gap(4.0).items_center().h(SEG_H).child(mark).child(divider(c)).child(summary).children(eye).children(stop).child(reject).child(accept))
 }
 
 fn note(s: &State, count: usize) -> String {
@@ -242,12 +238,12 @@ pub(super) fn details(s: &State, width: f32, room: f32) -> Option<El> {
         .items_center()
         .px(8.0)
         .pt(4.0)
-        .child(mark_icon(c, author_like(s, &proposal.author), 14.0))
+        .child(mark_icon(c, like_named(&proposal.author), 14.0))
         .child(Cut::Tail.text(author.clone()).font(ty::LABEL).color(c.ink_muted).max_lines(1).grow(1.0).min_w(0.0))
         .children((count > 1).then(|| step_button(c, "agent-edit-prev", "Previous edit", &icons::BACK, -1, count)))
         .children((count > 1).then(|| text(format!("{} of {count}", at + 1)).font(ty::FIGURE).color(c.ink_muted)))
         .children((count > 1).then(|| step_button(c, "agent-edit-next", "Next edit", &icons::FORWARD, 1, count)));
-    let stopping = waiting(s) && width < super::view::COMPACT_BELOW;
+    let stopping = waiting(s) && width < COMPACT_BELOW;
     Some(
         card(c, "proposal", width.min(DETAILS_W))
             .w(width.min(DETAILS_W))
@@ -263,3 +259,42 @@ pub(super) fn details(s: &State, width: f32, room: f32) -> Option<El> {
             .children(stopping.then(|| row().px(8.0).pb(4.0).child(spacer()).child(action_button(s, "agent-stop-run", "Stop agent", Action::StopAgent, false, false)))),
     )
 }
+
+const SEG_H: f32 = space::ICON_BUTTON;
+pub(super) const COMPACT_BELOW: f32 = 520.0;
+
+fn mark_of(like: Option<Like>) -> &'static Icon {
+    like.map_or(&glyphs::SPARKLE, marks::of_like)
+}
+
+fn mark_icon(c: &Colors, like: Option<Like>, size: f32) -> El {
+    icon(mark_of(like), size).color(if like.is_some() { c.accent } else { c.ink_muted })
+}
+
+fn pill(c: &Colors, key: &'static str, width: f32) -> El {
+    surface(c).key(key).w(width).min_w(0.0).shrink().padding(4.0).radius(radius::FULL).transition(motion::at_once()).role("region").label("Review agent proposal")
+}
+
+fn divider(c: &Colors) -> El {
+    el().w(1.0).h(space::DIVIDER_H).mx(crate::theme::step::HALF).fill(c.rule).a11y_hidden()
+}
+
+fn soft(c: &Colors, key: impl Into<String>, label: impl Into<String>) -> El {
+    row().key(key.into()).h(SEG_H).items_center().radius(radius::FULL).hover(c.hover).press(c.pressed).cursor(Cursor::Pointer).focusable(true).role("button").label(label.into())
+}
+
+fn action_button(s: &State, key: &str, label: &str, action: Action, primary: bool, compact: bool) -> El {
+    let caps = if compact { Vec::new() } else { s.keymap.caps(action) };
+    button_caps(&s.theme.kit, &s.theme.c, key, label, caps, Weight::of(primary)).on_press(move |s: &mut State| s.run(action))
+}
+
+fn action_button_if(s: &State, key: &str, label: &str, action: Action, primary: bool, compact: bool, enabled: bool) -> El {
+    let caps = if compact { Vec::new() } else { s.keymap.caps(action) };
+    let button = button_caps_if(&s.theme.kit, &s.theme.c, key, label, caps, Weight::of(primary), enabled);
+    if enabled { button.on_press(move |s: &mut State| s.run(action)) } else { button }
+}
+
+fn card(c: &Colors, key: &'static str, width: f32) -> El {
+    surface(c).key(key).w(width).min_w(0.0).padding(4.0).gap(crate::theme::step::HALF).radius(radius::PANEL).transition(motion::rise(motion::MODERATE, motion::MODERATE_EXIT, -6.0))
+}
+

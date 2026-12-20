@@ -1,4 +1,4 @@
-mod viewport;
+pub(super) mod viewport;
 pub(super) use viewport::Offset;
 
 use std::path::Path;
@@ -635,7 +635,7 @@ pub fn splitter(s: &State, side: Side, frame: &Frame) -> El {
     e = match side {
         Side::Left => e.pin(Some(frame.sidebar - 4.0), Some(0.0), None, Some(0.0)).w(8.0),
         Side::Right => e.pin(None, Some(BAR_H), Some(frame.inspector - 4.0), Some(0.0)).w(8.0),
-        Side::Bottom => e.pin(Some(frame.sidebar), None, Some(frame.inspector), Some(frame.dock + frame.rail - 4.0)).h(8.0),
+        Side::Bottom => e.pin(Some(frame.sidebar), None, Some(frame.inspector), Some(frame.dock + frame.rail + frame.terminal - 4.0)).h(8.0),
     };
     e
 }
@@ -884,7 +884,7 @@ pub fn bottom(s: &State, frame: &Frame) -> Option<El> {
     Some(
         el()
             .key("bottom-dock")
-            .pin(Some(frame.sidebar), None, Some(frame.inspector), Some(frame.rail))
+            .pin(Some(frame.sidebar), None, Some(frame.inspector), Some(frame.rail + frame.terminal))
             .h(frame.dock)
             .fill(c.panel)
             .border_sides([0.5, 0.0, 0.0, 0.0], c.rule)

@@ -27,6 +27,9 @@ serde_json.workspace = true
 getrandom.workspace = true
 png.workspace = true
 image = { workspace = true, features = ["png", "jpeg", "gif", "bmp"] }
+portable-pty = "0.9"
+vt100 = "0.16"
+uuid = { version = "1", features = ["v4"] }
 
 [target.'cfg(windows)'.dependencies]
 wry = "=0.57.2"

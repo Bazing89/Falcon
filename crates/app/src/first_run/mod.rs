@@ -98,7 +98,6 @@ pub struct FirstRun {
     imported: Vec<Part>,
     pressed: Option<Instant>,
     keys_came: bool,
-    held_bar: crate::shell::agentbar::Bar,
     phase: Phase,
     preview: boards::Preview,
     thumbs: boards::Thumbs,
@@ -160,7 +159,6 @@ impl FirstRun {
             imported: Vec::new(),
             pressed: None,
             keys_came: false,
-            held_bar: Default::default(),
             phase: Phase::Choosing,
             preview: boards::Preview::default(),
             thumbs: boards::Thumbs::default(),
@@ -326,7 +324,6 @@ impl State {
     pub fn open_first_run(&mut self, mut open: FirstRun) {
         self.set_view(View::Board);
         open.ai = self.ui.ai;
-        open.held_bar = std::mem::take(&mut self.agent_bar);
         self.first_run = Some(Box::new(open));
     }
 
@@ -342,7 +339,6 @@ impl State {
             Step::Failed if open.everything_failed => self.first_run_retry(animate),
             Step::Failed => self.first_run_open(animate),
         }
-        sample_agents(self);
     }
 
     pub fn first_run_back(&mut self) {
@@ -356,7 +352,6 @@ impl State {
             Step::Ai => first,
             step => step,
         };
-        sample_agents(self);
     }
 
     pub fn first_run_choose_parts(&mut self) {
@@ -417,7 +412,6 @@ impl State {
 
     pub fn first_run_ai(&mut self, on: bool) {
         run(self).ai = on;
-        sample_agents(self);
     }
 
     pub fn first_run_pick_board(&mut self, at: usize) {
@@ -592,9 +586,6 @@ impl State {
 
     fn first_run_bring(&mut self, animate: bool) {
         let enabled = run(self).ai;
-        if !enabled && run(self).held_bar.running.is_some() {
-            self.agent_bar = std::mem::take(&mut run(self).held_bar);
-        }
         if !crate::ai_switch::apply(self, enabled) {
             return;
         }
@@ -728,8 +719,7 @@ impl State {
     }
 
     fn close_first_run(&mut self) {
-        let Some(open) = self.first_run.take() else { return };
-        self.agent_bar = if self.ui.ai { open.held_bar } else { Default::default() };
+        if self.first_run.take().is_none() { return; }
         self.start_agent_listener();
         if crate::project_manager::welcome_shown(self) {
             crate::project_manager::welcome::open(self);
@@ -747,13 +737,6 @@ fn follow_system_by_default(s: &mut State, dir: &Path) {
     match save_choice(dir, Choice::System) {
         Ok(()) => s.follow_system = true,
         Err(error) => eprintln!("kelvin: the appearance setting could not be saved: {error}"),
-    }
-}
-
-fn sample_agents(s: &mut State) {
-    let shown = s.first_run.as_ref().is_some_and(|open| open.step == Step::Ai && open.ai);
-    if shown && !s.agent_bar.open {
-        crate::shell::agentbar::scenes::sample(s);
     }
 }
 

@@ -5,7 +5,7 @@ use rune_kit::Checkbox;
 #[cfg(test)]
 use crate::ledger;
 use crate::shell::State;
-use crate::shell::agentbar;
+use crate::shell::terminal::launch::Home;
 use crate::shell::confirm::{self, Dialog, Reply};
 use crate::shell::feedback::Kind;
 use crate::shell::keymap::Action;
@@ -18,7 +18,7 @@ pub fn on(s: &State) -> bool {
 pub fn visible(s: &State, action: Action) -> bool {
     match action {
         Action::TurnAiOn => !on(s),
-        Action::TurnAiOff | Action::AgentBar | Action::StopAgent | Action::ConnectAgentOutside | Action::AcceptProposal | Action::RejectProposal => on(s),
+        Action::TurnAiOff | Action::StopAgent | Action::ConnectAgentOutside | Action::AcceptProposal | Action::RejectProposal => on(s),
         _ => true,
     }
 }
@@ -29,9 +29,7 @@ fn stop(s: &mut State) {
     s.agents = Box::default();
     s.doc.agent = Default::default();
     s.agent_bar = Default::default();
-    s.receipt.offer = None;
     s.connect_agents = None;
-    s.ui.toasts.retain(|toast| !toast.action.is_some_and(|(_, action)| action == Action::AgentBar));
 }
 
 pub fn apply(s: &mut State, enabled: bool) -> bool {
@@ -68,7 +66,7 @@ pub fn set(s: &mut State, enabled: bool) {
     }
     if enabled {
         s.open_connect_agents();
-    } else if !crate::dialogs::session_only() && let (Some(machine), Some(exe)) = (Machine::here(), agentbar::Home::of_this_computer().kelvin) {
+    } else if !crate::dialogs::session_only() && let (Some(machine), Some(exe)) = (Machine::here(), Home::of_this_computer().kelvin) {
         confirm_removal(s, machine, exe.to_string_lossy().into_owned());
     }
 }
@@ -97,7 +95,7 @@ pub fn switch(s: &State) -> El {
     let busy = s.connect_agents.as_ref().is_some_and(|open| open.agents.busy());
     let toggle = Checkbox::new(on(s)).disabled(busy).on_toggle(|s: &mut State| { let enable = !on(s); set(s, enable); }).build(&s.theme.kit).key("ai-switch").label("AI agents");
     col().gap(step::S2).child(row().items_center().gap(step::S2).child(toggle).child(text("AI agents").font(ty::BODY_STRONG).color(c.ink)))
-        .child(text("Off: no agent bar, no agent commands, and Kelvin accepts no connection from an agent.").font(ty::LABEL).color(c.ink_muted).wrap())
+        .child(text("Turning AI off disables agent tabs and closes the MCP listener. Shell tabs remain available.").font(ty::LABEL).color(c.ink_muted).wrap())
 }
 
 pub fn off_scene(s: &mut State) {
@@ -138,7 +136,7 @@ mod tests {
         s.ui.ai = ledger::read_in(&folder).ai.unwrap_or(true);
         s.listen_for_agents(0, Some(&folder), std::sync::Arc::new(|| {}));
         let commands = palette::listed(&s);
-        for agent in [Action::AgentBar, Action::StopAgent, Action::ConnectAgentOutside, Action::AcceptProposal, Action::RejectProposal, Action::TurnAiOff] {
+        for agent in [Action::StopAgent, Action::ConnectAgentOutside, Action::AcceptProposal, Action::RejectProposal, Action::TurnAiOff] {
             assert!(!commands.contains(&Target::Command(agent)), "{agent:?} was listed");
         }
         assert!(commands.contains(&Target::Command(Action::TurnAiOn)));
@@ -146,8 +144,8 @@ mod tests {
             s.ui.query = rune::TextEdit::new(word);
             assert_eq!(palette::hits(&s).into_iter().map(|hit| hit.target).collect::<Vec<_>>(), [Target::Command(Action::TurnAiOn)]);
         }
-        s.run(Action::AgentBar);
-        assert!(!s.agent_bar.open);
+        s.run(Action::Terminal);
+        assert!(s.terminal.open);
         assert!(s.agents.port.is_none() && s.agents.token.is_none());
         s.ui.ai = true;
         s.listen_for_agents(0, Some(&folder), std::sync::Arc::new(|| {}));

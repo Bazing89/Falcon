@@ -305,7 +305,7 @@ fn cursor_w(s: &State) -> f32 {
 
 pub(super) fn corners_for(s: &State, focus_w: f32) -> Corners {
     let beside = |reserve: f32| focus_w - 2.0 * (space::EDGE + reserve + CORNER_GAP);
-    if super::agentbar::occupies_palette(s) && beside(CORNER_W) < super::agentbar::WIDTH {
+    if super::proposal_review::occupies_palette(s) && beside(CORNER_W) < super::proposal_review::WIDTH {
         return Corners { grouped: true, cursor: false, reserve: GROUPED_W };
     }
     let with_cursor = CORNER_W + CORNER_GAP + cursor_w(s);

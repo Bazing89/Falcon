@@ -83,9 +83,9 @@ pub fn view(s: &State) -> El {
         return page;
     }
     let Some(open) = s.connect_agents.as_deref() else { return page.child(note(c, "No agents found.")) };
-    let keys = s.keymap.caps(Action::AgentBar);
+    let keys = s.keymap.caps(Action::Terminal);
     let copy = button(c, "copy-attach", "Copy", Weight::Quiet, true).on_press_tx(|_: &mut State, tx| tx.copy("kelvin mcp --attach".to_owned()));
-    page.child(row().items_center().gap(step::S2).child(note(c, "Kelvin’s own agent bar")).child(caps(c, &keys)).child(note(c, "needs none of this.")).child(spacer())
+    page.child(row().items_center().gap(step::S2).child(note(c, "Terminal drawer")).child(caps(c, &keys)).child(note(c, "Claude and Codex tabs connect automatically.")).child(spacer())
             .child(button(c, "scan-agents", "Look again", Weight::Quiet, !open.agents.busy()).on_press(State::scan_outside_agents)))
         .child(note(c, "Connect adds a kelvin entry to the config file listed under the agent. Connect only agents you use outside Kelvin."))
         .children(open.agents.exe.is_none().then(|| note(c, "The kelvin command was not found beside this app.").color(c.error)))
