@@ -65,7 +65,7 @@ impl State {
         Ok(false)
     }
 
-    pub(super) fn agent_step(&mut self, session: u64, tool: &str, args: &Value, reply: Sender<Result<Value, String>>, reviewed: bool) {
+    pub(super) fn agent_step(&mut self, session: u64, tool: &str, args: &Value, reply: Sender<Result<Value, String>>, _reviewed: bool) {
         let name = args["name"].as_str().unwrap_or_default().to_owned();
         let sargs = if args["args"].is_null() { json!({}) } else { args["args"].clone() };
         let level = self.level_of(session);
@@ -92,13 +92,6 @@ impl State {
         if let Err(refusal) = checked {
             let _ = reply.send(Err(refusal));
             return;
-        }
-        let writes = match tool {
-            "vcs" => kelvin_plugins::operation(&name).is_some_and(|op| op.command),
-            _ => !matches!(name.as_str(), "project.templates" | "project.import_board_layers" | "project.tree" | "project.recent" | "project.lock" | "pcm.repositories" | "pcm.packages" | "pcm.installed"),
-        };
-        if writes && !reviewed && self.doc.agent.mode == super::AgentMode::ApplyThenReview {
-            return self.propose_file_call(session, tool, args.clone(), reply);
         }
         let answer = {
             let engine = self.engine.as_mut().expect("calls arrive only with a project open");

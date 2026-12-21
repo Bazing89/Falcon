@@ -4,7 +4,6 @@ use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 
-use kelvin_ax::access::Level;
 use kelvin_ax::attach::tool_name;
 use kelvin_ax::ax::{Out, Reply, Started, Syntax, TOOLS, Views, base64, format_of, syntax_of};
 use kelvin_engine::ax::{self as facade, AxError, Doc, Fault, batch_error};
@@ -176,13 +175,6 @@ fn written_of(engine: &Engine, writing: AboutToWrite) -> Vec<PathBuf> {
     let rules = writing.rules.filter(|_| !engine.drc_rules_modified());
     let project = writing.project.filter(|_| !engine.project_modified());
     documents.chain(rules).chain(project).collect()
-}
-
-fn in_memory_only(calls: &[Call]) -> bool {
-    !calls.is_empty()
-        && calls.iter().all(|call| {
-            kelvin_plugins::operation(&call.command).is_some_and(|op| op.effects.is_empty()) && kelvin_plugins::file_arguments(&call.command, &call.args).is_empty()
-        })
 }
 
 fn calls_of(tool: &str, args: &Value) -> Result<Option<Vec<Call>>, String> {
@@ -487,19 +479,6 @@ impl State {
             let _ = reply.send(Err(refusal));
             return;
         }
-        if self.doc.agent.mode == AgentMode::ApplyThenReview {
-            let hold = match tool {
-                "render" => args["save"].is_string(),
-                "plugin" if args["action"] == "scaffold" => self.level_of(session) >= Level::Project,
-                "plugin" if matches!(args["action"].as_str(), Some("run" | "test")) && self.level_of(session) == Level::All => {
-                    self.python_plugin(&args)
-                }
-                _ => false,
-            };
-            if hold {
-                return self.propose_file_call(session, tool, args, reply);
-            }
-        }
         if !answers(tool) {
             let _ = reply.send(Err(format!("unknown tool: {tool}")));
             return;
@@ -592,7 +571,6 @@ impl State {
                     }
                 }
             }
-            "save" if self.doc.agent.mode == AgentMode::Review => return self.propose_file_call(session, "save", args, reply),
             "save" => return self.agent_save_now(session, args, reply),
             "summary" if args["of"].is_null() => self.digest_seen(args).map(reply_value),
             _ => return self.agent_start(session, tool, args, reply),
@@ -814,7 +792,7 @@ impl State {
                     let _ = reply.send(Err(outside::said(&failure, named)));
                     return;
                 }
-                if diff.is_empty() && !(self.doc.agent.mode == AgentMode::ApplyThenReview && kelvin_plugins::runs_alone(&calls)) {
+                if diff.is_empty() && !kelvin_plugins::runs_alone(&calls) {
                     return self.nothing_to_review(session, calls, named, reply, diff);
                 }
                 (diff, seen)
@@ -828,7 +806,7 @@ impl State {
             }
         };
         let revision = engine.revision();
-        if self.auto_review(session) && in_memory_only(&calls) {
+        if self.auto_review(session) {
             return self.apply_agent_now(session, calls, named, reply);
         }
         let asked = asked.unwrap_or_else(|| calls.clone());

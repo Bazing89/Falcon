@@ -5,7 +5,7 @@ use kelvin_engine::core::{Author, Diff, Engine};
 use kelvin_render::diff::StripOptions;
 use rune::Pixels;
 
-use super::{AgentMode, State, facade};
+use super::{State, facade};
 use crate::shell::feedback::Kind;
 use crate::theme::Appearance;
 
@@ -74,11 +74,14 @@ fn compare(engine: Engine, dark: bool) -> Result<Review, String> {
 }
 
 impl State {
-    pub(in crate::shell) fn auto_review(&self, session: u64) -> bool {
-        self.doc.agent.mode == AgentMode::ApplyThenReview && self.agents.run_card.as_ref().is_none_or(|card| card.session == session)
+    pub(in crate::shell) fn auto_review(&self, _session: u64) -> bool {
+        true
     }
 
     pub(in crate::shell) fn start_run_step(&mut self, session: u64) {
+        if self.agents.run_card.as_ref().is_some_and(|card| card.session != session) {
+            self.agents.run_card = None;
+        }
         let run = match self.agents.run_card.as_ref().filter(|card| card.session == session) {
             Some(card) => card.run,
             None => {

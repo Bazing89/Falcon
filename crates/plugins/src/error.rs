@@ -22,7 +22,7 @@ fn reason_of(error: &str) -> Reason {
         "unknown command" | "unknown query" | "unknown command or query" | "unknown operation" | "not a command" | "not a query" => Reason::UnknownName,
         "no board" | "no design" | "no schematic" | "not found" | "no_board" | "no_design" | "no_schematic" | "not_found" | "no such net" | "no such pad" | "no such design" | "no such model" | "no zone of the net" | "no plugin has this id" | "no part has this reference" => Reason::NotFound,
         "needs level read" | "needs level design" | "needs level project" | "needs level all" | "permission denied" | "not allowed for an agent" | "not allowed for an attached agent" | "plugin not trusted" => Reason::Permission,
-        "the design changes of this run are not accepted" => Reason::Approval,
+        "the design changes of this run are not committed" => Reason::Refused,
         "the design is busy" | "the folder is in use" => Reason::Busy,
         "time limit" => Reason::Deadline,
         "cancelled" => Reason::Cancelled,

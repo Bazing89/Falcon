@@ -864,7 +864,7 @@ fn an_attached_run_writes_only_while_no_design_change_waits_for_the_user() {
             let outcome = go(&mut engine, &format!("{edit}; {call}"), Mode::Park);
             assert!(outcome.parked.is_none() && outcome.outputs.files.is_empty(), "{call}");
             let text = error(outcome);
-            assert!(text.contains("not accepted") && text.contains("call execute again"), "{edit}; {call}: {text}");
+            assert!(text.contains("not committed") && text.contains("call execute again"), "{edit}; {call}: {text}");
         }
     }
     let blender = error(go(&mut engine, SIDE_EFFECTS[6], Mode::Park));

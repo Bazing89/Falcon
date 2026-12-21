@@ -363,10 +363,10 @@ impl Host<'_> {
         }
         if self.state.for_agent() && self.state.draft.edited_since(&self.state.clean) {
             return Err(Failure::new(
-                "the design changes of this run are not accepted",
+                "the design changes of this run are not committed",
                 target,
-                "a file written now would show a design the user has not accepted",
-                "leave this call out of the run; when the user has accepted the proposal, call execute again with only this call",
+                "a file written now would show an uncommitted design",
+                "finish this edit first, then call execute again with only the file operation",
             ));
         }
         Ok(())

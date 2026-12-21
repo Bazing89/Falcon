@@ -96,7 +96,7 @@ The [PTY session](../../crates/app/src/shell/terminal/session.rs) feeds output i
 
 The attach dispatcher registers each tab UUID with its project and associates the tab’s MCP connections with it. Closing a tab stops the PTY process and its terminal children and removes temporary launch files. Closing or exiting retires the UUID, refuses late calls from its connections, and withdraws its proposals. Project-tab switches preserve terminal sessions in their owning project.
 
-Kelvin's access levels and proposal review apply to operations through its MCP listener. The terminal process runs with the user’s regular operating-system permissions.
+Kelvin's access levels apply to operations through its MCP listener. The terminal process runs with the user’s regular operating-system permissions.
 
 ## The MCP server and tool surface
 
@@ -175,31 +175,11 @@ Attached agents default to `ApplyThenReview`. The app checks access and validate
 
 When the agent calls `save`, Kelvin writes the changed design files through its checked-save path without a proposal click. Save checks and recovery handling still run. Undo after a save changes the open design but does not rewrite the files on disk.
 
-`Review` mode keeps the proposal workflow for users who want to inspect a preview before applying design edits or saving. File-producing plugin and other file-write operations also keep their approval step in `ApplyThenReview`, because they are outside the design undo history.
+The legacy `Review` mode value no longer changes attached-agent execution. File-producing plugin and project operations execute subject to their existing access checks. Explicit preview requests remain available. File writes are not generally reversible through design undo. See [automatic agent changes](automatic-agent-changes.md).
 
-This mode changes how an attached agent works inside the app. A standalone `kelvin mcp PROJECT` session applies commands to its own in-memory engine and saves when the client requests a checked save.
+The app validates edits against a staged preview before applying them, and replies with the result. A standalone `kelvin mcp PROJECT` session applies commands to its own in-memory engine and saves when the client requests a checked save. The app retains proposal handling for plugins started by the person in Kelvin.
 
-## Proposal and review flow
-
-The app owns the live `Engine`. In `Review` mode, it previews design-changing calls before applying them.
-
-```text
-agent tool call
-    -> access check
-    -> command/schema validation
-    -> Engine::preview_batch
-    -> Diff
-    -> pending proposal
-    -> ghost preview on board/schematic
-    -> Accept: apply transaction and reply success
-    -> Reject: discard and reply error
-```
-
-The app stores the pending session, author, requested calls, engine revision, project identity, changed items, and reply channel. The ghost highlights changed geometry and can show the local DRC delta. In `Review` mode, the user can inspect the proposal before it changes the real design.
-
-If the project or engine revision changed while a proposal was waiting, Kelvin refuses to apply the stale proposal or shows it again for review. If the user rejects it, no design change is applied. Kelvin withdraws a terminal tab’s pending proposal when the tab closes or its process exits. An outside agent’s proposal is withdrawn when its connection closes.
-
-The routing and proposal implementation is [`crates/app/src/shell/attach.rs`](../../crates/app/src/shell/attach.rs), with access and operation admission in [`crates/app/src/shell/attach/level.rs`](../../crates/app/src/shell/attach/level.rs). The ghost rendering is in [`crates/app/src/shell/ghost_diff.rs`](../../crates/app/src/shell/ghost_diff.rs).
+The attached-agent routing is in [`crates/app/src/shell/attach.rs`](../../crates/app/src/shell/attach.rs), with access and operation admission in [`crates/app/src/shell/attach/level.rs`](../../crates/app/src/shell/attach/level.rs).
 
 ## Access levels
 
@@ -212,13 +192,13 @@ Every attached session has an effective access level. The requested level cannot
 | `project` | Edit the design and permitted project files |
 | `all` | Additional file, plugin, network, and program operations where the operation allows them |
 
-The app enforces the level before dispatching the tool. File replacement operations that would overwrite the open project are kept behind the app's review path or refused when they would destroy unsaved work.
+The app enforces the level before dispatching the tool. File replacement operations that would overwrite an open project remain restricted.
 
 ## Save and recovery
 
 Saving through the agent surface is not just `Engine::save`. The session recovery/check layer records the state before writes, checks for new violations and changed rules, and can hold a save until the agent acknowledges the reported condition. A stopped job cannot silently save its partial result.
 
-This behavior is implemented in the CLI session's `Recovery` path and the AX checked-save helpers. In the default attached mode, a save runs these checks and writes immediately. In `Review` mode, the save becomes an app proposal and the user can approve or reject it from Kelvin.
+This behavior is implemented in the CLI session's `Recovery` path and the AX checked-save helpers. An attached save runs the applicable checks without a proposal approval step.
 
 ## Related documents
 

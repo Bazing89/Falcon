@@ -239,17 +239,10 @@
     }
 
     #[test]
-    fn an_agent_edit_waits_for_the_user_and_applies_as_the_agent() {
+    fn an_agent_edit_in_legacy_review_mode_applies_as_the_agent() {
         let (mut s, symbol) = opened("applies");
         s.doc.agent.mode = AgentMode::Review;
         let answer = move_call(&mut s, symbol);
-        assert!(s.agents.pending.as_ref().is_some_and(|p| p.changed.contains(&symbol)));
-        assert!(s.doc.agent.proposal.is_some());
-        assert!(answer.try_recv().is_err());
-        let (second, refused) = channel();
-        s.agent_call(1, "item_delete", &json!({ "ids": [symbol.to_string()] }), second);
-        assert_eq!(refused.recv().unwrap(), Err("another proposal waits for review".to_string()));
-        s.settle_proposal(true);
         assert_eq!(answer.recv().unwrap().unwrap()["revision"], 1);
         assert!(s.agents.pending.is_none() && s.doc.agent.proposal.is_none());
         let history = s.engine.as_ref().unwrap().query("history", &json!({})).unwrap();
@@ -286,15 +279,6 @@
     }
 
     #[test]
-    fn a_rejected_edit_changes_nothing() {
-        let (mut s, symbol) = opened("rejected");
-        let answer = move_call(&mut s, symbol);
-        s.settle_proposal(false);
-        assert_eq!(answer.recv().unwrap(), Err("the user rejected the proposal".to_string()));
-        assert_eq!(s.engine.as_ref().unwrap().query("history", &json!({})).unwrap()["revision"], 0);
-    }
-
-    #[test]
     fn an_attached_agent_reads_renders_and_proposes_with_names() {
         let project = pic_programmer("names");
         let mut s = State::blank();
@@ -305,8 +289,6 @@
         let picture = ask(&mut s, "render", json!({ "focus": "U1" })).recv().unwrap().unwrap();
         assert!(picture["png_base64"][0].as_str().unwrap().starts_with("iVBORw0KGgo"), "{}", picture["text"]);
         let answer = ask(&mut s, "edit", json!({ "calls": [{ "command": "item.move", "args": { "ids": ["pcb:U1"], "dx": "1mm" } }] }));
-        assert!(s.agents.pending.is_some());
-        s.settle_proposal(true);
         let edited = answer.recv().unwrap().unwrap();
         let text = edited["text"].as_str().unwrap();
         assert!(text.contains("applied: true") && text.contains("U1"), "{text}");
@@ -365,7 +347,7 @@
     }
 
     #[test]
-    fn auto_apply_saves_design_files_and_review_mode_keeps_save_approval() {
+    fn agent_save_writes_design_in_legacy_review_mode() {
         let project = pic_programmer("run-save");
         let mut s = State::blank();
         s.install(open::open(&project, s.look(), None).unwrap());
@@ -376,13 +358,6 @@
         move_step(&mut s);
         assert_eq!(std::fs::read(&board).unwrap(), before, "an applied step wrote a file");
         s.doc.agent.mode = AgentMode::Review;
-        let saved = ask(&mut s, "save", json!({}));
-        assert!(s.agents.pending.is_some() && s.doc.agent.proposal.is_some(), "the agent's save is a proposal");
-        assert_eq!(std::fs::read(&board).unwrap(), before, "the save wrote before the person accepted");
-        s.settle_proposal(false);
-        assert!(saved.recv().unwrap().is_err());
-        assert_eq!(std::fs::read(&board).unwrap(), before);
-        s.doc.agent.mode = AgentMode::ApplyThenReview;
         let saved = ask(&mut s, "save", json!({}));
         saved.try_recv().unwrap().unwrap();
         assert!(s.agents.pending.is_none() && s.doc.agent.proposal.is_none());

@@ -97,14 +97,13 @@ fn a_running_script_refuses_edits_and_cancel_leaves_the_design() {
 }
 
 #[test]
-fn an_attached_agent_script_waits_for_the_user() {
+fn an_attached_agent_script_applies_without_approval() {
     let (mut s, _) = opened("agent", MOVE);
     s.agents.sessions.push((1, "Probe".into(), 0.0));
     let (reply, answer) = channel();
     s.plugin_agent_call(1, "execute", &json!({ "code": MOVE, "format": "json" }), reply);
     finish(&mut s);
-    assert!(answer.try_recv().is_err() && s.agents.pending.is_some());
-    s.settle_proposal(true);
+    assert!(s.agents.pending.is_none());
     let report: Value = serde_json::from_str(answer.recv().unwrap().unwrap()["text"].as_str().unwrap()).unwrap();
     assert_eq!((report["result"].as_str(), report["applied"].as_bool()), (Some("R1"), Some(true)));
     let (reply, answer) = channel();
@@ -124,9 +123,6 @@ fn an_accepted_script_answers_within_the_reply_budget() {
     let (reply, answer) = channel();
     s.plugin_agent_call(1, "execute", &json!({ "code": code, "format": "json" }), reply);
     finish(&mut s);
-    let card = s.doc.agent.proposal.as_ref().expect("the run waits for the user").commands.clone();
-    assert!(card.len() == 1 && card[0].starts_with("R0, R1, R2") && !card[0].contains("more of"), "{card:?}");
-    s.settle_proposal(true);
     let report: Value = serde_json::from_str(answer.recv().unwrap().unwrap()["text"].as_str().unwrap()).unwrap();
     assert!(report["result"].to_string().len() <= kelvin_plugins::REPLY_RESULT_BYTES, "{report}");
     assert!(report["result_bytes"].as_u64().is_some_and(|bytes| bytes > 8_000) && report.get("result_start").is_none(), "{report}");
@@ -206,13 +202,13 @@ fn attached(s: &mut State, tool: &str, args: Value) -> Result<Value, String> {
 }
 
 #[test]
-fn an_attached_agent_exports_in_one_call_but_not_beside_its_own_unaccepted_change() {
+fn an_attached_agent_exports_in_one_call_but_not_beside_its_own_uncommitted_change() {
     let (mut s, plugin) = opened("export-gate", MOVE_THEN_BOM);
     let bom = writes_files(&mut s, &plugin);
     s.agents.sessions.push((1, "Probe".into(), 0.0));
     for (tool, args) in [("execute", json!({ "code": MOVE_THEN_BOM })), ("plugin", json!({ "action": "run", "id": "mover", "params": { "refs": "R1" } }))] {
         let refused = attached(&mut s, tool, args).unwrap_err();
-        assert!(refused.contains("not accepted") && refused.contains("call execute again") && refused.contains("changed: nothing"), "{tool}: {refused}");
+        assert!(refused.contains("not committed") && refused.contains("call execute again") && refused.contains("changed: nothing"), "{tool}: {refused}");
         assert!(!bom.exists() && s.agents.pending.is_none() && x(&s) == 110_130_000, "{tool}");
     }
     let previewed = attached(&mut s, "execute", json!({ "code": "return kelvin.export.ibom().would_write", "preview": true })).unwrap();
@@ -226,7 +222,7 @@ fn an_attached_agent_exports_in_one_call_but_not_beside_its_own_unaccepted_chang
     while s.native.running() && s.agents.pending.is_none() {
         s.step_plugin();
     }
-    assert!(answer.try_recv().unwrap().unwrap_err().contains("not accepted"));
+    assert!(answer.try_recv().unwrap().unwrap_err().contains("not committed"));
     assert_eq!(x(&s), 110_130_000);
 
     let (mut s, plugin) = opened("review-export", &format!("kelvin.export.ibom(); {MOVE}"));
@@ -234,27 +230,11 @@ fn an_attached_agent_exports_in_one_call_but_not_beside_its_own_unaccepted_chang
     s.agents.sessions.push((1, "Probe".into(), 0.0));
     s.doc.agent.mode = crate::shell::model::AgentMode::ApplyThenReview;
     let args = json!({ "action": "run", "id": "mover", "params": { "refs": "R1" } });
-    for accept in [false, true] {
-        let (reply, answer) = channel();
-        s.plugin_agent_call(1, "plugin", &args, reply);
-        let started = std::time::Instant::now();
-        while s.native.running() && s.agents.pending.is_none() {
-            assert!(started.elapsed().as_secs() < 30);
-            s.step_plugin();
-        }
-        assert!(!bom.exists(), "a file reached disk before approval");
-        use crate::shell::keymap::Action;
-        s.run(if accept { Action::AcceptProposal } else { Action::RejectProposal });
-        finish(&mut s);
-        assert_eq!(bom.exists(), accept);
-        assert_eq!(x(&s), 110_130_000);
-        if accept {
-            assert!(s.ghost_board().is_some());
-            s.settle_proposal(true);
-            assert_eq!(x(&s), 111_130_000);
-        }
-        assert_eq!(answer.try_recv().unwrap().is_ok(), accept);
-    }
+    let answer = attached(&mut s, "plugin", args).unwrap();
+    assert!(bom.exists(), "the export was written");
+    assert_eq!(x(&s), 111_130_000);
+    assert!(s.agents.pending.is_none(), "the agent did not wait for approval");
+    assert!(answer["text"].is_string());
 }
 
 #[test]
@@ -302,7 +282,7 @@ fn a_test_an_attached_agent_asks_for_goes_through_the_gate_of_its_runs() {
     let said = tested(&mut s, &plugin, "kelvin.export.model({format: 'glb'}); return kelvin.blender.open({model: '3d/t.glb', render: true}).script");
     assert!(said.contains("not allowed for an attached agent"), "{said}");
     let said = tested(&mut s, &plugin, "const r = kelvin.footprint('R1'); kelvin.apply('item.move', {ids: [r.id], dx: mm(1)}); return kelvin.export.ibom().file");
-    assert!(said.contains("not accepted"), "{said}");
+    assert!(said.contains("not committed"), "{said}");
     let ask = |s: &mut State, args: Value| {
         let (reply, answer) = channel();
         s.plugin_agent_call(1, "plugin", &args, reply);

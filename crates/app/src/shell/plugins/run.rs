@@ -19,7 +19,7 @@ const AWAY: Duration = Duration::from_millis(5);
 
 pub(super) enum Origin {
     User { id: String },
-    Agent { session: u64, reply: Sender<Result<Value, String>>, out: Out, preview: bool, reach: bool },
+    Agent { session: u64, reply: Sender<Result<Value, String>>, out: Out, preview: bool },
 }
 
 pub(in crate::shell) struct Run {
@@ -82,14 +82,11 @@ impl State {
         }
     }
 
-    pub(super) fn run_session(&mut self, mut session: Session, origin: Origin, title: String, author: String) {
+    pub(super) fn run_session(&mut self, session: Session, origin: Origin, title: String, author: String) {
         self.native.watch.iter().for_each(super::watch::Watch::wake);
         if let (Origin::User { .. }, Some(panel)) = (&origin, self.native.panel.as_mut()) {
             panel.said = None;
             panel.listing = None;
-        }
-        if matches!(origin, Origin::Agent { .. }) && self.doc.agent.mode == super::super::model::AgentMode::ApplyThenReview {
-            session.review_file_writes();
         }
         let stop = session.stop_handle();
         self.native.run = Some(super::Run { session: Some(Box::new(session)), origin, title, author, started: self.ui.now, cancel: false, stop });
@@ -224,8 +221,8 @@ impl State {
                     None => {}
                 }
             }
-            Origin::Agent { session, reply, out, preview, reach } => match parked {
-                Some(parked) if self.auto_review(session) && !preview && !reach && ran.outputs.files.is_empty() => {
+            Origin::Agent { session, reply, out, preview } => match parked {
+                Some(parked) if !preview => {
                     self.commit_parked(parked, run.title, author, session, true, Some(reply), Some(out), kelvin_plugins::reply(&ran));
                 }
                 Some(parked) => self.propose_parked(parked, seen, run.title, author, session, Some(reply), Some(out), result_lines(&report), kelvin_plugins::reply(&ran)),
