@@ -200,6 +200,14 @@ Saving through the agent surface is not just `Engine::save`. The session recover
 
 This behavior is implemented in the CLI session's `Recovery` path and the AX checked-save helpers. An attached save runs the applicable checks without a proposal approval step.
 
+## Terminal scrolling
+
+The terminal drawer keeps ordinary shell output in its scrollback buffer. When a running CLI enables terminal mouse reporting, the drawer forwards wheel input in the requested xterm mouse encoding, with the pointer's terminal cell and keyboard modifiers. In an alternate screen without mouse reporting, the wheel sends cursor-up or cursor-down keys using the active cursor-key mode. Returning to the normal screen restores scrollback behavior. The CLI controls how it responds to the reports or keys.
+
+The input encoding is in [`input.rs`](../../crates/app/src/shell/terminal/input.rs), and wheel routing is in [`view.rs`](../../crates/app/src/shell/terminal/view.rs).
+
+Verification on 21 December 2026: the focused terminal input test passed for normal scrollback selection, SGR and default mouse reports, and alternate-screen cursor keys. A live mouse or trackpad replay with Claude Code and Codex in the desktop app remains unverified; no before/after terminal snapshots were captured.
+
 ## Related documents
 
 - [User AI guide](../manual/ai.md)

@@ -26,7 +26,9 @@ pub(super) fn grid_size(width: f32, height: f32, error: bool) -> (u16, u16) {
 pub(super) fn view(s: &State, window_h: f32) -> El {
     let height = visible_height(s, window_h);
     let frame = super::super::frame::Frame::of(s, s.ui.window_size);
-    let right = super::super::dock::checks_open(s).then_some(frame.inspector).unwrap_or(0.0);
+    let right = super::super::dock::checks_open(s)
+        .then_some(frame.inspector)
+        .unwrap_or(0.0);
     let c = &s.theme.c;
     let splitter = splitter(s, height, window_h);
     let handle = splitter.pin(
@@ -256,17 +258,34 @@ fn viewport(s: &State) -> El {
             true
         })
         .on_wheel(|s: &mut State, event: WheelEvent, tx: &mut Tx| {
+            let mut input = None;
             if let Some(tab) = s.terminal.active()
                 && let Ok(mut parser) = tab.session.parser.lock()
             {
-                let current = parser.screen().scrollback();
-                let lines = (event.dy.abs() / CELL_H).ceil() as usize;
-                let offset = if event.dy > 0.0 {
-                    current.saturating_add(lines)
-                } else {
-                    current.saturating_sub(lines)
-                };
-                parser.screen_mut().set_scrollback(offset);
+                if !tab.retired {
+                    input = super::input::wheel_bytes(
+                        parser.screen(),
+                        &event,
+                        (CELL_W, CELL_H),
+                        PADDING,
+                    );
+                }
+                if input.is_none()
+                    && parser.screen().mouse_protocol_mode() == vt100::MouseProtocolMode::None
+                    && !parser.screen().alternate_screen()
+                {
+                    let current = parser.screen().scrollback();
+                    let lines = (event.dy.abs() / CELL_H).ceil() as usize;
+                    let offset = if event.dy > 0.0 {
+                        current.saturating_add(lines)
+                    } else {
+                        current.saturating_sub(lines)
+                    };
+                    parser.screen_mut().set_scrollback(offset);
+                }
+            }
+            if let Some(bytes) = input {
+                send(s, &bytes);
             }
             tx.instant();
             true
