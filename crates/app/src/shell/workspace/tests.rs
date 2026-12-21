@@ -688,55 +688,94 @@ fn retitle_board_from_outside(project: &std::path::Path) {
     outside.save().unwrap();
 }
 
+fn repaper_schematic_from_outside(project: &std::path::Path, paper: &str) {
+    let schematic = project.with_extension("kicad_sch");
+    let before = std::fs::read_to_string(&schematic).unwrap();
+    let after = before.replacen("(paper \"A4\")", &format!("(paper \"{paper}\")"), 1);
+    assert_ne!(before, after, "the demo schematic uses A4");
+    std::fs::write(schematic, after).unwrap();
+}
+
 fn retitle_board(s: &mut State, title: &str) {
     s.engine_call(Call { command: "board.set_page_settings".into(), args: json!({ "title": title }) });
 }
 
 #[test]
-fn an_outside_change_to_the_board_is_offered_for_reload_and_blocks_a_silent_overwrite() {
-    use super::super::confirm::{self, Reply};
+fn an_outside_board_change_refreshes_in_place_and_preserves_the_terminal_drawer() {
     let project = demo_copy("pic_programmer", "outside");
-    let board = project.with_extension("kicad_pcb");
     let mut s = State::blank();
     open_here(&mut s, &project);
+    s.terminal.open = true;
+    s.terminal.height = 280.0;
+    let engine_address = s.engine.as_ref().unwrap() as *const kelvin_engine::core::Engine;
+    let before_engine = s.engine.as_ref().unwrap().stamp();
     retitle_board_from_outside(&project);
     poll(&mut s, 2.0);
-    let shown = confirm::shown_texts(&s).expect("the outside change is offered");
-    assert_eq!(shown.title, "pic_programmer.kicad_pcb changed on disk");
-    assert!(shown.message.contains("Another program saved pic_programmer.kicad_pcb"), "{}", shown.message);
-    assert_eq!(shown.buttons, ["Reload", "Keep this copy"]);
-    assert_eq!(shown.default, Some(Reply::Yes), "a clean tab defaults to Reload");
-    assert_eq!(tabs(&s).len(), 1, "a one-tab window stays one project row");
-    let rows = crate::shell::project_menu::rows(&s).into_iter().filter(|row| matches!(row, crate::shell::palette::menu::Row::Project(_))).count();
-    assert_eq!(rows, 1, "the project menu lists one project");
-    retitle_board(&mut s, "ours");
-    let written_outside = std::fs::read(&board).unwrap();
-    assert!(!s.save_now(), "the save waits for the answer");
-    assert_eq!(std::fs::read(&board).unwrap(), written_outside, "nothing is overwritten");
-    confirm::answer(&mut s, Reply::Yes);
-    let ask_save = confirm::shown_texts(&s).expect("reload asks about the unsaved work first");
-    assert_eq!(ask_save.title, "Save Changes?");
-    confirm::answer(&mut s, Reply::No);
-    let reopened = s.pending.take().expect("reload opens the project again");
-    open_here(&mut s, &reopened);
-    assert!(s.engine.as_ref().unwrap().design().render(kelvin_engine::core::DocId::Board).contains("(title \"theirs\")"), "reload loads the outside change");
+    assert!(!s.confirm.is_open(), "a clean external document refresh does not interrupt with a dialog");
+    assert_eq!(s.engine.as_ref().unwrap().design().pcb().title_block.title, "theirs");
+    assert_ne!(s.engine.as_ref().unwrap().stamp(), before_engine, "the open engine revision advances");
+    assert_eq!(s.engine.as_ref().unwrap() as *const kelvin_engine::core::Engine, engine_address, "the open Engine stays in place");
+    assert!(s.terminal.open, "the terminal drawer remains open");
+    assert_eq!(s.terminal.height, 280.0, "the drawer keeps its height");
+    assert!(s.pending.is_none(), "the app does not schedule a project reopen");
     let _ = std::fs::remove_dir_all(project.parent().unwrap());
 }
 
 #[test]
-fn keep_this_copy_lets_the_next_save_write_once() {
+fn an_outside_schematic_change_refreshes_its_view_without_replacing_the_shell() {
+    let project = demo_copy("pic_programmer", "outside-schematic");
+    let mut s = State::blank();
+    open_here(&mut s, &project);
+    s.set_view(View::Schematic);
+    s.terminal.open = true;
+    let engine_address = s.engine.as_ref().unwrap() as *const kelvin_engine::core::Engine;
+    let view = s.ui.view;
+    repaper_schematic_from_outside(&project, "A3");
+
+    poll(&mut s, 2.0);
+
+    assert!(!s.confirm.is_open(), "a clean external schematic refresh is automatic");
+    assert_eq!(s.engine.as_ref().unwrap().design().schematic().screens[0].screen.page.kind, kelvin_engine::sch::screen::PageType::A3);
+    assert_eq!(s.engine.as_ref().unwrap() as *const kelvin_engine::core::Engine, engine_address, "the open Engine stays in place");
+    assert_eq!(s.ui.view, view, "the active editor stays selected");
+    assert!(s.terminal.open, "the terminal drawer stays open");
+    assert!(s.pending.is_none(), "the app does not schedule a project reopen");
+    let _ = std::fs::remove_dir_all(project.parent().unwrap());
+}
+
+#[test]
+fn simultaneous_board_and_schematic_changes_refresh_both_documents() {
+    let project = demo_copy("pic_programmer", "outside-both");
+    let mut s = State::blank();
+    open_here(&mut s, &project);
+    retitle_board_from_outside(&project);
+    repaper_schematic_from_outside(&project, "A3");
+
+    poll(&mut s, 2.0);
+
+    let engine = s.engine.as_ref().unwrap();
+    assert_eq!(engine.design().pcb().title_block.title, "theirs");
+    assert_eq!(engine.design().schematic().screens[0].screen.page.kind, kelvin_engine::sch::screen::PageType::A3);
+    assert!(!s.confirm.is_open());
+    assert!(s.pending.is_none());
+    let _ = std::fs::remove_dir_all(project.parent().unwrap());
+}
+
+#[test]
+fn an_external_change_prompts_before_replacing_unsaved_board_edits() {
     use super::super::confirm::{self, Reply};
     let project = demo_copy("pic_programmer", "keep-copy");
     let board = project.with_extension("kicad_pcb");
     let mut s = State::blank();
     open_here(&mut s, &project);
+    retitle_board(&mut s, "ours");
     retitle_board_from_outside(&project);
     poll(&mut s, 2.0);
     let shown = confirm::shown_texts(&s).expect("the outside change is offered");
     assert_eq!(shown.title, "pic_programmer.kicad_pcb changed on disk");
+    assert!(shown.message.contains("unsaved changes"), "{}", shown.message);
     confirm::answer(&mut s, Reply::No);
     assert!(!s.confirm.is_open());
-    retitle_board(&mut s, "ours");
     assert!(s.save_now(), "keep this copy lets the next save write");
     let written = std::fs::read(&board).unwrap();
     assert!(String::from_utf8_lossy(&written).contains("(title \"ours\")"), "the user's version is written");

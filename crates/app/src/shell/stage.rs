@@ -430,8 +430,9 @@ impl State {
         if animate { canvas.fly_to(target, motion::SLOW.into()) } else { canvas.jump_to(target) }
     }
 
-    pub(super) fn panel_insets(&self, _view: View) -> Insets {
+    pub(super) fn panel_insets(&self, view: View) -> Insets {
         let [left, fit_top, right, fit_bottom] = fit_margins();
+        let left = if view == View::Board { left.max(super::frame::BOARD_TOOLBAR_LEFT) } else { left };
         let top = f64::from(fit_top);
         let bottom = f64::from(fit_bottom.max(super::proposal_review::covered_below(self) + super::frame::PALETTE_BOTTOM));
         [f64::from(left), top, f64::from(right), bottom]

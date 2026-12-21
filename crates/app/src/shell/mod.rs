@@ -1434,6 +1434,12 @@ impl State {
         self.refresh_parts(board, sheets);
     }
 
+    pub(crate) fn refresh_external(&mut self, board: bool, sheets: bool) {
+        if board || sheets {
+            self.refresh_parts(if board { BoardChange::Whole } else { BoardChange::None }, sheets);
+        }
+    }
+
     fn board_only(&self, diff: &Diff) -> bool {
         self.engine.as_ref().is_some_and(|engine| board_only(engine, diff))
     }

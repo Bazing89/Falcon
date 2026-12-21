@@ -250,7 +250,7 @@ fn curated() -> Vec<Entry> {
     vec![Entry::Gap, Entry::Tool(place()), Entry::Tool(route()), Entry::Tool(zone()), Entry::Tool(draw()), Entry::Action(Action::Measure)]
 }
 
-fn strip(s: &State, room: f32) -> Option<El> {
+fn strip(s: &State, room: f32, vertical: bool) -> Option<El> {
     let footprint = s.ui.view == View::Footprint && s.footprint_editor.open.is_some();
     if !footprint && (s.ui.view != View::Board || s.engine.as_ref().is_none_or(|engine| engine.design().board.is_none())) {
         return None;
@@ -286,11 +286,32 @@ fn strip(s: &State, room: f32) -> Option<El> {
             .collect()
     };
     let agent = super::terminal::launcher(s);
-    let spec = Palette { key: "board-tools", prefix: "board-tool", more: MORE, flyout: if footprint { &FLYOUT[..] } else { &BOARD_FLYOUT[..] }, running, underline: s.layer_color(s.doc.active_layer), creating, glyph: &glyph };
-    Some(view_strip::palette(s, &spec, Extras { select, plugins, agent }, entries, room))
+    let connect = if footprint {
+        None
+    } else {
+        Some(
+            tool_button(c, "connect-outside-agents".into(), &icons::PLUGIN, size, s.connect_agents.is_some())
+                .label("Connect outside agents")
+                .help("Connect outside agents")
+                .on_press(|s: &mut State| s.run(Action::ConnectAgentOutside)),
+        )
+    };
+    let spec = Palette { key: if vertical { "board-tools-rail" } else { "board-tools" }, prefix: "board-tool", more: MORE, flyout: if footprint { &FLYOUT[..] } else { &BOARD_FLYOUT[..] }, running, underline: s.layer_color(s.doc.active_layer), creating, glyph: &glyph };
+    let extras = Extras { select, plugins, agent };
+    Some(if vertical {
+        view_strip::vertical_palette(s, &spec, extras, connect, entries, room)
+    } else {
+        view_strip::palette(s, &spec, extras, entries, room)
+    })
 }
 
 pub fn row_of(s: &State, frame: &frame::Frame) -> Option<El> {
-    let strip = strip(s, view_strip::palette_room(s, frame))?;
-    Some(view_strip::bottom_row(s, frame, "board-tools-row", strip, super::inspector::breadcrumb(s)))
+    if s.ui.view == View::Board {
+        let room = view_strip::side_room(s, frame);
+        let rail = strip(s, room, true)?;
+        Some(view_strip::side_row(s, frame, rail))
+    } else {
+        let strip = strip(s, view_strip::palette_room(s, frame), false)?;
+        Some(view_strip::bottom_row(s, frame, "board-tools-row", strip, super::inspector::breadcrumb(s)))
+    }
 }

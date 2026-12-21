@@ -18,6 +18,61 @@ fn pic_copy(name: &str) -> PathBuf {
     dir
 }
 
+fn board_with_title(dir: &std::path::Path, title: &str) -> PathBuf {
+    let mut board = crate::pcb::board::Board::default();
+    board.title_block.title = title.to_owned();
+    let file = dir.join("p.kicad_pcb");
+    std::fs::write(&file, crate::pcb::write_board(&board)).unwrap();
+    file
+}
+
+#[test]
+fn reload_documents_replaces_only_the_requested_document_and_advances_the_revision() {
+    let (dir, _) = super::sch_import_tests::project("reload-board");
+    let board = board_with_title(&dir, "before");
+    let mut engine = Engine::open(&dir.join("p.kicad_pro")).unwrap();
+    let revision = engine.revision();
+    assert_eq!(engine.design().pcb().title_block.title, "before");
+
+    board_with_title(&dir, "after");
+    engine.reload_documents(std::slice::from_ref(&board)).unwrap();
+
+    assert_eq!(engine.design().pcb().title_block.title, "after");
+    assert_eq!(engine.design().schematic().screens[0].screen.page.kind, crate::sch::screen::PageType::A4);
+    assert_eq!(engine.revision(), revision + 1);
+}
+
+#[test]
+fn a_failed_multi_document_reload_preserves_both_open_documents() {
+    let (dir, _) = super::sch_import_tests::project("reload-atomic");
+    let board = board_with_title(&dir, "before");
+    let schematic = dir.join("p.kicad_sch");
+    let mut engine = Engine::open(&dir.join("p.kicad_pro")).unwrap();
+    let revision = engine.revision();
+
+    board_with_title(&dir, "after");
+    std::fs::write(&schematic, "(kicad_sch (broken").unwrap();
+    assert!(engine.reload_documents(&[board, schematic]).is_err());
+
+    assert_eq!(engine.design().pcb().title_block.title, "before");
+    assert_eq!(engine.design().schematic().screens[0].screen.page.kind, crate::sch::screen::PageType::A4);
+    assert_eq!(engine.revision(), revision);
+}
+
+#[test]
+fn reload_documents_updates_a_schematic_without_replacing_the_board() {
+    let (dir, _) = super::sch_import_tests::project("reload-schematic");
+    let board = board_with_title(&dir, "keep board");
+    let mut engine = Engine::open(&dir.join("p.kicad_pro")).unwrap();
+    std::fs::write(&dir.join("p.kicad_sch"), "(kicad_sch (version 20260306) (generator \"eeschema\") (generator_version \"10.0\") (uuid \"eeeeeeee-0000-4000-8000-0000000000ff\") (paper \"A3\") (lib_symbols) (sheet_instances (path \"/\" (page \"1\"))) (embedded_fonts no))\n").unwrap();
+
+    engine.reload_documents(&[dir.join("p.kicad_sch")]).unwrap();
+
+    assert_eq!(engine.design().schematic().screens[0].screen.page.kind, crate::sch::screen::PageType::A3);
+    assert_eq!(engine.design().pcb().title_block.title, "keep board");
+    assert_eq!(engine.design().board.as_ref().unwrap().0, board);
+}
+
 #[test]
 fn a_damaged_prl_does_not_stop_the_design_opening() {
     let dir = pic_copy("prl");

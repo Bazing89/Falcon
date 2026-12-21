@@ -216,6 +216,99 @@ fn tool_group(s: &State, spec: &Palette, tool: Tool, size: f32) -> El {
     row().key(tool.anchor).h(space::CONTROL).items_center().child(face)
 }
 
+fn vertical_tool(s: &State, spec: &Palette, tool: Tool, size: f32) -> El {
+    let c = &s.theme.c;
+    let running = spec.running;
+    let on = running.is_some_and(|action| tool.holds(action));
+    let open = s.palette.menu.as_ref().is_some_and(|menu| menu.anchor == Some(tool.anchor));
+    let name = tool.main.map_or_else(|| s.tr(tool.name).to_owned(), |action| s.action_name(action));
+    let mut button = tool_button(c, tool.key.to_owned(), tool.glyph, size, on && !open)
+        .label(name.clone())
+        .help(name.clone());
+    if let Some(action) = tool.main {
+        button = button.help_keys(s.keymap.caps(action)).on_press(move |s: &mut State| s.run(action));
+    } else {
+        button = button.on_press(move |s: &mut State| menu::toggle_tools(s, tool.anchor, tool.menu, running));
+    }
+    if tool.split() {
+        button = button.on_secondary_press(move |s: &mut State, _, _| menu::toggle_tools(s, tool.anchor, tool.menu, running));
+    }
+    col().key(tool.anchor).child(underlined(button, spec.underline, on && running.is_some_and(spec.creating)))
+}
+
+pub(super) fn vertical_palette(s: &State, spec: &Palette, extras: Extras, connect: Option<El>, entries: Vec<Entry>, height: f32) -> El {
+    let c = &s.theme.c;
+    let size = toolbar_button(s).max(space::ICON_BUTTON);
+    let slot = size + SLOT;
+    let fixed = (2 + usize::from(connect.is_some()) + usize::from(extras.agent.is_some())) as f32 * slot;
+    let mut remaining = height - 2.0 * space::STRIP_PAD - fixed;
+    let mut shown = Vec::new();
+    let mut hidden = Vec::new();
+    for entry in entries {
+        let extent = match &entry {
+            Entry::Gap => space::STRIP_GAP + SLOT,
+            Entry::Spacer(height) => (*height).max(0) as f32 + SLOT,
+            _ => slot,
+        };
+        remaining -= extent;
+        if remaining >= 0.0 {
+            shown.push(entry);
+        } else {
+            hidden.extend(entry.actions());
+        }
+    }
+    let mut items = vec![extras.select];
+    for entry in shown {
+        items.push(match entry {
+            Entry::Gap => el().key(format!("{}-gap-{}", spec.key, items.len())).h(space::STRIP_GAP),
+            Entry::Spacer(height) => el().key(format!("{}-space-{}", spec.key, items.len())).h(height.max(0) as f32),
+            Entry::Action(action) => action_tool(s, spec, action, size),
+            Entry::Tool(tool) => vertical_tool(s, spec, tool, size),
+        });
+    }
+    let mut overflow = Vec::new();
+    for (index, name, plugin) in extras.plugins {
+        remaining -= slot;
+        if remaining >= 0.0 {
+            items.push(plugin);
+        } else {
+            overflow.push((index, name));
+        }
+    }
+    let open = s.palette.menu.as_ref().is_some_and(|menu| menu.anchor == Some(spec.more));
+    let hidden_running = spec.running.is_some_and(|action| hidden.contains(&action));
+    let more = tool_button(c, spec.more.to_owned(), &icons::MORE, size, open || hidden_running)
+        .label("More tools")
+        .help("More tools")
+        .on_press({
+            let anchor = spec.more;
+            let flyout = spec.flyout;
+            let running = spec.running;
+            move |s: &mut State| menu::toggle_more(s, anchor, &hidden, running, flyout, &overflow)
+        });
+    items.push(more);
+    if let Some(connect) = connect {
+        items.push(connect);
+    }
+    if let Some(agent) = extras.agent {
+        items.push(agent);
+    }
+    col().key(spec.key).w(side_width(s)).px(space::STRIP_PAD).py(space::STRIP_PAD).gap(SLOT)
+        .fill(c.panel).radius(radius::PANEL).border(0.5, c.edge).children(items)
+}
+
+pub(super) fn side_width(s: &State) -> f32 {
+    toolbar_button(s).max(space::ICON_BUTTON) + 2.0 * space::STRIP_PAD
+}
+
+pub(super) fn side_room(s: &State, frame: &frame::Frame) -> f32 {
+    frame.focus_rect(s)[3] - super::workspace::split::pane_top(s) - frame::ABOVE_PALETTE
+}
+
+pub(super) fn side_row(s: &State, frame: &frame::Frame, rail: El) -> El {
+    frame.pin_in_focus(s, rail, Some(super::workspace::split::pane_top(s)), None, None, Some(space::EDGE))
+}
+
 fn action_tool(s: &State, spec: &Palette, action: Action, size: f32) -> El {
     let c = &s.theme.c;
     let name = s.keymap.binding(action).name.clone();

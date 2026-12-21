@@ -85,6 +85,12 @@ pub(super) fn visible_height(s: &State, window_h: f32) -> f32 {
     }
 }
 
+fn available_width(s: &State) -> f32 {
+    let frame = super::frame::Frame::of(s, s.ui.window_size);
+    let checks = super::dock::checks_open(s).then_some(frame.inspector).unwrap_or(0.0);
+    (s.ui.window_size[0] - frame.sidebar - checks).max(0.0)
+}
+
 fn clamp_height(height: f32, window: f32) -> f32 {
     let max = (window * 0.75).max(0.0);
     height.clamp(120.0_f32.min(max), max)
@@ -95,7 +101,7 @@ pub(super) fn poll(s: &mut State) -> bool {
     let mut changed = false;
     if s.terminal.open {
         let [_, height] = s.ui.window_size;
-        let width = super::frame::Frame::of(s, s.ui.window_size).free()[2];
+        let width = available_width(s);
         let (cols, rows) =
             view::grid_size(width, visible_height(s, height), s.terminal.error.is_some());
         if s.terminal.size != Some((cols, rows)) {
@@ -225,7 +231,7 @@ fn spawn_tab(s: &mut State, kind: Kind) -> Result<TerminalTab, String> {
     let profile = launch::build(kind, &cwd, &home, attach, &run)?;
     let name = profile.name.clone();
     let [_, height] = s.ui.window_size;
-    let width = super::frame::Frame::of(s, s.ui.window_size).free()[2];
+    let width = available_width(s);
     let (cols, rows) =
         view::grid_size(width, visible_height(s, height), s.terminal.error.is_some());
     let session = TerminalSession::spawn(profile, cols, rows, s.waker.clone())

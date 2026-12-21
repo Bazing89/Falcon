@@ -5,7 +5,7 @@ use kelvin_engine::core::DocId;
 use super::super::confirm::{self, Dialog, Icon, Reply};
 use super::super::open::Opening;
 use super::super::State;
-use super::{opened_file, tabs};
+use super::tabs;
 use crate::shell::feedback::Kind;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -180,6 +180,14 @@ pub(crate) fn ask(s: &mut State) {
     let (file, by) = (listed(&files), listed(&tabs));
     let outside = changed.iter().any(|changed| changed.by == OUTSIDE);
     let only_outside = changed.iter().all(|changed| changed.by == OUTSIDE);
+    let dirty = s.unsaved_work();
+    let external_documents = changed.iter().all(|changed| changed.by == OUTSIDE)
+        && changed.iter().all(|changed| matches!(changed.file.extension().and_then(|extension| extension.to_str()), Some("kicad_pcb" | "kicad_sch")));
+    if !dirty && external_documents {
+        let changed = forget(s);
+        reload(s, changed);
+        return;
+    }
     let title = match files.as_slice() {
         [one] if outside => format!("{one} changed on disk"),
         [one] => format!("{one} changed in another tab"),
@@ -187,7 +195,6 @@ pub(crate) fn ask(s: &mut State) {
         many => format!("{} files changed in another tab", many.len()),
     };
     let verb = if changed.iter().all(|changed| !changed.file.exists()) { "removed" } else { "saved" };
-    let dirty = s.unsaved_work();
     let held = if only_outside { "is open here" } else { "this tab also holds" };
     let message = if dirty {
         let work: Vec<String> = mine.iter().map(|file| name_of(file)).collect();
@@ -198,10 +205,10 @@ pub(crate) fn ask(s: &mut State) {
             let whose = if only_outside { "the change on disk".to_owned() } else { format!("{by}'s change") };
             format!("; saving {} there writes over {whose}", listed(&over))
         };
-        format!("{by} {verb} {file}, which {held}. This tab has unsaved changes to {}. Reload first asks whether to save them{overwrite}, then loads the project from disk. Keep this copy keeps this tab as it is.", listed(&work))
+        format!("{by} {verb} {file}, which {held}. This tab has unsaved changes to {}. Reload first asks whether to save them{overwrite}, then refreshes the changed documents from disk. Keep this copy keeps this tab as it is.", listed(&work))
     } else {
         let over_change = if only_outside { "the change on disk" } else if outside { "the other changes" } else { "the other tab's change" };
-        format!("{by} {verb} {file}, which {held}. Reload loads the project from disk with that change. Keep this copy keeps the version this tab loaded: its next save of {file} writes over {over_change}.")
+        format!("{by} {verb} {file}, which {held}. Reload refreshes the changed files from disk. Keep this copy keeps the version this tab loaded: its next save of {file} writes over {over_change}.")
     };
     let dialog = Dialog::new(&title, &message, |s: &mut State, answer| {
         let active = s.workspace.active;
@@ -219,8 +226,8 @@ pub(crate) fn ask(s: &mut State) {
             return;
         }
         s.before_dropping_the_project("reloading", save_before_reload, |s| {
-            forget(s);
-            reload(s);
+            let changed = forget(s);
+            reload(s, changed);
         });
     })
     .icon(Icon::Warning)
@@ -229,11 +236,25 @@ pub(crate) fn ask(s: &mut State) {
     confirm::show(s, dialog);
 }
 
-fn reload(s: &mut State) {
-    let Some(file) = opened_file(s) else { return };
-    let title = tabs(s).get(s.workspace.active).map(|tab| tab.title.clone()).unwrap_or_default();
-    crate::project_manager::demo::reopen(s, file, move |s, file| {
-        crate::project_manager::open_in_place(s, file, true);
-        s.say(Kind::Info, "Reloaded", format!("{title} now holds the files as they are on disk."));
+fn reload(s: &mut State, changed: Vec<ChangedElsewhere>) {
+    let files: Vec<PathBuf> = changed.into_iter().map(|changed| changed.file).collect();
+    if files.iter().any(|file| !matches!(file.extension().and_then(|extension| extension.to_str()), Some("kicad_pcb" | "kicad_sch"))) {
+        s.reopen();
+        return;
+    }
+    let (board, schematic) = files.iter().fold((false, false), |(board, schematic), file| {
+        match file.extension().and_then(|extension| extension.to_str()) {
+            Some("kicad_pcb") => (true, schematic),
+            Some("kicad_sch") => (board, true),
+            _ => (board, schematic),
+        }
     });
+    let Some(engine) = s.engine.as_mut() else { return };
+    if let Err(error) = engine.reload_documents(&files) {
+        s.say(Kind::Refusal { near: None }, "Could not reload changed files", error.to_string());
+        return;
+    }
+    let title = tabs(s).get(s.workspace.active).map(|tab| tab.title.clone()).unwrap_or_default();
+    s.refresh_external(board, schematic);
+    s.say(Kind::Info, "Reloaded", format!("{title} now shows the changed board and schematic files."));
 }

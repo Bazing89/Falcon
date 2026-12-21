@@ -704,6 +704,7 @@ pub enum OpenError {
     Io { path: PathBuf, error: std::io::Error },
     Project(ProjectError),
     Schematic(LoadError),
+    SchematicIncomplete { file: PathBuf, message: String },
     Board { path: PathBuf, error: PcbError },
     DrawingSheet { path: PathBuf, message: String },
 }
@@ -715,6 +716,7 @@ impl fmt::Display for OpenError {
             OpenError::Io { path, error } => write!(f, "{}: {error}", path.display()),
             OpenError::Project(error) => error.fmt(f),
             OpenError::Schematic(error) => error.fmt(f),
+            OpenError::SchematicIncomplete { file, message } => write!(f, "{}: {message}", file.display()),
             OpenError::Board { path, error } => write!(f, "{}: {error}", path.display()),
             OpenError::DrawingSheet { path, message } => write!(f, "{}: {message}", path.display()),
         }

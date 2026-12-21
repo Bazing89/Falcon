@@ -257,6 +257,12 @@ impl Home {
     }
 }
 
+const MISSING_KELVIN_CLI: &str = concat!(
+    "Kelvin CLI was not found. For development, build kelvin and kelvin-app together ",
+    "(on Windows, run scripts/start-dev.ps1). For an installed build, reinstall Kelvin ",
+    "or put the kelvin executable on PATH."
+);
+
 fn kelvin_cli(dirs: &[PathBuf]) -> Option<PathBuf> {
     let name = if cfg!(windows) {
         "kelvin.exe"
@@ -442,7 +448,7 @@ pub fn build(
                 let kelvin = home
                     .kelvin
                     .as_deref()
-                    .ok_or("the kelvin command is unavailable")?;
+                    .ok_or(MISSING_KELVIN_CLI)?;
                 let config = mcp_file(kelvin, port, &name, run)?;
                 args.extend([
                     OsString::from("--mcp-config"),
@@ -454,7 +460,7 @@ pub fn build(
                 let kelvin = home
                     .kelvin
                     .as_deref()
-                    .ok_or("the kelvin command is unavailable")?;
+                    .ok_or(MISSING_KELVIN_CLI)?;
                 let kelvin = kelvin
                     .to_str()
                     .ok_or_else(|| "the kelvin executable path is not valid UTF-8".to_owned())?;

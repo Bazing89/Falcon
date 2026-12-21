@@ -66,6 +66,8 @@ The client speaks MCP 2025-06-18-style JSON-RPC over stdin/stdout. Kelvin opens 
 
 This mode does not require the GUI. It is intended for terminal agents, scripts, CI, and long-running jobs.
 
+When an outside MCP client writes a board or schematic that Kelvin also has open, the app refreshes the affected document view in place. See [external MCP document refresh](external-document-refresh.md) for the update and unsaved-work behavior.
+
 ### Attached MCP client
 
 An external client can work against the project currently open in the GUI:

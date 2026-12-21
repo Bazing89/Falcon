@@ -11,6 +11,7 @@ pub const BAR_H: f32 = 52.0;
 pub const CANVAS_TOP: f32 = BAR_H + 12.0;
 pub const PALETTE_BOTTOM: f32 = 16.0;
 pub const ABOVE_PALETTE: f32 = PALETTE_BOTTOM + space::CONTROL + space::BUTTON_GAP;
+pub const BOARD_TOOLBAR_LEFT: f32 = 56.0;
 
 pub struct Frame {
     window: [f32; 2],

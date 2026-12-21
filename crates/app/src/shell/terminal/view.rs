@@ -26,6 +26,7 @@ pub(super) fn grid_size(width: f32, height: f32, error: bool) -> (u16, u16) {
 pub(super) fn view(s: &State, window_h: f32) -> El {
     let height = visible_height(s, window_h);
     let frame = super::super::frame::Frame::of(s, s.ui.window_size);
+    let right = super::super::dock::checks_open(s).then_some(frame.inspector).unwrap_or(0.0);
     let c = &s.theme.c;
     let splitter = splitter(s, height, window_h);
     let handle = splitter.pin(
@@ -35,7 +36,7 @@ pub(super) fn view(s: &State, window_h: f32) -> El {
         Some((height - SPLITTER).max(0.0)),
     );
     el().key("terminal-layer")
-        .pin(Some(frame.sidebar), Some(0.0), Some(frame.inspector), Some(0.0))
+        .pin(Some(frame.sidebar), Some(0.0), Some(right), Some(0.0))
         .children(s.terminal.open.then(|| {
             col()
                 .key("terminal-drawer")

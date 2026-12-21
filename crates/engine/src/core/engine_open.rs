@@ -35,6 +35,77 @@ impl Engine {
         Engine::open_early(path, None::<fn(Early<'_>)>, &BTreeMap::new()).map(|(engine, _)| engine)
     }
 
+    pub fn reload_documents(&mut self, files: &[PathBuf]) -> Result<(), OpenError> {
+        if !self.modified.is_empty() || self.project_modified || self.drc_rules_modified {
+            let path = self.design.dir.clone();
+            return Err(OpenError::Io { path, error: std::io::Error::other("save or discard in-memory changes before reloading files") });
+        }
+        let board_file = self.design.board.as_ref().map(|(file, _)| file.clone());
+        let schematic_files: Vec<PathBuf> = self
+            .design
+            .schematic
+            .as_ref()
+            .into_iter()
+            .flat_map(|schematic| schematic.screens.iter().map(|screen| screen.file.clone()))
+            .collect();
+        let board_changed = board_file.as_ref().is_some_and(|held| files.iter().any(|file| crate::same_file_on_disk(held, file)));
+        let schematic_changed = files.iter().any(|file| schematic_files.iter().any(|held| crate::same_file_on_disk(held, file)));
+        if !board_changed && !schematic_changed {
+            return Ok(());
+        }
+
+        let loaded_board = if board_changed {
+            let (file, mut board) = load_board(board_file.clone().expect("a changed board is held"), None)?;
+            if let Some(project) = &self.project {
+                crate::pcb::design_settings::BoardDesignSettings::load(Some(&project.file), &board).write_margins_to(&mut board);
+            }
+            let mut board = Arc::new(board);
+            let (connectivity, stale) = design::board_connectivity(&mut board);
+            Some((file, board, connectivity, stale))
+        } else {
+            None
+        };
+        let loaded_schematic = if schematic_changed {
+            let root = self.design.schematic.as_ref().and_then(|schematic| schematic.top_levels.first()).map(|top| schematic_files[top.screen].clone()).expect("a changed schematic is held");
+            let loaded = sch::eeschema_helpers::load_schematic(&root).map_err(OpenError::Schematic)?;
+            if let Some(failure) = loaded.schematic.screens.iter().find_map(|screen| screen.screen.load_error.as_ref()) {
+                return Err(OpenError::SchematicIncomplete { file: failure.file.clone(), message: failure.error.clone() });
+            }
+            Some(loaded.schematic)
+        } else {
+            None
+        };
+
+        if let Some((file, board, connectivity, stale)) = loaded_board {
+            self.design.replace_board(file, board, connectivity, stale);
+            self.modified.remove(&DocId::Board);
+        }
+        if let Some(schematic) = loaded_schematic {
+            self.design.replace_schematic(schematic);
+            let screens: Vec<_> = self.modified.iter().copied().filter(|doc| matches!(doc, DocId::Screen(_))).collect();
+            for screen in screens {
+                self.modified.remove(&screen);
+            }
+        }
+        self.undo.clear();
+        self.redo.clear();
+        self.route = route_steps::RouteSession::default();
+        self.pending_fill = None;
+        self.pending_autoroute = None;
+        self.dirty_zones.clear();
+        self.revision = self.revision.wrapping_add(1);
+        self.newest_revision = self.revision;
+        self.ax_cache = crate::ax::Cache::default();
+        self.courtyard_cache = Default::default();
+        self.courtyard_facts = Default::default();
+        self.snap_index = Default::default();
+        self.board_items = Default::default();
+        self.board_lineage = Default::default();
+        self.board_children = Default::default();
+        self.disk.note(files.iter().map(PathBuf::as_path));
+        Ok(())
+    }
+
     pub fn open_draft(path: &Path, draft: &BTreeMap<PathBuf, Vec<u8>>) -> Result<Engine, String> {
         let (mut engine, _) = Self::open_early(path, None::<fn(Early<'_>)>, draft).map_err(|error| error.to_string())?;
         let design = engine.design();

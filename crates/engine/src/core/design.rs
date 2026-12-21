@@ -187,6 +187,27 @@ impl Design {
         }
     }
 
+    pub(super) fn replace_board(&mut self, file: PathBuf, board: Arc<Board>, mut connectivity: ConnectivityData, stale: crate::pcb::connectivity::StaleNetRefs) {
+        connectivity.algo.net_changes.clear();
+        self.board = Some((file, board));
+        self.connectivity = Some(LiveConnectivity::new(connectivity));
+        self.uuid_index_mut().drop_board();
+        self.group_widths.clear();
+        self.pad_boxes.get_mut().unwrap_or_else(std::sync::PoisonError::into_inner).clear();
+        self.rebuild_ratsnest_after_open(stale);
+    }
+
+    pub(super) fn replace_schematic(&mut self, schematic: Schematic) {
+        self.sheet_links.clear();
+        for (parent, loaded) in schematic.screens.iter().enumerate() {
+            for (sheet, &child) in loaded.screen.sheets().zip(&schematic.sheet_screens[parent]) {
+                self.sheet_links.insert(link(parent, sheet), child);
+            }
+        }
+        self.schematic = Some(schematic);
+        self.uuid_index_mut().screens.clear();
+    }
+
     pub(super) fn rebuild_ratsnest_after_open(&mut self, stale: crate::pcb::connectivity::StaleNetRefs) {
         if let (Some(live), Some((_, board))) = (self.connectivity.as_mut(), self.board.as_ref()) {
             live.rebuild_ratsnest_later(board.clone(), stale);

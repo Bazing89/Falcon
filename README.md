@@ -110,6 +110,8 @@ Work on the open board with Claude Code, Codex or another connected agent. Press
 
 <p align="center"><sub>A sample edit marks U1 as “Do not populate” and keeps its footprint on the PCB.</sub></p>
 
+For Windows development, close any running Kelvin development window, then run scripts/start-dev.ps1 from the repository root. The launcher builds both kelvin-app.exe and kelvin.exe in the same target directory before opening the app.
+
 Run Kelvin as a local [MCP server](docs/ax/mcp.md) to let an agent edit a project, run checks and render the result from your terminal.
 
 <details>
