@@ -241,6 +241,7 @@
     #[test]
     fn an_agent_edit_waits_for_the_user_and_applies_as_the_agent() {
         let (mut s, symbol) = opened("applies");
+        s.doc.agent.mode = AgentMode::Review;
         let answer = move_call(&mut s, symbol);
         assert!(s.agents.pending.as_ref().is_some_and(|p| p.changed.contains(&symbol)));
         assert!(s.doc.agent.proposal.is_some());
@@ -253,6 +254,23 @@
         assert!(s.agents.pending.is_none() && s.doc.agent.proposal.is_none());
         let history = s.engine.as_ref().unwrap().query("history", &json!({})).unwrap();
         assert_eq!(history["entries"][0]["author"], json!({ "kind": "agent", "name": "Probe" }));
+    }
+
+    #[test]
+    fn the_default_agent_mode_applies_design_edits_without_a_proposal() {
+        let (mut s, symbol) = opened("default-auto-apply");
+        assert_eq!(s.doc.agent.mode, AgentMode::ApplyThenReview);
+        let before = s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.footprints.iter().find(|footprint| footprint.uuid == symbol).unwrap().pos.x;
+        let answer = move_call(&mut s, symbol);
+        let result = answer.try_recv().unwrap().unwrap();
+        assert_eq!(result["applied"], true);
+        assert!(s.agents.pending.is_none() && s.doc.agent.proposal.is_none());
+        let after = s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.footprints.iter().find(|footprint| footprint.uuid == symbol).unwrap().pos.x;
+        assert_eq!(after, before + 2_540_000);
+        assert_eq!(s.agents.run_card.as_ref().unwrap().steps, 1);
+        s.undo_agent_run();
+        let restored = s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.footprints.iter().find(|footprint| footprint.uuid == symbol).unwrap().pos.x;
+        assert_eq!(restored, before);
     }
 
     #[test]
@@ -347,7 +365,7 @@
     }
 
     #[test]
-    fn apply_then_review_never_writes_a_file_until_the_person_saves() {
+    fn auto_apply_saves_design_files_and_review_mode_keeps_save_approval() {
         let project = pic_programmer("run-save");
         let mut s = State::blank();
         s.install(open::open(&project, s.look(), None).unwrap());
@@ -357,22 +375,18 @@
         let before = std::fs::read(&board).unwrap();
         move_step(&mut s);
         assert_eq!(std::fs::read(&board).unwrap(), before, "an applied step wrote a file");
+        s.doc.agent.mode = AgentMode::Review;
         let saved = ask(&mut s, "save", json!({}));
         assert!(s.agents.pending.is_some() && s.doc.agent.proposal.is_some(), "the agent's save is a proposal");
         assert_eq!(std::fs::read(&board).unwrap(), before, "the save wrote before the person accepted");
         s.settle_proposal(false);
         assert!(saved.recv().unwrap().is_err());
         assert_eq!(std::fs::read(&board).unwrap(), before);
+        s.doc.agent.mode = AgentMode::ApplyThenReview;
         let saved = ask(&mut s, "save", json!({}));
-        let engine = s.engine.as_mut().unwrap();
-        engine.apply_batch(&[Call { command: "schematic.set_page_settings".into(), args: json!({ "title": "Changed during review" }) }]).unwrap();
-        s.settle_proposal(true);
-        assert!(matches!(saved.try_recv(), Err(std::sync::mpsc::TryRecvError::Empty)));
-        assert_eq!(std::fs::read(&board).unwrap(), before, "a stale approval wrote a file");
-        assert!(s.doc.agent.proposal.as_ref().unwrap().commands.iter().any(|path| path.ends_with(".kicad_sch")));
-        s.settle_proposal(true);
         saved.try_recv().unwrap().unwrap();
-        assert_ne!(std::fs::read(&board).unwrap(), before, "the accepted save wrote the file");
+        assert!(s.agents.pending.is_none() && s.doc.agent.proposal.is_none());
+        assert_ne!(std::fs::read(&board).unwrap(), before, "the automatic save wrote the file");
         s.finish_autosave_for_test();
         std::fs::remove_dir_all(project.parent().unwrap()).unwrap();
     }

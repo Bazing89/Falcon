@@ -28,7 +28,8 @@ Kelvin app session
 Kelvin engine
     |
     v
-preview / proposal / ghost -> user decision -> apply or reject
+validate -> auto-apply design edit -> live board/schematic
+                         -> optional run review and Undo
 ```
 
 The same MCP server also supports a headless path:
@@ -73,7 +74,7 @@ An external client can work against the project currently open in the GUI:
 kelvin mcp --attach
 ```
 
-In this mode the CLI is an MCP-facing proxy. It connects to Kelvin's local attach listener and forwards tool calls to the app, which owns the live engine and the proposal UI.
+In this mode the CLI is an MCP-facing proxy. It connects to Kelvin's local attach listener and forwards tool calls to the app, which owns the live engine and the edit behavior described below.
 
 ## How Kelvin launches each CLI
 
@@ -166,9 +167,19 @@ Claude or Codex
 
 The app polls the attach event queue during its normal update loop. It registers the connected session, associates it with the owning project and terminal tab, updates the visible activity, and dispatches the call. The reply travels back through the same channels and socket.
 
+## Attached design edits
+
+Attached agents default to `ApplyThenReview`. The app checks access and validates each edit through the engine, then applies PCB or schematic changes to the open design as the call arrives. The agent does not wait for a proposal Accept click. Each successful change is recorded in the agent run, so the user can review the run and undo its in-memory changes.
+
+When the agent calls `save`, Kelvin writes the changed design files through its checked-save path without a proposal click. Save checks and recovery handling still run. Undo after a save changes the open design but does not rewrite the files on disk.
+
+`Review` mode keeps the proposal workflow for users who want to inspect a preview before applying design edits or saving. File-producing plugin and other file-write operations also keep their approval step in `ApplyThenReview`, because they are outside the design undo history.
+
+This mode changes how an attached agent works inside the app. A standalone `kelvin mcp PROJECT` session applies commands to its own in-memory engine and saves when the client requests a checked save.
+
 ## Proposal and review flow
 
-The app is the owner of the live `Engine`. The app previews design-changing calls that require review and applies them after acceptance.
+The app owns the live `Engine`. In `Review` mode, it previews design-changing calls before applying them.
 
 ```text
 agent tool call
@@ -182,7 +193,7 @@ agent tool call
     -> Reject: discard and reply error
 ```
 
-The app stores the pending session, author, requested calls, engine revision, project identity, changed items, and reply channel. The ghost highlights changed geometry and can show the local DRC delta. The user can inspect the proposal before it changes the real design.
+The app stores the pending session, author, requested calls, engine revision, project identity, changed items, and reply channel. The ghost highlights changed geometry and can show the local DRC delta. In `Review` mode, the user can inspect the proposal before it changes the real design.
 
 If the project or engine revision changed while a proposal was waiting, Kelvin refuses to apply the stale proposal or shows it again for review. If the user rejects it, no design change is applied. Kelvin withdraws a terminal tab’s pending proposal when the tab closes or its process exits. An outside agent’s proposal is withdrawn when its connection closes.
 
@@ -205,7 +216,7 @@ The app enforces the level before dispatching the tool. File replacement operati
 
 Saving through the agent surface is not just `Engine::save`. The session recovery/check layer records the state before writes, checks for new violations and changed rules, and can hold a save until the agent acknowledges the reported condition. A stopped job cannot silently save its partial result.
 
-This behavior is implemented in the CLI session's `Recovery` path and the AX checked-save helpers. Attached saves can become app proposals, so the user can approve or reject the write from Kelvin.
+This behavior is implemented in the CLI session's `Recovery` path and the AX checked-save helpers. In the default attached mode, a save runs these checks and writes immediately. In `Review` mode, the save becomes an app proposal and the user can approve or reject it from Kelvin.
 
 ## Related documents
 

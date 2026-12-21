@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-21 · Attached agent edits apply automatically
+
+The app now defaults attached AI agents to apply validated PCB and schematic edits directly to the open design and write them through the checked-save path when the agent calls Save. Run undo changes the open design, but does not rewrite files already saved. Explicit Review mode still queues a proposal. Other file writes still ask for approval. The attached CLI description reflects this behavior. Details are in [agent auto-apply](docs/progress/agent-auto-apply-1221.md). The focused app test compiled, but its run is blocked here by the absent `D:/kelvin/ref/kicad/demos/pic_programmer` fixture.
+
 ## 2026-12-20 · Interactive terminal drawer
 
 Replaced the Agent Bar with project-local PTY tabs for Claude Code, Codex and the user's shell. Kelvin tracks attach connections by tab UUID. The proposal card and ghost preview remain in the editor above the drawer. Closing an attached tab retires its connections and withdraws its proposed edits. The five protected MCP, access and ghost-diff files match the baseline bytes.

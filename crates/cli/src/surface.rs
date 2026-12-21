@@ -18,7 +18,7 @@ const OPEN: &str = "Design summary (mm). Optional.";
 
 const DO_HEAD: &str = "JS code or plan. ";
 const DO_PATH: &str = "path: project or file. To check Gerbers and drills, return kelvin.fab.check({folder:\"fab\"}). ";
-const DO_ATTACHED: &str = "The app holds the design. The user reviews proposals or the run. Run saves need approval. Stop in the app. ";
+const DO_ATTACHED: &str = "The app holds the design. Design edits and saves apply there and can be undone as a run. Other file writes still need approval. Stop in the app. ";
 const DO_TAIL: &str = "Checked save. wait: 1–300s, defaults to limit clamped to 45–300. why: 80 chars.";
 
 fn object(properties: Value, required: &[&str]) -> Value {
