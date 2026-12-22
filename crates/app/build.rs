@@ -10,6 +10,9 @@ fn main() {
     // and a debug build of the shell needs more; Linux and macOS give 8 MB.
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         println!("cargo:rustc-link-arg-bin=falcon-app=/STACK:8388608");
+        let resource = Path::new(&std::env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../assets/Falcon.res");
+        println!("cargo:rustc-link-arg-bin=falcon-app={}", resource.display());
+        println!("cargo:rerun-if-changed={}", resource.display());
     }
     refuse_under_the_disk_floor();
 }

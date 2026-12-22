@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-21 · Falcon app icon
+
+Created a Falcon icon in SVG, PNG, ICO and ICNS formats. The app sets it on Windows and macOS, and the MSVC build embeds the Windows icon resource. Rebuild the resource with the Windows SDK resource compiler after changing `assets/Falcon.ico`: `rc /fo assets/Falcon.res assets/Falcon.rc`. A separate executable linked the icon resource successfully. The app build reached the final output step but could not replace `C:/kelvin-build/target-dev/debug/falcon-app.exe` because Windows denied access. Desktop appearance is unverified.
+
 ## 2026-12-21 ? Falcon rebrand in progress
 
 Renamed the workspace crates, application and CLI binaries, MCP server identity, code-mode API, plugin manifests, current manual and website text to Falcon. Existing settings remain in the Kelvin settings directory and file to keep preferences accessible. Workspace `cargo check --workspace --all-targets` passed with warnings before the final settings and artwork adjustments. The old intro film and historical release artwork still need replacement; legacy plugins and MCP client configurations need migration and verification. The renamed CLI built, and an MCP initialize request returned `serverInfo.name` = `falcon` and Falcon code-mode instructions. The site and interactive app have not been verified for this rebrand.

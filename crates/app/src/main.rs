@@ -184,6 +184,9 @@ fn main() {
         }
     }
     let saved = shell::frame::load();
+    if let Err(error) = rune::set_app_icon(include_bytes!("../../../assets/Falcon.png").as_slice()) {
+        eprintln!("Falcon app icon: {error}");
+    }
     let spec = AppSpec {
         min_size: Some((960.0, 640.0)),
         scenes: shell::SCENES,
