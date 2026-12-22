@@ -2,7 +2,7 @@ use crate::shell::chrome::Cut;
 use std::collections::HashSet;
 use std::thread::JoinHandle;
 
-use kelvin_engine::core::{Call, Engine};
+use falcon_engine::core::{Call, Engine};
 use rune::{Cursor, El, col, el, row, text};
 use rune_kit::Switch;
 use serde_json::{Map, Value};
@@ -17,7 +17,7 @@ const PROGRESS_AFTER: f64 = 0.1;
 const LISTED: usize = 8;
 pub const COMMAND: &str = "board.update_from_schematic";
 const AUTO: &str = "Check the board after each edit";
-const AUTO_OFF: &str = "When off, Kelvin compares the board with the schematic only when you ask.";
+const AUTO_OFF: &str = "When off, Falcon compares the board with the schematic only when you ask.";
 
 pub(super) struct Running {
     revision: u64,
@@ -188,7 +188,7 @@ fn start(s: &mut State, revision: u64, now: f64) {
         s.sync.checked = Some(revision);
         return take_result(s, result);
     };
-    let job = std::thread::Builder::new().name("kelvin-update-check".into()).spawn(move || {
+    let job = std::thread::Builder::new().name("falcon-update-check".into()).spawn(move || {
         let result = check.run(&args).map_err(|error| error.to_string());
         waker();
         result
@@ -219,7 +219,7 @@ pub fn toggle(s: &mut State) {
     if s.sync.off {
         s.say(crate::shell::feedback::Kind::Mode, "Board check is off", AUTO_OFF);
     } else {
-        s.say(crate::shell::feedback::Kind::Mode, "Board check is on", "Kelvin compares the board with the schematic after each edit.");
+        s.say(crate::shell::feedback::Kind::Mode, "Board check is on", "Falcon compares the board with the schematic after each edit.");
     }
 }
 

@@ -1,12 +1,12 @@
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 use serde_json::Value;
 
 use super::{SCHEMATIC, project};
 use crate::Mode;
 use crate::tests::{go, value};
 
-const LAYOUT: &str = r#"const pins = [...kelvin.find({kind: "pin", fields: ["sheet", "ref", "x", "y"], limit: 100000})].map((p) => [p.sheet, p.ref, p.x, p.y]);
-const labels = [...kelvin.find({kind: "label", fields: ["text", "x", "y"], limit: 100000})].map((l) => [l.text, l.x, l.y]);
+const LAYOUT: &str = r#"const pins = [...falcon.find({kind: "pin", fields: ["sheet", "ref", "x", "y"], limit: 100000})].map((p) => [p.sheet, p.ref, p.x, p.y]);
+const labels = [...falcon.find({kind: "label", fields: ["text", "x", "y"], limit: 100000})].map((l) => [l.text, l.x, l.y]);
 return {pins, labels};"#;
 
 fn layout(engine: &mut Engine) -> (Vec<(String, String, f64, f64)>, Vec<(String, f64, f64)>) {
@@ -16,7 +16,7 @@ fn layout(engine: &mut Engine) -> (Vec<(String, String, f64, f64)>, Vec<(String,
 }
 
 const CROWDED: &str = r##"const switches = [1, 2, 3, 4, 5, 6, 7, 8];
-return kelvin.build({
+return falcon.build({
   parts: [{ref: "U1", symbol: "RF_Module:ESP32-S3-MINI-1"},
     ...switches.map((i) => ({ref: `SW${i}`, pick: "button"})),
     ...switches.map((i) => ({ref: `C${i}`, pick: "cap 100nF 0603"}))],
@@ -54,7 +54,7 @@ fn a_build_in_a_project_with_a_child_sheet_places_on_the_root_below_the_sheet_sy
     std::fs::write(dir.join("t.kicad_sch"), SCHEMATIC.replace("(sheet_instances", sheet)).unwrap();
     std::fs::write(dir.join("child.kicad_sch"), SCHEMATIC.replace("0000000000ff", "0000000000fe")).unwrap();
     let mut engine = Engine::open(&dir.join("t.kicad_pro")).unwrap();
-    let built = value(go(&mut engine, r#"return kelvin.build({parts: [{ref: "R1", symbol: "Device:R"}, {ref: "C1", symbol: "Device:C"}], nets: {A: ["R1.1", "C1.1"], B: ["R1.2", "C1.2"]}})"#, Mode::Apply));
+    let built = value(go(&mut engine, r#"return falcon.build({parts: [{ref: "R1", symbol: "Device:R"}, {ref: "C1", symbol: "Device:C"}], nets: {A: ["R1.1", "C1.1"], B: ["R1.2", "C1.2"]}})"#, Mode::Apply));
     assert_eq!(built["placed"], 2, "{built}");
     let (pins, _) = layout(&mut engine);
     assert_eq!(pins.len(), 4, "{pins:?}");
@@ -65,7 +65,7 @@ fn a_build_in_a_project_with_a_child_sheet_places_on_the_root_below_the_sheet_sy
 fn a_build_too_large_for_a4_takes_a_paper_that_holds_every_pin() {
     let (_dir, mut engine) = project("sheet-fit-paper");
     let script = r#"const all = Array.from({length: 60}, (_, i) => i + 1);
-return kelvin.build({parts: all.map((i) => ({ref: `R${i}`, symbol: "Device:R"})),
+return falcon.build({parts: all.map((i) => ({ref: `R${i}`, symbol: "Device:R"})),
   nets: Object.fromEntries(all.map((i) => [`MEASUREMENT_CHANNEL_SENSE_${i}`, [`R${i}.1`, `R${i}.2`]]))});"#;
     let built = value(go(&mut engine, script, Mode::Apply));
     assert_eq!(built["placed"], 60, "{built}");

@@ -4,12 +4,12 @@ use std::sync::{Arc, Mutex};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::core::{AutoplaceOutcome, Call, Stamp};
-use kelvin_engine::core::ar_autoplacer::{AutoplaceHooks, Placement, RefreshCallback};
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::item_bbox::footprint_bbox;
-use kelvin_engine::progress_reporter::ProgressReporter;
+use falcon_engine::core::{AutoplaceOutcome, Call, Stamp};
+use falcon_engine::core::ar_autoplacer::{AutoplaceHooks, Placement, RefreshCallback};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::item_bbox::footprint_bbox;
+use falcon_engine::progress_reporter::ProgressReporter;
 use rune::{El, LineCap, Shape, Tx, canvas, text};
 use rune_kit::{Button, ButtonVariant, ControlSize};
 use serde_json::json;
@@ -74,7 +74,7 @@ impl State {
         let hooks = AutoplaceHooks { progress: Some(progress.clone()), refresh: Some(refresh) };
         let (send, result) = channel();
         std::thread::Builder::new()
-            .name("kelvin-autoplace".into())
+            .name("falcon-autoplace".into())
             .spawn(move || {
                 let _ = send.send(job.run(hooks).map_err(|error| error.to_string()));
                 if let Some(waker) = waker {

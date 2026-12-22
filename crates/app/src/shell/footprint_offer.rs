@@ -1,9 +1,9 @@
-use kelvin_engine::core::Call;
-use kelvin_engine::core::footprint_defaults;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::field::FieldId;
-use kelvin_engine::sch::lib_symbol::PowerKind;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::Call;
+use falcon_engine::core::footprint_defaults;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::field::FieldId;
+use falcon_engine::sch::lib_symbol::PowerKind;
+use falcon_engine::sch::screen::SchItem;
 use serde_json::json;
 
 use super::State;
@@ -15,7 +15,7 @@ pub(super) const TITLE: &str = "Use it for new parts?";
 pub(crate) fn offer_for_symbol(s: &mut State, id: Kiid, footprint: &str) {
     let Some(engine) = s.engine.as_ref() else { return };
     let design = engine.design();
-    let Ok((doc @ kelvin_engine::core::DocId::Screen(_), slot)) = design.find_one(id) else { return };
+    let Ok((doc @ falcon_engine::core::DocId::Screen(_), slot)) = design.find_one(id) else { return };
     let screen = design.screen(doc);
     let SchItem::Symbol(symbol) = &screen.items[slot.index] else { return };
     let Some(lib) = screen.lib_symbols.get(&symbol.sch_symbol_library_name()) else { return };
@@ -25,7 +25,7 @@ pub(crate) fn offer_for_symbol(s: &mut State, id: Kiid, footprint: &str) {
     }
 }
 
-fn plain(lib: &kelvin_engine::sch::LibSymbol) -> bool {
+fn plain(lib: &falcon_engine::sch::LibSymbol) -> bool {
     lib.power == PowerKind::Normal && lib.field(FieldId::Footprint).is_none_or(|field| field.text.text.is_empty())
 }
 
@@ -57,7 +57,7 @@ pub(crate) fn offer_batch(s: &mut State, pairs: Vec<(String, String)>) {
 
 fn offer_pair(s: &mut State, lib_id: String, footprint: String) -> bool {
     let Some(project) = s.engine.as_ref().and_then(|engine| engine.project.as_ref()) else { return false };
-    if !kelvin_engine::sch::cvpcb::LibId::parse(&footprint, false).is_ok_and(|id| id.is_valid())
+    if !falcon_engine::sch::cvpcb::LibId::parse(&footprint, false).is_ok_and(|id| id.is_valid())
         || footprint_defaults::lookup(&project.file, &lib_id).is_some()
         || !s.ui.feedback.footprint_offered.insert(lib_id.clone())
     {
@@ -144,7 +144,7 @@ mod tests {
 
 pub(crate) fn use_default(s: &mut State) {
     let Some((lib_id, footprint)) = s.ui.feedback.footprint_offer.take() else {
-        s.say(Kind::Info, "No footprint offer", "Assign a footprint to a placed part first. Kelvin then offers to start new parts of that kind with it.");
+        s.say(Kind::Info, "No footprint offer", "Assign a footprint to a placed part first. Falcon then offers to start new parts of that kind with it.");
         return;
     };
     let Some(project) = s.engine.as_ref().and_then(|engine| engine.project.as_ref()) else { return };

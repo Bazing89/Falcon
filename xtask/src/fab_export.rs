@@ -158,7 +158,7 @@ pub(crate) fn oracle_root() -> PathBuf {
     PathBuf::from(env::var("KELVIN_ORACLE").expect("KELVIN_ORACLE is set in .cargo/config.toml"))
 }
 
-fn kelvin_root() -> PathBuf {
+fn falcon_root() -> PathBuf {
     oracle_root().parent().expect("the oracle directory has a parent").join("fab-export")
 }
 
@@ -268,16 +268,16 @@ fn oracle_streams(dir: &Path) -> (String, String) {
     (stdout.to_string(), stderr.to_string())
 }
 
-fn compare_refusal(expected: &Path, outcome: &kelvin_ax::cli::Outcome) -> Vec<String> {
+fn compare_refusal(expected: &Path, outcome: &falcon_ax::cli::Outcome) -> Vec<String> {
     let mut problems = Vec::new();
     let code = oracle_exit_code(expected);
     if code != Some(outcome.code) {
-        problems.push(format!("exit code: kicad {code:?} kelvin {}", outcome.code));
+        problems.push(format!("exit code: kicad {code:?} falcon {}", outcome.code));
     }
     let (stdout, stderr) = oracle_streams(expected);
-    for (stream, kicad, kelvin) in [("stdout", &stdout, &outcome.stdout), ("stderr", &stderr, &outcome.stderr)] {
-        if kicad.replace("\r\n", "\n") != *kelvin {
-            problems.push(format!("{stream}: kicad {kicad:?} kelvin {kelvin:?}"));
+    for (stream, kicad, falcon) in [("stdout", &stdout, &outcome.stdout), ("stderr", &stderr, &outcome.stderr)] {
+        if kicad.replace("\r\n", "\n") != *falcon {
+            problems.push(format!("{stream}: kicad {kicad:?} falcon {falcon:?}"));
         }
     }
     problems
@@ -337,29 +337,29 @@ pub fn compare_all(args: &[&str]) -> ExitCode {
                     continue;
                 }
             };
-            let actual = kelvin_root().join("kelvin").join(&board.key).join(format!("{}-{}", case.command, case.name));
+            let actual = falcon_root().join("falcon").join(&board.key).join(format!("{}-{}", case.command, case.name));
             let input = input_of(board, case);
             let _ = fs::remove_dir_all(&actual);
-            fs::create_dir_all(&actual).expect("create kelvin output directory");
+            fs::create_dir_all(&actual).expect("create falcon output directory");
             let mut argv = vec!["kicad-cli".to_string()];
             argv.extend(arguments(case, &actual, &input));
             let started = Instant::now();
-            let outcome = std::panic::catch_unwind(|| kelvin_ax::cli::execute(&argv));
-            kelvin_engine::cache::finish_writes();
+            let outcome = std::panic::catch_unwind(|| falcon_ax::cli::execute(&argv));
+            falcon_engine::cache::finish_writes();
             let elapsed = started.elapsed().as_secs_f64();
             let problems = match outcome {
-                Err(_) => vec!["kelvin panicked".to_string()],
+                Err(_) => vec!["falcon panicked".to_string()],
                 Ok(outcome) if case.expect != Expect::Output => {
                     let mut problems = compare_refusal(&expected, &outcome);
                     let (mut left, mut right) = (BTreeSet::new(), BTreeSet::new());
                     files_under(&expected, &expected, &mut left);
                     files_under(&actual, &actual, &mut right);
                     if left != right {
-                        problems.push(format!("files: kicad {left:?} kelvin {right:?}"));
+                        problems.push(format!("files: kicad {left:?} falcon {right:?}"));
                     }
                     problems
                 }
-                Ok(outcome) if outcome.code != 0 => vec![format!("kelvin exit {}: {}", outcome.code, outcome.stderr.trim_end())],
+                Ok(outcome) if outcome.code != 0 => vec![format!("falcon exit {}: {}", outcome.code, outcome.stderr.trim_end())],
                 Ok(_) => compare_trees(&expected, &actual, case, &[&input.parent().expect("a file has a parent").to_path_buf(), &expected, &actual]),
             };
             if problems.is_empty() {
@@ -403,8 +403,8 @@ fn compare_trees(expected: &Path, actual: &Path, case: &Case, paths: &[&PathBuf]
     let mut problems = Vec::new();
     for name in left.union(&right) {
         match (left.contains(name), right.contains(name)) {
-            (true, false) => problems.push(format!("{name}: missing in kelvin output")),
-            (false, true) => problems.push(format!("{name}: only in kelvin output")),
+            (true, false) => problems.push(format!("{name}: missing in falcon output")),
+            (false, true) => problems.push(format!("{name}: only in falcon output")),
             _ => {
                 let (a, b) = (fs::read(expected.join(name)).unwrap_or_default(), fs::read(actual.join(name)).unwrap_or_default());
                 if let Some(problem) = compare_file(name, &a, &b, paths) {
@@ -452,10 +452,10 @@ pub(crate) fn compare_file(name: &str, a: &[u8], b: &[u8], paths: &[&PathBuf]) -
         return None;
     }
     if name.ends_with(".zip") {
-        return compare_archives(name, kelvin_engine::pcb::export::archive::unzip(a), kelvin_engine::pcb::export::archive::unzip(b), paths);
+        return compare_archives(name, falcon_engine::pcb::export::archive::unzip(a), falcon_engine::pcb::export::archive::unzip(b), paths);
     }
     if name.ends_with(".tgz") {
-        return compare_archives(name, kelvin_engine::pcb::export::archive::untgz(a), kelvin_engine::pcb::export::archive::untgz(b), paths);
+        return compare_archives(name, falcon_engine::pcb::export::archive::untgz(a), falcon_engine::pcb::export::archive::untgz(b), paths);
     }
     let (left, right) = if name.ends_with(".pdf") {
         (normalize(crate::plot::pdf_text(a).as_bytes(), paths), normalize(crate::plot::pdf_text(b).as_bytes(), paths))
@@ -468,7 +468,7 @@ pub(crate) fn compare_file(name: &str, a: &[u8], b: &[u8], paths: &[&PathBuf]) -
     let (left_lines, right_lines): (Vec<&str>, Vec<&str>) = (left.lines().collect(), right.lines().collect());
     let index = left_lines.iter().zip(&right_lines).position(|(x, y)| x != y).unwrap_or(left_lines.len().min(right_lines.len()));
     let shown = |lines: &[&str]| lines.get(index).map_or("<end of file>".to_string(), |line| line.chars().take(160).collect());
-    Some(format!("{name}: line {}: kicad `{}` kelvin `{}` ({} vs {} lines)", index + 1, shown(&left_lines), shown(&right_lines), left_lines.len(), right_lines.len()))
+    Some(format!("{name}: line {}: kicad `{}` falcon `{}` ({} vs {} lines)", index + 1, shown(&left_lines), shown(&right_lines), left_lines.len(), right_lines.len()))
 }
 
 fn compare_archives(
@@ -695,7 +695,7 @@ fn normalize(bytes: &[u8], paths: &[&PathBuf]) -> String {
     for path in paths {
         text = replace_path(&text, &path.to_string_lossy());
     }
-    text = text.replace(kelvin_engine::pcb::export::BUILD_VERSION, "<VERSION>").replace("10.0.8", "<VERSION>");
+    text = text.replace(falcon_engine::pcb::export::BUILD_VERSION, "<VERSION>").replace("10.0.8", "<VERSION>");
     mask_dates(&canonical_fab_output(text))
 }
 

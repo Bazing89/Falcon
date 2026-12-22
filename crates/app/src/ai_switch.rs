@@ -1,4 +1,4 @@
-use kelvin_ax::ax::{Client, Link, Machine, disconnect};
+use falcon_ax::ax::{Client, Link, Machine, disconnect};
 use rune::{El, col, row, text};
 use rune_kit::Checkbox;
 
@@ -34,7 +34,7 @@ fn stop(s: &mut State) {
 
 pub fn apply(s: &mut State, enabled: bool) -> bool {
     if !crate::dialogs::session_only() {
-        let Some(dir) = kelvin_engine::project::user_settings_dir() else {
+        let Some(dir) = falcon_engine::project::user_settings_dir() else {
             s.say(Kind::SaveFailed, "AI setting was not saved", "The settings folder is missing.");
             return false;
         };
@@ -66,7 +66,7 @@ pub fn set(s: &mut State, enabled: bool) {
     }
     if enabled {
         s.open_connect_agents();
-    } else if !crate::dialogs::session_only() && let (Some(machine), Some(exe)) = (Machine::here(), Home::of_this_computer().kelvin) {
+    } else if !crate::dialogs::session_only() && let (Some(machine), Some(exe)) = (Machine::here(), Home::of_this_computer().falcon) {
         confirm_removal(s, machine, exe.to_string_lossy().into_owned());
     }
 }
@@ -77,7 +77,7 @@ fn confirm_removal(s: &mut State, machine: Machine, exe: String) {
         return;
     }
     let files = clients.iter().map(|client| machine.shown(&client.config(&machine))).collect::<Vec<_>>().join("\n");
-    let dialog = Dialog::new("Remove Kelvin from your agents too?", &files, move |s, answer| {
+    let dialog = Dialog::new("Remove Falcon from your agents too?", &files, move |s, answer| {
         if answer.reply != Reply::Yes {
             return;
         }
@@ -113,14 +113,14 @@ fn fixture(home: &std::path::Path) -> Machine {
     let machine = Machine::at(home);
     let path = Client::Cursor.config(&machine);
     std::fs::create_dir_all(path.parent().unwrap()).expect("agent fixture");
-    std::fs::write(path, r#"{"mcpServers":{"kelvin":{"command":"kelvin","args":["mcp"]},"other":{"command":"another"}}}"#).expect("Cursor entry");
+    std::fs::write(path, r#"{"mcpServers":{"falcon":{"command":"falcon","args":["mcp"]},"other":{"command":"another"}}}"#).expect("Cursor entry");
     machine
 }
 
 pub fn confirm_scene(s: &mut State) {
     stop(s);
-    let home = std::env::temp_dir().join(format!("kelvin-confirm-{}", std::process::id()));
-    confirm_removal(s, fixture(&home), "kelvin".into());
+    let home = std::env::temp_dir().join(format!("falcon-confirm-{}", std::process::id()));
+    confirm_removal(s, fixture(&home), "falcon".into());
 }
 
 #[cfg(test)]
@@ -150,7 +150,7 @@ mod tests {
         s.ui.ai = true;
         s.listen_for_agents(0, Some(&folder), std::sync::Arc::new(|| {}));
         let port = s.agents.port.expect("the same setup listens with AI on");
-        let token = kelvin_ax::attach::token_file(&folder, port);
+        let token = falcon_ax::attach::token_file(&folder, port);
         assert!(token.exists());
         apply(&mut s, false);
         assert!(!token.exists());
@@ -168,13 +168,13 @@ mod tests {
         let config = Client::Cursor.config(&machine);
         let before = std::fs::read(&config).unwrap();
         apply(&mut s, false);
-        confirm_removal(&mut s, machine.clone(), "kelvin".into());
+        confirm_removal(&mut s, machine.clone(), "falcon".into());
         confirm::answer(&mut s, Reply::No);
         assert_eq!(std::fs::read(&config).unwrap(), before);
         assert!(!config.with_extension("json.bak").exists());
-        confirm_removal(&mut s, machine.clone(), "kelvin".into());
+        confirm_removal(&mut s, machine.clone(), "falcon".into());
         confirm::answer(&mut s, Reply::Yes);
-        assert_eq!(Client::Cursor.entry_link(&machine, "kelvin"), Link::Absent);
+        assert_eq!(Client::Cursor.entry_link(&machine, "falcon"), Link::Absent);
         assert_eq!(std::fs::read(config.with_extension("json.bak")).unwrap(), before);
     }
 }

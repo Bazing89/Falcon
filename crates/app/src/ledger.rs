@@ -100,7 +100,7 @@ pub fn record(event: Event) {
     if crate::dialogs::session_only() {
         return;
     }
-    let Some(dir) = kelvin_engine::project::user_settings_dir() else { return };
+    let Some(dir) = falcon_engine::project::user_settings_dir() else { return };
     record_in(&dir, event, now_ms());
 }
 
@@ -109,7 +109,7 @@ pub(crate) fn record_in(dir: &Path, event: Event, now: u64) {
     let at = now.saturating_sub(held.first_launch_at.unwrap_or(now));
     let (key, value) = match event {
         Event::Session => {
-            let date = kelvin_engine::project::platform::local_time(UNIX_EPOCH + std::time::Duration::from_millis(now));
+            let date = falcon_engine::project::platform::local_time(UNIX_EPOCH + std::time::Duration::from_millis(now));
             let day = format!("{}-{}-{}", date.year, date.month, date.day);
             if let Err(error) = update(dir, |data| {
                 if data["first_launch_at"].as_u64().is_none() {
@@ -121,7 +121,7 @@ pub(crate) fn record_in(dir: &Path, event: Event, now: u64) {
                 }
                 data["sessions"] = json!(data["sessions"].as_u64().unwrap_or(0).saturating_add(1));
             }) {
-                eprintln!("kelvin: could not record this session: {error}");
+                eprintln!("falcon: could not record this session: {error}");
             }
             return;
         }
@@ -162,7 +162,7 @@ pub fn read() -> Ledger {
     if crate::dialogs::session_only() {
         return Ledger::default();
     }
-    kelvin_engine::project::user_settings_dir().as_deref().map(read_in).unwrap_or_default()
+    falcon_engine::project::user_settings_dir().as_deref().map(read_in).unwrap_or_default()
 }
 
 pub(crate) fn read_in(dir: &Path) -> Ledger {
@@ -195,7 +195,7 @@ pub(crate) fn read_in(dir: &Path) -> Ledger {
 }
 
 pub(crate) fn update(dir: &Path, change: impl FnOnce(&mut Value)) -> Result<(), String> {
-    crate::kelvin_json::update(dir, |settings| {
+    crate::falcon_json::update(dir, |settings| {
         if !settings["onboarding"].is_object() {
             settings["onboarding"] = json!({});
         }
@@ -213,7 +213,7 @@ pub(crate) fn save_hints(dir: &Path, on: bool) -> Result<(), String> {
 }
 
 pub(crate) fn remember_old_format(dir: &Path, project: &Path) -> bool {
-    let hash = kelvin_engine::project::backup::sha256_hex(project.to_string_lossy().as_bytes());
+    let hash = falcon_engine::project::backup::sha256_hex(project.to_string_lossy().as_bytes());
     let mut told = read_in(dir).old_format_told;
     if told.contains(&hash) {
         return false;
@@ -257,7 +257,7 @@ mod tests {
     }
 
     #[test]
-    fn a_broken_kelvin_json_does_not_stop_the_start() {
+    fn a_broken_falcon_json_does_not_stop_the_start() {
         let dir = crate::test_ref::scratch("ledger-broken");
         for text in ["", r#"{"onboarding":5}"#, r#"{"onboarding":{"sessions":"many","first_board":null}}"#] {
             std::fs::write(dir.join("kelvin.json"), text).unwrap();

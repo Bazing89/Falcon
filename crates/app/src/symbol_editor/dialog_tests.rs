@@ -200,7 +200,7 @@ fn the_fields_table_edit_of_a_group_row_reaches_every_symbol_of_the_group_in_the
 #[test]
 fn pin_properties_adds_alternate_functions_refuses_one_without_a_name_and_writes_the_rest_into_the_library_file() {
     use crate::shell::palette::form_alternates::{add, delete};
-    use kelvin_engine::sch::lib_symbol::LibItem;
+    use falcon_engine::sch::lib_symbol::LibItem;
     let (mut s, directory) = copied_editor("pin-alternates");
     s.open_library_symbol("pic_programmer:24C16".into(), true);
     let pin = s.symbol_view("pic_programmer", "24C16").unwrap().items.iter().find_map(|item| match item { LibItem::Pin(pin) => Some(pin.clone()), _ => None }).unwrap();

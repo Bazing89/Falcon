@@ -3,7 +3,7 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, SendError, Sender, channel};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::ax::Detail;
+use falcon_engine::ax::Detail;
 use rquickjs::{CatchResultExt, CaughtError, Context, Ctx, Function, Promise, Runtime, context::EvalOptions, promise::PromiseState};
 use serde_json::Value;
 
@@ -14,7 +14,7 @@ use crate::heap::{Counted, Heap, Meter};
 use crate::logs::LogSink;
 
 const PRELUDE: &str = include_str!("prelude.js");
-const PRELUDE_NAME: &str = "kelvin.js";
+const PRELUDE_NAME: &str = "falcon.js";
 const WRAPPER_LINES: u32 = 1;
 const SPARE_WORKERS: usize = 2;
 const SPARE_IDLE: Duration = Duration::from_secs(60);
@@ -103,7 +103,7 @@ impl Pool {
         let id = self.workers.fetch_add(1, Ordering::Relaxed);
         let stack = limits.stack.max(Limits::default().stack) * 4 + (4 << 20);
         let pool = self.clone();
-        std::thread::Builder::new().name("kelvin-script".into()).stack_size(stack).spawn(move || work(&pool, id, job, usual))?;
+        std::thread::Builder::new().name("falcon-script".into()).stack_size(stack).spawn(move || work(&pool, id, job, usual))?;
         Ok(id)
     }
 }
@@ -237,7 +237,7 @@ impl Interpreter {
 }
 
 fn evaluate(request: &JsRequest, clock: &Arc<Clock>, wires: Wires, ready: Option<Interpreter>) -> Result<String, Failure> {
-    let broken = |error: rquickjs::Error| Failure::new("cannot start the script", &request.file, error.to_string(), "run the script again; if it repeats, Kelvin could not start its script engine");
+    let broken = |error: rquickjs::Error| Failure::new("cannot start the script", &request.file, error.to_string(), "run the script again; if it repeats, Falcon could not start its script engine");
     let (interpreter, installed) = match ready {
         Some(interpreter) => (interpreter, true),
         None => {
@@ -260,7 +260,7 @@ fn evaluate(request: &JsRequest, clock: &Arc<Clock>, wires: Wires, ready: Option
         let params = ctx.json_parse(request.params.to_string()).catch(&ctx).map_err(|error| describe(&ctx, error, request, clock))?;
         ctx.globals().set("params", params).map_err(broken)?;
         let body = compile(&ctx, request).map_err(|error| describe(&ctx, error, request, clock))?;
-        let run: Function = ctx.globals().get("__kelvinRun").map_err(broken)?;
+        let run: Function = ctx.globals().get("__falconRun").map_err(broken)?;
         let promise: Promise = run.call((body,)).catch(&ctx).map_err(|error| describe(&ctx, error, request, clock))?;
         loop {
             match promise.state() {
@@ -288,7 +288,7 @@ fn evaluate(request: &JsRequest, clock: &Arc<Clock>, wires: Wires, ready: Option
                             "the script never finished",
                             &request.file,
                             "it awaits a promise that nothing resolves",
-                            "scripts have no timers, network or files; every kelvin call returns its value at once",
+                            "scripts have no timers, network or files; every falcon call returns its value at once",
                         ));
                     }
                 }
@@ -316,9 +316,9 @@ fn install<'js>(ctx: &Ctx<'js>, wires: Arc<OnceLock<Wires>>) -> rquickjs::Result
         }
     })?;
     let globals = ctx.globals();
-    globals.set("__kelvinHost", host)?;
-    globals.set("__kelvinLog", log)?;
-    globals.set("__kelvinScriptBytes", crate::report::REPLY_RESULT_BYTES)?;
+    globals.set("__falconHost", host)?;
+    globals.set("__falconLog", log)?;
+    globals.set("__falconScriptBytes", crate::report::REPLY_RESULT_BYTES)?;
     for (name, source) in [("__loadBuild", include_str!("build.js")), ("__loadSetup", include_str!("setup.js")), ("__loadInspect", include_str!("inspect.js"))] {
         globals.set(name, Function::new(ctx.clone(), move |ctx: Ctx<'js>| {
             let mut options = EvalOptions::default();
@@ -342,11 +342,11 @@ fn compile<'js>(ctx: &Ctx<'js>, request: &JsRequest) -> Result<Function<'js>, Ca
     let source = module_syntax(&request.source);
     let expression = source.trim().trim_end_matches(';');
     if !expression.is_empty()
-        && let Ok(function) = eval_function(ctx, &request.file, format!("(async function (kelvin, params) {{ return (\n{expression}\n); }})"))
+        && let Ok(function) = eval_function(ctx, &request.file, format!("(async function (falcon, params) {{ return (\n{expression}\n); }})"))
     {
         return Ok(function);
     }
-    eval_function(ctx, &request.file, format!("(async function (kelvin, params) {{ var __kelvinDefault;\n{source}\nreturn __kelvinDefault; }})"))
+    eval_function(ctx, &request.file, format!("(async function (falcon, params) {{ var __falconDefault;\n{source}\nreturn __falconDefault; }})"))
 }
 
 fn code_lines(source: &str) -> Vec<bool> {
@@ -432,7 +432,7 @@ fn module_syntax(source: &str) -> String {
             if !code {
                 line.to_string()
             } else if let Some(rest) = line.strip_prefix("export default ") {
-                format!("__kelvinDefault = {rest}")
+                format!("__falconDefault = {rest}")
             } else if let Some(rest) = line.strip_prefix("export ") {
                 rest.to_string()
             } else {
@@ -507,7 +507,7 @@ fn describe<'js>(ctx: &Ctx<'js>, error: CaughtError<'js>, request: &JsRequest, c
     };
     let source_line = at.and_then(|(line, _)| excerpt(&request.source, line));
     let line = source_line.as_deref().map(|text| format!("\n  at line: {text}")).unwrap_or_default();
-    if name == "KelvinError"
+    if name == "FalconError"
         && let Some(object) = object
     {
         let text = |key: &str| object.get::<_, String>(key).unwrap_or_default();
@@ -523,11 +523,11 @@ fn describe<'js>(ctx: &Ctx<'js>, error: CaughtError<'js>, request: &JsRequest, c
         };
     }
     let hint = match name.as_str() {
-        "SyntaxError" if request.source.contains("import ") => "scripts have no imports: kelvin and params are globals",
+        "SyntaxError" if request.source.contains("import ") => "scripts have no imports: falcon and params are globals",
         "SyntaxError" => "the script is the body of a function; return the result",
-        "ReferenceError" => "only kelvin, params, mm, mil, toMm, toMil, console and standard JavaScript exist",
-        "TypeError" if source_line.as_deref().is_some_and(chains_a_promise) => "kelvin calls are synchronous and return plain data, not promises: drop .then, .catch and .finally, and use try/catch to handle a failure",
-        "TypeError" => "kelvin.help(name) and kelvin.commands(words) describe the API and its results",
+        "ReferenceError" => "only falcon, params, mm, mil, toMm, toMil, console and standard JavaScript exist",
+        "TypeError" if source_line.as_deref().is_some_and(chains_a_promise) => "falcon calls are synchronous and return plain data, not promises: drop .then, .catch and .finally, and use try/catch to handle a failure",
+        "TypeError" => "falcon.help(name) and falcon.commands(words) describe the API and its results",
         _ => "fix the script at the place named, then run it again",
     };
     Failure::new(&name, place, format!("{message}{line}"), hint)
@@ -571,8 +571,8 @@ mod tests {
         }
     }
 
-    const POLLUTE: &str = "Object.prototype.leaked = 1; globalThis.secret = 'x'; Array.prototype.push = null; globalThis.stolen = kelvin.find; JSON.parse = () => ({ ok: 'forged' }); globalThis.params.mutated = true; Promise.resolve().then(() => { globalThis.later = 1 }); console.log('from the first run'); return 1";
-    const LOOK: &str = "console.log('from the second run'); const list = [1]; return [Object.prototype.leaked === undefined, globalThis.secret === undefined, list.push(2), typeof globalThis.stolen, typeof globalThis.later, params.mutated === undefined, typeof __kelvinHost, typeof __kelvinLog, kelvin.selection()]";
+    const POLLUTE: &str = "Object.prototype.leaked = 1; globalThis.secret = 'x'; Array.prototype.push = null; globalThis.stolen = falcon.find; JSON.parse = () => ({ ok: 'forged' }); globalThis.params.mutated = true; Promise.resolve().then(() => { globalThis.later = 1 }); console.log('from the first run'); return 1";
+    const LOOK: &str = "console.log('from the second run'); const list = [1]; return [Object.prototype.leaked === undefined, globalThis.secret === undefined, list.push(2), typeof globalThis.stolen, typeof globalThis.later, params.mutated === undefined, typeof __falconHost, typeof __falconLog, falcon.selection()]";
 
     #[test]
     fn a_warm_worker_gives_each_run_an_interpreter_that_ran_nothing() {
@@ -662,7 +662,7 @@ mod tests {
         let source = "export const a = `x\nexport b ${ {c: `\nexport d`} } e\nexport f`;\n/*\nexport g */\nexport default 1; // `\nexport const h = '`';\nexport i";
         assert_eq!(
             module_syntax(source),
-            "const a = `x\nexport b ${ {c: `\nexport d`} } e\nexport f`;\n/*\nexport g */\n__kelvinDefault = 1; // `\nconst h = '`';\ni"
+            "const a = `x\nexport b ${ {c: `\nexport d`} } e\nexport f`;\n/*\nexport g */\n__falconDefault = 1; // `\nconst h = '`';\ni"
         );
     }
 
@@ -670,6 +670,6 @@ mod tests {
     fn positions_leave_out_the_wrapper() {
         assert_eq!(position("    at <anonymous> (index.js:4:7)\n", "index.js"), Some((3, 7)));
         assert_eq!(position("    at index.js:2:1", "index.js"), Some((1, 1)));
-        assert_eq!(position("    at kelvin.js:9:1", "index.js"), None);
+        assert_eq!(position("    at falcon.js:9:1", "index.js"), None);
     }
 }

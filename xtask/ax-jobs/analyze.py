@@ -45,11 +45,11 @@ clean = False
 if (root / 'drc-exit').read_text().strip() == '0' and (root / 'drc.json').is_file():
     drc = json.loads((root / 'drc.json').read_text(encoding='utf-8'))
     clean = drc.get('unconnected_items') == [] and not any(v['severity'] == 'error' for v in drc['violations'])
-kelvin = sum(name.startswith('mcp__kelvin__') for name in calls.values())
-other = len(calls) - kelvin
+falcon = sum(name.startswith('mcp__falcon__') for name in calls.values())
+other = len(calls) - falcon
 failed = sum(results.get(call, True) for call in calls)
 passed = finished and clean and other <= 1.25 * shell and failed <= 1.25 * errors
 print(json.dumps(dict(job=job, finished=finished, kicad_clean=clean, tool_calls=len(calls),
-                      kelvin_calls=kelvin, shell_calls=other, tool_errors=failed,
+                      falcon_calls=falcon, shell_calls=other, tool_errors=failed,
                       seconds=final.get('duration_ms', 0) / 1000, cost=final.get('total_cost_usd'), passed=passed)))
 sys.exit(0 if passed else 1)

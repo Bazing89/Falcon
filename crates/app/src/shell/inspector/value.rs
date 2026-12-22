@@ -1,12 +1,12 @@
 // Port of KiCad 10.0.8 common/properties/pg_editors.cpp (PG_UNIT_EDITOR, PG_RATIO_EDITOR), common/properties/pg_properties.cpp (PGPROPERTY_STRING, PGPROPERTY_ANGLE), common/widgets/unit_binder.cpp (GetValue, GetDoubleValue, ChangeValue) and include/properties/property_validators.h (VALIDATION_ERROR::Format).
 
-use kelvin_engine::font::strings::{EscapeContext, escape_string};
-use kelvin_engine::libeval::numeric::NumericEvaluator;
-use kelvin_engine::libeval::units::{EdaDataType, EdaUnits, IuScale, PCB_IU_SCALE, SCH_IU_SCALE, double_value_from_string_units, format_g};
-use kelvin_engine::properties::units::{string_from_value, value_from_string};
-use kelvin_engine::properties::value::Rgba;
-use kelvin_engine::properties::{Display, PropError, Property as Prop, Value, ValueKind};
-use kelvin_engine::sch::common::unescape_string;
+use falcon_engine::font::strings::{EscapeContext, escape_string};
+use falcon_engine::libeval::numeric::NumericEvaluator;
+use falcon_engine::libeval::units::{EdaDataType, EdaUnits, IuScale, PCB_IU_SCALE, SCH_IU_SCALE, double_value_from_string_units, format_g};
+use falcon_engine::properties::units::{string_from_value, value_from_string};
+use falcon_engine::properties::value::Rgba;
+use falcon_engine::properties::{Display, PropError, Property as Prop, Value, ValueKind};
+use falcon_engine::sch::common::unescape_string;
 use serde_json::{Value as Json, json};
 
 use super::super::origin::OriginTransforms;
@@ -195,8 +195,8 @@ mod tests {
     #[test]
     fn a_coordinate_shows_and_takes_values_relative_to_the_display_origin_with_inverted_axes() {
         use crate::shell::origin::OriginTransforms;
-        use kelvin_engine::geom::V2;
-        use kelvin_engine::properties::CoordType;
+        use falcon_engine::geom::V2;
+        use falcon_engine::properties::CoordType;
         let origin = Some(OriginTransforms { origin: V2::new(10_000_000, 20_000_000), invert_x: true, invert_y: false });
         let shifted = Doc { origin, ..MM };
         let position_x = Prop { name: "Position X", kind: ValueKind::Int, display: Display::Coord, coord: CoordType::AbsX, ..D };

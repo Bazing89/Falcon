@@ -19,7 +19,7 @@ pub enum Editor {
 impl Engine {
     fn save_allowed(&self) -> Result<(), SaveError> {
         if self.poisoned.is_some() {
-            return Err(SaveError { path: self.design.dir.clone(), error: io::Error::other("Kelvin hit an internal error and the design in memory may be damaged. Save a copy under another name, or reload the project") });
+            return Err(SaveError { path: self.design.dir.clone(), error: io::Error::other("Falcon hit an internal error and the design in memory may be damaged. Save a copy under another name, or reload the project") });
         }
         match self.drafting.is_some() {
             true => Err(SaveError { path: self.design.dir.clone(), error: io::Error::other(draft::BUSY) }),
@@ -299,7 +299,7 @@ impl Engine {
         let Some(project) = self.project.as_ref().map(|project| project.path.clone()) else { return Ok(()) };
         self.first_save.complete(&project).map_err(|failed: BackupFailed| SaveError {
             path: project,
-            error: io::Error::other(format!("Kelvin could not write its backup into {} ({}). Save again to save without a backup, or turn off automatic backup in Preferences", failed.folder.display(), failed.cause)),
+            error: io::Error::other(format!("Falcon could not write its backup into {} ({}). Save again to save without a backup, or turn off automatic backup in Preferences", failed.folder.display(), failed.cause)),
         })
     }
 

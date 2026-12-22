@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/dialog_copper_zones.cpp, pcbnew/dialogs/dialog_non_copper_zones_properties.cpp and pcbnew/dialogs/panel_zone_properties.cpp (the Copper Zone Properties and Non Copper Zone Properties of the board editor).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
-use kelvin_engine::pcb::layer::{Lset, PcbLayerId};
-use kelvin_engine::pcb::zone::{CornerSmoothing, HatchStyle, IslandRemovalMode, TeardropType, Zone, ZoneFillMode};
+use falcon_engine::core::{ArgDef, ArgKind};
+use falcon_engine::pcb::layer::{Lset, PcbLayerId};
+use falcon_engine::pcb::zone::{CornerSmoothing, HatchStyle, IslandRemovalMode, TeardropType, Zone, ZoneFillMode};
 use serde_json::{Value, json};
 
 use super::LENGTH;
@@ -279,7 +279,7 @@ fn load(s: &State, form: &mut Form) {
     let zone = &zone;
     let net = s.doc.nets.iter().find(|net| net.code == zone.net).map_or("", |net| net.name.as_str());
     form.subject = subject_line([&zone.name, &crate::shell::net_name::display_net(net), &layers_word(s, |layer| zone.layers.contains(PcbLayerId(layer)))]);
-    let copper: Vec<_> = s.doc.layers.iter().filter(|layer| kelvin_engine::settings::layer_id::is_copper_layer(i32::from(layer.id.0))).collect();
+    let copper: Vec<_> = s.doc.layers.iter().filter(|layer| falcon_engine::settings::layer_id::is_copper_layer(i32::from(layer.id.0))).collect();
     if form.fields.iter().any(|field| field.def.name == "copper_layers") {
         form.fill("copper_layers", &copper.len().to_string());
         for (at, layer) in copper.iter().enumerate() {
@@ -298,8 +298,8 @@ fn load(s: &State, form: &mut Form) {
             IslandRemovalMode::Never => "never",
             IslandRemovalMode::Area => "area",
         });
-        use kelvin_engine::libeval::units::{EdaDataType, PCB_IU_SCALE};
-        let area = kelvin_engine::properties::units::string_from_value(&PCB_IU_SCALE, form.units.eda(), zone.min_island_area as f64, false, EdaDataType::Area);
+        use falcon_engine::libeval::units::{EdaDataType, PCB_IU_SCALE};
+        let area = falcon_engine::properties::units::string_from_value(&PCB_IU_SCALE, form.units.eda(), zone.min_island_area as f64, false, EdaDataType::Area);
         form.fill("min_island_area", &area);
         form.fill("hatch_offsets", &offsets_text(s, zone));
     } else if let Some(layer) = s.doc.layers.iter().find(|layer| zone.layers.contains(PcbLayerId(i32::from(layer.id.0)))) {
@@ -430,7 +430,7 @@ pub fn open_convert_to_zone(s: &mut State) {
     }
     let Some(row) = s.doc.layer(s.doc.active_layer) else { return };
     let layer = PcbLayerId(i32::from(row.id.0));
-    let dialog = if kelvin_engine::settings::layer_id::is_copper_layer(layer.0) { &CONVERT_TO_COPPER_ZONE } else { &CONVERT_TO_NON_COPPER_ZONE };
+    let dialog = if falcon_engine::settings::layer_id::is_copper_layer(layer.0) { &CONVERT_TO_COPPER_ZONE } else { &CONVERT_TO_NON_COPPER_ZONE };
     let creating = Creating { command: "board_item.convert_to_zone", base: json!({ "ids": ids }), layer, net: 0, flat: true };
     crate::dialogs::open_new(s, dialog, creating);
 }

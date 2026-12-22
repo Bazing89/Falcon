@@ -145,9 +145,9 @@ mod tests {
     fn night(date: &str, passed: usize, cost: f64) -> NightResult {
         NightResult {
             date: date.to_string(),
-            kelvin_commit: "abc".to_string(),
+            falcon_commit: "abc".to_string(),
             model: "m".to_string(),
-            arm: "kelvin".to_string(),
+            arm: "falcon".to_string(),
             variant: "generated".to_string(),
             budget_usd: 20.0,
             spent_usd: cost,

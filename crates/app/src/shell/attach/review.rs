@@ -1,8 +1,8 @@
 use std::thread::JoinHandle;
 
-use kelvin_engine::ax::{Compared, changes};
-use kelvin_engine::core::{Author, Diff, Engine};
-use kelvin_render::diff::StripOptions;
+use falcon_engine::ax::{Compared, changes};
+use falcon_engine::core::{Author, Diff, Engine};
+use falcon_render::diff::StripOptions;
 use rune::Pixels;
 
 use super::{State, facade};
@@ -38,7 +38,7 @@ fn compare(engine: Engine, dark: bool) -> Result<Review, String> {
                 continue;
             }
         };
-        let (diff, picture) = kelvin_ax::diff::compare(&pair, |diff| {
+        let (diff, picture) = falcon_ax::diff::compare(&pair, |diff| {
             (!diff.is_empty()).then_some(StripOptions { dark, crops: 1, longest: Some(1440) })
         }).map_err(|error| error.to_string())?;
         if diff.is_empty() {
@@ -54,7 +54,7 @@ fn compare(engine: Engine, dark: bool) -> Result<Review, String> {
             review.items.push(format!("{} more changes", count - 30));
         }
         if let Some(picture) = picture {
-            match picture.and_then(|png| kelvin_plugins::Image::decode(&png)) {
+            match picture.and_then(|png| falcon_plugins::Image::decode(&png)) {
                 Ok(image) => {
                     let pixels = Pixels::new();
                     pixels.set(image.size.0, image.size.1, image.rgba);
@@ -139,14 +139,14 @@ impl State {
         }
         if card.requested == Some(key) {
             let Some(worker) = card.worker.take() else { return false };
-            card.review = Some(worker.join().unwrap_or_else(|_| Err("Kelvin could not compare the saved design.".into())));
+            card.review = Some(worker.join().unwrap_or_else(|_| Err("Falcon could not compare the saved design.".into())));
             return true;
         }
         card.review = None;
         card.requested = Some(key);
         let snapshot = engine.aside_for_changes();
         let wake = self.waker.clone().or_else(|| self.agents.wake_window.clone());
-        card.worker = Some(std::thread::Builder::new().name("kelvin-run-review".into()).stack_size(8 << 20).spawn(move || {
+        card.worker = Some(std::thread::Builder::new().name("falcon-run-review".into()).stack_size(8 << 20).spawn(move || {
             let result = compare(snapshot, dark);
             if let Some(wake) = wake {
                 wake();

@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::import::schematic_format::{SchematicFileType, guess_schematic_file_type};
+use falcon_engine::import::schematic_format::{SchematicFileType, guess_schematic_file_type};
 use serde_json::{Value, json};
 
 use super::palette::form::{self, Input, Outcome};
@@ -242,7 +242,7 @@ fn a_pads_logic_file_with_the_asc_extension_imports_as_pads_logic_and_not_as_lts
     let ltspice_file = other.join("circuit.asc");
     std::fs::write(&ltspice_file, "Version 4\nSHEET 1 880 680\n").unwrap();
     let ltspice = import_file(&mut s, &ltspice_file);
-    assert!(!ltspice.starts_with("Kelvin has no loader"), "{ltspice}");
+    assert!(!ltspice.starts_with("Falcon has no loader"), "{ltspice}");
     let _ = std::fs::remove_dir_all(&directory);
     let _ = std::fs::remove_dir_all(&other);
 }
@@ -250,9 +250,9 @@ fn a_pads_logic_file_with_the_asc_extension_imports_as_pads_logic_and_not_as_lts
 #[test]
 fn the_bom_form_writes_the_bill_of_materials_with_the_chosen_presets() {
     let mut s = schematic();
-    let mut saved = kelvin_engine::settings::bom_settings::BomPreset::attributes();
+    let mut saved = falcon_engine::settings::bom_settings::BomPreset::attributes();
     saved.name = "Attributes only".into();
-    s.engine_call(kelvin_engine::core::Call { command: "bom_presets.set".into(), args: json!({ "bom_presets": [kelvin_engine::settings::params::ParamValue::to_json(&saved)] }) });
+    s.engine_call(falcon_engine::core::Call { command: "bom_presets.set".into(), args: json!({ "bom_presets": [falcon_engine::settings::params::ParamValue::to_json(&saved)] }) });
     s.generate_bom();
     assert_eq!(s.palette.form.as_ref().expect("Tools > Generate BOM opens its form").name, "sch.bom");
     let hint = |s: &State, name: &str| s.palette.form.as_ref().unwrap().fields.iter().find(|f| f.def.name == name).and_then(|f| f.hint.clone());
@@ -414,8 +414,8 @@ fn the_bom_dialog_runs_a_generator_over_the_netlist_and_keeps_its_list_and_its_m
 
 #[test]
 fn library_tables_check_the_nicknames_move_rows_and_ok_writes_the_project_table() {
-    use kelvin_engine::library::LibraryKind;
-    use kelvin_engine::project::library_table::{LibraryTable, LibraryTableType};
+    use falcon_engine::library::LibraryKind;
+    use falcon_engine::project::library_table::{LibraryTable, LibraryTableType};
     let (directory, mut s) = project_copy("library-tables");
     s.open_library_tables(LibraryKind::Symbol);
     s.library_tables_tab(1);
@@ -457,7 +457,7 @@ fn library_tables_check_the_nicknames_move_rows_and_ok_writes_the_project_table(
 
 #[test]
 fn manage_design_block_libraries_edits_the_design_block_table_of_the_project() {
-    use kelvin_engine::project::library_table::{LibraryTable, LibraryTableType};
+    use falcon_engine::project::library_table::{LibraryTable, LibraryTableType};
     let (directory, mut s) = project_copy("design-block-tables");
     std::fs::write(directory.join("design-block-lib-table"), "(design_block_lib_table
 	(version 7)
@@ -523,7 +523,7 @@ fn the_nets_tab_lists_the_nets_hides_the_ratsnest_of_one_and_keeps_it_in_the_pro
 #[test]
 fn migrate_libraries_asks_then_writes_the_current_format_and_replaces_the_row() {
     use crate::library_tables::{FORMAT, NICKNAME, URI, edit_of};
-    use kelvin_engine::library::LibraryKind;
+    use falcon_engine::library::LibraryKind;
     let (directory, mut s) = project_copy("library-migrate");
     let legacy = "EESchema-LIBRARY Version 2.4\n#encoding utf-8\n#\n# R\n#\nDEF R R 0 0 N Y 1 F N\nF0 \"R\" 0 0 50 H V C CNN\nF1 \"R\" 0 0 50 H V C CNN\nDRAW\nS -50 -50 50 50 0 1 0 N\nENDDRAW\nENDDEF\n#\n#End Library\n";
     std::fs::write(directory.join("old.lib"), legacy).unwrap();
@@ -563,8 +563,8 @@ fn migrate_libraries_asks_then_writes_the_current_format_and_replaces_the_row() 
 #[test]
 fn a_nested_table_row_opens_as_a_tab_and_ok_writes_the_nested_table() {
     use crate::library_tables::{FORMAT, NICKNAME, URI, edit_of};
-    use kelvin_engine::library::LibraryKind;
-    use kelvin_engine::project::library_table::{LibraryTable, LibraryTableRow, LibraryTableType};
+    use falcon_engine::library::LibraryKind;
+    use falcon_engine::project::library_table::{LibraryTable, LibraryTableRow, LibraryTableType};
     let (directory, mut s) = project_copy("library-nested");
     let inner = LibraryTableRow { nickname: "inner".into(), library_type: "KiCad".into(), uri: "${KIPRJMOD}/inner.kicad_sym".into(), ..LibraryTableRow::default() };
     let table = LibraryTable { table_type: LibraryTableType::Symbol, version: Some(7), rows: vec![inner] };
@@ -601,7 +601,7 @@ fn a_nested_table_row_opens_as_a_tab_and_ok_writes_the_nested_table() {
 
 #[test]
 fn the_board_footprint_dialog_sets_dnp_for_the_current_variant_and_leaves_the_base_flag() {
-    use kelvin_engine::core::Call;
+    use falcon_engine::core::Call;
     let mut s = board();
     s.engine_call(Call { command: "variant.add".into(), args: json!({ "editor": "board", "name": "Fresh" }) });
     select_footprints(&mut s, &["U1"]);
@@ -647,10 +647,10 @@ fn the_pad_dialog_loads_the_pad_and_sends_back_values_that_change_nothing() {
     s.item_action(ItemAction::PadProperties);
     let sent = args(&s);
     let before = s.engine.as_ref().unwrap().design().board.as_ref().map(|(_, board)| board.clone()).unwrap();
-    s.engine_call(kelvin_engine::core::Call { command: "board.set_pad_properties".into(), args: sent.clone() });
+    s.engine_call(falcon_engine::core::Call { command: "board.set_pad_properties".into(), args: sent.clone() });
     let after = s.engine.as_ref().unwrap().design().board.as_ref().map(|(_, board)| board.clone()).unwrap();
     let id = sent["selection"][0].as_str().unwrap().to_owned();
-    let pad = |board: &kelvin_engine::pcb::board::Board| board.footprints.iter().flat_map(|f| &f.pads).find(|p| p.uuid.to_string() == id).cloned().unwrap();
+    let pad = |board: &falcon_engine::pcb::board::Board| board.footprints.iter().flat_map(|f| &f.pads).find(|p| p.uuid.to_string() == id).cloned().unwrap();
     assert_eq!(pad(&before), pad(&after), "the loaded values give the same pad back: {sent:?}");
     assert!(!s.engine.as_ref().unwrap().can_undo(), "a form that changes nothing makes no undo step");
 }
@@ -670,7 +670,7 @@ fn the_pad_dialog_shows_a_pad_of_a_back_footprint_as_seen_from_the_front() {
     };
     let (footprint, front_pad) = find(&s);
     let shown_before = args(&s);
-    s.engine_call(kelvin_engine::core::Call { command: "board_item.flip".into(), args: serde_json::json!({ "ids": [footprint.uuid.to_string()] }) });
+    s.engine_call(falcon_engine::core::Call { command: "board_item.flip".into(), args: serde_json::json!({ "ids": [footprint.uuid.to_string()] }) });
     let (flipped, back_pad) = find(&s);
     assert!(flipped.is_flipped() && back_pad != front_pad, "the footprint is on the back now");
     s.item_action(ItemAction::PadProperties);
@@ -678,15 +678,15 @@ fn the_pad_dialog_shows_a_pad_of_a_back_footprint_as_seen_from_the_front() {
     for name in ["orientation", "size_x", "size_y", "offset_y", "copper_smd", "copper_through", "copper_npth"] {
         assert_eq!(shown_before.get(name), shown_after.get(name), "{name} is shown as for a footprint on the front");
     }
-    s.engine_call(kelvin_engine::core::Call { command: "board.set_pad_properties".into(), args: shown_after });
+    s.engine_call(falcon_engine::core::Call { command: "board.set_pad_properties".into(), args: shown_after });
     assert_eq!(find(&s).1, back_pad, "the loaded values give the same pad back");
 }
 
 #[test]
 fn the_pad_dialog_edits_the_inner_layers_of_a_front_inner_back_padstack_and_keeps_the_values_of_each_layer() {
     use super::model::ItemAction;
-    use kelvin_engine::pcb::layer::{F_CU, B_CU};
-    use kelvin_engine::pcb::padstack::{INNER_LAYERS, PadstackMode};
+    use falcon_engine::pcb::layer::{F_CU, B_CU};
+    use falcon_engine::pcb::padstack::{INNER_LAYERS, PadstackMode};
     let mut s = board();
     super::inspector::scene(&mut s, "pad", false);
     s.item_action(ItemAction::PadProperties);
@@ -710,7 +710,7 @@ fn the_pad_dialog_edits_the_inner_layers_of_a_front_inner_back_padstack_and_keep
     assert_eq!(size(&s), 3_000_000, "the inner layers show the size that was typed");
     let sent = args(&s);
     let id = sent["selection"][0].as_str().unwrap().to_owned();
-    s.engine_call(kelvin_engine::core::Call { command: "board.set_pad_properties".into(), args: sent });
+    s.engine_call(falcon_engine::core::Call { command: "board.set_pad_properties".into(), args: sent });
     let board = s.engine.as_ref().unwrap().design().board.as_ref().map(|(_, board)| board.clone()).unwrap();
     let pad = board.footprints.iter().flat_map(|f| &f.pads).find(|p| p.uuid.to_string() == id).unwrap();
     assert_eq!(pad.padstack.mode, PadstackMode::FrontInnerBack);
@@ -721,8 +721,8 @@ fn the_pad_dialog_edits_the_inner_layers_of_a_front_inner_back_padstack_and_keep
 #[test]
 fn the_pad_dialog_edits_the_primitives_of_a_custom_pad_as_a_line_of_text() {
     use super::model::ItemAction;
-    use kelvin_engine::pcb::layer::F_CU;
-    use kelvin_engine::pcb::shape::ShapeType;
+    use falcon_engine::pcb::layer::F_CU;
+    use falcon_engine::pcb::shape::ShapeType;
     let mut s = board();
     super::inspector::scene(&mut s, "pad", false);
     s.item_action(ItemAction::PadProperties);
@@ -737,7 +737,7 @@ fn the_pad_dialog_edits_the_primitives_of_a_custom_pad_as_a_line_of_text() {
     assert!(s.palette.form.as_ref().is_some_and(|form| (form.dialog.unwrap().check)(&form.values()).is_none()));
     let sent = args(&s);
     let id = sent["selection"][0].as_str().unwrap().to_owned();
-    s.engine_call(kelvin_engine::core::Call { command: "board.set_pad_properties".into(), args: sent });
+    s.engine_call(falcon_engine::core::Call { command: "board.set_pad_properties".into(), args: sent });
     let shapes = |s: &State| {
         let board = s.engine.as_ref().unwrap().design().board.as_ref().map(|(_, board)| board.clone()).unwrap();
         let pad = board.footprints.iter().flat_map(|f| &f.pads).find(|p| p.uuid.to_string() == id).unwrap().clone();
@@ -792,11 +792,11 @@ fn the_group_dialog_removes_the_chosen_member_and_adds_the_item_that_a_click_pic
     let mut s = board();
     let mut ids = Vec::new();
     for y in [90_000_000, 95_000_000, 100_000_000] {
-        s.engine_call(kelvin_engine::core::Call { command: "board.add_track".into(), args: json!({ "layer": "F.Cu", "start": [100_000_000, y], "end": [105_000_000, y], "width": 250_000 }) });
+        s.engine_call(falcon_engine::core::Call { command: "board.add_track".into(), args: json!({ "layer": "F.Cu", "start": [100_000_000, y], "end": [105_000_000, y], "width": 250_000 }) });
         ids.extend(std::mem::take(&mut s.last_added));
     }
     let grouped: Vec<String> = ids[..2].iter().map(ToString::to_string).collect();
-    s.engine_call(kelvin_engine::core::Call { command: "board_item.group".into(), args: json!({ "ids": grouped }) });
+    s.engine_call(falcon_engine::core::Call { command: "board_item.group".into(), args: json!({ "ids": grouped }) });
     let group = s.engine.as_ref().unwrap().design().pcb().groups[0].uuid;
     let first = s.engine.as_ref().unwrap().design().pcb().groups[0].members[0];
     s.set_selection(std::iter::once(first).collect());
@@ -808,7 +808,7 @@ fn the_group_dialog_removes_the_chosen_member_and_adds_the_item_that_a_click_pic
     assert_eq!(members(&s), Some(1), "Remove Item takes the chosen member out of the list");
     (crate::dialogs::pcb::GROUP_PROPERTIES.buttons[0].press)(&mut s);
     assert!(s.palette.form.is_none() && s.tools.active.is_some(), "Add Item waits for a click");
-    super::tools::pick_click(&mut s, kelvin_engine::geom::V2::new(102_500_000, 100_000_000));
+    super::tools::pick_click(&mut s, falcon_engine::geom::V2::new(102_500_000, 100_000_000));
     assert_eq!(members(&s), Some(2), "the clicked track is a member again");
     crate::dialogs::pcb::group_properties::add_member(&mut s, group);
     assert_eq!(members(&s), Some(2), "a group cannot contain itself");
@@ -935,7 +935,7 @@ fn the_fab_forms_write_gerber_layers_drill_files_and_placement_files_and_name_er
 #[test]
 fn the_jobset_panel_adds_orders_removes_and_saves_the_jobs_of_a_jobset_file() {
     use crate::project_manager::{Pane, jobset};
-    use kelvin_engine::jobs::jobset::Jobset;
+    use falcon_engine::jobs::jobset::Jobset;
     let directory = crate::test_ref::scratch("jobset-panel");
     let path = directory.join("release.kicad_jobset");
     std::fs::write(&path, Jobset::new(Vec::new(), Vec::new()).to_text()).unwrap();
@@ -1069,7 +1069,7 @@ fn the_image_dialog_sets_the_scale_and_the_greyscale_switch_turns_the_pixels_gre
     let directory = crate::test_ref::scratch("image-dialog");
     let file = directory.join("ref.png");
     image::RgbImage::from_pixel(40, 20, image::Rgb([200, 100, 50])).save(&file).unwrap();
-    s.engine_call(kelvin_engine::core::Call { command: "board.add_reference_image".into(), args: json!({ "layer": "F.SilkS", "file": file.to_string_lossy() }) });
+    s.engine_call(falcon_engine::core::Call { command: "board.add_reference_image".into(), args: json!({ "layer": "F.SilkS", "file": file.to_string_lossy() }) });
     let id = std::mem::take(&mut s.last_added)[0];
     s.set_selection(std::iter::once(id).collect());
     s.run(Action::Properties);
@@ -1086,9 +1086,9 @@ fn the_image_dialog_sets_the_scale_and_the_greyscale_switch_turns_the_pixels_gre
     form::apply(&mut s);
     assert!(s.palette.form.is_none());
     let design = s.engine.as_ref().unwrap().design();
-    let Some(kelvin_engine::pcb::item::Drawing::ReferenceImage(edited)) = design.pcb().drawings.iter().find(|drawing| drawing.uuid() == id) else { panic!("the reference image") };
+    let Some(falcon_engine::pcb::item::Drawing::ReferenceImage(edited)) = design.pcb().drawings.iter().find(|drawing| drawing.uuid() == id) else { panic!("the reference image") };
     assert_eq!(edited.scale, 2.0);
-    let pixels = image::load_from_memory(&kelvin_engine::sch::items::base64_decode(&edited.data).unwrap()).unwrap().to_rgb8();
+    let pixels = image::load_from_memory(&falcon_engine::sch::items::base64_decode(&edited.data).unwrap()).unwrap().to_rgb8();
     assert_eq!(pixels.get_pixel(0, 0).0, [124, 124, 124]);
 
     s.run(Action::Properties);
@@ -1101,7 +1101,7 @@ fn the_cleanup_tracks_preview_leaves_the_board_unchanged() {
     let mut s = board();
     let track = json!({ "layer": "F.Cu", "start": [100_000_000, 90_000_000], "end": [105_000_000, 90_000_000], "width": 250_000 });
     for _ in 0..2 {
-        s.engine_call(kelvin_engine::core::Call { command: "board.add_track".into(), args: track.clone() });
+        s.engine_call(falcon_engine::core::Call { command: "board.add_track".into(), args: track.clone() });
     }
     let tracks = |s: &State| s.engine.as_ref().unwrap().design().board.as_ref().map_or(0, |(_, board)| board.tracks.len());
     let before = tracks(&s);

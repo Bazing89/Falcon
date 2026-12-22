@@ -6,15 +6,15 @@ use crate::shell::feedback::Kind;
 
 pub mod scenes;
 
-use kelvin_engine::core::{Call, DocId};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::library::search::search;
-use kelvin_engine::library::{LibraryKind, LibraryManager};
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::footprint_editor::holder_board;
-use kelvin_engine::sch::lib_symbol::str_num_cmp_ignore_case;
-use kelvin_render::pcb::ViewOptions;
+use falcon_engine::core::{Call, DocId};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::library::search::search;
+use falcon_engine::library::{LibraryKind, LibraryManager};
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::footprint_editor::holder_board;
+use falcon_engine::sch::lib_symbol::str_num_cmp_ignore_case;
+use falcon_render::pcb::ViewOptions;
 use rune::{Color, Cursor, FileDialogOptions, El, GrowthSpec, Key, TextEdit, Tx, col, edit_access, el, icon, row, spacer, text, text_input};
 use rune_kit::glyphs;
 use serde_json::json;
@@ -67,7 +67,7 @@ pub struct FootprintEditor {
     pub export_requested: bool,
     pub view_png_requested: bool,
     pub open_footprint: Option<Kiid>,
-    pub grid_origin: kelvin_engine::geom::V2,
+    pub grid_origin: falcon_engine::geom::V2,
     pub arc_edit_mode: i32,
 }
 
@@ -281,7 +281,7 @@ impl State {
 
     pub fn toggle_footprint_autozoom(&mut self) {
         self.ui.pcbnew.footprint_viewer_autozoom ^= true;
-        crate::dialogs::save_app_settings(kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings, &self.ui.pcbnew);
+        crate::dialogs::save_app_settings(falcon_engine::settings::pcbnew_settings::new_pcbnew_settings, &self.ui.pcbnew);
     }
 
     pub fn save_open_footprint(&mut self) {
@@ -321,14 +321,14 @@ impl State {
     pub(crate) fn remember_footprint_import_directory(&mut self, file: &std::path::Path) {
         if let Some(directory) = file.parent() {
             self.ui.footprint_editor.base.window.inner.mru_path = directory.to_string_lossy().into_owned();
-            crate::dialogs::save_app_settings(kelvin_engine::settings::footprint_editor_settings::new_footprint_editor_settings, &self.ui.footprint_editor);
+            crate::dialogs::save_app_settings(falcon_engine::settings::footprint_editor_settings::new_footprint_editor_settings, &self.ui.footprint_editor);
         }
     }
 
     pub(crate) fn remember_footprint_export_directory(&mut self, file: &std::path::Path) {
         if let Some(directory) = file.parent() {
             self.ui.footprint_editor.system_last_import_export_path = directory.to_string_lossy().into_owned();
-            crate::dialogs::save_app_settings(kelvin_engine::settings::footprint_editor_settings::new_footprint_editor_settings, &self.ui.footprint_editor);
+            crate::dialogs::save_app_settings(falcon_engine::settings::footprint_editor_settings::new_footprint_editor_settings, &self.ui.footprint_editor);
         }
     }
 
@@ -360,7 +360,7 @@ impl State {
             self.say(Kind::Refusal { near: None }, "Export View as PNG", "The view has no size yet.");
             return;
         }
-        let png = kelvin_render::render_png(&canvas.scene, &canvas.camera(1.0), size);
+        let png = falcon_render::render_png(&canvas.scene, &canvas.camera(1.0), size);
         match std::fs::write(path, png) {
             Ok(()) => self.say(Kind::Info, "Export View as PNG", format!("The view is saved as {}.", path.display())),
             Err(error) => self.say(Kind::Refusal { near: None }, "Export View as PNG", format!("Can't save file '{}': {error}", path.display())),
@@ -390,7 +390,7 @@ impl State {
             if let Ok(Some(path)) = result {
                 let path = if path.extension().is_none_or(|extension| extension != "kicad_mod") { path.with_extension("kicad_mod") } else { path };
                 s.remember_footprint_export_directory(&path);
-                match kelvin_engine::atomic_file::write(&path, text.as_bytes()) {
+                match falcon_engine::atomic_file::write(&path, text.as_bytes()) {
                     Ok(()) => s.say(Kind::Info, "Export Footprint", format!("The footprint is saved as {}.", path.display())),
                     Err(error) => s.say(Kind::Refusal { near: None }, "Export Footprint", format!("Insufficient permissions to write file '{}': {error}", path.display())),
                 }
@@ -409,7 +409,7 @@ impl State {
             self.say(Kind::Refusal { near: None }, "Not done", error);
             return;
         }
-        let id = self.last_output["footprint"].as_str().and_then(kelvin_engine::kiid::Kiid::parse);
+        let id = self.last_output["footprint"].as_str().and_then(falcon_engine::kiid::Kiid::parse);
         self.say(Kind::HiddenEdit { undo: true }, if add_new { "Insert Footprint" } else { "Update Footprint" }, if add_new { "The footprint is in the board." } else { "The footprint of the board is updated." });
         if let Some(id) = id.filter(|_| add_new) {
             self.set_view(View::Board);
@@ -678,9 +678,9 @@ pub fn scene(s: &mut State, name: &str) {
         }
         "import" | "import-placed" => {
             s.open_library_footprint("Package_SO:SOIC-8_3.9x4.9mm_P1.27mm".into(), true);
-            let file = std::env::temp_dir().join("kelvin-scene-mark.svg");
+            let file = std::env::temp_dir().join("falcon-scene-mark.svg");
             if std::fs::write(&file, MARK_SVG).is_err() {
-                eprintln!("kelvin: scene set-up footprint-import-graphics: cannot write the scene SVG");
+                eprintln!("falcon: scene set-up footprint-import-graphics: cannot write the scene SVG");
                 return;
             }
             let file = file.to_string_lossy().into_owned();

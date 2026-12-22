@@ -11,7 +11,7 @@ pub struct PassStamps {
 
 impl PassStamps {
     pub fn new(device: &wgpu::Device, count: u32) -> PassStamps {
-        let queries = device.create_query_set(&wgpu::QuerySetDescriptor { label: Some("kelvin stamps"), ty: wgpu::QueryType::Timestamp, count });
+        let queries = device.create_query_set(&wgpu::QuerySetDescriptor { label: Some("falcon stamps"), ty: wgpu::QueryType::Timestamp, count });
         PassStamps { queries, count, next: AtomicU32::new(0) }
     }
 

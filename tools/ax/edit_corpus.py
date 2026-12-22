@@ -9,13 +9,13 @@ import sys
 import threading
 import time
 
-usage = """edit_corpus.py KELVIN REF_KICAD OUT '{"seeds": [1, 2, 3, 4, 5], "edits": 40, "workers": 3, "timeout": 1800, "heavy_mb": 20}' [BOARD_FILTER]
+usage = """edit_corpus.py FALCON REF_KICAD OUT '{"seeds": [1, 2, 3, 4, 5], "edits": 40, "workers": 3, "timeout": 1800, "heavy_mb": 20}' [BOARD_FILTER]
 Runs region_gate.py in edits mode on every .kicad_pcb under REF_KICAD/demos and REF_KICAD/qa/data, each on a copy in OUT/boards.
 Boards larger than heavy_mb run one after another beside the others. A run that has a final line is not run again.
-Each run audits every scene built from a base against a full one (KELVIN_SCENE_AUDIT), so it takes about twice a plain session."""
+Each run audits every scene built from a base against a full one (FALCON_SCENE_AUDIT), so it takes about twice a plain session."""
 if len(sys.argv) < 5:
     raise SystemExit(usage)
-kelvin, ref, out, mode = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3], json.loads(sys.argv[4])
+falcon, ref, out, mode = os.path.abspath(sys.argv[1]), sys.argv[2], sys.argv[3], json.loads(sys.argv[4])
 pick = re.compile(sys.argv[5]) if len(sys.argv) > 5 else None
 gate = os.path.join(os.path.dirname(os.path.abspath(__file__)), "region_gate.py")
 seeds, edits, timeout = mode.get("seeds", [1, 2, 3, 4, 5]), mode.get("edits", 40), mode.get("timeout", 1800)
@@ -81,7 +81,7 @@ def run(slug, source, seed):
     started = time.time()
     with open(log, "w") as sink:
         try:
-            code = subprocess.run([sys.executable, "-u", gate, kelvin, project, json.dumps({"edits": edits, "seed": seed})], stdout=sink, stderr=subprocess.STDOUT, timeout=timeout, env=dict(os.environ, KELVIN_OFFLINE="1")).returncode
+            code = subprocess.run([sys.executable, "-u", gate, falcon, project, json.dumps({"edits": edits, "seed": seed})], stdout=sink, stderr=subprocess.STDOUT, timeout=timeout, env=dict(os.environ, KELVIN_OFFLINE="1")).returncode
         except subprocess.TimeoutExpired:
             code = "timeout"
     result = outcome(log) or (partial(log) if code == "timeout" else ("failed", open(log, errors="replace").read().strip().splitlines()[-1:] or [f"exit {code}"], partial(log)[2]))

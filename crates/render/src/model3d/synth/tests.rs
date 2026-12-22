@@ -1,10 +1,10 @@
 use std::fmt::Write as _;
 use std::fs;
 
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::model3d::cache::ModelCache;
-use kelvin_engine::pcb::model3d::s3d_model::S3dModel;
-use kelvin_engine::pcb::parse_board;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::model3d::cache::ModelCache;
+use falcon_engine::pcb::model3d::s3d_model::S3dModel;
+use falcon_engine::pcb::parse_board;
 
 use super::mesh::{cross, dot, sub};
 use super::{is_missing, stand_in, synthesize, Package, Synthesized};
@@ -13,7 +13,7 @@ type Pads<'a> = &'a [(&'a str, f32, f32, f32, f32, f32)];
 
 pub(crate) fn scratch(name: &str) -> std::path::PathBuf {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    let folder = std::env::temp_dir().join(format!("kelvin-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    let folder = std::env::temp_dir().join(format!("falcon-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     folder

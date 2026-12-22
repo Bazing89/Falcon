@@ -77,11 +77,11 @@ fn start(python: PathBuf, package: PathBuf, socket: Option<String>, waker: Optio
         .args(["-u", "-m", "pcbnew._console"])
         .env("PYTHONPATH", &package)
         .env("PYTHONIOENCODING", "utf-8")
-        .env("KELVIN_API_TIMEOUT_MS", API_TIMEOUT_MS)
+        .env("FALCON_API_TIMEOUT_MS", API_TIMEOUT_MS)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    kelvin_engine::offline::tell_child(&mut command);
+    falcon_engine::offline::tell_child(&mut command);
     if let Some(socket) = socket {
         command.env("KICAD_API_SOCKET", socket);
     }
@@ -285,7 +285,7 @@ pub fn view(s: &State) -> Option<El> {
                 .role("region")
                 .label(TITLE)
                 .child(text("Python scripting is not included in this build").font(ty::BODY_STRONG).color(c.ink).wrap())
-                .child(text("Use a Kelvin build that includes pcbnew, or set KELVIN_PCBNEW_PATH to the folder containing the pcbnew package and restart Kelvin.").font(ty::LABEL).color(c.ink_muted).wrap()),
+                .child(text("Use a Falcon build that includes pcbnew, or set FALCON_PCBNEW_PATH to the folder containing the pcbnew package and restart Falcon.").font(ty::LABEL).color(c.ink_muted).wrap()),
         );
     }
     let palette = Palette { keyword: c.accent, string: c.wire, number: c.warning, comment: c.ink_muted };

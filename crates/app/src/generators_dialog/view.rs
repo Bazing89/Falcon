@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 pcbnew/dialogs/dialog_generators_base.cpp in Kelvin's look: the notebook of pages, the data view of each page and the three rebuild buttons.
+// Port of KiCad 10.0.8 pcbnew/dialogs/dialog_generators_base.cpp in Falcon's look: the notebook of pages, the data view of each page and the three rebuild buttons.
 
 use rune::{Color, Cursor, El, TextStyle, col, el, row, spacer, text};
 use rune_kit::{Button, ButtonVariant, ControlSize};

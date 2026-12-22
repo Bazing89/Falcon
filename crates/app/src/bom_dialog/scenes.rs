@@ -41,7 +41,7 @@ pub fn duplicate_sheets(s: &mut State) {
 pub fn unannotated(s: &mut State) {
     open_on_sheet(s);
     s.bom_dialog_select(1);
-    let clear = kelvin_engine::core::Call { command: "annotation.clear".into(), args: serde_json::json!({ "scope": "all" }) };
+    let clear = falcon_engine::core::Call { command: "annotation.clear".into(), args: serde_json::json!({ "scope": "all" }) };
     s.engine.as_mut().expect("a project is open").apply_batch(&[clear]).expect("the annotation clears");
     s.bom_dialog_generate();
 }

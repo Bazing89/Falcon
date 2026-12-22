@@ -4,8 +4,8 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::{Duration, Instant};
 use std::{env, fs};
 
-use kelvin_engine::pcb::{self, footprint::LibId};
-use kelvin_engine::richio::text_mode;
+use falcon_engine::pcb::{self, footprint::LibId};
+use falcon_engine::richio::text_mode;
 
 use crate::oracle_run::{KICAD_BOARD_LOAD_CRASH_EXIT_CODE, KICAD_FOOTPRINT_UPGRADE_REFUSES_EXIT_CODE, run_child, run_oracle};
 
@@ -54,7 +54,7 @@ pub fn pcb_roundtrip(filter: Option<&str>) -> ExitCode {
     let stock_only = !filters.is_empty() && filters.iter().all(|f| f.starts_with("stock/"));
     let mut files = if stock_only { Vec::new() } else { super::corpus(&["kicad_pcb", "kicad_mod"]) };
     files.extend(fs::read_dir(&fixtures).into_iter().flatten().flatten().map(|entry| entry.path()));
-    let libraries = env::var("KELVIN_PCB_LIBRARIES").ok().map(PathBuf::from);
+    let libraries = env::var("FALCON_PCB_LIBRARIES").ok().map(PathBuf::from);
     if let Some(root) = &libraries {
         files.extend(footprint_files(root));
     }
@@ -170,7 +170,7 @@ pub(crate) fn check_with(path: &Path, relative: &Path, oracle_root: &Path, oracl
     if expected == written {
         return Outcome::Identical;
     }
-    if current && env::var_os("KELVIN_PCB_NO_ORACLE").is_none() {
+    if current && env::var_os("FALCON_PCB_NO_ORACLE").is_none() {
         if let Ok(resave) = upgraded_with(path, relative, oracle_root, is_board, oracle) {
             expected = mask_new_uuids(&resave, &known);
             if expected == written {
@@ -181,7 +181,7 @@ pub(crate) fn check_with(path: &Path, relative: &Path, oracle_root: &Path, oracl
     if is_board && expected.matches("\r\n").count() == written.matches("\r\n").count() && same_but_pointer_order(&expected, &written) {
         return Outcome::PointerOrder;
     }
-    if let Ok(dir) = env::var("KELVIN_PCB_DIFF_DIR") {
+    if let Ok(dir) = env::var("FALCON_PCB_DIFF_DIR") {
         let name = relative.to_string_lossy().replace(['\\', '/'], "__");
         let _ = fs::create_dir_all(&dir);
         let _ = fs::write(Path::new(&dir).join(format!("{name}.want")), &expected);
@@ -366,7 +366,7 @@ pub(crate) mod tests {
     use super::*;
 
     fn script(name: &str, code: Option<i32>) -> Command {
-        let folder = env::temp_dir().join("kelvin-gate-test-scripts");
+        let folder = env::temp_dir().join("falcon-gate-test-scripts");
         fs::create_dir_all(&folder).unwrap();
         let (extension, body) = match (cfg!(windows), code) {
             (true, Some(code)) => ("cmd", format!("@exit /b {code}
@@ -444,8 +444,8 @@ pub(crate) mod tests {
         assert!(reason.contains("not rewritten"), "{reason}");
         let Outcome::Error(reason) = verdict(&readable, &folder, early(never_ends)) else { panic!("a stopped oracle is no verdict") };
         assert!(reason.contains("time limit"), "{reason}");
-        assert!(matches!(verdict(&unreadable, &folder, ends(crashes_like_kicad_on_a_board_that_does_not_load)), Outcome::Rejected(_)), "KiCad and Kelvin both refuse the board");
-        let Outcome::Error(reason) = verdict(&readable, &folder, ends(crashes_like_kicad_on_a_board_that_does_not_load)) else { panic!("KiCad refuses a board that Kelvin reads") };
+        assert!(matches!(verdict(&unreadable, &folder, ends(crashes_like_kicad_on_a_board_that_does_not_load)), Outcome::Rejected(_)), "KiCad and Falcon both refuse the board");
+        let Outcome::Error(reason) = verdict(&readable, &folder, ends(crashes_like_kicad_on_a_board_that_does_not_load)) else { panic!("KiCad refuses a board that Falcon reads") };
         assert!(reason.contains("our reader accepts it"), "{reason}");
         let _ = fs::remove_dir_all(&folder);
     }

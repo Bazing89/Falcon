@@ -226,13 +226,13 @@ pub fn format(list: &RegulatorList, date: &str, tool: &str) -> String {
 mod tests {
     use super::*;
 
-    const FILE: &str = "(datafile\n  (version 2)\n    (date \"2025-11-17T21:30:00\")\n      (tool \"kelvin 10.0.8-kelvin\")\n        (regulators\n          (regulator \"LM317\"\n            (reg_vref_min 1.2)\n            (reg_vref_typ 1.25)\n            (reg_vref_max 1.3)\n            (reg_iadj_typ 50)\n            (reg_iadj_max 100)\n            (reg_type 3terminal)\n          )\n          (regulator \"TLV1117\"\n            (reg_vref_min 1.2)\n            (reg_vref_typ 1.25)\n            (reg_vref_max 1.3)\n            (reg_type normal)\n          )\n        )\n      )\n    )\n  )\n)\n";
+    const FILE: &str = "(datafile\n  (version 2)\n    (date \"2025-11-17T21:30:00\")\n      (tool \"falcon 10.0.8-falcon\")\n        (regulators\n          (regulator \"LM317\"\n            (reg_vref_min 1.2)\n            (reg_vref_typ 1.25)\n            (reg_vref_max 1.3)\n            (reg_iadj_typ 50)\n            (reg_iadj_max 100)\n            (reg_type 3terminal)\n          )\n          (regulator \"TLV1117\"\n            (reg_vref_min 1.2)\n            (reg_vref_typ 1.25)\n            (reg_vref_max 1.3)\n            (reg_type normal)\n          )\n        )\n      )\n    )\n  )\n)\n";
 
     #[test]
     fn a_file_written_by_kicad_rewrites_byte_identical() {
         let list = parse(FILE).unwrap();
         assert_eq!(list.get_reg_list(), ["LM317", "TLV1117"]);
-        assert_eq!(format(&list, "2025-11-17T21:30:00", "kelvin 10.0.8-kelvin"), FILE);
+        assert_eq!(format(&list, "2025-11-17T21:30:00", "falcon 10.0.8-falcon"), FILE);
     }
 
     #[test]

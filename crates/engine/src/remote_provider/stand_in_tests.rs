@@ -247,9 +247,9 @@ fn a_local_stand_in_provider_runs_discovery_sign_in_with_pkce_refresh_download_a
 }
 
 #[test]
-#[ignore = "opens the sign-in page of the provider named in KELVIN_REMOTE_PROVIDER_URL in the browser of the user and waits 5 minutes for the sign-in"]
+#[ignore = "opens the sign-in page of the provider named in FALCON_REMOTE_PROVIDER_URL in the browser of the user and waits 5 minutes for the sign-in"]
 fn interactive_sign_in_against_a_real_provider() {
-    let address = std::env::var("KELVIN_REMOTE_PROVIDER_URL").expect("set KELVIN_REMOTE_PROVIDER_URL to the address of a remote provider");
+    let address = std::env::var("FALCON_REMOTE_PROVIDER_URL").expect("set FALCON_REMOTE_PROVIDER_URL to the address of a remote provider");
     let client = RemoteProviderClient::default();
     let provider = client.discover_provider(&address).expect("the provider publishes its metadata");
     let pending = start_interactive_login(&client, &provider).unwrap().expect("the provider asks for a sign-in");

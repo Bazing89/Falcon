@@ -3,12 +3,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use kelvin_engine::import::common::wx_log::WxLog;
-use kelvin_engine::import::pads::sch_io::can_read_schematic_file;
-use kelvin_engine::import::pads::sch_load::load_schematic_file;
-use kelvin_engine::import::pads::sch_parser::PadsSchParser;
-use kelvin_engine::sch::hierarchy::Schematic;
-use kelvin_engine::sch::{parse_schematic, write_screen, SymbolLib, GENERATOR_VERSION, SEXPR_SYMBOL_LIB_FILE_VERSION};
+use falcon_engine::import::common::wx_log::WxLog;
+use falcon_engine::import::pads::sch_io::can_read_schematic_file;
+use falcon_engine::import::pads::sch_load::load_schematic_file;
+use falcon_engine::import::pads::sch_parser::PadsSchParser;
+use falcon_engine::sch::hierarchy::Schematic;
+use falcon_engine::sch::{parse_schematic, write_screen, SymbolLib, GENERATOR_VERSION, SEXPR_SYMBOL_LIB_FILE_VERSION};
 
 use crate::import_cadstar_sch::export_pdf;
 use crate::import_eagle::{check_import, safe_name, ItemCounts};
@@ -83,7 +83,7 @@ fn renumber_shared_identifiers(schematic: &mut Schematic) -> usize {
         }
         shared += duplicates;
         let text = write_screen(&schematic.screens[index].screen, &schematic.save_context(index));
-        schematic.screens[index].screen = parse_schematic(&text).expect("Kelvin reads the page that it writes").into();
+        schematic.screens[index].screen = parse_schematic(&text).expect("Falcon reads the page that it writes").into();
     }
     shared
 }

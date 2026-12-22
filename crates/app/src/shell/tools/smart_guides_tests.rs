@@ -1,5 +1,5 @@
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::footprint::Footprint;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::footprint::Footprint;
 use rune::Mods;
 
 use super::*;
@@ -67,7 +67,7 @@ fn the_outline_targets_are_the_straight_edges_and_the_extent_of_the_stitched_boa
     let found: Vec<(Extent, [bool; 2])> = outline(b).into_iter().map(|t| (t.extent, t.axes)).collect();
     let mut all: Option<Extent> = None;
     let mut straight = 0;
-    for points in kelvin_render::pcb::paint::board_outline_loops(b, b.design.max_error) {
+    for points in falcon_render::pcb::paint::board_outline_loops(b, b.design.max_error) {
         for (k, &from) in points.iter().enumerate() {
             let to = points[(k + 1) % points.len()];
             let one = Extent::new(from, from);

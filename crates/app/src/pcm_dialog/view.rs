@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 kicad/pcm/dialogs/dialog_pcm_base.cpp, panel_packages_view_base.cpp, panel_package_base.cpp, dialog_pcm_progress_base.cpp and dialog_manage_repositories_base.cpp: the repository choice, the package lists, the details, the pending actions, the progress and the repositories in Kelvin's look.
+// Port of KiCad 10.0.8 kicad/pcm/dialogs/dialog_pcm_base.cpp, panel_packages_view_base.cpp, panel_package_base.cpp, dialog_pcm_progress_base.cpp and dialog_manage_repositories_base.cpp: the repository choice, the package lists, the details, the pending actions, the progress and the repositories in Falcon's look.
 
 use rune::{Color, Cursor, El, ScrollSpec, SurfaceFit, col, el, icon, row, spacer, text};
 use rune_kit::{Button, ButtonVariant, Checkbox, ControlSize, Select, SelectAppearance, TextInput};
@@ -9,7 +9,7 @@ use crate::shell::{State, icons};
 use crate::shell::chrome::{Cut, group_label};
 use crate::shell::dialog_shell;
 use crate::theme::{Colors, motion, radius, space, step, text as ty};
-use kelvin_engine::project::pcm::PackageState;
+use falcon_engine::project::pcm::PackageState;
 
 const WIDTH: f32 = 1180.0;
 const HEIGHT: f32 = 760.0;
@@ -42,8 +42,8 @@ fn size(bytes: Option<u64>) -> String {
     }
 }
 
-fn status_name(status: kelvin_engine::project::pcm_data::VersionStatus) -> &'static str {
-    use kelvin_engine::project::pcm_data::VersionStatus::*;
+fn status_name(status: falcon_engine::project::pcm_data::VersionStatus) -> &'static str {
+    use falcon_engine::project::pcm_data::VersionStatus::*;
     match status {
         Stable => "stable",
         Testing => "testing",
@@ -225,7 +225,7 @@ fn details(p: &Pcm, c: &Colors) -> El {
     let show_all = Checkbox::new(p.show_all_versions).label("Show all versions").on_toggle(|s: &mut State| s.pcm_show_all_versions()).build(&p.kit).key("pcm-show-all");
     let installed = matches!(entry.state, PackageState::Installed | PackageState::UpdateAvailable);
     let pin = Checkbox::new(entry.pinned).label("Pin this version").on_toggle(|s: &mut State| s.pcm_pin()).build(&p.kit).key("pcm-pin");
-    let note = (!compatible && !version.is_empty() && action.is_some_and(|a| a != Kind::Uninstall)).then(|| text("This version does not match your Kelvin version or platform.").font(ty::LABEL).color(c.warning));
+    let note = (!compatible && !version.is_empty() && action.is_some_and(|a| a != Kind::Uninstall)).then(|| text("This version does not match your Falcon version or platform.").font(ty::LABEL).color(c.warning));
     let controls = row().gap(12.0).items_center().child(show_all).children(installed.then_some(pin)).child(spacer()).child(download).child(run);
     let versions = col().gap(8.0).px(20.0).py(12.0).border_sides([0.5, 0.0, 0.0, 0.0], c.rule).child(versions(p, c, entry)).children(note).child(controls);
     col().grow(1.0).min_w(0.0).child(crate::shell::chrome::scrolled(col().key("pcm-info").grow(1.0).min_h(0.0)).child(info)).children(p.progress.is_none().then_some(versions))
@@ -322,8 +322,8 @@ fn progress_panel(p: &Pcm, c: &Colors) -> Option<El> {
     let downloading = row().gap(12.0).items_center().child(text(download_text).font(ty::FIGURE).color(c.ink_muted).w(220.0).shrink()).child(gauge(c, "pcm-download-fill", download_fraction, c.accent));
     let overall = row().gap(12.0).items_center().child(text(format!("{finished}/{total} processed")).font(ty::LABEL).color(c.ink_muted).w(220.0).shrink()).child(gauge(c, "pcm-progress-fill", fraction, if failed { c.error } else { c.accent }));
     let reports = col().key("pcm-reports").max_h(120.0).scroll(ScrollSpec { stick_bottom: true }).scroll_edge_fade(24.0).gap(2.0).children(progress.reports.iter().map(|report| match report {
-        kelvin_engine::project::archiver::Report::Info(message) => text(message.clone()).font(ty::LABEL).color(c.ink_muted).wrap(),
-        kelvin_engine::project::archiver::Report::Error(message) => text(error_words(p, message)).font(ty::LABEL).color(c.error).wrap(),
+        falcon_engine::project::archiver::Report::Info(message) => text(message.clone()).font(ty::LABEL).color(c.ink_muted).wrap(),
+        falcon_engine::project::archiver::Report::Error(message) => text(error_words(p, message)).font(ty::LABEL).color(c.error).wrap(),
     }));
     let cancelling = p.cancel.load(std::sync::atomic::Ordering::Relaxed);
     let title = if !progress.finished {

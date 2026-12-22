@@ -409,7 +409,7 @@ def ToGalLayer(aInteger):
 
 
 def IsActionRunning():
-    _host.warn_once("IsActionRunning", "Kelvin does not tell pcbnew whether an editor action runs; the answer is False")
+    _host.warn_once("IsActionRunning", "Falcon does not tell pcbnew whether an editor action runs; the answer is False")
     return False
 
 

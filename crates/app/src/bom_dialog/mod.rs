@@ -11,9 +11,9 @@ mod view;
 
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::{CommandError, DocId, Engine};
-use kelvin_engine::sch::bom_plugins::{BomGenerator, execute, make_command_line, stock_plugins_path, user_plugins_path};
-use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
+use falcon_engine::core::{CommandError, DocId, Engine};
+use falcon_engine::sch::bom_plugins::{BomGenerator, execute, make_command_line, stock_plugins_path, user_plugins_path};
+use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
 use rune::TextEdit;
 use rune_kit::Kit;
 use serde_json::{Value, json};

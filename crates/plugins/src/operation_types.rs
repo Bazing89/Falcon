@@ -1,57 +1,57 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use kelvin_engine::ax::{Doc, engine_docs};
-use kelvin_engine::core::{ArgDef, ArgKind, FileArg, PROJECT_OPS, VCS_COMMANDS, VCS_QUERIES};
+use falcon_engine::ax::{Doc, engine_docs};
+use falcon_engine::core::{ArgDef, ArgKind, FileArg, PROJECT_OPS, VCS_COMMANDS, VCS_QUERIES};
 use serde_json::Value;
 
 use crate::policy::{self, Route};
 use crate::sugar;
 
-pub const FILE_NAME: &str = "kelvin-operations.d.ts";
+pub const FILE_NAME: &str = "falcon-operations.d.ts";
 
 const WAYPOINT_KEYS: [&str; 5] = ["from", "to", "layer", "width", "net"];
 const PAD_ENDS: [(&str, &str); 2] = [("board.add_track", "start"), ("board.add_track", "end")];
 
-const PREAMBLE: &str = r#"// Argument types of every Kelvin command and query, generated from the engine registries.
-// It goes beside kelvin.d.ts. To read one operation, search this file for its quoted name, such as "item.move":
+const PREAMBLE: &str = r#"// Argument types of every Falcon command and query, generated from the engine registries.
+// It goes beside falcon.d.ts. To read one operation, search this file for its quoted name, such as "item.move":
 //
-// KelvinCommandArgs: kelvin.apply. KelvinQueryArgs: kelvin.query. KelvinPlanArgs: only a plan step of the `do` tool.
+// FalconCommandArgs: falcon.apply. FalconQueryArgs: falcon.query. FalconPlanArgs: only a plan step of the `do` tool.
 //
-// With this file, a direct kelvin.apply or kelvin.query with a literal name is checked: an unknown name, a wrong
+// With this file, a direct falcon.apply or falcon.query with a literal name is checked: an unknown name, a wrong
 // argument or a missing one is an error. A name held in a `string` variable is not checked. TypeScript widens the
 // name in a call object built before the call to `string`, so give such an object a type:
-//   /** @type {KelvinCommandCall} */
+//   /** @type {FalconCommandCall} */
 //   const call = { command: "item.move", args: { ids: ["R1"], dx: "1mm" } };
-//   kelvin.apply(call);
+//   falcon.apply(call);
 //
 // A length is a whole number of nanometres or a string with its unit. A plain number between 1 and 999 is refused on a
 // board. On a sheet a length is also a multiple of 100 nm. Other spellings that the host forgives (`id` for `ids`, a
 // count as a string) are not declared.
 //
-// The reply of kelvin.query is typed for a literal name: KelvinQueryResults, at the end of this file, names the type of
-// each query. A reply of kelvin.query("setup", {page}) follows the page, see KelvinSetupPages. A name held in a `string`
+// The reply of falcon.query is typed for a literal name: FalconQueryResults, at the end of this file, names the type of
+// each query. A reply of falcon.query("setup", {page}) follows the page, see FalconSetupPages. A name held in a `string`
 // variable gives any.
 
-/// <reference path="./kelvin.d.ts" />
+/// <reference path="./falcon.d.ts" />
 
 /** A UUID, a handle, a reference such as "U1", a pad such as "U1.3", or a "pcb:" or "sch:" name. A Git or project step takes a UUID. */
-type KelvinId = string;
-type KelvinUnit = "nm" | "um" | "µm" | "mm" | "cm" | "mil" | "mils" | "thou" | "in" | "inch";
+type FalconId = string;
+type FalconUnit = "nm" | "um" | "µm" | "mm" | "cm" | "mil" | "mils" | "thou" | "in" | "inch";
 /** A number is nanometres. */
-type KelvinLength = number | `${number}${KelvinUnit}` | `${number} ${KelvinUnit}`;
-type KelvinPoint = [KelvinLength, KelvinLength];
+type FalconLength = number | `${number}${FalconUnit}` | `${number} ${FalconUnit}`;
+type FalconPoint = [FalconLength, FalconLength];
 /** A point, or a pad as "REF.PIN" or "REF:PIN". */
-type KelvinAnchor = KelvinPoint | `${string}.${string}` | `${string}:${string}`;
+type FalconAnchor = FalconPoint | `${string}.${string}` | `${string}:${string}`;
 /** Any JSON value. The operation checks its shape; the comment of the argument describes it. */
-type KelvinJson = unknown;
-type KelvinFieldEdit = { reference: string; field: string; value: string };
+type FalconJson = unknown;
+type FalconFieldEdit = { reference: string; field: string; value: string };
 "#;
 
 const EPILOGUE: &str = r#"
-/** One call of kelvin.apply. */
-type KelvinCommandCall = KelvinCall<KelvinCommandArgs>;
+/** One call of falcon.apply. */
+type FalconCommandCall = FalconCall<FalconCommandArgs>;
 /** One step of a `do` plan. */
-type KelvinPlanStep = KelvinCommandCall | KelvinCall<KelvinQueryArgs> | KelvinCall<KelvinPlanArgs>;
+type FalconPlanStep = FalconCommandCall | FalconCall<FalconQueryArgs> | FalconCall<FalconPlanArgs>;
 "#;
 
 const QUERY_RESULTS: &str = include_str!("operation_types/query_results.d.ts");
@@ -98,7 +98,7 @@ pub fn declarations() -> String {
     plans.sort_by_key(|entry| entry.name);
 
     let mut out = PREAMBLE.to_owned();
-    for (interface, entries) in [("KelvinCommandArgs", commands), ("KelvinQueryArgs", queries), ("KelvinPlanArgs", plans)] {
+    for (interface, entries) in [("FalconCommandArgs", commands), ("FalconQueryArgs", queries), ("FalconPlanArgs", plans)] {
         out.push_str(&format!("\ninterface {interface} {{\n"));
         for entry in &entries {
             declare(&mut out, entry, &docs[entry.name]);
@@ -129,7 +129,7 @@ fn declare(out: &mut String, entry: &Entry, doc: &Doc) {
             properties.push(property(def.name, "never", false, "Names a file, which a script cannot read; use a plan step."));
             continue;
         }
-        let kind = if entry.surface == Surface::Script && PAD_ENDS.contains(&(entry.name, def.name)) { "KelvinAnchor".to_owned() } else { type_of(def, length, entry.surface) };
+        let kind = if entry.surface == Surface::Script && PAD_ENDS.contains(&(entry.name, def.name)) { "FalconAnchor".to_owned() } else { type_of(def, length, entry.surface) };
         properties.push(property(def.name, &kind, def.required && def.default.is_none(), &about));
     }
     if entry.surface == Surface::Script {
@@ -144,7 +144,7 @@ fn declare(out: &mut String, entry: &Entry, doc: &Doc) {
         out.push_str(&format!("{{\n{}  }}", properties.concat()));
     }
     if waypoints {
-        let mut straight = vec![property("waypoints", "KelvinPoint[]", true, "Corners of straight segments between from and to. No router runs.")];
+        let mut straight = vec![property("waypoints", "FalconPoint[]", true, "Corners of straight segments between from and to. No router runs.")];
         for def in &args {
             straight.push(if WAYPOINT_KEYS.contains(&def.name) {
                 let length = doc.args.iter().any(|arg| arg.name == def.name && arg.kind == "nm");
@@ -161,7 +161,7 @@ fn declare(out: &mut String, entry: &Entry, doc: &Doc) {
 fn property(name: &str, kind: &str, required: bool, about: &str) -> String {
     let about = if about.is_empty() { String::new() } else { format!("    /** {about} */\n") };
     let optional = if required { "" } else { "?" };
-    let null = if required || matches!(kind, "never" | "KelvinJson") { "" } else { " | null" };
+    let null = if required || matches!(kind, "never" | "FalconJson") { "" } else { " | null" };
     format!("{about}    {name}{optional}: {kind}{null};\n")
 }
 
@@ -171,12 +171,12 @@ fn literals(values: &[&str]) -> String {
 
 fn type_of(def: &ArgDef, length: bool, surface: Surface) -> String {
     let direct = surface == Surface::Direct;
-    let scalar = if length && !direct { "KelvinLength" } else { "number" };
-    let point = if direct { "[number, number]" } else { "KelvinPoint" };
-    let anchor = if direct { "([number, number] | `${string}:${string}`)" } else { "KelvinAnchor" };
+    let scalar = if length && !direct { "FalconLength" } else { "number" };
+    let point = if direct { "[number, number]" } else { "FalconPoint" };
+    let anchor = if direct { "([number, number] | `${string}:${string}`)" } else { "FalconAnchor" };
     match def.kind {
-        ArgKind::Id => "KelvinId".to_owned(),
-        ArgKind::Ids => "KelvinId[]".to_owned(),
+        ArgKind::Id => "FalconId".to_owned(),
+        ArgKind::Ids => "FalconId[]".to_owned(),
         ArgKind::Text if !def.values.is_empty() => literals(def.values),
         ArgKind::Text => "string".to_owned(),
         ArgKind::Texts if !def.values.is_empty() => format!("({} | (string & {{}}))[]", literals(def.values)),
@@ -185,20 +185,20 @@ fn type_of(def: &ArgDef, length: bool, surface: Surface) -> String {
         ArgKind::Angle => "0 | 90 | 180 | 270".to_owned(),
         ArgKind::Bool => "boolean".to_owned(),
         ArgKind::Json if length => scalar.to_owned(),
-        ArgKind::Json => "KelvinJson".to_owned(),
+        ArgKind::Json => "FalconJson".to_owned(),
         ArgKind::Point => point.to_owned(),
         ArgKind::Points => format!("{point}[]"),
         ArgKind::Box => format!("[{scalar}, {scalar}, {scalar}, {scalar}]"),
         ArgKind::Anchor => anchor.to_owned(),
         ArgKind::Anchors => format!("{anchor}[]"),
-        ArgKind::FieldEdits => "KelvinFieldEdit[]".to_owned(),
+        ArgKind::FieldEdits => "FalconFieldEdit[]".to_owned(),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::ax::nm_of;
-    use kelvin_engine::core::Call;
+    use falcon_engine::ax::nm_of;
+    use falcon_engine::core::Call;
     use serde_json::{Map, json};
 
     use super::*;
@@ -216,7 +216,7 @@ mod tests {
     #[test]
     fn each_operation_is_declared_only_where_it_can_run() {
         let text = declarations();
-        let (commands, queries, plans) = (section(&text, "KelvinCommandArgs"), section(&text, "KelvinQueryArgs"), section(&text, "KelvinPlanArgs"));
+        let (commands, queries, plans) = (section(&text, "FalconCommandArgs"), section(&text, "FalconQueryArgs"), section(&text, "FalconPlanArgs"));
         for op in policy::operations() {
             let script = entry(if op.command { commands } else { queries }, op.name);
             assert!(entry(if op.command { queries } else { commands }, op.name).is_none(), "{}", op.name);
@@ -234,7 +234,7 @@ mod tests {
     #[test]
     fn every_script_query_and_setup_page_has_a_reply_type() {
         let text = declarations();
-        let (queries, results, pages) = (section(&text, "KelvinQueryArgs"), section(&text, "KelvinQueryResults"), section(&text, "KelvinSetupPages"));
+        let (queries, results, pages) = (section(&text, "FalconQueryArgs"), section(&text, "FalconQueryResults"), section(&text, "FalconSetupPages"));
         for op in policy::operations().filter(|op| !op.command) {
             assert!(entry(queries, op.name).is_none() || results.contains(&format!("\n  \"{}\": ", op.name)), "{} has no reply type", op.name);
         }
@@ -247,7 +247,7 @@ mod tests {
     #[test]
     fn a_command_that_writes_files_is_a_plan_step_and_placing_a_design_block_is_not() {
         let text = declarations();
-        let (commands, plans) = (section(&text, "KelvinCommandArgs"), section(&text, "KelvinPlanArgs"));
+        let (commands, plans) = (section(&text, "FalconCommandArgs"), section(&text, "FalconPlanArgs"));
         for name in ["project.create", "design_block.delete", "design_block.save_selection", "sheet.add", "symbol_library.add"] {
             assert!(entry(commands, name).is_none() && entry(plans, name).is_some(), "{name}: a script's draft refuses the file it stages");
         }
@@ -259,14 +259,14 @@ mod tests {
     #[test]
     fn a_move_requires_its_items_and_takes_offsets_with_units() {
         let text = declarations();
-        let moved = entry(section(&text, "KelvinCommandArgs"), "item.move").expect("item.move is declared");
-        assert!(moved.contains("\n    ids: KelvinId[];\n"), "{moved}");
-        assert!(moved.contains("\n    dx?: KelvinLength | null;\n"), "{moved}");
+        let moved = entry(section(&text, "FalconCommandArgs"), "item.move").expect("item.move is declared");
+        assert!(moved.contains("\n    ids: FalconId[];\n"), "{moved}");
+        assert!(moved.contains("\n    dx?: FalconLength | null;\n"), "{moved}");
     }
 
     #[test]
     fn every_unit_the_type_allows_is_one_the_host_reads() {
-        let line = PREAMBLE.lines().find_map(|line| line.strip_prefix("type KelvinUnit = ")).expect("the unit type");
+        let line = PREAMBLE.lines().find_map(|line| line.strip_prefix("type FalconUnit = ")).expect("the unit type");
         let units: Vec<&str> = line.trim_end_matches(';').split(" | ").map(|unit| unit.trim_matches('"')).collect();
         assert_eq!(units.len(), 10);
         for unit in units {
@@ -296,7 +296,7 @@ mod tests {
     #[test]
     fn a_script_type_declares_each_extra_argument_the_host_rewrites() {
         let text = declarations();
-        let commands = section(&text, "KelvinCommandArgs");
+        let commands = section(&text, "FalconCommandArgs");
         for (command, arg, _) in sugar::SUGAR {
             let declared = entry(commands, command).expect("a rewritten command is declared");
             assert!(declared.contains(&format!("    {arg}: ")) || declared.contains(&format!("    {arg}?: ")), "{command} {arg}: {declared}");

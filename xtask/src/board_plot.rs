@@ -168,7 +168,7 @@ pub fn compare(args: &[&str]) -> ExitCode {
     let boards: Vec<Board> = boards().into_iter().filter(|b| filter.is_none_or(|f| b.key.contains(f))).collect();
     let cases: Vec<&Case> = CASES.iter().filter(|c| format.is_none_or(|f| c.command == f)).collect();
     let mut tallies: Vec<(String, Tally)> = Vec::new();
-    let kelvin_root = oracle_root().parent().expect("the oracle directory has a parent").join("board-plot/kelvin");
+    let falcon_root = oracle_root().parent().expect("the oracle directory has a parent").join("board-plot/falcon");
     for board in &boards {
         for case in &cases {
             if case.boards.is_some_and(|only| !only.contains(&board.key.as_str())) {
@@ -192,24 +192,24 @@ pub fn compare(args: &[&str]) -> ExitCode {
                 tally.different_files += 1;
                 println!("DIFF {label}: {problem}");
             }
-            let actual = kelvin_root.join(&board.key).join(&key);
+            let actual = falcon_root.join(&board.key).join(&key);
             let input = private_copy(board);
             let _ = fs::remove_dir_all(&actual);
-            fs::create_dir_all(&actual).expect("create kelvin output directory");
+            fs::create_dir_all(&actual).expect("create falcon output directory");
             let mut argv = vec!["kicad-cli".to_string()];
             argv.extend(arguments(case, &actual, &input));
             let started = Instant::now();
-            let outcome = std::panic::catch_unwind(|| kelvin_ax::cli::execute(&argv));
+            let outcome = std::panic::catch_unwind(|| falcon_ax::cli::execute(&argv));
             let elapsed = started.elapsed().as_secs_f64();
             let paths = [&input.parent().expect("a file has a parent").to_path_buf(), &expected, &actual];
             match outcome {
                 Err(_) => {
                     tally.different_files += 1;
-                    println!("DIFF {label}: kelvin panicked");
+                    println!("DIFF {label}: falcon panicked");
                 }
                 Ok(outcome) if outcome.code != 0 => {
                     tally.different_files += 1;
-                    println!("DIFF {label}: kelvin exit {}: {}", outcome.code, outcome.stderr.trim_end());
+                    println!("DIFF {label}: falcon exit {}: {}", outcome.code, outcome.stderr.trim_end());
                 }
                 Ok(_) => {
                     let (mut left, mut right) = (BTreeSet::new(), BTreeSet::new());
@@ -218,8 +218,8 @@ pub fn compare(args: &[&str]) -> ExitCode {
                     let mut differences = 0;
                     for name in left.union(&right) {
                         let problem = match (left.contains(name), right.contains(name)) {
-                            (true, false) => Some(format!("{name}: missing in kelvin output")),
-                            (false, true) => Some(format!("{name}: only in kelvin output")),
+                            (true, false) => Some(format!("{name}: missing in falcon output")),
+                            (false, true) => Some(format!("{name}: only in falcon output")),
                             _ => compare_file(name, &comparable(name, fs::read(expected.join(name)).unwrap_or_default()), &comparable(name, fs::read(actual.join(name)).unwrap_or_default()), &paths),
                         };
                         match problem {

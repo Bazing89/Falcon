@@ -1,19 +1,19 @@
 [package]
-name = "kelvin-cli"
+name = "falcon-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "kelvin"
+name = "falcon"
 path = "src/main.rs"
 
 [features]
-mem-probe = ["kelvin-engine/mem-probe"]
+mem-probe = ["falcon-engine/mem-probe"]
 
 [dependencies]
-kelvin-ax.workspace = true
-kelvin-engine.workspace = true
-kelvin-render.workspace = true
+falcon-ax.workspace = true
+falcon-engine.workspace = true
+falcon-render.workspace = true
 serde.workspace = true
 serde_json.workspace = true

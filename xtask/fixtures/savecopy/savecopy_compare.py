@@ -3,17 +3,17 @@ import os
 import sys
 
 
-def difference(path, kicad, kelvin, found):
-    if isinstance(kicad, dict) and isinstance(kelvin, dict):
-        for key in sorted(set(kicad) | set(kelvin)):
+def difference(path, kicad, falcon, found):
+    if isinstance(kicad, dict) and isinstance(falcon, dict):
+        for key in sorted(set(kicad) | set(falcon)):
             if key not in kicad:
-                found.append(f"{path}/{key}: only Kelvin has it: {json.dumps(kelvin[key])[:120]}")
-            elif key not in kelvin:
+                found.append(f"{path}/{key}: only Falcon has it: {json.dumps(falcon[key])[:120]}")
+            elif key not in falcon:
                 found.append(f"{path}/{key}: only KiCad has it: {json.dumps(kicad[key])[:120]}")
             else:
-                difference(f"{path}/{key}", kicad[key], kelvin[key], found)
-    elif kicad != kelvin or type(kicad) is not type(kelvin):
-        found.append(f"{path}: KiCad {json.dumps(kicad)[:120]}, Kelvin {json.dumps(kelvin)[:120]}")
+                difference(f"{path}/{key}", kicad[key], falcon[key], found)
+    elif kicad != falcon or type(kicad) is not type(falcon):
+        found.append(f"{path}: KiCad {json.dumps(kicad)[:120]}, Falcon {json.dumps(falcon)[:120]}")
 
 
 def read(path):
@@ -25,21 +25,21 @@ def read(path):
 
 def compare_file(case, suffix):
     kicad = read(os.path.join(case, "kicad", f"copy.{suffix}"))
-    kelvin = read(os.path.join(case, "kelvin", f"copy.{suffix}"))
-    if kicad is None and kelvin is None:
+    falcon = read(os.path.join(case, "falcon", f"copy.{suffix}"))
+    if kicad is None and falcon is None:
         return True, "absent in both"
-    if kicad is None or kelvin is None:
-        return False, "KiCad wrote it" if kelvin is None else "only Kelvin wrote it"
-    if kicad == kelvin:
+    if kicad is None or falcon is None:
+        return False, "KiCad wrote it" if falcon is None else "only Falcon wrote it"
+    if kicad == falcon:
         return True, f"byte-identical ({len(kicad)} bytes)"
     if suffix in ("kicad_pro", "kicad_prl"):
         found = []
-        difference("", json.loads(kicad), json.loads(kelvin), found)
+        difference("", json.loads(kicad), json.loads(falcon), found)
         return False, f"{len(found)} differences:\n    " + "\n    ".join(found[:40])
-    for number, (left, right) in enumerate(zip(kicad.splitlines(), kelvin.splitlines()), 1):
+    for number, (left, right) in enumerate(zip(kicad.splitlines(), falcon.splitlines()), 1):
         if left != right:
-            return False, f"first difference at line {number}:\n    KiCad  {left[:160]}\n    Kelvin {right[:160]}"
-    return False, f"the files differ in length: KiCad {len(kicad)} bytes, Kelvin {len(kelvin)} bytes"
+            return False, f"first difference at line {number}:\n    KiCad  {left[:160]}\n    Falcon {right[:160]}"
+    return False, f"the files differ in length: KiCad {len(kicad)} bytes, Falcon {len(falcon)} bytes"
 
 
 def main():

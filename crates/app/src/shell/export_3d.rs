@@ -2,15 +2,15 @@
 
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::{ArgDef, ArgKind, Call, DocId, Engine};
-use kelvin_engine::jobs::{Export3dFormat, ExportPcb3d, Job, MillimetresInFile};
-use kelvin_engine::geom::shape_poly_set::ShapePolySet;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::board_outline::build_board_outlines_reporting;
-use kelvin_engine::pcb::export::Severity;
-use kelvin_engine::pcb::export::jobs::run as run_job;
-use kelvin_engine::pcb::units::mm_to_iu;
-use kelvin_engine::pcb::footprint_bbox::{BoardVisibility, compute_bounding_box};
+use falcon_engine::core::{ArgDef, ArgKind, Call, DocId, Engine};
+use falcon_engine::jobs::{Export3dFormat, ExportPcb3d, Job, MillimetresInFile};
+use falcon_engine::geom::shape_poly_set::ShapePolySet;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::board_outline::build_board_outlines_reporting;
+use falcon_engine::pcb::export::Severity;
+use falcon_engine::pcb::export::jobs::run as run_job;
+use falcon_engine::pcb::units::mm_to_iu;
+use falcon_engine::pcb::footprint_bbox::{BoardVisibility, compute_bounding_box};
 use serde_json::{Value, json};
 
 use super::export_studio::{self, PCB3D, STUDIO_GLB, Studio};
@@ -373,7 +373,7 @@ mod tests {
         let lines = [line((0.0, 0.0), (10.0, 0.0), 1), line((10.0, 0.0), (10.0, 10.0), 2), line((10.0, 10.0), (0.0, 10.0), 3), line((0.0, 10.0), (0.0, gap_mm), 4)].join("
 ");
         let text = format!("(kicad_pcb (version 20240108) (generator \"pcbnew\") (generator_version \"8.0\") (general (thickness 1.6) (legacy_teardrops no)) (paper \"A4\") (layers (0 \"F.Cu\" signal) (31 \"B.Cu\" signal) (44 \"Edge.Cuts\" user)) (setup (pad_to_mask_clearance 0)) (net 0 \"\") {lines})");
-        kelvin_engine::pcb::parse_board(&text).expect("the board parses")
+        falcon_engine::pcb::parse_board(&text).expect("the board parses")
     }
 
     #[test]
@@ -388,7 +388,7 @@ mod tests {
             footprint(2, vec![model("c.step", "25.4 25.4 25.4"), model("d.step", "1 1 1"), model("e.step", "2 2 2")]),
             footprint(3, vec![model("f.step", "3 3 3")]),
         );
-        let board = kelvin_engine::pcb::parse_board(&text).expect("the board parses");
+        let board = falcon_engine::pcb::parse_board(&text).expect("the board parses");
         assert_eq!(scaled_models(&board), ["b.step", "c.step", "e.step", "f.step"]);
         assert_eq!(scaled_models(&board_with_gap(0.0)), Vec::<String>::new());
     }

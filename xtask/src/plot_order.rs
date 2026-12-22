@@ -3,11 +3,11 @@ use std::fs;
 use std::path::Path;
 use std::process::ExitCode;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::jobs::{ExportSchPlot, SchPlotFormat};
-use kelvin_engine::sch::bbox::kicad_type;
-use kelvin_engine::sch::plot::job::open_session;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::geom::V2;
+use falcon_engine::jobs::{ExportSchPlot, SchPlotFormat};
+use falcon_engine::sch::bbox::kicad_type;
+use falcon_engine::sch::plot::job::open_session;
+use falcon_engine::sch::screen::SchItem;
 
 use crate::plot::svg_element_list;
 
@@ -76,17 +76,17 @@ pub fn run(args: &[&str]) -> ExitCode {
         by_type.entry(kicad_type(&items[index])).or_default().push(index);
     }
     let mut equal = true;
-    for (kind, kelvin) in &by_type {
-        let mut kicad_order: Vec<(Option<usize>, usize)> = kelvin.iter().map(|&index| (kicad_position(index), index)).collect();
+    for (kind, falcon) in &by_type {
+        let mut kicad_order: Vec<(Option<usize>, usize)> = falcon.iter().map(|&index| (kicad_position(index), index)).collect();
         kicad_order.sort_by_key(|&(at, _)| at.unwrap_or(usize::MAX));
         let unknown = kicad_order.iter().filter(|(at, _)| at.is_none()).count();
-        let first = kelvin.iter().zip(&kicad_order).position(|(&a, &(_, b))| a != b);
-        println!("type {kind}: {} items, {unknown} without a unique element, first difference at {first:?}", kelvin.len());
+        let first = falcon.iter().zip(&kicad_order).position(|(&a, &(_, b))| a != b);
+        println!("type {kind}: {} items, {unknown} without a unique element, first difference at {first:?}", falcon.len());
         if let Some(first) = first {
             equal = false;
-            for (at, (&ours, &(_, theirs))) in kelvin.iter().zip(&kicad_order).enumerate().skip(first) {
+            for (at, (&ours, &(_, theirs))) in falcon.iter().zip(&kicad_order).enumerate().skip(first) {
                 let mark = if ours == theirs { ' ' } else { '*' };
-                println!("  {mark} {at:3} kelvin #{ours:3} {:32} kicad #{theirs:3} {}", label(&items[ours]), label(&items[theirs]));
+                println!("  {mark} {at:3} falcon #{ours:3} {:32} kicad #{theirs:3} {}", label(&items[ours]), label(&items[theirs]));
             }
         }
     }

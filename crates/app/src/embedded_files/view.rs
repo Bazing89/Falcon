@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 common/tool/embed_tool.cpp: the list of embedded files and the three actions in Kelvin's look.
+// Port of KiCad 10.0.8 common/tool/embed_tool.cpp: the list of embedded files and the three actions in Falcon's look.
 
 use crate::shell::chrome::Cut;
 use rune::{Cursor, El, FileDialogOptions, Tx, col, row, text};

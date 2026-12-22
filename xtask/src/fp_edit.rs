@@ -4,7 +4,7 @@ use std::process::ExitCode;
 use std::time::Instant;
 use std::{env, fs};
 
-use kelvin_engine::core::{Call, Engine};
+use falcon_engine::core::{Call, Engine};
 use serde_json::{Value, json};
 
 use crate::core::{Rng, hash};
@@ -168,7 +168,7 @@ fn check(source: &Path, dir: &Path, rng: &mut Rng, tally: &mut Tally, oracle: Or
     let line = ours.lines().zip(theirs.lines()).position(|(a, b)| a != b).map_or(0, |line| line + 1);
     let shown = |text: &str| text.lines().nth(line.saturating_sub(1)).unwrap_or_default().trim().to_string();
     let difference = format!("{name}: line {line}: ours {:?}, KiCad {:?}; calls {calls:?}", shown(&ours), shown(&theirs));
-    if kelvin_engine::pcb::parse_footprint(&ours).is_ok_and(|footprint| kelvin_engine::pcb::write_footprint(&footprint) == theirs) {
+    if falcon_engine::pcb::parse_footprint(&ours).is_ok_and(|footprint| falcon_engine::pcb::write_footprint(&footprint) == theirs) {
         tally.reloaded.push(difference);
     } else {
         tally.different.push(difference);

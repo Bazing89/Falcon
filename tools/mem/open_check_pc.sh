@@ -4,11 +4,11 @@ set -e
 bin=$TMP/open-check
 rm -rf "$bin"
 mkdir -p "$bin"
-cargo build --profile perf -p kelvin-cli --bin kelvin
-cp "$CARGO_TARGET_DIR/perf/kelvin.exe" "$bin/after.exe"
+cargo build --profile perf -p falcon-cli --bin falcon
+cp "$CARGO_TARGET_DIR/perf/falcon.exe" "$bin/after.exe"
 git checkout -q "$1" -- crates/ax/src crates/cli/src crates/engine/src
-cargo build --profile perf -p kelvin-cli --bin kelvin
-cp "$CARGO_TARGET_DIR/perf/kelvin.exe" "$bin/before.exe"
+cargo build --profile perf -p falcon-cli --bin falcon
+cp "$CARGO_TARGET_DIR/perf/falcon.exe" "$bin/before.exe"
 git checkout -q HEAD -- crates/ax/src crates/cli/src crates/engine/src
 for run in 1 2 3 4 5; do
   for which in before after; do

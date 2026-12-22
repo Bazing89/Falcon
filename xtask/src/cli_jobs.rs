@@ -10,7 +10,7 @@ mod cases;
 const TIMEOUT: Duration = Duration::from_secs(900);
 const SKIPPED_DIRECTORIES: [&str; 8] = ["3d_shapes", "3dmodels", "3d_lib", "img", "doc", "pcba", "CM5IO.3dshapes", "prj.3dshapes"];
 const BUILD_VERSION_KICAD: &str = "10.0.8";
-const BUILD_VERSION_KELVIN: &str = "10.0.8-kelvin";
+const BUILD_VERSION_FALCON: &str = "10.0.8-falcon";
 
 #[derive(Clone, Copy, PartialEq)]
 enum Source {
@@ -276,7 +276,7 @@ fn same_run_directory(text: &str) -> String {
             if let Some(after) = name.strip_prefix("tmp") {
                 return Some(format!("tmp{after}"));
             }
-            let after = name.strip_prefix("kelvin").or_else(|| name.strip_prefix("kicad"))?;
+            let after = name.strip_prefix("falcon").or_else(|| name.strip_prefix("kicad"))?;
             Some(format!("scratch{separator}kicad{after}"))
         });
         match replaced {
@@ -342,7 +342,7 @@ fn normalized(path: &str, bytes: &[u8], masks: &mut Masks) -> Vec<u8> {
         return b"<3D model output>".to_vec();
     }
     if path.ends_with(".png")
-        && let Ok(image) = kelvin_engine::plot::png::decode(bytes)
+        && let Ok(image) = falcon_engine::plot::png::decode(bytes)
     {
         return format!("PNG {}x{}", image.width, image.height).into_bytes();
     }
@@ -357,7 +357,7 @@ fn normalized(path: &str, bytes: &[u8], masks: &mut Masks) -> Vec<u8> {
     let text = crate::fab_export::canonical_fab_output(text.to_string());
     let mut lines: Vec<String> = Vec::new();
     for line in same_run_directory(&text).split('\n') {
-        let line = line.replace(BUILD_VERSION_KELVIN, BUILD_VERSION_KICAD);
+        let line = line.replace(BUILD_VERSION_FALCON, BUILD_VERSION_KICAD);
         match MASKED_LINES.iter().find(|(_, marker)| line.contains(marker)) {
             Some((label, _)) => {
                 let extension = path.rsplit('.').next().unwrap_or_default();
@@ -375,7 +375,7 @@ fn first_difference(a: &[u8], b: &[u8]) -> String {
     let (a_lines, b_lines): (Vec<&str>, Vec<&str>) = (a.split('\n').collect(), b.split('\n').collect());
     let line = a_lines.iter().zip(&b_lines).position(|(x, y)| x != y).unwrap_or(a_lines.len().min(b_lines.len()));
     let shown = |lines: &[&str]| lines.get(line).map_or("<end>".to_string(), |l| format!("{:?}", l.chars().take(120).collect::<String>()));
-    format!("line {}: kicad {} kelvin {}", line + 1, shown(&a_lines), shown(&b_lines))
+    format!("line {}: kicad {} falcon {}", line + 1, shown(&a_lines), shown(&b_lines))
 }
 
 fn mask_pointer_order_items(value: &mut serde_json::Value) {
@@ -397,7 +397,7 @@ fn mask_pointer_order_items(value: &mut serde_json::Value) {
     }
 }
 
-fn same_report_in_other_order(path: &str, (kicad, kelvin): (&[u8], &[u8]), normalized: (&[u8], &[u8])) -> bool {
+fn same_report_in_other_order(path: &str, (kicad, falcon): (&[u8], &[u8]), normalized: (&[u8], &[u8])) -> bool {
     if path.ends_with(".json") {
         let parse = |bytes: &[u8]| -> Option<serde_json::Value> {
             let mut report: serde_json::Value = serde_json::from_slice(bytes).ok()?;
@@ -410,7 +410,7 @@ fn same_report_in_other_order(path: &str, (kicad, kelvin): (&[u8], &[u8]), norma
             }
             Some(report)
         };
-        return parse(kicad).is_some_and(|report| parse(kelvin) == Some(report));
+        return parse(kicad).is_some_and(|report| parse(falcon) == Some(report));
     }
     if !path.ends_with(".rpt") {
         return false;
@@ -447,31 +447,31 @@ fn same_report_in_other_order(path: &str, (kicad, kelvin): (&[u8], &[u8]), norma
     blocks(normalized.0) == blocks(normalized.1)
 }
 
-fn compare(kicad: &Run, kelvin: &Run, masks: &mut Masks, reorderable: &dyn Fn(&str) -> bool, reordered: &mut Vec<String>) -> Vec<String> {
+fn compare(kicad: &Run, falcon: &Run, masks: &mut Masks, reorderable: &dyn Fn(&str) -> bool, reordered: &mut Vec<String>) -> Vec<String> {
     let mut differences = Vec::new();
-    if kicad.code != kelvin.code {
-        differences.push(format!("exit code: kicad {} kelvin {}", kicad.code, kelvin.code));
+    if kicad.code != falcon.code {
+        differences.push(format!("exit code: kicad {} falcon {}", kicad.code, falcon.code));
     }
     let without_render_times = |text: String| text.split('\n').map(|line| if line.starts_with("Reload time ") || line.starts_with("Rendering time ") { "<render time>" } else { line }).collect::<Vec<_>>().join("\n");
-    let (kicad_stdout, kelvin_stdout) = (without_render_times(same_run_directory(&kicad.stdout)), without_render_times(same_run_directory(&kelvin.stdout)));
-    if kicad_stdout != kelvin_stdout {
-        differences.push(format!("stdout: {}", first_difference(kicad_stdout.as_bytes(), kelvin_stdout.as_bytes())));
+    let (kicad_stdout, falcon_stdout) = (without_render_times(same_run_directory(&kicad.stdout)), without_render_times(same_run_directory(&falcon.stdout)));
+    if kicad_stdout != falcon_stdout {
+        differences.push(format!("stdout: {}", first_difference(kicad_stdout.as_bytes(), falcon_stdout.as_bytes())));
     }
-    let (kicad_stderr, kelvin_stderr) = (without_clock(&same_run_directory(&kicad.stderr)), without_clock(&same_run_directory(&kelvin.stderr)));
-    if kicad_stderr != kelvin_stderr {
-        differences.push(format!("stderr: {}", first_difference(kicad_stderr.as_bytes(), kelvin_stderr.as_bytes())));
+    let (kicad_stderr, falcon_stderr) = (without_clock(&same_run_directory(&kicad.stderr)), without_clock(&same_run_directory(&falcon.stderr)));
+    if kicad_stderr != falcon_stderr {
+        differences.push(format!("stderr: {}", first_difference(kicad_stderr.as_bytes(), falcon_stderr.as_bytes())));
     }
-    for path in kicad.changed.keys().filter(|path| !kelvin.changed.contains_key(*path)) {
+    for path in kicad.changed.keys().filter(|path| !falcon.changed.contains_key(*path)) {
         differences.push(format!("file only kicad: {path}"));
     }
-    for path in kelvin.changed.keys().filter(|path| !kicad.changed.contains_key(*path)) {
-        differences.push(format!("file only kelvin: {path}"));
+    for path in falcon.changed.keys().filter(|path| !kicad.changed.contains_key(*path)) {
+        differences.push(format!("file only falcon: {path}"));
     }
-    if kicad.deleted != kelvin.deleted {
+    if kicad.deleted != falcon.deleted {
         differences.push("deleted files differ".to_string());
     }
     for (path, bytes) in &kicad.changed {
-        if let Some(other) = kelvin.changed.get(path) {
+        if let Some(other) = falcon.changed.get(path) {
             let (a, b) = (normalized(path, bytes, masks), normalized(path, other, masks));
             if a != b {
                 if reorderable(path) && same_report_in_other_order(path, (bytes, other), (&a, &b)) {
@@ -492,22 +492,22 @@ struct Tally {
     different: usize,
 }
 
-pub(crate) fn kelvin_binary() -> Result<PathBuf, String> {
+pub(crate) fn falcon_binary() -> Result<PathBuf, String> {
     let exe = env::current_exe().map_err(|e| format!("cannot find the xtask binary: {e}"))?;
     let directory = exe.parent().ok_or("the xtask binary has no directory")?;
-    let kelvin = directory.join(if cfg!(windows) { "kelvin.exe" } else { "kelvin" });
+    let falcon = directory.join(if cfg!(windows) { "falcon.exe" } else { "falcon" });
     let profile = directory.display();
-    let rebuild = format!("build both with the profile of this xtask: cargo build -j 4 --profile <that profile> -p kelvin-cli -p xtask (directory {profile})");
-    let kelvin_time = fs::metadata(&kelvin).and_then(|m| m.modified()).map_err(|_| format!("{} is missing; {rebuild}", kelvin.display()))?;
-    let library_time = fs::metadata(directory.join("libkelvin_ax.rlib")).and_then(|m| m.modified()).ok();
-    if library_time.is_some_and(|library| library > kelvin_time) {
-        return Err(format!("{} is older than libkelvin_ax.rlib, so it is stale; {rebuild}", kelvin.display()));
+    let rebuild = format!("build both with the profile of this xtask: cargo build -j 4 --profile <that profile> -p falcon-cli -p xtask (directory {profile})");
+    let falcon_time = fs::metadata(&falcon).and_then(|m| m.modified()).map_err(|_| format!("{} is missing; {rebuild}", falcon.display()))?;
+    let library_time = fs::metadata(directory.join("libfalcon_ax.rlib")).and_then(|m| m.modified()).ok();
+    if library_time.is_some_and(|library| library > falcon_time) {
+        return Err(format!("{} is older than libfalcon_ax.rlib, so it is stale; {rebuild}", falcon.display()));
     }
-    Ok(kelvin)
+    Ok(falcon)
 }
 
 pub fn compare_all(arguments: &[&str]) -> ExitCode {
-    let kelvin = match kelvin_binary() {
+    let falcon = match falcon_binary() {
         Ok(path) => path,
         Err(message) => {
             eprintln!("{message}");
@@ -555,16 +555,16 @@ pub fn compare_all(arguments: &[&str]) -> ExitCode {
                 run
             }
         };
-        let work = root.join(own_scratch()).join("kelvin");
-        let Some(kelvin_run) = run_in_copy(Command::new(&kelvin), case, &work, before) else {
-            failures.push(format!("{}: kelvin did not finish", case.id));
+        let work = root.join(own_scratch()).join("falcon");
+        let Some(falcon_run) = run_in_copy(Command::new(&falcon), case, &work, before) else {
+            failures.push(format!("{}: falcon did not finish", case.id));
             continue;
         };
         let _ = fs::remove_dir_all(&work);
         let mut reordered = Vec::new();
         let in_jobset = case.job == "jobset run";
         let reorderable = |path: &str| case.job == "pcb drc" || case.job == "sch erc" || in_jobset && (path.starts_with("out/drc/") || path == "out/erc.rpt");
-        let differences = compare(&kicad_run, &kelvin_run, &mut masks, &reorderable, &mut reordered);
+        let differences = compare(&kicad_run, &falcon_run, &mut masks, &reorderable, &mut reordered);
         let tally = tallies.entry(case.job.clone()).or_default();
         if differences.is_empty() && reordered.is_empty() {
             tally.equal += 1;
@@ -577,8 +577,8 @@ pub fn compare_all(arguments: &[&str]) -> ExitCode {
             if let Err(error) = store(&diff_dir.join("kicad"), &kicad_run) {
                 failures.push(format!("{}: cannot store the kicad run: {error}", case.id));
             }
-            if let Err(error) = store(&diff_dir.join("kelvin"), &kelvin_run) {
-                failures.push(format!("{}: cannot store the kelvin run: {error}", case.id));
+            if let Err(error) = store(&diff_dir.join("falcon"), &falcon_run) {
+                failures.push(format!("{}: cannot store the falcon run: {error}", case.id));
             }
             failures.push(format!("{} [{}]: {}", case.id, case.arguments.join(" "), differences.join("; ")));
             eprintln!("DIFF {}", failures.last().expect("a failure was just pushed"));
@@ -643,9 +643,9 @@ mod tests {
 
     #[test]
     fn the_folder_of_any_run_reads_as_the_folder_of_the_stored_kicad_run() {
-        assert_eq!(same_run_directory(r"D:\o\cli-jobs\scratch-12\kelvin\a.cad"), r"D:\o\cli-jobs\scratch\kicad\a.cad");
+        assert_eq!(same_run_directory(r"D:\o\cli-jobs\scratch-12\falcon\a.cad"), r"D:\o\cli-jobs\scratch\kicad\a.cad");
         assert_eq!(same_run_directory("o/cli-jobs/scratch-7/kicad/a"), "o/cli-jobs/scratch/kicad/a");
         assert_eq!(same_run_directory(r"cli-jobs\\scratch-345\\tmp\\x"), r"cli-jobs\\tmp\\x");
-        assert_eq!(same_run_directory(r"scratch-pad\kelvin scratch-9\before"), r"scratch-pad\kelvin scratch-9\before");
+        assert_eq!(same_run_directory(r"scratch-pad\falcon scratch-9\before"), r"scratch-pad\falcon scratch-9\before");
     }
 }

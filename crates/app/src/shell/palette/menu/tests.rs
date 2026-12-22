@@ -144,7 +144,7 @@ fn the_zone_priority_entries_are_enabled_by_the_priorities_of_the_overlapping_zo
     let mut s = State::blank();
     s.install(crate::shell::open::open(std::path::Path::new(path), s.look(), None).unwrap());
     s.set_view(View::Board);
-    let original = s.engine.as_ref().unwrap().design().pcb().zones.iter().find(|zone| !zone.is_rule_area && zone.teardrop_type == kelvin_engine::pcb::zone::TeardropType::None).expect("pic_programmer has a copper zone").uuid;
+    let original = s.engine.as_ref().unwrap().design().pcb().zones.iter().find(|zone| !zone.is_rule_area && zone.teardrop_type == falcon_engine::pcb::zone::TeardropType::None).expect("pic_programmer has a copper zone").uuid;
     let zone_menu = |s: &State| -> Vec<(String, bool)> {
         let Some(Row::Submenu { rows, .. }) = rows(s).into_iter().find(|row| matches!(row, Row::Submenu { title: "Zones", .. })) else { panic!("a selected zone shows the Zones menu") };
         let Some(Row::Submenu { rows, .. }) = rows.into_iter().find(|row| matches!(row, Row::Submenu { title: "Zone Priority", .. })) else { panic!("the Zones menu has the Zone Priority menu") };
@@ -152,11 +152,11 @@ fn the_zone_priority_entries_are_enabled_by_the_priorities_of_the_overlapping_zo
     };
     s.set_selection([original].into_iter().collect());
     assert_eq!(zone_menu(&s).iter().map(|(_, on)| *on).collect::<Vec<_>>(), [false; 4], "a zone that overlaps no zone cannot move");
-    s.engine_call(kelvin_engine::core::Call { command: "zone.duplicate".into(), args: serde_json::json!({ "zone": original.to_string() }) });
+    s.engine_call(falcon_engine::core::Call { command: "zone.duplicate".into(), args: serde_json::json!({ "zone": original.to_string() }) });
     let copy = s.engine.as_ref().unwrap().design().pcb().zones.last().unwrap().uuid;
     assert_ne!(copy, original);
     let priority_of = |s: &State, id| s.engine.as_ref().unwrap().design().pcb().zones.iter().find(|zone| zone.uuid == id).unwrap().priority;
-    s.engine_call(kelvin_engine::core::Call { command: "zone.set_priorities".into(), args: serde_json::json!({ "priorities": { original.to_string(): 1, copy.to_string(): 2 } }) });
+    s.engine_call(falcon_engine::core::Call { command: "zone.set_priorities".into(), args: serde_json::json!({ "priorities": { original.to_string(): 1, copy.to_string(): 2 } }) });
     s.set_selection([original].into_iter().collect());
     assert_eq!(zone_menu(&s).iter().map(|(_, on)| *on).collect::<Vec<_>>(), [true, true, false, false], "under a higher zone: move to top and raise");
     s.set_selection([copy].into_iter().collect());

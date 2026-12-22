@@ -1,4 +1,4 @@
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use serde_json::json;
 
 use super::{State, View, tools};
@@ -63,7 +63,7 @@ impl State {
 
     fn toast_cannot_use(&mut self, file: &std::path::Path) {
         let name = file.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_else(|| file.to_string_lossy().into_owned());
-        self.say(Kind::Refusal { near: None }, "Kelvin cannot use this file here.", format!("{name} is not a file that this view can import. Open a project with Open Project."));
+        self.say(Kind::Refusal { near: None }, "Falcon cannot use this file here.", format!("{name} is not a file that this view can import. Open a project with Open Project."));
     }
 
     fn drop_form_file(&mut self, form_name: &str, field: &str, file: &std::path::Path) {
@@ -106,7 +106,7 @@ impl State {
             if let Some(map) = args.as_object_mut() {
                 map.remove("at");
             }
-            let at = tools::pointer_snapped(self).unwrap_or(kelvin_engine::geom::V2::ZERO);
+            let at = tools::pointer_snapped(self).unwrap_or(falcon_engine::geom::V2::ZERO);
             tools::stage_sheet_import(self, Call { command: call.command, args }, at);
             return;
         }
@@ -135,7 +135,7 @@ const SCENE_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="30mm"
 "##;
 
 fn scene_file(name: &str, svg: &str) -> Option<std::path::PathBuf> {
-    let dir = std::env::temp_dir().join("kelvin-scene-import");
+    let dir = std::env::temp_dir().join("falcon-scene-import");
     std::fs::create_dir_all(&dir).ok()?;
     let file = dir.join(name);
     std::fs::write(&file, svg).ok()?;
@@ -145,7 +145,7 @@ fn scene_file(name: &str, svg: &str) -> Option<std::path::PathBuf> {
 pub fn scene(s: &mut State, state: &str) {
     s.set_view(View::Schematic);
     let Some(file) = scene_file("logo.svg", SCENE_SVG) else {
-        eprintln!("kelvin: scene set-up sheet-import-graphics-{state}: cannot write the scene SVG");
+        eprintln!("falcon: scene set-up sheet-import-graphics-{state}: cannot write the scene SVG");
         return;
     };
     let file = file.to_string_lossy().into_owned();
@@ -161,8 +161,8 @@ pub fn scene(s: &mut State, state: &str) {
     super::palette::form::check(s);
     if state == "follow" {
         super::palette::form::apply(s);
-        tools::sheet_cursor(s, kelvin_engine::geom::V2::new(1_200_000, 700_000));
-        s.probe_to(kelvin_engine::geom::V2::new(1_000_000, 500_000), kelvin_engine::geom::V2::new(1_450_000, 950_000), false);
+        tools::sheet_cursor(s, falcon_engine::geom::V2::new(1_200_000, 700_000));
+        s.probe_to(falcon_engine::geom::V2::new(1_000_000, 500_000), falcon_engine::geom::V2::new(1_450_000, 950_000), false);
     }
     if state == "placed" {
         super::palette::form::apply(s);
@@ -180,7 +180,7 @@ pub fn symbol_scene(s: &mut State, follow: bool) {
     s.show_symbol_editor();
     s.open_library_symbol("Device:R".into(), true);
     let Some(file) = scene_file("symbol-mark.svg", SCENE_SYMBOL_SVG) else {
-        eprintln!("kelvin: scene set-up symbol-import-graphics: cannot write the scene SVG");
+        eprintln!("falcon: scene set-up symbol-import-graphics: cannot write the scene SVG");
         return;
     };
     let file = file.to_string_lossy().into_owned();

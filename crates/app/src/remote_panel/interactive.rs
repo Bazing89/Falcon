@@ -32,7 +32,7 @@ const DEADLINE: Duration = Duration::from_secs(40);
 const NAME: &str = "R's \\ 0603";
 const PROVIDER_NAME: &str = "Acme's \\ Parts";
 
-const PAGE: &str = r#"<!doctype html><meta charset="utf-8"><title>Kelvin interactive test page</title>
+const PAGE: &str = r#"<!doctype html><meta charset="utf-8"><title>Falcon interactive test page</title>
 <style>:root{color-scheme:light dark;--bg:#fff;--fg:#1d1e22}@media(prefers-color-scheme:dark){:root{--bg:#25262a;--fg:#f1f2f4}}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.5 "Segoe UI",system-ui,sans-serif}main{padding:18px 22px}input{padding:6px 8px;width:260px}</style>
 <main><h1>Provider page stand-in</h1><p id="shown">waiting for the handshake</p><input placeholder="Type here"></main>
@@ -195,17 +195,17 @@ impl Run {
 #[ignore = "opens one window on the screen at 100,100, 900 by 640 pixels, with a web view and a local test page, for about 30 seconds; no network"]
 fn interactive_the_web_view_follows_its_region_exchanges_provider_messages_and_follows_the_theme() {
     let directory = crate::test_ref::scratch("interactive-web-view");
-    let out = std::env::var_os("KELVIN_INTERACTIVE_OUT").map_or_else(|| directory.clone(), PathBuf::from);
+    let out = std::env::var_os("FALCON_INTERACTIVE_OUT").map_or_else(|| directory.clone(), PathBuf::from);
     std::fs::create_dir_all(&out).unwrap();
     let (mut state, scratch, _) = opened("interactive", open_provider, false);
     {
         let panel = state.remote_panel.as_mut().unwrap();
         panel.web = true;
-        let mut provider = kelvin_engine::remote_provider::metadata::RemoteProviderMetadata::default();
+        let mut provider = falcon_engine::remote_provider::metadata::RemoteProviderMetadata::default();
         provider.provider_name = PROVIDER_NAME.to_owned();
         panel.provider = Some(provider);
     }
-    let top = unsafe { CreateWindowExW(Default::default(), w!("STATIC"), w!("Kelvin interactive web view test"), WS_OVERLAPPEDWINDOW | WS_VISIBLE, WINDOW_AT.0, WINDOW_AT.1, WINDOW_SIZE.0, WINDOW_SIZE.1, None, None, None, None) }.expect("the test window opens");
+    let top = unsafe { CreateWindowExW(Default::default(), w!("STATIC"), w!("Falcon interactive web view test"), WS_OVERLAPPEDWINDOW | WS_VISIBLE, WINDOW_AT.0, WINDOW_AT.1, WINDOW_SIZE.0, WINDOW_SIZE.1, None, None, None, None) }.expect("the test window opens");
     let started = Instant::now();
     let profile = directory.join("profile");
     let mut run = Run { state, host: Host::new(Rc::new(|| {})), parent: Parent(top), bounds: Some(region(top)), dark: true, checks: Vec::new() };

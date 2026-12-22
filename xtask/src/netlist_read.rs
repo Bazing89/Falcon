@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::{env, fs};
 
-use kelvin_engine::pcb::netlist_reader::netlist_reader::read_netlist_file;
+use falcon_engine::pcb::netlist_reader::netlist_reader::read_netlist_file;
 
 struct Counts {
     components: usize,

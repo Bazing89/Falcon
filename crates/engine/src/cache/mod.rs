@@ -17,7 +17,7 @@ pub use writer::{finish_writes, hold_writes, release_writes};
 pub use sweep::BOUND_BYTES;
 
 const MAGIC: &[u8; 8] = b"KLVNCCH1";
-const MARKER: &str = "KELVIN-CACHE-FOLDER";
+const MARKER: &str = "FALCON-CACHE-FOLDER";
 const HEADER_BYTES: usize = 64;
 const TRAILER_BYTES: usize = 32;
 const MAX_FILE_BYTES: u64 = 64 << 20;
@@ -66,7 +66,7 @@ pub struct Key(pub [u8; 32]);
 impl Key {
     pub fn builder(kind: Kind) -> KeyBuilder {
         let mut hasher = blake3::Hasher::new();
-        hasher.update(b"kelvin cache key");
+        hasher.update(b"falcon cache key");
         hasher.update(&kind.code().to_le_bytes());
         hasher.update(&kind.format().to_le_bytes());
         hasher.update(&build_id());
@@ -105,7 +105,7 @@ pub fn build_id() -> [u8; 32] {
     *ID.get_or_init(|| {
         let mut hasher = blake3::Hasher::new();
         hasher.update(env!("CARGO_PKG_VERSION").as_bytes());
-        hasher.update(env!("KELVIN_ENGINE_SOURCE_HASH").as_bytes());
+        hasher.update(env!("FALCON_ENGINE_SOURCE_HASH").as_bytes());
         if let Some(meta) = std::env::current_exe().ok().and_then(|exe| std::fs::metadata(exe).ok()) {
             let modified = meta.modified().ok().and_then(|time| time.duration_since(SystemTime::UNIX_EPOCH).ok()).map_or(0, |since| since.as_nanos() as u64);
             hasher.update(&meta.len().to_le_bytes());
@@ -135,7 +135,7 @@ impl Entry {
 #[derive(Clone, Debug)]
 pub struct Cache {
     dir: PathBuf,
-    kelvins_own: bool,
+    falcons_own: bool,
 }
 
 impl Cache {
@@ -143,21 +143,21 @@ impl Cache {
         if OFF.load(Ordering::Relaxed) {
             return None;
         }
-        if let Some(dir) = std::env::var_os("KELVIN_CACHE_DIR").filter(|value| !value.is_empty()) {
+        if let Some(dir) = std::env::var_os("FALCON_CACHE_DIR").filter(|value| !value.is_empty()) {
             return Some(Cache::at(dir));
         }
         if crate::offline::network_is_forbidden() {
             return None;
         }
-        Some(Cache::own(crate::project::pcm::user_cache_base()?.join("kelvin").join("state").join("v1")))
+        Some(Cache::own(crate::project::pcm::user_cache_base()?.join("falcon").join("state").join("v1")))
     }
 
     fn own(dir: PathBuf) -> Cache {
-        Cache { dir, kelvins_own: true }
+        Cache { dir, falcons_own: true }
     }
 
     pub fn at(dir: impl Into<PathBuf>) -> Cache {
-        Cache { dir: dir.into(), kelvins_own: false }
+        Cache { dir: dir.into(), falcons_own: false }
     }
 
     pub fn dir(&self) -> &Path {
@@ -178,11 +178,11 @@ impl Cache {
             return true;
         }
         if create_private_folder(&self.dir).is_ok() && is_plain_folder(&self.dir) {
-            if self.kelvins_own || std::fs::read_dir(&self.dir).is_ok_and(|mut entries| entries.next().is_none()) {
+            if self.falcons_own || std::fs::read_dir(&self.dir).is_ok_and(|mut entries| entries.next().is_none()) {
                 let _ = create_private_file(&self.dir.join(MARKER));
             } else if !self.is_own() {
                 static SAID: std::sync::Once = std::sync::Once::new();
-                SAID.call_once(|| eprintln!("kelvin: {} holds other files and no {MARKER} file, so the cache is off", self.dir.display()));
+                SAID.call_once(|| eprintln!("falcon: {} holds other files and no {MARKER} file, so the cache is off", self.dir.display()));
             }
         }
         self.is_own()

@@ -26,9 +26,9 @@ pub fn forget_key_password(key: &str) -> bool {
 
 fn askpass_script() -> Option<PathBuf> {
     let (name, body) = if cfg!(windows) {
-        (format!("kelvin-askpass-{}.cmd", std::process::id()), "@echo off\r\necho %KELVIN_SSH_KEY_PASSWORD%\r\n")
+        (format!("falcon-askpass-{}.cmd", std::process::id()), "@echo off\r\necho %FALCON_SSH_KEY_PASSWORD%\r\n")
     } else {
-        (format!("kelvin-askpass-{}.sh", std::process::id()), "#!/bin/sh\nprintf '%s\n' \"$KELVIN_SSH_KEY_PASSWORD\"\n")
+        (format!("falcon-askpass-{}.sh", std::process::id()), "#!/bin/sh\nprintf '%s\n' \"$FALCON_SSH_KEY_PASSWORD\"\n")
     };
     let path = std::env::temp_dir().join(name);
     std::fs::write(&path, body).ok()?;
@@ -60,8 +60,8 @@ pub(super) fn ssh_environment(url: &str) -> Option<Vec<(String, String)>> {
         let script = askpass_script()?;
         environment.push(("SSH_ASKPASS".into(), script.to_string_lossy().into_owned()));
         environment.push(("SSH_ASKPASS_REQUIRE".into(), "force".into()));
-        environment.push(("DISPLAY".into(), "kelvin:0".into()));
-        environment.push(("KELVIN_SSH_KEY_PASSWORD".into(), password));
+        environment.push(("DISPLAY".into(), "falcon:0".into()));
+        environment.push(("FALCON_SSH_KEY_PASSWORD".into(), password));
     }
     Some(environment)
 }

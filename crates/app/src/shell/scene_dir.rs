@@ -7,9 +7,9 @@ pub struct SceneDir(PathBuf);
 
 impl SceneDir {
     pub fn new(tag: &str) -> SceneDir {
-        let dir = match std::env::var_os("KELVIN_SCENE_DIR") {
+        let dir = match std::env::var_os("FALCON_SCENE_DIR") {
             Some(root) if !root.is_empty() => PathBuf::from(root).join(tag),
-            _ => std::env::temp_dir().join(format!("kelvin-{tag}-scene-{}-{}", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed))),
+            _ => std::env::temp_dir().join(format!("falcon-{tag}-scene-{}-{}", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed))),
         };
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::create_dir_all(&dir);

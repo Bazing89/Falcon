@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/panel_setup_formatting.cpp.
 
-use kelvin_engine::core::setup::{CURRENT_RANGES, HOP_OVER_SIZES, JUNCTION_SIZES, VOLTAGE_RANGES};
-use kelvin_engine::libeval::units::EdaUnits;
+use falcon_engine::core::setup::{CURRENT_RANGES, HOP_OVER_SIZES, JUNCTION_SIZES, VOLTAGE_RANGES};
+use falcon_engine::libeval::units::EdaUnits;
 use rune::{El, TextEdit, col, row, text};
 use rune_kit::{Checkbox, Kit, RadioGroup, RadioItem, Select};
 use serde_json::{Value, json};

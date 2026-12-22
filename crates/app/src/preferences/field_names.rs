@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/panel_template_fieldnames.cpp (the global field name templates: the grid of Name, Visible and URL, Add, Move up, Move down, Delete, and the question about white space at the ends of a name when OK is pressed).
 
-use kelvin_engine::sch::field::{TemplateField, format_global_templates, parse_global_templates};
+use falcon_engine::sch::field::{TemplateField, format_global_templates, parse_global_templates};
 use rune::{Color, El, TextEdit, col, row, text};
 use rune_kit::{Checkbox, TextInput};
 use serde_json::Value;

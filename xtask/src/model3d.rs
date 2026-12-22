@@ -4,8 +4,8 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 use std::{env, fs};
 
-use kelvin_engine::pcb::model3d::vrml::load_vrml;
-use kelvin_engine::pcb::model3d::PluginManager;
+use falcon_engine::pcb::model3d::vrml::load_vrml;
+use falcon_engine::pcb::model3d::PluginManager;
 
 use crate::oracle_run::{produce, stored};
 
@@ -534,13 +534,13 @@ fn compare_vrml(expected: &str, actual: &str) -> Vec<String> {
     let mut differences = Vec::new();
     for key in expected.keys().chain(actual.keys().filter(|k| !expected.contains_key(*k))) {
         let (Some(e), Some(a)) = (expected.get(key), actual.get(key)) else {
-            differences.push(format!("material only in {}: {key}", if expected.contains_key(key) { "kicad-cli" } else { "Kelvin" }));
+            differences.push(format!("material only in {}: {key}", if expected.contains_key(key) { "kicad-cli" } else { "Falcon" }));
             continue;
         };
         let missing = unmatched(&e.vertices, &a.vertices);
         if missing > 0 || e.vertices.len() != a.vertices.len() || e.triangles != a.triangles {
             differences.push(format!(
-                "material {key}: kicad-cli {} triangles {} vertices, Kelvin {} triangles {} vertices, {missing} kicad-cli vertices unmatched",
+                "material {key}: kicad-cli {} triangles {} vertices, Falcon {} triangles {} vertices, {missing} kicad-cli vertices unmatched",
                 e.triangles,
                 e.vertices.len(),
                 a.triangles,
@@ -561,13 +561,13 @@ fn compare_vrml_library(expected: &str, actual: &str) -> Vec<String> {
     let mut differences = Vec::new();
     for key in expected.keys().chain(actual.keys().filter(|k| !expected.contains_key(*k))) {
         let (Some(e), Some(a)) = (expected.get(key), actual.get(key)) else {
-            differences.push(format!("material only in {}: {key}", if expected.contains_key(key) { "kicad-cli" } else { "Kelvin" }));
+            differences.push(format!("material only in {}: {key}", if expected.contains_key(key) { "kicad-cli" } else { "Falcon" }));
             continue;
         };
         let (Some((e_low, e_high)), Some((a_low, a_high))) = (bounds(&e.vertices), bounds(&a.vertices)) else { continue };
         let off = (0..3).map(|k| (e_low[k] - a_low[k]).abs().max((e_high[k] - a_high[k]).abs())).fold(0.0, f64::max);
         if off > 1.0 {
-            differences.push(format!("material {key}: the box of kicad-cli {e_low:?} {e_high:?} and of Kelvin {a_low:?} {a_high:?} differ by {off:.3} mm ({} and {} triangles)", e.triangles, a.triangles));
+            differences.push(format!("material {key}: the box of kicad-cli {e_low:?} {e_high:?} and of Falcon {a_low:?} {a_high:?} differ by {off:.3} mm ({} and {} triangles)", e.triangles, a.triangles));
         }
     }
     differences
@@ -584,7 +584,7 @@ fn node_model_differences(work: &Path) -> Vec<String> {
             };
             loaded == name.ends_with("proto.wrl")
         })
-        .map(|name| format!("model {name}: Kelvin's loader does not give the scene that the fixture expects"))
+        .map(|name| format!("model {name}: Falcon's loader does not give the scene that the fixture expects"))
         .collect()
 }
 
@@ -598,7 +598,7 @@ fn linked_file_differences(work: &Path) -> Vec<String> {
     let (expected, actual) = (work.join("shapes3D-kicad"), work.join("shapes3D"));
     let (expected_names, actual_names) = (file_names(&expected), file_names(&actual));
     if expected_names != actual_names {
-        return vec![format!("model files: kicad-cli {expected_names:?}, Kelvin {actual_names:?}")];
+        return vec![format!("model files: kicad-cli {expected_names:?}, Falcon {actual_names:?}")];
     }
     expected_names
         .iter()
@@ -611,20 +611,20 @@ fn without_title(text: &str) -> String {
     text.lines().filter(|line| !line.starts_with("  title \"")).collect::<Vec<_>>().join("\n")
 }
 
-fn export_in_memory(board: &Path, options: &[&str], out: &Path) -> kelvin_ax::cli::Outcome {
-    let engine = match kelvin_engine::core::Engine::open(board) {
+fn export_in_memory(board: &Path, options: &[&str], out: &Path) -> falcon_ax::cli::Outcome {
+    let engine = match falcon_engine::core::Engine::open(board) {
         Ok(engine) => engine,
-        Err(error) => return kelvin_ax::cli::Outcome { code: 1, stderr: error.to_string(), ..Default::default() },
+        Err(error) => return falcon_ax::cli::Outcome { code: 1, stderr: error.to_string(), ..Default::default() },
     };
     match engine.query("board.export_vrml", &memory_query(options, out)) {
         Ok(result) => {
             let text = result["text"].as_str().unwrap_or_default();
             match fs::write(out, text) {
-                Ok(()) => kelvin_ax::cli::Outcome::default(),
-                Err(error) => kelvin_ax::cli::Outcome { code: 1, stderr: error.to_string(), ..Default::default() },
+                Ok(()) => falcon_ax::cli::Outcome::default(),
+                Err(error) => falcon_ax::cli::Outcome { code: 1, stderr: error.to_string(), ..Default::default() },
             }
         }
-        Err(error) => kelvin_ax::cli::Outcome { code: 1, stderr: error.to_string(), ..Default::default() },
+        Err(error) => falcon_ax::cli::Outcome { code: 1, stderr: error.to_string(), ..Default::default() },
     }
 }
 
@@ -678,7 +678,7 @@ pub fn compare(rest: &[&str]) -> ExitCode {
                 fs::rename(work.join("shapes3D"), work.join("shapes3D-kicad")).expect("keep kicad-cli's model directory");
             }
         }
-        let actual_path = work.join(format!("kelvin{}{suffix}.wrl", if memory { "-memory" } else { "" }));
+        let actual_path = work.join(format!("falcon{}{suffix}.wrl", if memory { "-memory" } else { "" }));
         let _ = fs::remove_file(&actual_path);
         if linked {
             let _ = fs::remove_dir_all(work.join("shapes3D"));
@@ -687,18 +687,18 @@ pub fn compare(rest: &[&str]) -> ExitCode {
         let outcome = if memory {
             export_in_memory(&copy, options, &actual_path)
         } else {
-            let argv: Vec<String> = ["kelvin", "pcb", "export", "vrml"]
+            let argv: Vec<String> = ["falcon", "pcb", "export", "vrml"]
                 .iter()
                 .chain(options)
                 .chain(&["-o"])
                 .map(|s| s.to_string())
                 .chain([actual_path.to_string_lossy().into_owned(), copy.to_string_lossy().into_owned()])
                 .collect();
-            kelvin_ax::cli::execute(&argv)
+            falcon_ax::cli::execute(&argv)
         };
         let seconds = started.elapsed().as_secs_f64();
         let (Ok(expected), Ok(actual)) = (fs::read_to_string(&expected_path), fs::read_to_string(&actual_path)) else {
-            failed.push(format!("{stem}: an output is missing (Kelvin exit {}: {}{})", outcome.code, outcome.stdout, outcome.stderr));
+            failed.push(format!("{stem}: an output is missing (Falcon exit {}: {}{})", outcome.code, outcome.stdout, outcome.stderr));
             continue;
         };
         let same_bytes = without_title(&expected) == without_title(&actual);
@@ -714,9 +714,9 @@ pub fn compare(rest: &[&str]) -> ExitCode {
         }
         if differences.is_empty() {
             equal += 1;
-            println!("{stem}: equal{} (Kelvin {seconds:.1} s)", if same_bytes { ", byte-identical" } else { "" });
+            println!("{stem}: equal{} (Falcon {seconds:.1} s)", if same_bytes { ", byte-identical" } else { "" });
         } else {
-            println!("{stem}: {} differences (Kelvin {seconds:.1} s)", differences.len());
+            println!("{stem}: {} differences (Falcon {seconds:.1} s)", differences.len());
             for difference in differences.iter().take(8) {
                 println!("  {difference}");
             }

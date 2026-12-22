@@ -1,9 +1,9 @@
 // Port of KiCad 10.0.8 pcb_calculator/calculator_panels/panel_regulator.cpp.
 
 use crate::shell::chrome::Cut;
-use kelvin_engine::calc::regulator::{RegulatorType, round_to};
-use kelvin_engine::core::Engine;
-use kelvin_engine::settings::pcb_calculator_settings::PcbCalculatorSettings;
+use falcon_engine::calc::regulator::{RegulatorType, round_to};
+use falcon_engine::core::Engine;
+use falcon_engine::settings::pcb_calculator_settings::PcbCalculatorSettings;
 use rune::{Cursor, El, col, el, icon, row, spacer, text, text_input};
 use rune_kit::glyphs;
 use serde_json::json;

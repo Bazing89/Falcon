@@ -1,4 +1,4 @@
-use kelvin_engine::core::{Call, DocId};
+use falcon_engine::core::{Call, DocId};
 use serde_json::{Value, json};
 
 use super::super::{SCH_IU_NM, SHEET, State, View};
@@ -20,7 +20,7 @@ fn sheet_document(s: &State) -> Option<(String, String)> {
 
 fn schematic_selection(s: &State) -> Vec<String> {
     let Some(sheets) = s.sheets.as_ref() else { return Vec::new() };
-    let on_sheet = |id: &kelvin_engine::kiid::Kiid| sheets.items.iter().any(|item| item.uuid == *id);
+    let on_sheet = |id: &falcon_engine::kiid::Kiid| sheets.items.iter().any(|item| item.uuid == *id);
     s.selected.iter().filter(|id| on_sheet(id)).map(ToString::to_string).collect()
 }
 

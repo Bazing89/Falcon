@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 common/dialogs/dialog_configure_paths_base.cpp: the Environment Variables grid with its buttons in Kelvin's look.
+// Port of KiCad 10.0.8 common/dialogs/dialog_configure_paths_base.cpp: the Environment Variables grid with its buttons in Falcon's look.
 
 use rune::{Color, Cursor, El, col, el, row, spacer, text};
 use rune_kit::{Button, ButtonVariant, ControlSize, TextInput};

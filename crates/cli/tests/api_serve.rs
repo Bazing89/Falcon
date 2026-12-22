@@ -15,7 +15,7 @@ impl Drop for Server {
 }
 
 fn project(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelvin-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-{name}-{}", std::process::id()));
     std::fs::remove_dir_all(&dir).ok();
     std::fs::create_dir(&dir).unwrap();
     std::fs::write(dir.join("t.kicad_pcb"), BOARD).unwrap();
@@ -23,7 +23,7 @@ fn project(name: &str) -> PathBuf {
 }
 
 fn serve(dir: &Path, socket: &Path, idle: &str) -> Server {
-    let child = Command::new(env!("CARGO_BIN_EXE_kelvin"))
+    let child = Command::new(env!("CARGO_BIN_EXE_falcon"))
         .current_dir(dir)
         .args(["api", "serve", "t.kicad_pcb", "--exit-after-idle", idle, "--socket"])
         .arg(socket)
@@ -72,7 +72,7 @@ fn contract_api_serve_says_ready_once_it_accepts_and_exits_cleanly_when_idle() {
     assert_eq!(lines.len(), 3, "{lines:?}");
     assert_eq!(lines[0], format!("KICAD_API_SOCKET=ipc://{}", socket.display()));
     assert!(lines[1].strip_prefix("KICAD_API_TOKEN=").is_some_and(|token| !token.is_empty()), "{lines:?}");
-    assert_eq!(lines[2], "KELVIN_API_READY=1");
+    assert_eq!(lines[2], "FALCON_API_READY=1");
     connect(&socket).expect("a client connects as soon as the server says ready");
     let (code, errors) = finish(&mut server);
     assert_eq!(code, Some(0), "{errors}");
@@ -119,7 +119,7 @@ fn contract_api_serve_refuses_an_idle_time_outside_its_bounds_and_opens_nothing(
 fn closing_the_parent_pipe_releases_the_same_board_for_the_next_python_server() {
     let dir = project("serve-reopen");
     for _ in 0..2 {
-        let child = Command::new(env!("CARGO_BIN_EXE_kelvin"))
+        let child = Command::new(env!("CARGO_BIN_EXE_falcon"))
             .current_dir(&dir)
             .args(["api", "serve", "t.kicad_pcb", "--exit-on-eof", "--socket"])
             .arg(dir.join("api.sock"))
@@ -129,7 +129,7 @@ fn closing_the_parent_pipe_releases_the_same_board_for_the_next_python_server() 
             .spawn()
             .unwrap();
         let mut server = Server(child);
-        assert_eq!(ready_lines(&mut server).last().map(String::as_str), Some("KELVIN_API_READY=1"));
+        assert_eq!(ready_lines(&mut server).last().map(String::as_str), Some("FALCON_API_READY=1"));
         drop(server.0.stdin.take());
         let (code, errors) = finish(&mut server);
         assert_eq!(code, Some(0), "{errors}");

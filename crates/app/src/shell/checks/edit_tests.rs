@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use kelvin_engine::jobs::RPT_SEVERITY_EXCLUSION;
+use falcon_engine::jobs::RPT_SEVERITY_EXCLUSION;
 use serde_json::json;
 
 use super::super::super::keymap::Action;
@@ -57,7 +57,7 @@ fn an_exclusion_with_a_comment_moves_the_badges_survives_undo_and_redo_and_is_in
     assert_eq!(marker.node.comment.as_deref(), Some("checked by hand"));
     assert!(marker.node.text.starts_with(if was_warning { "Excluded warning: " } else { "Excluded error: " }), "{}", marker.node.text);
     assert_eq!(s.checks.erc_screen().len(), s.checks.erc_drawn.iter().flatten().count());
-    let drawn = s.sheets.as_ref().unwrap().markers.iter().filter(|m| m.marker.layer == kelvin_engine::settings::layer_ids::LAYER_ERC_EXCLUSION).count();
+    let drawn = s.sheets.as_ref().unwrap().markers.iter().filter(|m| m.marker.layer == falcon_engine::settings::layer_ids::LAYER_ERC_EXCLUSION).count();
     assert_eq!(drawn, after[2], "the sheet draws each exclusion with the exclusion colour");
 
     let project = fs::read_to_string(dir.join("pic_programmer.kicad_pro")).unwrap();
@@ -88,7 +88,7 @@ fn an_injected_marker_is_listed_on_the_violations_page_with_the_text_of_its_item
     let (directory, mut s) = crate::shell::plot_board_tests::board_copy("inject-drc");
     let footprint = s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.footprints[0].uuid;
     let args = serde_json::json!({ "severity": "error", "message": "Injected by a plugin", "items": [footprint.to_string()], "point": [1_000_000, 2_000_000] });
-    s.engine_apply(kelvin_engine::core::Call { command: "board.inject_marker".into(), args }).unwrap();
+    s.engine_apply(falcon_engine::core::Call { command: "board.inject_marker".into(), args }).unwrap();
     let injected = s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.markers.clone();
     assert_eq!(injected.len(), 1);
     s.list_injected_markers(injected);
@@ -152,8 +152,8 @@ fn ctrl_and_shift_pick_several_rows_and_one_menu_choice_excludes_them_all_as_one
 
 #[test]
 fn the_marker_menu_offers_the_flag_only_for_power_pin_not_driven() {
-    use kelvin_engine::sch::erc::item::ErcCode;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::erc::item::ErcCode;
+    use falcon_engine::sch::screen::SchItem;
     let (mut s, dir) = opened("power-flag");
     super::super::remove_power_flags(&mut s);
     s.run(Action::RunErc);
@@ -184,10 +184,10 @@ fn the_marker_menu_offers_the_flag_only_for_power_pin_not_driven() {
     assert_eq!(before, after, "the marker list keeps its order until ERC runs again");
     let flag_at = |s: &State| {
         let design = s.engine.as_ref().unwrap().design();
-        design.documents().into_iter().filter(|doc| matches!(doc, kelvin_engine::core::DocId::Screen(_))).any(|doc| {
+        design.documents().into_iter().filter(|doc| matches!(doc, falcon_engine::core::DocId::Screen(_))).any(|doc| {
             let screen = design.screen(doc);
             screen.items.iter().any(|item| match item {
-                SchItem::Symbol(symbol) if symbol.lib_id.item_name.eq_ignore_ascii_case("PWR_FLAG") => kelvin_engine::sch::wires::symbol_pins(symbol, screen.lib_symbols.get(&symbol.sch_symbol_library_name())).iter().any(|pin| pin.position == position),
+                SchItem::Symbol(symbol) if symbol.lib_id.item_name.eq_ignore_ascii_case("PWR_FLAG") => falcon_engine::sch::wires::symbol_pins(symbol, screen.lib_symbols.get(&symbol.sch_symbol_library_name())).iter().any(|pin| pin.position == position),
                 _ => false,
             })
         })
@@ -278,7 +278,7 @@ fn kux_after_every_marker_path_the_shown_sheet_equals_a_sheet_built_new() {
 
 #[test]
 fn kux_a_board_check_that_ends_under_a_sheet_tool_preview_leaves_the_preview_or_the_sheet() {
-    use kelvin_render::Emphasis;
+    use falcon_render::Emphasis;
     let (mut s, dir) = opened("kux-preview");
     s.set_view(View::Schematic);
     let colors = crate::theme::schematic::sheet_colors(s.ui.layer_colors, &s.theme.c, s.ui.user_theme.as_deref());
@@ -300,8 +300,8 @@ fn kux_a_board_check_that_ends_under_a_sheet_tool_preview_leaves_the_preview_or_
 
 
 fn probe_the_sheet_scene(s: &mut State) -> usize {
-    use kelvin_engine::geom::V2;
-    use kelvin_render::{LayerStyle, Shape};
+    use falcon_engine::geom::V2;
+    use falcon_render::{LayerStyle, Shape};
     let scene = &mut s.canvases[crate::shell::SHEET].scene;
     let layer = scene.add_layer(LayerStyle { color: [1.0; 3], opacity: 1.0, visible: true });
     for k in 0..1_000 {
@@ -440,7 +440,7 @@ fn a_reopen_clears_the_check_results() {
 
 #[test]
 fn a_fix_clears_the_finding_on_a_rerun_and_undoing_the_fix_brings_it_back_on_the_next_rerun() {
-    use kelvin_engine::sch::erc::item::ErcCode;
+    use falcon_engine::sch::erc::item::ErcCode;
     let (mut s, dir) = opened("fix-rerun");
     super::super::remove_power_flags(&mut s);
     let undriven = |s: &State| s.checks.erc.as_ref().unwrap().markers.markers.iter().filter(|m| m.code == ErcCode::PowerpinNotDriven).count();

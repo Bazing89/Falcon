@@ -3,10 +3,10 @@
 use std::fs;
 use std::path::Path;
 
-use kelvin_engine::calc::regulator::RegulatorType;
-use kelvin_engine::calc::regulator_data::{self, RegulatorData, RegulatorList};
-use kelvin_engine::pcb::export::{BUILD_VERSION, DateTime};
-use kelvin_engine::pcb::units::format_g;
+use falcon_engine::calc::regulator::RegulatorType;
+use falcon_engine::calc::regulator_data::{self, RegulatorData, RegulatorList};
+use falcon_engine::pcb::export::{BUILD_VERSION, DateTime};
+use falcon_engine::pcb::units::format_g;
 use rune::TextEdit;
 
 use super::format::double_from_string;
@@ -138,9 +138,9 @@ impl Book {
     }
 
     pub fn write_data_file(&mut self) -> bool {
-        let tool = format!("kelvin {BUILD_VERSION}");
+        let tool = format!("falcon {BUILD_VERSION}");
         let text = regulator_data::format(&self.list, &DateTime::now().iso8601(), &tool);
-        if let Err(error) = kelvin_engine::atomic_file::write(self.data_filename().as_ref(), text.as_bytes()) {
+        if let Err(error) = falcon_engine::atomic_file::write(self.data_filename().as_ref(), text.as_bytes()) {
             self.message = format!("The data file '{}' could not be written: {error}. Choose another file.", self.data_filename());
             return false;
         }
@@ -259,7 +259,7 @@ mod tests {
         assert_eq!(again.list, book.list);
         let text = String::from_utf8(first.clone()).unwrap();
         let date = text.split("(date \"").nth(1).and_then(|rest| rest.split('"').next()).unwrap();
-        let rewritten = regulator_data::format(&again.list, date, &format!("kelvin {BUILD_VERSION}"));
+        let rewritten = regulator_data::format(&again.list, date, &format!("falcon {BUILD_VERSION}"));
         assert_eq!(rewritten.as_bytes(), first.as_slice());
         book.add(form("lm317", ["1.2", "1.25", "1.3"], ["50", "100"], 1).build());
         assert_eq!(book.message, ALREADY_LISTED);

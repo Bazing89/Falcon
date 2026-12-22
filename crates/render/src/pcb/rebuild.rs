@@ -2,9 +2,9 @@
 use rayon::prelude::*;
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::footprint::Footprint;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::footprint::Footprint;
 
 use super::*;
 
@@ -400,7 +400,7 @@ impl BoardScene {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::core::pcb_item::{move_item, BoardItem};
+    use falcon_engine::core::pcb_item::{move_item, BoardItem};
 
     use super::*;
 
@@ -425,7 +425,7 @@ mod tests {
 
     #[test]
     fn a_patched_scene_gives_the_net_label_to_the_track_left_in_the_run() {
-        let board = kelvin_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
+        let board = falcon_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
         let plain = Inputs::default();
         let nets = (1..=64).map(|net| (net, 1)).collect();
         let view = ViewOptions { net_color_index: Arc::new(nets), ..ViewOptions::default() };
@@ -446,7 +446,7 @@ mod tests {
     #[test]
     #[ignore = "release: Patched scene after move/delete/undo/re-move equals whole build at five zooms; many whole builds"]
     fn a_scene_patched_after_an_edit_draws_the_content_of_a_whole_build() {
-        let board = kelvin_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
+        let board = falcon_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
         let plain = Inputs::default();
         let zoom = 2e-5;
         let f = board.footprints.iter().position(|fp| fp.reference() == "R74").expect("R74 is on the board");
@@ -488,9 +488,9 @@ mod tests {
     #[test]
     #[ignore = "release: View/visibility/active-layer changed in place equals whole build over six view steps x flips"]
     fn a_view_changed_in_place_draws_the_content_of_a_whole_build() {
-        use kelvin_engine::pcb::layer::PcbLayerId;
-        use kelvin_engine::settings::layer_ids::{B_CU, F_CU, F_SILKS, LAYER_FOOTPRINTS_FR, LAYER_ZONES};
-        let board = kelvin_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
+        use falcon_engine::pcb::layer::PcbLayerId;
+        use falcon_engine::settings::layer_ids::{B_CU, F_CU, F_SILKS, LAYER_FOOTPRINTS_FR, LAYER_ZONES};
+        let board = falcon_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
         let plain = Inputs::default();
         let zoom = 2e-5;
         let content = |scene: &BoardScene| {
@@ -523,7 +523,7 @@ mod tests {
     #[test]
     #[ignore = "release: Every layer hidden then shown one at a time equals whole build each step; whole build per layer"]
     fn layers_hidden_and_shown_one_at_a_time_draw_the_content_of_a_whole_build() {
-        let board = kelvin_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
+        let board = falcon_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
         let plain = Inputs::default();
         let zoom = 2e-5;
         let view = |visibility: Visibility| ViewOptions { visibility, ..ViewOptions::default() };
@@ -549,8 +549,8 @@ mod tests {
     #[test]
     #[ignore = "release: Selection changed in place equals whole build for four sets x three visibility modes; many builds"]
     fn a_selection_changed_in_place_draws_the_content_of_a_whole_build() {
-        use kelvin_engine::settings::layer_ids::{LAYER_FOOTPRINTS_FR, LAYER_FP_REFERENCES, LAYER_FP_VALUES};
-        let board = kelvin_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
+        use falcon_engine::settings::layer_ids::{LAYER_FOOTPRINTS_FR, LAYER_FP_REFERENCES, LAYER_FP_VALUES};
+        let board = falcon_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
         let plain = Inputs::default();
         let zoom = 2e-5;
         let uuids: Vec<Kiid> = board.footprints.iter().map(|fp| fp.uuid).collect();

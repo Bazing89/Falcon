@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::design::Item;
-use kelvin_engine::core::{Call, DocId, Editor, Engine};
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::design::Item;
+use falcon_engine::core::{Call, DocId, Editor, Engine};
+use falcon_engine::sch::screen::SchItem;
 use serde_json::{Value, json};
 
 const STEPS: usize = 240;
@@ -67,7 +67,7 @@ fn a_random_walk_of_edits_undos_redos_and_saves_loses_nothing() {
         eprintln!("KELVIN_REF is not set: skipping");
         return;
     };
-    let directory = std::env::temp_dir().join(format!("kelvin-save-walk-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("falcon-save-walk-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&directory);
     copy_files(&Path::new(&reference).join("kicad/demos/pic_programmer"), &directory);
     let project = directory.join("pic_programmer.kicad_pro");

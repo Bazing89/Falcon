@@ -283,10 +283,10 @@ mod tests {
     #[test]
     fn common_settings_variables_fill_in_what_the_process_lacks() {
         let dir = TempDir::new("common");
-        dir.write("kicad_common.json", "{\"environment\":{\"vars\":{\"KELVIN_TEST_ONLY_IN_FILE\":\"/from/file\",\"PATH\":\"/never\"}}}");
+        dir.write("kicad_common.json", "{\"environment\":{\"vars\":{\"FALCON_TEST_ONLY_IN_FILE\":\"/from/file\",\"PATH\":\"/never\"}}}");
         let mut environment = Environment::new();
         add_common_settings(&mut environment, Some(&dir.0));
-        assert_eq!(environment.get("KELVIN_TEST_ONLY_IN_FILE"), Some("/from/file"));
+        assert_eq!(environment.get("FALCON_TEST_ONLY_IN_FILE"), Some("/from/file"));
         assert_eq!(environment.get("PATH"), None);
     }
 }

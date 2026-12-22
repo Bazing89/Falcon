@@ -1,10 +1,10 @@
-use kelvin_ax::ax::{Client, Link, Machine};
+use falcon_ax::ax::{Client, Link, Machine};
 
 use super::agents::Progress;
 use super::{Agents, ConnectAgents};
 use crate::shell::State;
 
-const KELVIN: &str = "/opt/kelvin/kelvin";
+const FALCON: &str = "/opt/falcon/falcon";
 
 fn open() -> State {
     let mut s = State::blank();
@@ -22,7 +22,7 @@ fn with_agents(s: &mut State, name: &str) -> Machine {
         let config = client.config(&machine);
         std::fs::create_dir_all(config.parent().unwrap()).unwrap();
     }
-    s.connect_agents.as_mut().unwrap().agents = Agents::of(machine.clone(), Some(KELVIN.to_owned()));
+    s.connect_agents.as_mut().unwrap().agents = Agents::of(machine.clone(), Some(FALCON.to_owned()));
     machine
 }
 
@@ -35,7 +35,7 @@ fn first_run_selects_absent_agents_but_preferences_writes_only_the_chosen_file()
     s.show_change(Client::Cursor);
     assert!(!Client::Cursor.config(&machine).exists(), "preview writes nothing");
     s.connect_agent(Client::Cursor, false);
-    assert_eq!(Client::Cursor.entry_link(&machine, KELVIN), Link::Connected);
+    assert_eq!(Client::Cursor.entry_link(&machine, FALCON), Link::Connected);
     assert!(!Client::Zed.config(&machine).exists(), "connecting Cursor does not change Zed");
 }
 
@@ -43,14 +43,14 @@ fn first_run_selects_absent_agents_but_preferences_writes_only_the_chosen_file()
 fn a_different_entry_waits_for_replace_and_a_failure_keeps_the_original_file() {
     let mut s = open();
     let machine = Machine::at(&crate::test_ref::scratch("replace-home"));
-    let theirs = "{\"mcpServers\":{\"kelvin\":{\"command\":\"/theirs\",\"args\":[\"mcp\"]}}}";
+    let theirs = "{\"mcpServers\":{\"falcon\":{\"command\":\"/theirs\",\"args\":[\"mcp\"]}}}";
     let broken = "not json";
     for (client, text) in [(Client::Cursor, theirs), (Client::Windsurf, broken)] {
         let config = client.config(&machine);
         std::fs::create_dir_all(config.parent().unwrap()).unwrap();
         std::fs::write(config, text).unwrap();
     }
-    s.connect_agents.as_mut().unwrap().agents = Agents::of(machine.clone(), Some(KELVIN.to_owned()));
+    s.connect_agents.as_mut().unwrap().agents = Agents::of(machine.clone(), Some(FALCON.to_owned()));
     s.connect_agent(Client::Cursor, true);
     s.connect_agent(Client::Windsurf, false);
     assert!(agents(&s).rows.iter().any(|row| row.seen.client == Client::Windsurf && matches!(row.progress, Progress::Failed(_))));
@@ -58,6 +58,6 @@ fn a_different_entry_waits_for_replace_and_a_failure_keeps_the_original_file() {
     assert_eq!(std::fs::read_to_string(Client::Windsurf.config(&machine)).unwrap(), broken);
     s.replace_outside(Some(Client::Cursor));
     s.connect_agent(Client::Cursor, true);
-    assert_eq!(Client::Cursor.entry_link(&machine, KELVIN), Link::Connected);
+    assert_eq!(Client::Cursor.entry_link(&machine, FALCON), Link::Connected);
     assert!(agents(&s).rows.iter().any(|row| row.seen.client == Client::Cursor && row.progress == Progress::Connected));
 }

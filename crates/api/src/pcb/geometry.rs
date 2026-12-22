@@ -1,16 +1,16 @@
 // Port of KiCad 10.0.8 pcbnew/api/api_handler_pcb.cpp (handleGetBoundingBox, handleGetPadShapeAsPolygon,
 // handleCheckPadstackPresenceOnLayers) and common/api/api_handler_editor.cpp (handleHitTest).
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::core::pcb_item_reads::{self, item_bounding_box, pad_outline};
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::design_settings::BoardDesignSettings;
-use kelvin_engine::pcb::expr::item::ItemId;
-use kelvin_engine::pcb::expr::ExprBoard;
-use kelvin_engine::properties::ItemRef as ExprItem;
-use kelvin_engine::pcb::item_hit::{drawing_hit_point, footprint_hit_point, pad_hit_point, point_hit_point, text_hit_point, track_hit_point, zone_hit_point};
-use kelvin_engine::pcb::layer::Lset;
+use falcon_engine::core::Engine;
+use falcon_engine::core::pcb_item_reads::{self, item_bounding_box, pad_outline};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::design_settings::BoardDesignSettings;
+use falcon_engine::pcb::expr::item::ItemId;
+use falcon_engine::pcb::expr::ExprBoard;
+use falcon_engine::properties::ItemRef as ExprItem;
+use falcon_engine::pcb::item_hit::{drawing_hit_point, footprint_hit_point, pad_hit_point, point_hit_point, text_hit_point, track_hit_point, zone_hit_point};
+use falcon_engine::pcb::layer::Lset;
 
 use super::info::validate_document;
 use super::{board, PcbHandler};
@@ -79,7 +79,7 @@ impl PcbHandler {
                 ItemId::Generator(index) => {
                     let generator = &board.generators[index as usize];
                     Some(
-                        kelvin_engine::router::pcb_tuning_pattern::outline_hit_test(generator, position, accuracy)
+                        falcon_engine::router::pcb_tuning_pattern::outline_hit_test(generator, position, accuracy)
                             || generator.members.iter().any(|member| board.tracks.iter().find(|track| track.uuid() == *member).is_some_and(|track| track_hit_point(track, position, accuracy))),
                     )
                 }
@@ -87,7 +87,7 @@ impl PcbHandler {
             Ok(hit)
         })??;
         let Some(hit) = hit else {
-            return Err(status(ApiStatusCode::AsUnimplemented, "Kelvin does not hit test this kind of item yet"));
+            return Err(status(ApiStatusCode::AsUnimplemented, "Falcon does not hit test this kind of item yet"));
         };
         Ok(cmd::HitTestResponse { result: if hit { cmd::HitTestResult::HtrHit } else { cmd::HitTestResult::HtrNoHit } as i32 })
     }
@@ -127,7 +127,7 @@ impl PcbHandler {
                 }
                 let uuid = item.uuid(expr.board).to_string();
                 for layer in layers.seq() {
-                    let flashed = kelvin_engine::pcb::drc::geometry::flash_layer(expr, item, layer);
+                    let flashed = falcon_engine::pcb::drc::geometry::flash_layer(expr, item, layer);
                     let presence = if flashed { bc::PadstackPresence::PspPresent } else { bc::PadstackPresence::PspNotPresent };
                     response.entries.push(bc::PadstackPresenceEntry { item: Some(ct::Kiid { value: uuid.clone() }), layer: layer_to_proto(layer), presence: presence as i32 });
                 }

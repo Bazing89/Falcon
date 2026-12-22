@@ -141,7 +141,7 @@ fn cancelling_a_run_during_its_zone_refill_keeps_the_fills_of_the_board_and_adds
 
 #[test]
 fn the_zone_refill_of_a_run_happens_on_the_check_thread_and_a_changed_board_drops_it() {
-    use kelvin_engine::core::Call;
+    use falcon_engine::core::Call;
     let mut s = opened();
     s.checks.refill_zones = true;
     s.run(Action::RunDrc);
@@ -159,13 +159,13 @@ fn the_zone_refill_of_a_run_happens_on_the_check_thread_and_a_changed_board_drop
 #[test]
 fn a_panic_on_a_zone_fill_thread_of_the_check_ends_in_the_drc_not_run_toast() {
     let mut s = State::blank();
-    let result = super::spawn("kelvin-drc", None, || {
+    let result = super::spawn("falcon-drc", None, || {
         std::thread::scope(|scope| {
-            std::thread::Builder::new().name("kelvin-zone-fill".into()).spawn_scoped(scope, || panic!("a zone fill fails")).expect("the test thread starts");
+            std::thread::Builder::new().name("falcon-zone-fill".into()).spawn_scoped(scope, || panic!("a zone fill fails")).expect("the test thread starts");
         });
         Err("the scope did not pass the panic on".into())
     });
-    s.start_check(Checker::Design, std::sync::Arc::new(kelvin_engine::progress_reporter::ProgressReporter::new(1)), result, 0);
+    s.start_check(Checker::Design, std::sync::Arc::new(falcon_engine::progress_reporter::ProgressReporter::new(1)), result, 0);
     while s.checks.running.is_some() {
         s.ui.now += 1.0;
         s.take_check(&mut rune::Tx::default());
@@ -235,7 +235,7 @@ fn a_regex_that_does_not_compile_keeps_the_tree_and_names_the_error() {
 
 #[test]
 fn stale_after_an_edit_and_never_after_a_run_of_the_same_revision() {
-    use kelvin_engine::core::Call;
+    use falcon_engine::core::Call;
     let mut s = opened();
     assert!(s.checks.never_ran());
     s.run(Action::RunDrc);
@@ -252,11 +252,11 @@ fn stale_after_an_edit_and_never_after_a_run_of_the_same_revision() {
 
 #[test]
 fn no_notice_when_the_run_is_fresh_and_clean() {
-    use kelvin_engine::core::Call;
+    use falcon_engine::core::Call;
     let mut s = opened();
     s.run(Action::RunDrc);
     finish(&mut s);
-    s.checks.drc = Some(super::Finished { markers: kelvin_engine::pcb::drc::marker_list::DrcMarkers::empty(), seconds: 0.0, cancelled: false });
+    s.checks.drc = Some(super::Finished { markers: falcon_engine::pcb::drc::marker_list::DrcMarkers::empty(), seconds: 0.0, cancelled: false });
     let revision = s.engine.as_ref().unwrap().revision();
     assert!(!s.checks.stale(revision));
     assert!(super::super::super::job_run::drc_notice(&s.checks, revision).is_none(), "a fresh run without errors says nothing");

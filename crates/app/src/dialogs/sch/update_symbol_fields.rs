@@ -2,8 +2,8 @@
 
 use std::collections::BTreeSet;
 
-use kelvin_engine::core::{ArgDef, ArgKind};
-use kelvin_engine::sch::field::MANDATORY_FIELDS;
+use falcon_engine::core::{ArgDef, ArgKind};
+use falcon_engine::sch::field::MANDATORY_FIELDS;
 use serde_json::json;
 
 use crate::dialogs::{Control, Dialog, Values, no_check, no_close, title_key, unchanged};
@@ -58,7 +58,7 @@ pub fn open(s: &mut State) {
 fn load(s: &State, form: &mut Form) {
     let Some((library, symbol)) = s.symbol_editor.open.as_deref().and_then(|lib_id| lib_id.split_once(':')) else { return };
     form.pool = vec![library.to_owned(), symbol.to_owned()];
-    form.fill("parent", &kelvin_engine::font::strings::unescape_string(&s.symbol_editor.parent));
+    form.fill("parent", &falcon_engine::font::strings::unescape_string(&s.symbol_editor.parent));
     let names = field_names(s, library, symbol);
     let ticked = vec![true; names.len()];
     form.set_ticks("fields", names.into_iter().map(|name| Pick { label: name.clone(), value: name, color: None }).collect(), ticked);
@@ -69,7 +69,7 @@ fn field_names(s: &State, library: &str, symbol: &str) -> Vec<String> {
     let Some(lib) = s.engine.as_ref().and_then(|engine| engine.design().library_view(library).ok()) else { return names };
     let Some(own) = lib.symbol(symbol) else { return names };
     let mut others = BTreeSet::new();
-    let mut collect = |fields: &[kelvin_engine::sch::field::Field]| others.extend(fields.iter().filter(|field| !field.id.is_mandatory()).map(|field| field.display_name()));
+    let mut collect = |fields: &[falcon_engine::sch::field::Field]| others.extend(fields.iter().filter(|field| !field.id.is_mandatory()).map(|field| field.display_name()));
     if let Some(parent) = lib.symbol(&own.parent_name) {
         collect(&lib.flatten(parent).fields);
     }

@@ -57,7 +57,7 @@ fn read_list(file: &Path) -> (Vec<Trusted>, Option<Vec<u8>>, bool) {
 
 fn unreadable_name(file: &Path, number: usize) -> PathBuf {
     let seconds = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
-    let date = kelvin_engine::vcs::format_iso_combined(seconds)[..10].to_owned();
+    let date = falcon_engine::vcs::format_iso_combined(seconds)[..10].to_owned();
     let mut name = file.as_os_str().to_os_string();
     name.push(if number == 0 { format!(".unreadable-{date}") } else { format!(".unreadable-{date}-{number}") });
     PathBuf::from(name)
@@ -71,7 +71,7 @@ fn keep_aside(file: &Path, contents: &[u8]) -> std::io::Result<PathBuf> {
             Ok(kept) if kept == contents => return Ok(copy),
             Ok(_) => number += 1,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                kelvin_engine::atomic_file::write(&copy, contents)?;
+                falcon_engine::atomic_file::write(&copy, contents)?;
                 return Ok(copy);
             }
             Err(error) => return Err(error),
@@ -116,7 +116,7 @@ fn unhashable(path: &Path, cause: impl Into<String>) -> Failure {
 }
 
 fn too_much(dir: &Path, cause: String) -> Failure {
-    Failure::new("cannot hash the plugin", dir.display().to_string(), cause, "keep a virtual environment or a large vendored tree outside the plugin folder; KELVIN_PYTHON can name that environment's Python")
+    Failure::new("cannot hash the plugin", dir.display().to_string(), cause, "keep a virtual environment or a large vendored tree outside the plugin folder; FALCON_PYTHON can name that environment's Python")
 }
 
 fn readable(path: &Path) -> String {
@@ -240,7 +240,7 @@ fn content(dir: &Path, entry: &str) -> Result<Content, Failure> {
         bytes.push(0);
         bytes.extend_from_slice(&content);
     }
-    Ok(Content { sha256: kelvin_engine::vcs::sha256::hash256_hex_string(&bytes), compiled: walk.compiled })
+    Ok(Content { sha256: falcon_engine::vcs::sha256::hash256_hex_string(&bytes), compiled: walk.compiled })
 }
 
 pub fn trust(dir: &Path) -> Result<(), Failure> {
@@ -287,10 +287,10 @@ fn rewrite(file: &Path, change: impl FnOnce(&mut Vec<Trusted>)) -> Result<(), Fa
             Some(bytes) => keep_aside(file, bytes).map_err(failed)?,
             None => copy_aside(file).map_err(failed)?,
         };
-        eprintln!("the trust list {} was unreadable; Kelvin kept it as {}", file.display(), kept.display());
+        eprintln!("the trust list {} was unreadable; Falcon kept it as {}", file.display(), kept.display());
     }
     let text = serde_json::to_string_pretty(&serde_json::json!({ "trusted": trusted })).expect("a trust list serializes");
-    kelvin_engine::atomic_file::write(file, text.as_bytes()).map_err(failed)
+    falcon_engine::atomic_file::write(file, text.as_bytes()).map_err(failed)
 }
 
 pub fn needs_trust(plugin: &Plugin) -> bool {
@@ -364,7 +364,7 @@ pub(crate) fn admit_in(file: &Path, plugin: &Plugin) -> Result<(), Failure> {
                 "cannot remove a compiled cache file",
                 readable(&path),
                 error.to_string(),
-                "delete this file; before each run Kelvin removes a project plugin's compiled Python files, because trust does not cover them",
+                "delete this file; before each run Falcon removes a project plugin's compiled Python files, because trust does not cover them",
             ));
         }
     }
@@ -380,7 +380,7 @@ fn verified(file: &Path, plugin: &Plugin) -> Result<Option<Content>, Failure> {
     let cause = match found(file, plugin)? {
         Found::NotNeeded => return Ok(None),
         Found::Trusted(live) => return Ok(Some(live)),
-        Found::Changed if python => "its files differ from what was trusted (this version of Kelvin also checks hidden files and deep folders), and Python runs without a sandbox".to_string(),
+        Found::Changed if python => "its files differ from what was trusted (this version of Falcon also checks hidden files and deep folders), and Python runs without a sandbox".to_string(),
         Found::Changed => format!("its files differ from what was trusted, and it asks for {}", asks(plugin)),
         Found::Untrusted if python => "it is a Python plugin that came with the project, and Python runs without a sandbox".to_string(),
         Found::Untrusted => format!("it came with the project and asks for {}", asks(plugin)),
@@ -389,7 +389,7 @@ fn verified(file: &Path, plugin: &Plugin) -> Result<Option<Content>, Failure> {
         "plugin not trusted",
         plugin.manifest.id.clone(),
         cause,
-        format!("read the files in {dir} (it starts at {}), then run `kelvin plugin trust {dir}`", plugin.manifest.entry, dir = plugin.dir.display()),
+        format!("read the files in {dir} (it starts at {}), then run `falcon plugin trust {dir}`", plugin.manifest.entry, dir = plugin.dir.display()),
     ))
 }
 
@@ -403,8 +403,8 @@ mod tests {
         let root = crate::testing::scratch("trust");
         let dir = root.join("plugin");
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("p.py"), "def run(kelvin, params):\n    return 1\n").unwrap();
-        std::fs::write(dir.join("kelvin-plugin.toml"), manifest_of("p.py")).unwrap();
+        std::fs::write(dir.join("p.py"), "def run(falcon, params):\n    return 1\n").unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), manifest_of("p.py")).unwrap();
         let file = root.join("trust.json");
         std::fs::remove_file(&file).ok();
         let manifest = Manifest::parse("id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
@@ -412,7 +412,7 @@ mod tests {
         assert!(check_in(&file, &plugin).unwrap_err().cause.contains("came with the project"));
         trust_in(&file, &dir).unwrap();
         check_in(&file, &plugin).unwrap();
-        std::fs::write(dir.join("p.py"), "import os\ndef run(kelvin, params):\n    return 2\n").unwrap();
+        std::fs::write(dir.join("p.py"), "import os\ndef run(falcon, params):\n    return 2\n").unwrap();
         assert!(check_in(&file, &plugin).unwrap_err().cause.contains("differ from what was trusted"));
         trust_in(&file, &dir).unwrap();
         check_in(&file, &plugin).unwrap();
@@ -436,8 +436,8 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let script = dir.join(entry);
         std::fs::create_dir_all(script.parent().unwrap()).unwrap();
-        std::fs::write(script, "def run(kelvin, params):\n    return 1\n").unwrap();
-        std::fs::write(dir.join("kelvin-plugin.toml"), manifest_of(entry)).unwrap();
+        std::fs::write(script, "def run(falcon, params):\n    return 1\n").unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), manifest_of(entry)).unwrap();
         let manifest = Manifest::parse(&manifest_of(entry)).unwrap();
         (root.join("trust.json"), Plugin { manifest, dir, scope: Scope::Project, source: String::new(), preview: None, stamp: Default::default() })
     }
@@ -614,10 +614,10 @@ mod tests {
     fn a_plain_plugin_keeps_the_hash_it_was_trusted_with() {
         let (_, plugin) = project_plugin("compatible");
         put(&plugin, "lib/a.py", "x = 1\n");
-        let before = format!("kelvin-plugin.toml\x00{}\x00{}lib/a.py\x006\x00x = 1\np.py\x0038\x00def run(kelvin, params):\n    return 1\n", manifest_of("p.py").len(), manifest_of("p.py"));
+        let before = format!("falcon-plugin.toml\x00{}\x00{}lib/a.py\x006\x00x = 1\np.py\x0038\x00def run(falcon, params):\n    return 1\n", manifest_of("p.py").len(), manifest_of("p.py"));
         trust_in(&plugin.dir.with_file_name("trust.json"), &plugin.dir).unwrap();
         let saved = std::fs::read_to_string(plugin.dir.with_file_name("trust.json")).unwrap();
-        assert!(saved.contains(&kelvin_engine::vcs::sha256::hash256_hex_string(before.as_bytes())), "{saved}");
+        assert!(saved.contains(&falcon_engine::vcs::sha256::hash256_hex_string(before.as_bytes())), "{saved}");
     }
 
     fn an_edit_cannot_keep_trust(file: &Path, plugin: &Plugin, edited: &str) {
@@ -757,7 +757,7 @@ mod tests {
         let (file, plugin) = project_plugin_at("entry-case", "Lib/Main.py");
         if plugin.dir.join("lib/main.py").is_file() {
             let manifest = manifest_of("lib/main.py");
-            std::fs::write(plugin.dir.join("kelvin-plugin.toml"), &manifest).unwrap();
+            std::fs::write(plugin.dir.join("falcon-plugin.toml"), &manifest).unwrap();
             trust_in(&file, &plugin.dir).unwrap();
         }
     }

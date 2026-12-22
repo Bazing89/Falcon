@@ -14,7 +14,7 @@ const MANUAL: Doc[] = (JSON.parse(readFileSync('src/content/manual.json', 'utf8'
 export const DOCS: Doc[] = [
   ...MANUAL,
   { href: '/mcp/', label: 'MCP server', sub: 'Claude Code, Codex, Cursor', group: 'Guides' },
-  { href: '/kicad/', label: 'Kelvin vs KiCad', sub: 'Files, parity, limits', group: 'Guides' },
+  { href: '/kicad/', label: 'Falcon vs KiCad', sub: 'Files, parity, limits', group: 'Guides' },
   { href: '/speed/', label: 'Speed benchmarks', sub: '138 timed jobs', group: 'Guides' },
   { href: '/ci/', label: 'GitHub Actions', sub: 'DRC and fab on each push', group: 'Guides' },
 ];
@@ -51,7 +51,7 @@ function header(nav: { links: string[]; targets: string[]; cta: string; github: 
     .join('');
   return `<header id="nav">
 <a class="sr-only" href="#doc">Skip to content</a>
-<a class="nav-mark" id="nav-mark" href="/" aria-label="Kelvin home">${wordmark()}</a>
+<a class="nav-mark" id="nav-mark" href="/" aria-label="Falcon home">${wordmark()}</a>
 <nav class="nav-links" aria-label="Site">${links}</nav>
 <div class="nav-actions">
 <a class="nav-pill nav-star" href="${REPO}">${line(ICONS.star)}<span class="nav-pill-name">${esc(nav.github)}</span><span class="nav-count"><span></span></span></a>
@@ -134,7 +134,7 @@ function head(path: string, html: string): HtmlTagDescriptor[] {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { name: 'Kelvin', item: `${SITE}/` },
+          { name: 'Falcon', item: `${SITE}/` },
           ...trail,
           { name: doc.href === '/manual/' ? 'Manual' : doc.label, item: url },
         ].map((entry, i) => ({ '@type': 'ListItem', position: i + 1, ...entry })),
@@ -147,7 +147,7 @@ function head(path: string, html: string): HtmlTagDescriptor[] {
     meta('name', 'theme-color', '#ebebec'),
     meta('name', 'color-scheme', 'light'),
     meta('property', 'og:type', 'article'),
-    meta('property', 'og:site_name', 'Kelvin'),
+    meta('property', 'og:site_name', 'Falcon'),
     meta('property', 'og:url', url),
     meta('property', 'og:title', title),
     meta('property', 'og:description', description),
@@ -156,7 +156,7 @@ function head(path: string, html: string): HtmlTagDescriptor[] {
     linkTag({ rel: 'icon', href: '/favicon.ico', sizes: '32x32' }),
     linkTag({ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }),
     linkTag({ rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }),
-    linkTag({ rel: 'alternate', type: 'text/markdown', href: '/llms.txt', title: 'Kelvin for language models' }),
+    linkTag({ rel: 'alternate', type: 'text/markdown', href: '/llms.txt', title: 'Falcon for language models' }),
     { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(graph), injectTo: 'head' },
     { tag: 'script', attrs: { src: '/analytics.js', defer: true }, injectTo: 'head' },
   ];
@@ -164,7 +164,7 @@ function head(path: string, html: string): HtmlTagDescriptor[] {
 
 export function docsChrome(copyPath = 'src/content/copy.json'): Plugin {
   return {
-    name: 'kelvin-docs-chrome',
+    name: 'falcon-docs-chrome',
     transformIndexHtml(html, ctx) {
       const open = html.indexOf('<main id="doc"');
       if (open < 0) return html;
@@ -178,7 +178,7 @@ export function docsChrome(copyPath = 'src/content/copy.json'): Plugin {
         .replace('</main>', `${pager(path)}</main>`);
       const body =
         `${header(copy.nav)}<div class="doc-shell">${sidebar(path)}${main}${toc(raw)}</div>` +
-        footer('Kelvin is free software under GPL-3.0-or-later, made by hridaya423.', copy.legal);
+        footer('Falcon is free software under GPL-3.0-or-later, made by hridaya423.', copy.legal);
       return {
         html: html.slice(0, open) + body + html.slice(close),
         tags: [

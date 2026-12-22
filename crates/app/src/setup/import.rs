@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::setup::read_page;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::project::project_file::ProjectFile;
+use falcon_engine::core::setup::read_page;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::project::project_file::ProjectFile;
 use rune::{El, TextEdit, col, text};
 use rune_kit::{Checkbox, TextInput};
 
@@ -84,8 +84,8 @@ fn sheet(s: &mut State) -> &mut Import {
 fn read_other(kind: Kind, path: &Path) -> Result<(ProjectFile, Option<Board>), String> {
     let project = path.with_extension("kicad_pro");
     let unloaded = |error: String| match kind {
-        Kind::Board => format!("The settings could not be imported from {}: {error}. Open the board in Kelvin first, then import again.", project.display()),
-        Kind::Schematic => format!("The settings could not be imported from {}: {error}. Open the project in Kelvin first, then import again.", project.display()),
+        Kind::Board => format!("The settings could not be imported from {}: {error}. Open the board in Falcon first, then import again.", project.display()),
+        Kind::Schematic => format!("The settings could not be imported from {}: {error}. Open the project in Falcon first, then import again.", project.display()),
     };
     let text = std::fs::read_to_string(&project).map_err(|error| unloaded(error.to_string()))?;
     let file = ProjectFile::parse(&text).map_err(|error| unloaded(error.to_string()))?;
@@ -93,7 +93,7 @@ fn read_other(kind: Kind, path: &Path) -> Result<(ProjectFile, Option<Board>), S
         Kind::Board => {
             let failed = || format!("Error loading board file:\n{}", path.display());
             let source = std::fs::read_to_string(path).map_err(|_| failed())?;
-            Some(kelvin_engine::pcb::parse_board(&source).map_err(|_| failed())?)
+            Some(falcon_engine::pcb::parse_board(&source).map_err(|_| failed())?)
         }
         Kind::Schematic => None,
     };

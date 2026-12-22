@@ -1,15 +1,15 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::mpsc::{Receiver, channel};
 
-use kelvin_engine::ax::{CheckArgs, CheckJob, Report, mm};
-use kelvin_engine::core::{BatchError, Call, CommandError, Diff, Engine};
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::item_bbox::{drawing_bbox, footprint_bbox, pad_bbox};
-use kelvin_engine::pcb::layer::F_CU;
-use kelvin_engine::pcb::track::BoardTrack;
+use falcon_engine::ax::{CheckArgs, CheckJob, Report, mm};
+use falcon_engine::core::{BatchError, Call, CommandError, Diff, Engine};
+use falcon_engine::geom::V2;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::item_bbox::{drawing_bbox, footprint_bbox, pad_bbox};
+use falcon_engine::pcb::layer::F_CU;
+use falcon_engine::pcb::track::BoardTrack;
 use rune::{El, LineCap, Shape, canvas, el, text};
 
 use super::tools::{board as board_tool, draw_marks, screen};
@@ -172,7 +172,7 @@ fn track_net(track: &BoardTrack) -> i32 {
 }
 
 fn ids_of(diff: &Diff, board_name: &str) -> (Vec<Kiid>, Vec<Kiid>, Vec<Kiid>) {
-    let ids = |changes: &[kelvin_engine::core::ItemChange]| changes.iter().filter(|change| change.document == board_name).filter_map(|change| Kiid::parse(&change.id)).collect::<Vec<_>>();
+    let ids = |changes: &[falcon_engine::core::ItemChange]| changes.iter().filter(|change| change.document == board_name).filter_map(|change| Kiid::parse(&change.id)).collect::<Vec<_>>();
     (ids(&diff.added), ids(&diff.modified), ids(&diff.removed))
 }
 
@@ -284,7 +284,7 @@ pub fn stale_words(error: &BatchError, calls: &[Call], asked: &[Call]) -> String
 }
 
 pub fn of_calls(engine: &mut Engine, calls: &[Call], asked: &[Call], waker: Option<rune::Waker>) -> Option<Ghost> {
-    let board_name = engine.design().board.as_ref().map(|_| engine.design().name(kelvin_engine::core::DocId::Board))?;
+    let board_name = engine.design().board.as_ref().map(|_| engine.design().name(falcon_engine::core::DocId::Board))?;
     let (diff, (after, fields_after)) = match engine.preview_batch_with(calls, |design, diff| {
         let ids: HashSet<Kiid> = diff.added.iter().chain(&diff.modified).filter_map(|change| Kiid::parse(&change.id)).collect();
         let modified: HashSet<Kiid> = diff.modified.iter().filter_map(|change| Kiid::parse(&change.id)).collect();
@@ -309,7 +309,7 @@ pub fn of_calls(engine: &mut Engine, calls: &[Call], asked: &[Call], waker: Opti
             match jobs {
                 Ok((was, now)) => {
                     let (send, answer) = channel();
-                    match std::thread::Builder::new().name("kelvin-ghost-drc".into()).spawn(move || {
+                    match std::thread::Builder::new().name("falcon-ghost-drc".into()).spawn(move || {
                         let (was, now) = (identities(&was.run_aside()), identities(&now.run_aside()));
                         let new = now.difference(&was).cloned().collect();
                         let cleared = was.difference(&now).cloned().collect();
@@ -461,8 +461,8 @@ fn move_arrow(s: &State, shape: Shape, was: &Piece, now: &Piece, halo: rune::Col
 }
 
 fn wire_ends_in(s: &State, bounds: (V2, V2)) -> Vec<[f32; 2]> {
-    use kelvin_engine::sch::items::LineLayer;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::items::LineLayer;
+    use falcon_engine::sch::screen::SchItem;
     let Some(engine) = s.engine.as_ref() else { return Vec::new() };
     let Some(document) = super::palette::form::sheet_of(s).0 else { return Vec::new() };
     let Ok(doc) = engine.design().document(&document) else { return Vec::new() };

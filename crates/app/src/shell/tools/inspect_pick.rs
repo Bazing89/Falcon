@@ -1,9 +1,9 @@
 // Port of KiCad 10.0.8 pcbnew/tools/board_inspection_tool.cpp (BOARD_INSPECTION_TOOL::pickItemForInspection and the picker mode of InspectClearance and InspectConstraints: one click picks the item under the pointer, the first item of a clearance resolution stays highlighted while the second is picked).
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::expr::item;
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::pcb::item::{PCB_ARC_T, PCB_FIELD_T, PCB_FOOTPRINT_T, PCB_GROUP_T, PCB_PAD_T, PCB_SHAPE_T, PCB_TEXTBOX_T, PCB_TEXT_T, PCB_TRACE_T, PCB_VIA_T, PCB_ZONE_T};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::expr::item;
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::pcb::item::{PCB_ARC_T, PCB_FIELD_T, PCB_FOOTPRINT_T, PCB_GROUP_T, PCB_PAD_T, PCB_SHAPE_T, PCB_TEXTBOX_T, PCB_TEXT_T, PCB_TRACE_T, PCB_VIA_T, PCB_ZONE_T};
 use rune::{Drag, Phase};
 
 use super::select::{self, ACCURACY_PIXELS, Modifiers};
@@ -115,8 +115,8 @@ pub fn scene(s: &mut State) {
     }
     s.emphasize();
     let bounds = s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).and_then(|(_, board)| {
-        let mut lo = kelvin_engine::geom::V2::new(i32::MAX, i32::MAX);
-        let mut hi = kelvin_engine::geom::V2::new(i32::MIN, i32::MIN);
+        let mut lo = falcon_engine::geom::V2::new(i32::MAX, i32::MAX);
+        let mut hi = falcon_engine::geom::V2::new(i32::MIN, i32::MIN);
         for id in [first, hover].into_iter().flatten() {
             let Some(BoardTrack::Track(track)) = board.tracks.iter().find(|track| track.uuid() == id) else { continue };
             for point in [track.start, track.end] {
@@ -126,7 +126,7 @@ pub fn scene(s: &mut State) {
                 hi.y = hi.y.max(point.y);
             }
         }
-        (lo.x < hi.x).then_some((kelvin_engine::geom::V2::new(lo.x - 8_000_000, lo.y - 8_000_000), kelvin_engine::geom::V2::new(hi.x + 8_000_000, hi.y + 8_000_000)))
+        (lo.x < hi.x).then_some((falcon_engine::geom::V2::new(lo.x - 8_000_000, lo.y - 8_000_000), falcon_engine::geom::V2::new(hi.x + 8_000_000, hi.y + 8_000_000)))
     });
     if let Some((lo, hi)) = bounds {
         s.probe_to(lo, hi, false);
@@ -153,8 +153,8 @@ pub fn inspect_emphasis(s: &State) -> (Option<Kiid>, bool) {
 mod tests {
     use std::path::Path;
 
-    use kelvin_engine::geom::V2;
-    use kelvin_engine::pcb::track::BoardTrack;
+    use falcon_engine::geom::V2;
+    use falcon_engine::pcb::track::BoardTrack;
 
     use super::super::screen;
     use super::*;

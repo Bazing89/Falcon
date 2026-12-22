@@ -29,9 +29,9 @@ ASSERT_CALLS = [
 ]
 
 NOT_PROVIDED = [
-    ("PLOT_CONTROLLER with a format other than Gerber", "raises `NotImplementedError`: the package plots a Gerber layer through `kelvin pcb export gerbers`; PDF, SVG, DXF and PostScript need the other `pcb export` commands"),
+    ("PLOT_CONTROLLER with a format other than Gerber", "raises `NotImplementedError`: the package plots a Gerber layer through `falcon pcb export gerbers`; PDF, SVG, DXF and PostScript need the other `pcb export` commands"),
     ("PLOT_CONTROLLER.PlotLayers with more than one layer, `GetPlotter()`", "raise `NotImplementedError`: Gerber has one layer for each file; the package has no PLOTTER object"),
-    ("GERBER_WRITER without `SetFormat`", "KiCad writes 4.4 coordinates by default; `kelvin pcb export drill` writes 5 or 6 digits only; the package raises `NotImplementedError` until `SetFormat(5)` or `SetFormat(6)`"),
+    ("GERBER_WRITER without `SetFormat`", "KiCad writes 4.4 coordinates by default; `falcon pcb export drill` writes 5 or 6 digits only; the package raises `NotImplementedError` until `SetFormat(5)` or `SetFormat(6)`"),
     ("EXCELLON_WRITER and GERBER_WRITER with an offset other than zero", "raise `NotImplementedError`: the export command knows the absolute and the plot origin only"),
 ]
 

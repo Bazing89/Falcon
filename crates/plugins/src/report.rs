@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::Path;
 
-use kelvin_engine::core::{Diff, ItemChange, autoroute_digest};
+use falcon_engine::core::{Diff, ItemChange, autoroute_digest};
 use serde_json::{Map, Value, json};
 
 use crate::manifest::{FILE_NAME, Runtime};
@@ -21,7 +21,7 @@ const REPLY_ROUTE_FIELDS: &[&str] = &[
     "continue_max_seconds", "retry", "repair", "warnings", "warnings_omitted", "narrowed", "narrowed_omitted", "not_applied", "not_applied_omitted",
 ];
 const REPLY_ROW_FIELDS: [&str; 9] = ["net", "from", "to", "why", "kind", "blocker", "fix", "at_mm", "layer"];
-pub const REPLY_RESULT_BYTES: usize = kelvin_engine::ax::budget::SCRIPT_BYTES;
+pub const REPLY_RESULT_BYTES: usize = falcon_engine::ax::budget::SCRIPT_BYTES;
 const LONGEST_TEXT: usize = 160;
 const MARKER_ROOM: usize = 32;
 const TOO_LARGE: &str = "only the start of the result is shown; filter, slice or count in the script for the rest";
@@ -166,7 +166,7 @@ fn started(value: &Value, out: &mut Map<String, Value>) {
 }
 
 fn is_brief(value: &Value) -> bool {
-    value["$kelvin"] == "brief" && value.get("summary").is_some() && value.get("details").is_some() && value.as_object().is_some_and(|map| map.len() == 3)
+    value["$falcon"] == "brief" && value.get("summary").is_some() && value.get("details").is_some() && value.as_object().is_some_and(|map| map.len() == 3)
 }
 
 fn fold_briefs(value: &mut Value) -> bool {
@@ -503,7 +503,7 @@ fn reported(outcome: &Outcome, shown: impl Fn(&Value, &mut Map<String, Value>), 
     Value::Object(out)
 }
 
-const FOOTPRINT_WIZARD: &str = "footprint wizard: loads, not run by Kelvin";
+const FOOTPRINT_WIZARD: &str = "footprint wizard: loads, not run by Falcon";
 const WIZARD_BASES: [&str; 3] = ["FootprintWizardPlugin", "FootprintWizard", "HelpfulFootprintWizardPlugin"];
 const SCANNED_ENTRIES: usize = 500;
 const SCANNED_BYTES: u64 = 1 << 20;
@@ -615,7 +615,7 @@ mod tests {
     fn list_names_a_footprint_wizard_as_loaded_and_not_run() {
         let root = crate::testing::scratch("wizards");
         std::fs::create_dir_all(root.join("w")).unwrap();
-        std::fs::write(root.join("w/kelvin-plugin.toml"), "id='w'\nname='W'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
+        std::fs::write(root.join("w/falcon-plugin.toml"), "id='w'\nname='W'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
         std::fs::write(root.join("w/p.py"), "import pcbnew\n\nclass Q(pcbnew.FootprintWizardPlugin):\n    pass\n").unwrap();
         std::fs::write(root.join("loose.py"), "class L(\n    FootprintWizardBase.FootprintWizard\n):\n    pass\n").unwrap();
         std::fs::write(root.join("action.py"), "# class X(FootprintWizard)\nclass A(pcbnew.ActionPlugin):\n    pass\n").unwrap();
@@ -627,7 +627,7 @@ mod tests {
     #[test]
     fn a_brief_preserves_exact_evidence_and_does_not_claim_to_keep_oversized_details() {
         let details = json!({"list": ["部品".repeat(5000), {"C1": [1, 2]}]});
-        let run = |details| returned(json!({"$kelvin":"brief", "summary":{"count":2}, "details": details}));
+        let run = |details| returned(json!({"$falcon":"brief", "summary":{"count":2}, "details": details}));
         let report = reply(&run(details.clone()));
         assert_eq!(report["result"], json!({"count":2}));
         assert_eq!(report["result_kept"], details.to_string());
@@ -643,7 +643,7 @@ mod tests {
 
     #[test]
     fn nested_briefs_keep_the_original_evidence_and_sibling_results() {
-        let brief = json!({"$kelvin":"brief", "summary":3, "details":[1,2,3]});
+        let brief = json!({"$falcon":"brief", "summary":3, "details":[1,2,3]});
         let full = json!({"one":brief, "others":[brief,42], "field":{"summary":8,"details":9}});
         let shown = reply(&returned(full.clone()));
         assert_eq!(shown["result"], json!({"one":3,"others":[3,42],"field":{"summary":8,"details":9}}));
@@ -660,9 +660,9 @@ mod tests {
     )
 )"#);
         std::fs::write(&path, board).unwrap();
-        let mut engine = kelvin_engine::core::Engine::open(&path).unwrap();
+        let mut engine = falcon_engine::core::Engine::open(&path).unwrap();
         let before = engine.revision();
-        let show = |engine: &mut _, options| reply(&crate::tests::go(engine, &format!("return kelvin.inspect({options})"), crate::Mode::Apply));
+        let show = |engine: &mut _, options| reply(&crate::tests::go(engine, &format!("return falcon.inspect({options})"), crate::Mode::Apply));
         let plain = show(&mut engine, "{checks:['drc']}");
         let with = show(&mut engine, "{checks:['drc'],layout:true}");
         assert_eq!(with["result"]["layout"]["parts_mm"], json!([["R1","10k",110.13,110.27,"front",0]]));
@@ -692,8 +692,8 @@ mod tests {
         }
         board.push_str("\n\t)\n)");
         std::fs::write(&path, board).unwrap();
-        let mut engine = kelvin_engine::core::Engine::open(&path).unwrap();
-        let report = reply(&crate::tests::go(&mut engine, "return kelvin.inspect({checks:['review'],layout:true})", crate::Mode::Apply));
+        let mut engine = falcon_engine::core::Engine::open(&path).unwrap();
+        let report = reply(&crate::tests::go(&mut engine, "return falcon.inspect({checks:['review'],layout:true})", crate::Mode::Apply));
         let layout = &report["result"]["layout"];
         assert_eq!(layout["pads_more"], 9);
         assert!(layout.get("board_nets").is_none());
@@ -714,8 +714,8 @@ mod tests {
         std::fs::write(dir.join("t.kicad_pcb"), board).unwrap();
         let project = dir.join("t.kicad_pro");
         std::fs::write(&project, r#"{"board":{"design_settings":{"rules":{"min_track_width":0.2}}}}"#).unwrap();
-        let mut engine = kelvin_engine::core::Engine::open(&project).unwrap();
-        let mut inspect = |opts: &str| reply(&crate::tests::go(&mut engine, &format!("return kelvin.inspect({opts})"), crate::Mode::Apply));
+        let mut engine = falcon_engine::core::Engine::open(&project).unwrap();
+        let mut inspect = |opts: &str| reply(&crate::tests::go(&mut engine, &format!("return falcon.inspect({opts})"), crate::Mode::Apply));
         let result = inspect("{checks:['drc']}");
         let drc = &result["result"]["drc"];
         assert_eq!(drc["related"], json!([{ "id": thin, "net": "SIG", "rules": ["track_width", "track_dangling"] }]));
@@ -741,9 +741,9 @@ mod tests {
         std::fs::write(dir.join("t.kicad_pcb"), board).unwrap();
         let project = dir.join("t.kicad_pro");
         std::fs::write(&project, r#"{"board":{"design_settings":{"rules":{"min_track_width":0.2}}}}"#).unwrap();
-        let mut engine = kelvin_engine::core::Engine::open(&project).unwrap();
+        let mut engine = falcon_engine::core::Engine::open(&project).unwrap();
         let answer = crate::tests::go(&mut engine, r#"
-            const checked = kelvin.inspect({checks:["drc","routing"],refill:true});
+            const checked = falcon.inspect({checks:["drc","routing"],refill:true});
             if (!checked.drc || checked.drc !== checked.summary.drc || Object.keys(checked).includes("drc"))
                 throw Error("Direct DRC access must reuse the summary without duplicating it");
             return checked;
@@ -773,17 +773,17 @@ mod tests {
         assert_eq!(full["drc"]["unconnected"][0]["rule"], "unconnected_items");
         assert_eq!(full["drc"]["unconnected"][0]["at_mm"], full["drc"]["unconnected_items"][0]["at"]);
         assert_eq!(full["ignored_rules"]["drc"].as_array().unwrap().len() as u64, drc["ignored_rules"].as_u64().unwrap());
-        let capped = reply(&crate::tests::go(&mut engine, r#"return kelvin.inspect({checks:["drc"],samples:50,per_rule:500})"#, crate::Mode::Apply));
+        let capped = reply(&crate::tests::go(&mut engine, r#"return falcon.inspect({checks:["drc"],samples:50,per_rule:500})"#, crate::Mode::Apply));
         assert_eq!(capped["result"]["limits"], json!({"samples":20,"per_rule":199}));
         assert_eq!(capped["result"]["drc"]["errors_overflowed"], true);
         let markers: Value = serde_json::from_str(capped["result_kept"].as_str().unwrap()).unwrap();
         assert_eq!(markers["drc"]["track_width"].as_array().unwrap().len(), 199);
-        let limited = reply(&crate::tests::go(&mut engine, r#"return kelvin.inspect({checks:["drc"],per_rule:2})"#, crate::Mode::Apply));
+        let limited = reply(&crate::tests::go(&mut engine, r#"return falcon.inspect({checks:["drc"],per_rule:2})"#, crate::Mode::Apply));
         let evidence: Value = serde_json::from_str(limited["result_kept"].as_str().unwrap()).unwrap();
         assert_eq!(evidence["drc"]["track_width"].as_array().unwrap().len(), 2);
         assert_eq!(limited["result"]["drc"]["rules"], drc["rules"]);
         assert_eq!(limited["result"]["drc"]["omitted"]["track_width"], 197);
-        let focused = reply(&crate::tests::go(&mut engine, r#"return kelvin.inspect({checks:["drc"],rules:["track_width"],per_rule:2})"#, crate::Mode::Apply));
+        let focused = reply(&crate::tests::go(&mut engine, r#"return falcon.inspect({checks:["drc"],rules:["track_width"],per_rule:2})"#, crate::Mode::Apply));
         let brief = &focused["result"]["drc"];
         assert_eq!(brief["rules"].as_array().unwrap().len(), 1);
         assert_eq!(brief["rules"][0]["nets"], json!(["A"]));
@@ -807,8 +807,8 @@ mod tests {
         std::fs::write(dir.join("t.kicad_pcb"), board).unwrap();
         let project = dir.join("t.kicad_pro");
         std::fs::write(&project, r#"{"board":{"design_settings":{"rules":{"min_track_width":0.2}}}}"#).unwrap();
-        let mut engine = kelvin_engine::core::Engine::open(&project).unwrap();
-        let result = reply(&crate::tests::go(&mut engine, r#"return kelvin.inspect({checks:["drc"]})"#, crate::Mode::Apply));
+        let mut engine = falcon_engine::core::Engine::open(&project).unwrap();
+        let result = reply(&crate::tests::go(&mut engine, r#"return falcon.inspect({checks:["drc"]})"#, crate::Mode::Apply));
         let drc = &result["result"]["drc"];
         let counts = drc["rules"].as_array().unwrap().iter().map(|row| (row["rule"].as_str().unwrap(), row["count"].as_u64().unwrap())).collect::<std::collections::BTreeMap<_, _>>();
         assert_eq!(counts["track_width"], 2);
@@ -823,7 +823,7 @@ mod tests {
     #[test]
     fn inspect_only_runs_requested_checks_and_refuses_conflicting_options() {
         let mut engine = crate::tests::engine("inspect-subset");
-        let answer = crate::tests::go(&mut engine, r#"return kelvin.inspect({checks:["review"]})"#, crate::Mode::Apply);
+        let answer = crate::tests::go(&mut engine, r#"return falcon.inspect({checks:["review"]})"#, crate::Mode::Apply);
         let report = reply(&answer);
         let full: Value = serde_json::from_str(report["result_kept"].as_str().unwrap()).unwrap();
         assert_eq!(report["result"]["checks"], json!(["review"]));
@@ -832,10 +832,10 @@ mod tests {
             assert!(full.get(key).is_none() && report["result"].get(key).is_none());
         }
         for options in ["{checks:[]}", "{checks:['drc','drc']}", "{checks:['erc'],refill:true}", "{checks:['bad']}", "{samples:null}", "{samples:-1}", "{per_rule:0}", "{per_rule:0.5}", "{rules:[]}", "{rules:['']}", "{checks:['review'],rules:['track_width']}"] {
-            let answer = crate::tests::go(&mut engine, &format!("return kelvin.inspect({options})"), crate::Mode::Apply);
+            let answer = crate::tests::go(&mut engine, &format!("return falcon.inspect({options})"), crate::Mode::Apply);
             let failure = answer.result.unwrap_err();
             assert_eq!(failure.error, "bad arguments", "{options}");
-            assert_eq!(failure.target.split(',').next(), Some("kelvin.inspect"), "{options}");
+            assert_eq!(failure.target.split(',').next(), Some("falcon.inspect"), "{options}");
         }
     }
 
@@ -843,7 +843,7 @@ mod tests {
     fn inspect_reports_board_scope_and_keeps_evidence_without_editing() {
         let mut engine = crate::tests::engine("inspect-scope");
         let before = engine.revision();
-        let answer = crate::tests::go(&mut engine, "return kelvin.inspect()", crate::Mode::Apply);
+        let answer = crate::tests::go(&mut engine, "return falcon.inspect()", crate::Mode::Apply);
         let report = reply(&answer);
         let shown = &report["result"];
         assert_eq!(shown["board"]["parts"], 1, "{report}");

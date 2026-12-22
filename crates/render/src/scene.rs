@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use rayon::prelude::*;
-use kelvin_engine::geom::V2;
+use falcon_engine::geom::V2;
 
 use crate::encode::{self, GpuPrim, GpuTri, KIND_ARC, KIND_EDGE, KIND_SEGMENT};
 use crate::hit::{self, HitIndex, join};
@@ -492,7 +492,7 @@ impl Scene {
             }
         }
         assert_eq!(slots.len(), inserts.len(), "one insert for each encoded shape");
-        kelvin_engine::trace::mark("insert_all: slots planned");
+        falcon_engine::trace::mark("insert_all: slots planned");
         self.layers.par_iter_mut().zip(by_layer.par_iter().zip(prim_ends.par_iter().zip(tri_ends.par_iter()))).for_each(|(layer, (ids, (&prim_count, &tri_count)))| {
             let (prims_out, tris_out) = (Arc::make_mut(&mut layer.prims.items), Arc::make_mut(&mut layer.tris.items));
             prims_out.reserve_exact(prim_count as usize);
@@ -510,7 +510,7 @@ impl Scene {
             layer.prims.append_marked(prim_count as usize);
             layer.tris.append_marked(tri_count as usize);
         });
-        kelvin_engine::trace::mark("insert_all: layers filled");
+        falcon_engine::trace::mark("insert_all: layers filled");
         let layers = &self.layers;
         let big = listed.par_iter().filter(|(_, (prims, tris))| prims.len() + tris.len() > BIG_SLOT).filter_map(|(&id, (prims, tris))| {
             let layer = &layers[slots[id as usize].layer() as usize];
@@ -519,7 +519,7 @@ impl Scene {
             Some((id, bounds_of(prims, tris)?))
         });
         self.big_bounds = Arc::new(big.collect());
-        kelvin_engine::trace::mark("insert_all: big bounds");
+        falcon_engine::trace::mark("insert_all: big bounds");
         self.listed = Arc::new(listed);
         self.slots = Arc::new(slots);
         Arc::make_mut(&mut self.emphasis.items).resize(inserts.len().div_ceil(4), 0);
@@ -539,7 +539,7 @@ impl Scene {
         self.look_of.append_marked(inserts.len());
         self.index.take();
         self.damage = None;
-        kelvin_engine::trace::mark("insert_all: looks");
+        falcon_engine::trace::mark("insert_all: looks");
     }
 
     pub fn insert_lod(&mut self, layer: LayerId, shape: &Shape, lod: f64, fade: f64) -> Handle {

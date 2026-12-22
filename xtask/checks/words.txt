@@ -44,9 +44,9 @@ crates/app/src/library_tables/options.rs|modifier|Option Choices
 crates/app/src/pcm_dialog/mod.rs|raw-error|Could not save the list of installed packages: {error}
 crates/app/src/pcm_dialog/mod.rs|raw-error|error.to_string()
 crates/app/src/preferences/appearance.rs|raw-error|The choice could not be saved: {error}. Try again.
-crates/app/src/preferences/mod.rs|identifier|The appearance could not be saved to kelvin.json.
-crates/app/src/preferences/mod.rs|identifier|The graphics adapter could not be saved to kelvin.json.
-crates/app/src/preferences/mod.rs|identifier|The move setting could not be saved to kelvin.json.
+crates/app/src/preferences/mod.rs|identifier|The appearance could not be saved to falcon.json.
+crates/app/src/preferences/mod.rs|identifier|The graphics adapter could not be saved to falcon.json.
+crates/app/src/preferences/mod.rs|identifier|The move setting could not be saved to falcon.json.
 crates/app/src/preferences/mod.rs|raw-error|The color theme could not be written: {error}
 crates/app/src/project_manager/files.rs|raw-error|Could not start the drawing sheet editor: {error}
 crates/app/src/project_manager/mod.rs|raw-error|Could not start the text editor: {error}
@@ -71,7 +71,7 @@ crates/app/src/shell/plugin_runner.rs|raw-error|Python did not start: {error}
 crates/app/src/shell/plugin_runner.rs|raw-error|The backup of the board did not write: {error}
 crates/app/src/shell/print_board.rs|identifier|print_output_file
 crates/app/src/shell/print_board.rs|identifier|printer_name
-crates/app/src/shell/saving.rs|raw-error|Your files are saved. Kelvin could not write the record it uses to recover an interrupted save.\n{error}
+crates/app/src/shell/saving.rs|raw-error|Your files are saved. Falcon could not write the record it uses to recover an interrupted save.\n{error}
 crates/app/src/shell/tools/autoroute_panel.rs|raw-error|error.to_string()
 crates/app/src/shell/tools/sheet_draw.rs|raw-error|error.to_string()
 crates/app/src/simulator/export.rs|raw-error|Cannot write {}: {error}

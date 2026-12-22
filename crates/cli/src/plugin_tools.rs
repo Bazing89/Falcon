@@ -1,5 +1,5 @@
-use kelvin_ax::ax;
-use kelvin_ax::codemode::{self, EXECUTE, PLUGIN};
+use falcon_ax::ax;
+use falcon_ax::codemode::{self, EXECUTE, PLUGIN};
 use serde_json::Value;
 
 use crate::mcp::{Hints, Tool, ToolOutput};

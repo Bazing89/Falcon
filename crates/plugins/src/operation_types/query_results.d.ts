@@ -1,27 +1,27 @@
 
-// Reply types of kelvin.query. KelvinQueryResults maps each engine query to its reply; KelvinSetupPages maps each page
+// Reply types of falcon.query. FalconQueryResults maps each engine query to its reply; FalconSetupPages maps each page
 // of the "setup" query. Coordinates and lengths are nanometres unless the field name or a comment says otherwise.
 
-type KelvinXY = [number, number];
-type KelvinTriple = [number, number, number];
+type FalconXY = [number, number];
+type FalconTriple = [number, number, number];
 /** [left, top, right, bottom], or what the query's comment says. */
-type KelvinQuad = [number, number, number, number];
-type KelvinDocumentKind = "board" | "drawing_sheet" | "footprint" | "schematic";
-type KelvinLibraryScope = "global" | "project";
+type FalconQuad = [number, number, number, number];
+type FalconDocumentKind = "board" | "drawing_sheet" | "footprint" | "schematic";
+type FalconLibraryScope = "global" | "project";
 
-interface KelvinSummaryReply {
+interface FalconSummaryReply {
   project: string | null;
   directory: string;
   revision: number;
   undo: number;
   redo: number;
-  documents: { document: string; kind: KelvinDocumentKind; items: number; counts: Record<string, number>; modified: boolean }[];
+  documents: { document: string; kind: FalconDocumentKind; items: number; counts: Record<string, number>; modified: boolean }[];
   sheets: { path: string; page: string; document: string }[];
   load_errors: string[];
 }
-interface KelvinItemsReply { document: string; total: number; offset: number; items: { id: string; kind: string; x?: number; y?: number; label?: string }[]; next_offset?: number }
-interface KelvinItemReply { document: string; id: string; kind: string; label: string; text: string; x?: number; y?: number }
-interface KelvinItemProperty {
+interface FalconItemsReply { document: string; total: number; offset: number; items: { id: string; kind: string; x?: number; y?: number; label?: string }[]; next_offset?: number }
+interface FalconItemReply { document: string; id: string; kind: string; label: string; text: string; x?: number; y?: number }
+interface FalconItemProperty {
   name: string;
   group: string;
   type: "integer" | "number" | "boolean" | "string" | "enum" | "color" | "angle" | "integer or null" | "number or null";
@@ -32,14 +32,14 @@ interface KelvinItemProperty {
   error?: string;
   incomplete?: string;
 }
-interface KelvinItemPropertiesReply { document: string; id: string; kind: string; holder: string; properties: KelvinItemProperty[] }
-interface KelvinHistoryReply { revision: number; applied: number; entries: { label: string; author: { kind: "human" } | { kind: "agent"; name: string }; state: "applied" | "undone" }[] }
-interface KelvinComponentsReply {
+interface FalconItemPropertiesReply { document: string; id: string; kind: string; holder: string; properties: FalconItemProperty[] }
+interface FalconHistoryReply { revision: number; applied: number; entries: { label: string; author: { kind: "human" } | { kind: "agent"; name: string }; state: "applied" | "undone" }[] }
+interface FalconComponentsReply {
   footprints: { id: string; reference: string; value: string; footprint: string; layer: string; x: number; y: number; path: string }[];
   symbols: { id: string; document: string; sheet: string; page: string; reference: string; value: string; lib_id: string; x: number; y: number; path: string }[];
 }
-interface KelvinNetsReply { nets: { code: number; name: string; class: string; pads: number }[] }
-type KelvinLayersReply =
+interface FalconNetsReply { nets: { code: number; name: string; class: string; pads: number }[] }
+type FalconLayersReply =
   | { layers: []; copper_layers?: undefined; active?: undefined; opacity?: undefined; high_contrast_mode?: undefined; visible_items?: undefined }
   | {
       layers: { id: number; name: string; user_name: string; copper: boolean; visible: boolean }[];
@@ -49,25 +49,25 @@ type KelvinLayersReply =
       high_contrast_mode: number;
       visible_items: string[];
     };
-interface KelvinVariantList { names: string[]; descriptions: Record<string, string>; current: string }
-interface KelvinVariantsReply { schematic?: KelvinVariantList; board?: KelvinVariantList }
-interface KelvinVariantItemReply {
+interface FalconVariantList { names: string[]; descriptions: Record<string, string>; current: string }
+interface FalconVariantsReply { schematic?: FalconVariantList; board?: FalconVariantList }
+interface FalconVariantItemReply {
   id: string;
   variant: string;
   sheet_path: string | null;
   attributes: { dnp?: boolean; exclude_from_bom?: boolean; exclude_from_sim?: boolean; exclude_from_board?: boolean; exclude_from_pos_files?: boolean };
   fields: { name: string; text: string | null }[];
 }
-interface KelvinTextReply { text: string }
-interface KelvinIdsReply { ids: string[] }
-interface KelvinItemIdsReply { items: string[] }
+interface FalconTextReply { text: string }
+interface FalconIdsReply { ids: string[] }
+interface FalconItemIdsReply { items: string[] }
 
-type KelvinAnnotationReply = { kind: "unannotated" | "extra_units" | "duplicate_reference" | "different_unit_value"; message: string; items: { symbol: string; document: string; sheet_path: string }[] }[];
-interface KelvinGridSnapReply { at: KelvinXY; grid: number; snapped_to: "grid" | "anchor" | "none"; item: string | null; document?: string }
-interface KelvinTerminalReply { terminal: boolean; document?: string }
-interface KelvinWireLabelReply { name: string; document?: string }
-interface KelvinBusMember { name: string; ui: string; members: KelvinBusMember[]; submenu: boolean }
-interface KelvinSymbolFieldsReply {
+type FalconAnnotationReply = { kind: "unannotated" | "extra_units" | "duplicate_reference" | "different_unit_value"; message: string; items: { symbol: string; document: string; sheet_path: string }[] }[];
+interface FalconGridSnapReply { at: FalconXY; grid: number; snapped_to: "grid" | "anchor" | "none"; item: string | null; document?: string }
+interface FalconTerminalReply { terminal: boolean; document?: string }
+interface FalconWireLabelReply { name: string; document?: string }
+interface FalconBusMember { name: string; ui: string; members: FalconBusMember[]; submenu: boolean }
+interface FalconSymbolFieldsReply {
   rows: {
     reference: string;
     unit: number;
@@ -81,8 +81,8 @@ interface KelvinSymbolFieldsReply {
     exclude_from_sim: boolean;
   }[];
 }
-interface KelvinBomField { name: string; label: string; show: boolean; group_by: boolean }
-interface KelvinBomPreset {
+interface FalconBomField { name: string; label: string; show: boolean; group_by: boolean }
+interface FalconBomPreset {
   name: string;
   sort_field: string;
   sort_asc: boolean;
@@ -90,72 +90,72 @@ interface KelvinBomPreset {
   group_symbols: boolean;
   exclude_dnp: boolean;
   include_excluded_from_bom: boolean;
-  fields_ordered?: KelvinBomField[];
+  fields_ordered?: FalconBomField[];
 }
-interface KelvinBomFormat { name: string; field_delimiter: string; string_delimiter: string; ref_delimiter: string; ref_range_delimiter: string; keep_tabs: boolean; keep_line_breaks: boolean }
-interface KelvinFieldsTableReply {
+interface FalconBomFormat { name: string; field_delimiter: string; string_delimiter: string; ref_delimiter: string; ref_range_delimiter: string; keep_tabs: boolean; keep_line_breaks: boolean }
+interface FalconFieldsTableReply {
   reference_column: string;
-  preset: KelvinBomPreset;
-  columns: KelvinBomField[];
+  preset: FalconBomPreset;
+  columns: FalconBomField[];
   rows: { cells: string[]; inherited: boolean[]; symbols: { id: string; reference: string; unit: number; sheet: string }[] }[];
   export?: string;
 }
-interface KelvinSchematicFindReply { matches: { document: string; sheet: string; item: string; kind: string; name: string | null; text: string }[] }
-interface KelvinSchematicSearchReply { columns: string[]; rows: { id: string; sheet: string; cells: string[] }[] }
-type KelvinDiffSymbolReply = { pages: { title: "Summary"; lines: string[] }[] };
-interface KelvinBomGeneratorReply { ok: boolean; name: string; command: string; info: string; file: string; searched: string[] }
-interface KelvinBomNetlistReply { xml: string; duplicate_sheet_names: boolean; base: string; project_dir: string }
+interface FalconSchematicFindReply { matches: { document: string; sheet: string; item: string; kind: string; name: string | null; text: string }[] }
+interface FalconSchematicSearchReply { columns: string[]; rows: { id: string; sheet: string; cells: string[] }[] }
+type FalconDiffSymbolReply = { pages: { title: "Summary"; lines: string[] }[] };
+interface FalconBomGeneratorReply { ok: boolean; name: string; command: string; info: string; file: string; searched: string[] }
+interface FalconBomNetlistReply { xml: string; duplicate_sheet_names: boolean; base: string; project_dir: string }
 /** driver_at is in units of 100 nm. */
-interface KelvinBusMigrationsReply { migrations: { sheet: number; path: string; labels: { id: string; text: string }[]; proposals: string[]; driver_at: KelvinXY }[] }
-interface KelvinDragCollisionReply { collisions: { at: KelvinXY; radius: number }[]; disconnections: { a: KelvinXY; b: KelvinXY; radius: number }[] }
-interface KelvinExpandConnectionReply { stop: "junction" | "pin" | "never" | null; items: string[]; pins: { symbol: string; pin: string; uuid: string }[] }
+interface FalconBusMigrationsReply { migrations: { sheet: number; path: string; labels: { id: string; text: string }[]; proposals: string[]; driver_at: FalconXY }[] }
+interface FalconDragCollisionReply { collisions: { at: FalconXY; radius: number }[]; disconnections: { a: FalconXY; b: FalconXY; radius: number }[] }
+interface FalconExpandConnectionReply { stop: "junction" | "pin" | "never" | null; items: string[]; pins: { symbol: string; pin: string; uuid: string }[] }
 /** at is in units of 100 nm. */
-interface KelvinNetNavigatorReply {
+interface FalconNetNavigatorReply {
   root: string;
   single_net: boolean;
   selection_net: string;
-  nets: { name: string; net: string; expanded: boolean; sheets: { path: string; sheet: number; items: { text: string; id: string; parent: string | null; sheet: number; at: KelvinXY }[] }[] }[];
+  nets: { name: string; net: string; expanded: boolean; sheets: { path: string; sheet: number; items: { text: string; id: string; parent: string | null; sheet: number; at: FalconXY }[] }[] }[];
   error?: string;
 }
 /** body is [left, top, right, bottom] in units of 100 nm. */
-interface KelvinDropTargetReply { sheet: string | null; body: KelvinQuad | null }
-interface KelvinPinSyncReply {
+interface FalconDropTargetReply { sheet: string | null; body: FalconQuad | null }
+interface FalconPinSyncReply {
   matched: { label: string; pin: string; text: string; shape: string }[];
   /** Labels with no pin. */
   labels: { id: string; text: string; shape: string }[];
   /** Pins with no label. */
   pins: { id: string; text: string; shape: string }[];
 }
-interface KelvinRescueReply { candidates: { symbol: string; new_symbol: string; action: string; instances: { reference: string; value: string }[] }[] }
-interface KelvinCircuitReply { schematic: string; board: string; references: string[]; footprints: number; tracks: number; left_out: number }
-interface KelvinNetclassAssignmentReply { patterns: string[]; pattern: string; netclasses: string[]; candidates: string[]; matching: string[] }
+interface FalconRescueReply { candidates: { symbol: string; new_symbol: string; action: string; instances: { reference: string; value: string }[] }[] }
+interface FalconCircuitReply { schematic: string; board: string; references: string[]; footprints: number; tracks: number; left_out: number }
+interface FalconNetclassAssignmentReply { patterns: string[]; pattern: string; netclasses: string[]; candidates: string[]; matching: string[] }
 
-interface KelvinMarker { key: string; severity: "error" | "warning" | "exclusion"; text: string; items: { id: string; text: string }[]; comment?: string }
-interface KelvinMarkerPage { title: string; markers: KelvinMarker[] }
-interface KelvinIgnoredTests { title: string; tests: { code: string; text: string }[] }
-interface KelvinDrcMarkersReply {
+interface FalconMarker { key: string; severity: "error" | "warning" | "exclusion"; text: string; items: { id: string; text: string }[]; comment?: string }
+interface FalconMarkerPage { title: string; markers: FalconMarker[] }
+interface FalconIgnoredTests { title: string; tests: { code: string; text: string }[] }
+interface FalconDrcMarkersReply {
   /** Violations, unconnected items and schematic parity, in that order. */
-  pages: [KelvinMarkerPage, KelvinMarkerPage, KelvinMarkerPage];
+  pages: [FalconMarkerPage, FalconMarkerPage, FalconMarkerPage];
   errors: number;
   errors_overflowed: boolean;
   warnings: number;
   warnings_overflowed: boolean;
   exclusions: number;
-  ignored: KelvinIgnoredTests;
+  ignored: FalconIgnoredTests;
   /** Present with refill. */
   zone_fill?: { refilled: true; complete: boolean; zones: number; filled: number; empty: string[]; refused: string[]; refill_converged: boolean; footprint_zones_as_filled: number; warnings?: string[] };
 }
-interface KelvinErcMarkersReply { pages: [KelvinMarkerPage]; errors: number; warnings: number; exclusions: number; ignored: KelvinIgnoredTests }
-interface KelvinCheckReportReply { format: string; text: string }
-interface KelvinDrcRulesReply { file: string | null; exists: boolean; modified: boolean; text: string }
-interface KelvinDrcMatchesReply { rule: string; count: number; items: { id: string; description: string }[] }
-interface KelvinRulesCheckReply { messages: { severity: "error" | "warning" | "info"; message: string; line?: number; offset?: number }[] }
-interface KelvinInspectionReply { pages: { title: string; lines: string[]; layers?: { name: string; lines: string[] }[] }[] }
-type KelvinAuditReply =
+interface FalconErcMarkersReply { pages: [FalconMarkerPage]; errors: number; warnings: number; exclusions: number; ignored: FalconIgnoredTests }
+interface FalconCheckReportReply { format: string; text: string }
+interface FalconDrcRulesReply { file: string | null; exists: boolean; modified: boolean; text: string }
+interface FalconDrcMatchesReply { rule: string; count: number; items: { id: string; description: string }[] }
+interface FalconRulesCheckReply { messages: { severity: "error" | "warning" | "info"; message: string; line?: number; offset?: number }[] }
+interface FalconInspectionReply { pages: { title: string; lines: string[]; layers?: { name: string; lines: string[] }[] }[] }
+type FalconAuditReply =
   | { check: "rail_mismatch"; net: string; rows: { ref: string; pin: string; schematic_net: string; board_net: string }[] }
   | { check: "missing_3d"; net?: undefined; rows: { ref: string; reason: string }[] };
 
-interface KelvinAutorouteFailure {
+interface FalconAutorouteFailure {
   net: string;
   from?: string;
   to?: string;
@@ -172,21 +172,21 @@ interface KelvinAutorouteFailure {
   layer?: unknown;
 }
 /** Long rows lose or shorten the optional keys. */
-interface KelvinAutorouteFailedReply { run_id: string; failed: KelvinAutorouteFailure[]; next_cursor: string | null; historical?: true }
-type KelvinNetRole = "ground" | "power" | "diff_pair" | "clock" | "high_speed_bus" | "reset_strap" | "signal" | "analog_sensitive" | "switch_node" | "high_voltage" | "rf_protected";
-interface KelvinAutorouteIntentReply {
+interface FalconAutorouteFailedReply { run_id: string; failed: FalconAutorouteFailure[]; next_cursor: string | null; historical?: true }
+type FalconNetRole = "ground" | "power" | "diff_pair" | "clock" | "high_speed_bus" | "reset_strap" | "signal" | "analog_sensitive" | "switch_node" | "high_voltage" | "rf_protected";
+interface FalconAutorouteIntentReply {
   intent_rev: string;
   board_only: boolean;
   layers: string[];
   plane_layers: string[];
   total_nets: number;
   /** Only the roles that some net has. */
-  role_counts: Partial<Record<KelvinNetRole, number>> & { Decoupling: number };
+  role_counts: Partial<Record<FalconNetRole, number>> & { Decoupling: number };
   blocking: { net: string; reason: string }[];
   warnings: string[];
   nets: {
     net: string;
-    role: KelvinNetRole;
+    role: FalconNetRole;
     confidence: number;
     evidence: { source: string; detail: string; weight: number }[];
     hard: boolean;
@@ -207,11 +207,11 @@ interface KelvinAutorouteIntentReply {
   decoupling: { ic_pad: string; cap_pad: string; rail: string; ground: string; distance_mm: number }[];
   next_cursor: string | null;
 }
-interface KelvinSelectBoxReply { ids: string[]; untested: string[] }
-interface KelvinSelectLassoReply { ids: string[]; mode: "inside" | "touching"; untested: string[] }
-interface KelvinSelectPointReply { ids: string[]; entered_group: string | null; untested: string[] }
-interface KelvinExportTextReply { text: string; errors: string[] }
-interface KelvinFieldRow {
+interface FalconSelectBoxReply { ids: string[]; untested: string[] }
+interface FalconSelectLassoReply { ids: string[]; mode: "inside" | "touching"; untested: string[] }
+interface FalconSelectPointReply { ids: string[]; entered_group: string | null; untested: string[] }
+interface FalconExportTextReply { text: string; errors: string[] }
+interface FalconFieldRow {
   id: string;
   name: string;
   text: string;
@@ -230,18 +230,18 @@ interface KelvinFieldRow {
   knockout: boolean;
   mirrored: boolean;
 }
-interface KelvinGeneratorsReply { tables: { name: string; rows: { id: string; net: string; tuning: string }[] }[] }
-interface KelvinImportLayersReply { format: string; layers: { name: string; auto: string; permitted: string[]; required: boolean }[] }
-interface KelvinMeasureReply { x: number; y: number; r: number; angle: number }
-type KelvinMissingModelsReply = { name: string; chosen: string | null; candidates: { path: string; display: string; score: number }[] }[];
-interface KelvinModel3dReply {
+interface FalconGeneratorsReply { tables: { name: string; rows: { id: string; net: string; tuning: string }[] }[] }
+interface FalconImportLayersReply { format: string; layers: { name: string; auto: string; permitted: string[]; required: boolean }[] }
+interface FalconMeasureReply { x: number; y: number; r: number; angle: number }
+type FalconMissingModelsReply = { name: string; chosen: string | null; candidates: { path: string; display: string; score: number }[] }[];
+interface FalconModel3dReply {
   units: "mm";
   layers: {
     layer: "Board" | "TopCopper" | "TopPaste" | "TopSolderMask" | "BottomCopper" | "BottomPaste" | "BottomSolderMask" | "PlatedHoles" | "TopSilk" | "BottomSilk";
     shapes: {
-      material: { diffuse: KelvinTriple; specular: KelvinTriple; emissive: KelvinTriple; ambient: number; shininess: number; transparency: number } | null;
-      coords: KelvinTriple[];
-      normals: KelvinTriple[];
+      material: { diffuse: FalconTriple; specular: FalconTriple; emissive: FalconTriple; ambient: number; shininess: number; transparency: number } | null;
+      coords: FalconTriple[];
+      normals: FalconTriple[];
       triangles: number[];
     }[];
   }[];
@@ -251,33 +251,33 @@ interface KelvinModel3dReply {
     filename: string;
     unspecified: boolean;
     dnp: boolean;
-    rotation_axis: KelvinTriple;
+    rotation_axis: FalconTriple;
     rotation_angle: number;
-    translation: KelvinTriple;
-    scale: KelvinTriple;
+    translation: FalconTriple;
+    scale: FalconTriple;
     opacity: number;
   }[];
   warnings: string[];
 }
-interface KelvinArea { id: string; name: string; source: "sheet" | "component_class" | "group"; components: string[] }
-type KelvinAreaPreview =
+interface FalconArea { id: string; name: string; source: "sheet" | "component_class" | "group"; components: string[] }
+type FalconAreaPreview =
   | { skip: string; id?: undefined; anchor?: undefined }
   | { id: string; skip: string; anchor?: undefined }
-  | { id: string; anchor: string; old: KelvinXY; proposed: KelvinXY; skip?: string };
+  | { id: string; anchor: string; old: FalconXY; proposed: FalconXY; skip?: string };
 /** Without args.reference the reply holds areas; with it, reference and targets. preview, revision and move need source, anchor and after. */
-type KelvinMultichannelReply =
-  | { areas: KelvinArea[]; reference?: undefined; targets?: undefined; revision?: undefined; move?: undefined }
+type FalconMultichannelReply =
+  | { areas: FalconArea[]; reference?: undefined; targets?: undefined; revision?: undefined; move?: undefined }
   | {
       areas?: undefined;
-      reference: KelvinArea;
-      targets: (KelvinArea & { ok: boolean; error: string; reasons: string[]; preview?: KelvinAreaPreview })[];
+      reference: FalconArea;
+      targets: (FalconArea & { ok: boolean; error: string; reasons: string[]; preview?: FalconAreaPreview })[];
       revision?: number;
-      move?: { source: string; anchor: string; before: KelvinXY; after: KelvinXY };
+      move?: { source: string; anchor: string; before: FalconXY; after: FalconXY };
     };
-interface KelvinRuleAreaSourcesReply { sources: { kind: "sheet" | "component_class" | "group"; key: string; sheet_file: string; components: string[]; exists: boolean }[] }
+interface FalconRuleAreaSourcesReply { sources: { kind: "sheet" | "component_class" | "group"; key: string; sheet_file: string; components: string[]; exists: boolean }[] }
 /** color is [r, g, b, a]. */
-interface KelvinNetColorsReply { nets: { code: number; name: string; color: KelvinQuad; source: "net" | "netclass" }[] }
-interface KelvinNetInspectorReply {
+interface FalconNetColorsReply { nets: { code: number; name: string; color: FalconQuad; source: "net" | "netclass" }[] }
+interface FalconNetInspectorReply {
   nets: {
     code: number;
     name: string;
@@ -297,13 +297,13 @@ interface KelvinNetInspectorReply {
   }[];
   copper_layers: number;
 }
-interface KelvinNetItemsReply { net: string; items: { id: string; kind: "pad" | "segment" | "arc" | "via" | "zone" | "shape" }[] }
-interface KelvinBoardNetsReply { nets: { code: number; name: string; pads: number; nodes: number; unconnected: number }[] }
-interface KelvinRatsnestEnd { id: string; at: KelvinXY; pad?: string }
-interface KelvinRatsnestReply { total?: number; nets?: Record<string, number>; next_from?: number; edges: { net: string; source: KelvinRatsnestEnd; target: KelvinRatsnestEnd; visible: boolean }[] }
-interface KelvinRouteAnchorsReply { anchors: { item: string; net: string; at: KelvinXY; other_item: string; other: KelvinXY }[] }
-interface KelvinSnapReply {
-  point: KelvinXY;
+interface FalconNetItemsReply { net: string; items: { id: string; kind: "pad" | "segment" | "arc" | "via" | "zone" | "shape" }[] }
+interface FalconBoardNetsReply { nets: { code: number; name: string; pads: number; nodes: number; unconnected: number }[] }
+interface FalconRatsnestEnd { id: string; at: FalconXY; pad?: string }
+interface FalconRatsnestReply { total?: number; nets?: Record<string, number>; next_from?: number; edges: { net: string; source: FalconRatsnestEnd; target: FalconRatsnestEnd; visible: boolean }[] }
+interface FalconRouteAnchorsReply { anchors: { item: string; net: string; at: FalconXY; other_item: string; other: FalconXY }[] }
+interface FalconSnapReply {
+  point: FalconXY;
   snapped: "held" | "anchor" | "element" | "grid" | "none";
   items: string[];
   types: ("center" | "end" | "mid" | "quadrant" | "corner" | "intersection" | "on_element")[];
@@ -312,7 +312,7 @@ interface KelvinSnapReply {
   constructed?: boolean;
 }
 /** format "text" gives text alone; format "json", the default, gives the rest. Values are display strings in args.units. */
-type KelvinStatisticsReply =
+type FalconStatisticsReply =
   | { text: string; metadata?: undefined; board?: undefined; pads?: undefined; vias?: undefined; components?: undefined; drill_holes?: undefined }
   | {
       text?: undefined;
@@ -341,16 +341,16 @@ type KelvinStatisticsReply =
       drill_holes: { count: number; shape: string; x_size: string; y_size: string; plated: boolean; source: "Pad" | "Via"; start_layer: string; stop_layer: string }[];
     };
 /** On tab nets and ratsnest the id is a net code; members and keys are on tab drills. */
-interface KelvinBoardSearchReply { columns: string[]; rows: { id: string; cells: string[]; members?: string[]; keys?: number[] }[] }
-interface KelvinEditLine { origin: number; end: number; center: KelvinXY | null }
-interface KelvinPointsReply { points: KelvinXY[]; lines: KelvinEditLine[] }
+interface FalconBoardSearchReply { columns: string[]; rows: { id: string; cells: string[]; members?: string[]; keys?: number[] }[] }
+interface FalconEditLine { origin: number; end: number; center: FalconXY | null }
+interface FalconPointsReply { points: FalconXY[]; lines: FalconEditLine[] }
 /** outline and constrainers are absent for pads, table cells, groups and tuning patterns. */
-interface KelvinBoardEditPointsReply extends KelvinPointsReply { outline?: boolean; constrainers?: (KelvinXY | null)[] }
-interface KelvinCourtyardReply { conflicts: { item: string; kind: "footprint" | "zone"; outlines: KelvinXY[][] }[] }
+interface FalconBoardEditPointsReply extends FalconPointsReply { outline?: boolean; constrainers?: (FalconXY | null)[] }
+interface FalconCourtyardReply { conflicts: { item: string; kind: "footprint" | "zone"; outlines: FalconXY[][] }[] }
 /** width comes with solve "width", diff_pair_gap with solve "diff_pair_gap". */
-interface KelvinTuningCalculateReply { width?: number; diff_pair_gap?: number; delay: number }
+interface FalconTuningCalculateReply { width?: number; diff_pair_gap?: number; delay: number }
 
-type KelvinSymbolListing = {
+type FalconSymbolListing = {
   name: string;
   description: string;
   keywords: string;
@@ -362,8 +362,8 @@ type KelvinSymbolListing = {
   body_styles: number;
   pins: number;
 };
-type KelvinFootprintListing = { name: string; description: string; keywords: string; pad_count: number; unique_pad_count: number; smd: boolean; through_hole: boolean };
-type KelvinSymbolDetail = KelvinSymbolListing & {
+type FalconFootprintListing = { name: string; description: string; keywords: string; pad_count: number; unique_pad_count: number; smd: boolean; through_hole: boolean };
+type FalconSymbolDetail = FalconSymbolListing & {
   lib_id: string;
   datasheet: string;
   reference: string;
@@ -378,7 +378,7 @@ type KelvinSymbolDetail = KelvinSymbolListing & {
   exclude_from_sim: boolean;
   pin_list: { unit: number; body_style: number; number: string; name: string; type: string; shape: string; visible: boolean; alternates: string[] }[];
 };
-type KelvinFootprintDetail = KelvinFootprintListing & {
+type FalconFootprintDetail = FalconFootprintListing & {
   lib_id: string;
   reference: string;
   value: string;
@@ -388,37 +388,37 @@ type KelvinFootprintDetail = KelvinFootprintListing & {
   pads: { number: string; type: string; shape: string; x: number; y: number; width: number; height: number; drill_width: number; drill_height: number; layers: string[] }[];
   models_3d: string[];
 };
-interface KelvinLibraryListReply {
+interface FalconLibraryListReply {
   kind: "symbol" | "footprint";
-  libraries: { nickname: string; library_type: string; uri: string; path: string; options: string; description: string; disabled: boolean; hidden: boolean; scope: KelvinLibraryScope; table: string; exists: boolean }[];
+  libraries: { nickname: string; library_type: string; uri: string; path: string; options: string; description: string; disabled: boolean; hidden: boolean; scope: FalconLibraryScope; table: string; exists: boolean }[];
   problems: { table: string; message: string }[];
 }
-type KelvinLibraryItemsReply = { library: string; total: number; offset: number; next_offset?: number } & (
-  | { kind: "symbol"; items: KelvinSymbolListing[]; errors: [] }
-  | { kind: "footprint"; items: KelvinFootprintListing[]; errors: { name: string; message: string }[] }
+type FalconLibraryItemsReply = { library: string; total: number; offset: number; next_offset?: number } & (
+  | { kind: "symbol"; items: FalconSymbolListing[]; errors: [] }
+  | { kind: "footprint"; items: FalconFootprintListing[]; errors: { name: string; message: string }[] }
 );
-type KelvinLibraryItemReply = { kind: "symbol"; item: KelvinSymbolDetail } | { kind: "footprint"; item: KelvinFootprintDetail };
-interface KelvinLibrarySearchReply {
+type FalconLibraryItemReply = { kind: "symbol"; item: FalconSymbolDetail } | { kind: "footprint"; item: FalconFootprintDetail };
+interface FalconLibrarySearchReply {
   total: number;
   hits: { lib_id: string; library: string; name: string; description: string; keywords: string; score: number; exact: boolean; pins: number }[];
   problems: string[];
   offset: number;
   next_offset?: number;
 }
-interface KelvinPartSearchReply {
+interface FalconPartSearchReply {
   total: number;
   exact: boolean;
   parts: { number: string; mpn: string; manufacturer: string; package: string; category: string; description: string; datasheet: string; stock: number; basic: boolean; price: number | null; url: string }[];
   stale: boolean;
 }
-interface KelvinDesignBlockLibrariesReply { libraries: { nickname: string; path: string; description: string; scope: KelvinLibraryScope; writable: boolean; blocks: number }[]; errors: string[] }
-interface KelvinDesignBlock { id: string; library: string; name: string; description: string; keywords: string; has_schematic: boolean; has_board: boolean }
-interface KelvinDesignBlockListReply { blocks: KelvinDesignBlock[]; errors: string[] }
-interface KelvinDesignBlockInfoReply extends KelvinDesignBlock { fields: [string, string][]; schematic_file: string | null; board_file: string | null }
+interface FalconDesignBlockLibrariesReply { libraries: { nickname: string; path: string; description: string; scope: FalconLibraryScope; writable: boolean; blocks: number }[]; errors: string[] }
+interface FalconDesignBlock { id: string; library: string; name: string; description: string; keywords: string; has_schematic: boolean; has_board: boolean }
+interface FalconDesignBlockListReply { blocks: FalconDesignBlock[]; errors: string[] }
+interface FalconDesignBlockInfoReply extends FalconDesignBlock { fields: [string, string][]; schematic_file: string | null; board_file: string | null }
 /** A box is [x, y, width, height]. */
-interface KelvinDesignBlockLayoutReply { reference: KelvinXY | null; boxes: KelvinQuad[] }
+interface FalconDesignBlockLayoutReply { reference: FalconXY | null; boxes: FalconQuad[] }
 
-interface KelvinSheetProperty {
+interface FalconSheetProperty {
   name: string;
   label: string;
   group: string;
@@ -428,15 +428,15 @@ interface KelvinSheetProperty {
   value: string | number | boolean | { r: number; g: number; b: number; a: number } | null;
   writable: boolean;
 }
-interface KelvinSheetItemReply { index: number; type: string; properties: KelvinSheetProperty[] }
-interface KelvinSheetItemsReply {
+interface FalconSheetItemReply { index: number; type: string; properties: FalconSheetProperty[] }
+interface FalconSheetItemsReply {
   title: string;
   rows: ({ index: null; kind?: undefined; type: "Layout"; count: "-"; comment: string; text: string } | { index: number; kind: "line" | "rectangle" | "text" | "polygon" | "bitmap"; type: string; count: string; comment: string; text: string })[];
 }
-interface KelvinSheetPreviewReply { page: string; portrait: boolean; width_mm: number; height_mm: number; page_types: string[]; title: string; date: string; revision: string; company: string; comments: string[] }
+interface FalconSheetPreviewReply { page: string; portrait: boolean; width_mm: number; height_mm: number; page_types: string[]; title: string; date: string; revision: string; company: string; comments: string[] }
 
-interface KelvinFootprintCheckReply { document: string; markers: { code: string; title: string; severity: string; detail: string; items: string[]; descriptions: string[]; position: KelvinXY }[] }
-interface KelvinPadTableReply {
+interface FalconFootprintCheckReply { document: string; markers: { code: string; title: string; severity: string; detail: string; items: string[]; descriptions: string[]; position: FalconXY }[] }
+interface FalconPadTableReply {
   document: string;
   /** shape, size_x and size_y are null when the layers differ. */
   pads: {
@@ -454,36 +454,36 @@ interface KelvinPadTableReply {
     pad_to_die_delay?: number;
   }[];
 }
-interface KelvinWizardsReply {
+interface FalconWizardsReply {
   wizards: { name: string; description: string; pages: string[]; parameters: { key: string; page: string; name: string; unit: string; default: string; hint: string; designator: string; min: number | null; max: number | null }[] }[];
 }
-interface KelvinAssignmentsReply {
+interface FalconAssignmentsReply {
   components: { index: number; reference: string; value: string; footprint: string; library: string; part: string; footprint_filters: string[]; pin_count: number; ids: string[]; missing: boolean; pin_functions: { pin: string; function: string }[] }[];
   unassigned: number;
   libraries: { nickname: string; pinned: boolean; footprints: number }[];
   load_errors: string[];
 }
-interface KelvinAutoAssociateReply { equivalences_found: number; message: string; associations: { reference: string; footprint: string }[]; errors: string[]; load_errors: string[] }
-interface KelvinCandidatesReply { total: number; offset: number; status: string; footprints: { library: string; name: string; id: string; pads: number; keywords: string; description: string }[]; next_offset?: number }
-interface KelvinLegacyReply { components: { reference: string; legacy: string; footprint: string | null; problem: "not found" | "multiple" | null }[]; messages: string[] }
+interface FalconAutoAssociateReply { equivalences_found: number; message: string; associations: { reference: string; footprint: string }[]; errors: string[]; load_errors: string[] }
+interface FalconCandidatesReply { total: number; offset: number; status: string; footprints: { library: string; name: string; id: string; pads: number; keywords: string; description: string }[]; next_offset?: number }
+interface FalconLegacyReply { components: { reference: string; legacy: string; footprint: string | null; problem: "not found" | "multiple" | null }[]; messages: string[] }
 
-interface KelvinLibSymbolItemsReply {
+interface FalconLibSymbolItemsReply {
   name: string;
   derived_from: string | null;
   unit_count: number;
   body_style_count: number;
-  fields: { name: string; text: string; visible: boolean; at: KelvinXY }[];
+  fields: { name: string; text: string; visible: boolean; at: FalconXY }[];
   /** number to visible are on pins. */
-  items: { id: string; kind: string; unit: number; body_style: number; at: KelvinXY; number?: string; name?: string; type?: string; shape?: string; orientation?: string; length?: number; visible?: boolean }[];
+  items: { id: string; kind: string; unit: number; body_style: number; at: FalconXY; number?: string; name?: string; type?: string; shape?: string; orientation?: string; length?: number; visible?: boolean }[];
 }
-type KelvinPinRow = { number: string; name: string; type: string; shape: string; orientation: string; number_size: number; name_size: number; length: number; at: KelvinXY; visible: boolean; unit: number; body_style: number };
-interface KelvinLibraryFieldsReply { columns: { name: string; label: string; show: boolean; check: boolean; generated: boolean }[]; rows: { symbol: string; values: Record<string, string> }[] }
+type FalconPinRow = { number: string; name: string; type: string; shape: string; orientation: string; number_size: number; name_size: number; length: number; at: FalconXY; visible: boolean; unit: number; body_style: number };
+interface FalconLibraryFieldsReply { columns: { name: string; label: string; show: boolean; check: boolean; generated: boolean }[]; rows: { symbol: string; values: Record<string, string> }[] }
 
-interface KelvinTeardrop { max_length: number; max_width: number; length_ratio: number; width_ratio: number; width_to_size_filter_ratio: number; curved_edges: boolean; allow_two_tracks: boolean }
-interface KelvinMeander { min_amplitude: number; max_amplitude: number; spacing: number; corner_radius_percentage: number; corner_style: "fillet" | "chamfer"; single_sided: boolean }
-type KelvinSeverityRule = { heading: string | null; key: string; title: string; severity: "error" | "warning" | "ignore"; pin_map?: true };
+interface FalconTeardrop { max_length: number; max_width: number; length_ratio: number; width_ratio: number; width_to_size_filter_ratio: number; curved_edges: boolean; allow_two_tracks: boolean }
+interface FalconMeander { min_amplitude: number; max_amplitude: number; spacing: number; corner_radius_percentage: number; corner_style: "fillet" | "chamfer"; single_sided: boolean }
+type FalconSeverityRule = { heading: string | null; key: string; title: string; severity: "error" | "warning" | "ignore"; pin_map?: true };
 
-interface KelvinSetupPages {
+interface FalconSetupPages {
   text_variables: { variables: Record<string, string> };
   net_classes: {
     classes: {
@@ -505,8 +505,8 @@ interface KelvinSetupPages {
     }[];
     patterns: { pattern: string; netclass: string }[];
   };
-  board_severities: { rules: KelvinSeverityRule[] };
-  schematic_severities: { rules: KelvinSeverityRule[] };
+  board_severities: { rules: FalconSeverityRule[] };
+  schematic_severities: { rules: FalconSeverityRule[] };
   constraints: {
     min_clearance: number;
     min_track_width: number;
@@ -529,8 +529,8 @@ interface KelvinSetupPages {
     use_height_for_length_calcs: boolean;
   };
   predefined_sizes: { track_widths: number[]; via_dimensions: { diameter: number; drill: number | null }[]; diff_pair_dimensions: { width: number; gap: number | null; via_gap: number | null }[] };
-  teardrops: { round: KelvinTeardrop & { prefer_zone_connection: boolean }; rect: KelvinTeardrop & { prefer_zone_connection: boolean }; track: KelvinTeardrop & { prefer_zone_connection?: undefined } };
-  tuning_patterns: { single_track: KelvinMeander; diff_pair: KelvinMeander; diff_pair_skew: KelvinMeander };
+  teardrops: { round: FalconTeardrop & { prefer_zone_connection: boolean }; rect: FalconTeardrop & { prefer_zone_connection: boolean }; track: FalconTeardrop & { prefer_zone_connection?: undefined } };
+  tuning_patterns: { single_track: FalconMeander; diff_pair: FalconMeander; diff_pair_skew: FalconMeander };
   mask_paste: {
     solder_mask_expansion: number;
     solder_mask_min_width: number;
@@ -564,7 +564,7 @@ interface KelvinSetupPages {
         }[];
       };
   board_finish: { finish?: undefined; edge_connector?: undefined; edge_plating?: undefined } | { finish: string; edge_connector: string; edge_plating: boolean };
-  zone_hatch_offsets: { layers: { layer: string; name: string; offset: KelvinXY | null }[] };
+  zone_hatch_offsets: { layers: { layer: string; name: string; offset: FalconXY | null }[] };
   tuning_profiles: {
     layers: { layer: string; name: string }[];
     profiles: {
@@ -604,7 +604,7 @@ interface KelvinSetupPages {
   /** 12 rows of 12 levels: 0 none, 1 warning, 2 error, 3 unconnected. */
   pin_map: { pin_map: number[][] };
   bus_aliases: { aliases: { name: string; members: string[] }[] };
-  bom_presets: { bom_presets: KelvinBomPreset[]; bom_fmt_presets: KelvinBomFormat[]; bom_fmt_settings: KelvinBomFormat; bom_export_filename: string };
+  bom_presets: { bom_presets: FalconBomPreset[]; bom_fmt_presets: FalconBomFormat[]; bom_fmt_settings: FalconBomFormat; bom_export_filename: string };
   plot_settings:
     | { board_only: true; layers?: undefined }
     | {
@@ -650,7 +650,7 @@ interface KelvinSetupPages {
     | { board_only?: undefined; title: string; date: string; revision: string; company: string; comment1: string; comment2: string; comment3: string; comment4: string; comment5: string; comment6: string; comment7: string; comment8: string; comment9: string };
 }
 
-interface KelvinSimTrace {
+interface FalconSimTrace {
   command: string;
   type: string;
   signal: string;
@@ -663,8 +663,8 @@ interface KelvinSimTrace {
   x: number[];
   y: number[];
 }
-interface KelvinSimRunReply {
-  traces: KelvinSimTrace[];
+interface FalconSimRunReply {
+  traces: FalconSimTrace[];
   csv: string | null;
   measurements: { row: number; expr: string; units: string | null; value: number | null; format: string; text: string }[];
   problems: string[];
@@ -683,8 +683,8 @@ interface KelvinSimRunReply {
   netlist: string;
   log: string;
 }
-type KelvinSimProbeReply = { kind: "current"; signal: string | null; reference: string } | { kind: "voltage"; signal: string | null; reference?: undefined };
-interface KelvinSimSession {
+type FalconSimProbeReply = { kind: "current"; signal: string | null; reference: string } | { kind: "voltage"; signal: string | null; reference?: undefined };
+interface FalconSimSession {
   fields: { name: string; text: string }[];
   memory: { type: number; fields: { name: string; text: string }[] }[];
   stored: boolean;
@@ -692,7 +692,7 @@ interface KelvinSimSession {
   pins: string[] | null;
   embedded: { name: string; data: string; hash: string }[];
 }
-interface KelvinSimModelView {
+interface FalconSimModelView {
   reference: string;
   source: "library" | "builtin";
   devices: { device: string; description: string; selected: boolean }[];
@@ -718,8 +718,8 @@ interface KelvinSimModelView {
   raw_spice: boolean;
   message: string;
 }
-interface KelvinSimModelReply { session: KelvinSimSession; view: KelvinSimModelView }
-interface KelvinSimWorkbookReply {
+interface FalconSimModelReply { session: FalconSimSession; view: FalconSimModelView }
+interface FalconSimWorkbookReply {
   message: string | null;
   tabs: {
     tab: number;
@@ -730,7 +730,7 @@ interface KelvinSimWorkbookReply {
     saved_cursor_signals?: (string | null)[];
     traces?: { signal: string; vector: string; trace_type: number; x?: number[]; y?: number[] }[];
     measurements?: { expr: string; format: string; value?: string }[];
-    plot_setup?: { dotted: boolean; grid: boolean; legend: boolean; margins: { top: number; right: number; bottom: number; left: number }; fixed: (KelvinXY | null)[] };
+    plot_setup?: { dotted: boolean; grid: boolean; legend: boolean; margins: { top: number; right: number; bottom: number; left: number }; fixed: (FalconXY | null)[] };
     /** x_axis, cursors and log come with run. */
     x_axis?: string;
     cursors?: { cursor: string; signal: string; x: string; y: string }[];
@@ -740,20 +740,20 @@ interface KelvinSimWorkbookReply {
   cursor_formats: { x: string; y: string }[];
   workbook: string;
 }
-interface KelvinSimSweep { scale: "dec" | "oct" | "lin"; points: string; start: string; stop: string }
-interface KelvinSimFormReply {
+interface FalconSimSweep { scale: "dec" | "oct" | "lin"; points: string; start: string; stop: string }
+interface FalconSimFormReply {
   title: string;
   new_tab: boolean;
   types: { page: string; label: string }[];
   page: string;
   fields: {
-    ac: KelvinSimSweep;
-    sp: KelvinSimSweep & { noise: boolean };
+    ac: FalconSimSweep;
+    sp: FalconSimSweep & { noise: boolean };
     dc: { type1: string; source1: string; start1: string; stop1: string; incr1: string; enable2: boolean; type2: string; source2: string; start2: string; stop2: string; incr2: string };
     tran: { step: string; final: string; initial: string; max_step: string; uic: boolean };
     fft: { signals: string[]; linearize: boolean };
     pz: { function: "vol" | "cur"; input: string; input_ref: string; output: string; output_ref: string; find: "both" | "poles" | "zeros" };
-    noise: KelvinSimSweep & { measured: string; reference: string; source: string; all: boolean };
+    noise: FalconSimSweep & { measured: string; reference: string; source: string; all: boolean };
     op: Record<string, never>;
     custom: { text: string };
   };
@@ -763,7 +763,7 @@ interface KelvinSimFormReply {
   directives: string;
 }
 
-interface KelvinRegulatorReply {
+interface FalconRegulatorReply {
   r1_min_ohm: number;
   r1_typ_ohm: number;
   r1_max_ohm: number;
@@ -776,9 +776,9 @@ interface KelvinRegulatorReply {
   tolerance_total_min_percent: number;
   tolerance_total_max_percent: number;
 }
-interface KelvinResistorChoice { resistance: { value_ohm: number; name: string; parts_ohm: number[] }; error_percent: number; error_text: string }
-interface KelvinResistorReply { two_resistors: KelvinResistorChoice; three_resistors: KelvinResistorChoice | null; four_resistors: KelvinResistorChoice | null }
-interface KelvinIpc2221Reply {
+interface FalconResistorChoice { resistance: { value_ohm: number; name: string; parts_ohm: number[] }; error_percent: number; error_text: string }
+interface FalconResistorReply { two_resistors: FalconResistorChoice; three_resistors: FalconResistorChoice | null; four_resistors: FalconResistorChoice | null }
+interface FalconIpc2221Reply {
   minimum_spacing_m: {
     B1InternalConductors: number;
     B2ExternalUncoatedBelow3050m: number;
@@ -790,10 +790,10 @@ interface KelvinIpc2221Reply {
   };
 }
 /** inputs.overvoltage_category gives the impulse voltage; without it the reply is the distances. */
-type KelvinIec60664Reply =
+type FalconIec60664Reply =
   | { rated_impulse_withstand_voltage_v: number | null; clearance_mm?: undefined; creepage_mm?: undefined; min_groove_width_mm?: undefined }
   | { rated_impulse_withstand_voltage_v?: undefined; clearance_mm: number | null; creepage_mm: number | null; min_groove_width_mm: number | null };
-interface KelvinViaSizeReply {
+interface FalconViaSizeReply {
   resistance_ohm: number;
   voltage_drop_v: number;
   power_loss_w: number;
@@ -805,10 +805,10 @@ interface KelvinViaSizeReply {
   reactance_ohm: number;
   clearance_not_larger_than_pad: boolean;
 }
-interface KelvinTrackLayer { width_m: number; area_m2: number; resistance_ohm: number; voltage_drop_v: number; power_loss_w: number }
-interface KelvinTrackWidthReply { current_a: number; external: KelvinTrackLayer; internal: KelvinTrackLayer }
-interface KelvinFusingReply { width_m: number; thickness_m: number; current_a: number; time_s: number; underestimated_for_long_fusing_time: boolean }
-interface KelvinCableReply {
+interface FalconTrackLayer { width_m: number; area_m2: number; resistance_ohm: number; voltage_drop_v: number; power_loss_w: number }
+interface FalconTrackWidthReply { current_a: number; external: FalconTrackLayer; internal: FalconTrackLayer }
+interface FalconFusingReply { width_m: number; thickness_m: number; current_a: number; time_s: number; underestimated_for_long_fusing_time: boolean }
+interface FalconCableReply {
   diameter_m: number;
   area_m2: number;
   resistivity_at_temperature_ohm_m: number;
@@ -819,14 +819,14 @@ interface KelvinCableReply {
   voltage_drop_v: number;
   dissipated_power_w: number;
 }
-interface KelvinWavelengthReply { frequency_hz: number; period_s: number; wavelength_vacuum_m: number; wavelength_medium_m: number; speed_medium_m_per_s: number }
-interface KelvinAttenuatorReply { error: boolean; attenuation_db: number; z_in_ohm: number; minimum_attenuation_db: number; r1_ohm: number | null; r2_ohm: number | null; r3_ohm: number | null }
-type KelvinParamStatus = { param: string; status: "Ok" | "Warning" | "Error" };
+interface FalconWavelengthReply { frequency_hz: number; period_s: number; wavelength_vacuum_m: number; wavelength_medium_m: number; speed_medium_m_per_s: number }
+interface FalconAttenuatorReply { error: boolean; attenuation_db: number; z_in_ohm: number; minimum_attenuation_db: number; r1_ohm: number | null; r2_ohm: number | null; r3_ohm: number | null }
+type FalconParamStatus = { param: string; status: "Ok" | "Warning" | "Error" };
 /** microstrip and stripline. */
-type KelvinLineResult = { z0_ohm: number; angle_rad: number; width_m: number; length_m: number; epsilon_eff: number; unit_prop_delay_ps_per_cm: number; conductor_loss_db: number; dielectric_loss_db: number; skin_depth_m: number; statuses: KelvinParamStatus[] };
+type FalconLineResult = { z0_ohm: number; angle_rad: number; width_m: number; length_m: number; epsilon_eff: number; unit_prop_delay_ps_per_cm: number; conductor_loss_db: number; dielectric_loss_db: number; skin_depth_m: number; statuses: FalconParamStatus[] };
 /** coplanar and grounded_coplanar. */
-type KelvinCoplanarResult = KelvinLineResult & { gap_m: number };
-type KelvinCoupledResult = {
+type FalconCoplanarResult = FalconLineResult & { gap_m: number };
+type FalconCoupledResult = {
   z0_even_ohm: number;
   z0_odd_ohm: number;
   z_diff_ohm: number;
@@ -839,182 +839,182 @@ type KelvinCoupledResult = {
   unit_prop_delay_even_ps_per_cm: number;
   unit_prop_delay_odd_ps_per_cm: number;
   skin_depth_m: number;
-  statuses: KelvinParamStatus[];
+  statuses: FalconParamStatus[];
 };
-type KelvinCoupledMicrostripResult = KelvinCoupledResult & { conductor_loss_even_db: number; conductor_loss_odd_db: number; dielectric_loss_even_db: number; dielectric_loss_odd_db: number };
-type KelvinRoundResult = { z0_ohm: number; angle_rad: number; inner_diameter_m: number; outer_diameter_m: number; length_m: number; epsilon_eff: number; conductor_loss_db: number; dielectric_loss_db: number; statuses: KelvinParamStatus[] };
-type KelvinTwistedPairResult = KelvinRoundResult & { skin_depth_m: number };
-type KelvinCoaxResult = KelvinRoundResult & { te_modes: string; tm_modes: string };
-type KelvinWaveguideResult = { z0_ohm: number; z_field_ohm: number; angle_rad: number; width_a_m: number; height_b_m: number; length_m: number; epsilon_eff: number; conductor_loss_db: number; dielectric_loss_db: number; te_modes: string; tm_modes: string; statuses: KelvinParamStatus[] };
+type FalconCoupledMicrostripResult = FalconCoupledResult & { conductor_loss_even_db: number; conductor_loss_odd_db: number; dielectric_loss_even_db: number; dielectric_loss_odd_db: number };
+type FalconRoundResult = { z0_ohm: number; angle_rad: number; inner_diameter_m: number; outer_diameter_m: number; length_m: number; epsilon_eff: number; conductor_loss_db: number; dielectric_loss_db: number; statuses: FalconParamStatus[] };
+type FalconTwistedPairResult = FalconRoundResult & { skin_depth_m: number };
+type FalconCoaxResult = FalconRoundResult & { te_modes: string; tm_modes: string };
+type FalconWaveguideResult = { z0_ohm: number; z_field_ohm: number; angle_rad: number; width_a_m: number; height_b_m: number; length_m: number; epsilon_eff: number; conductor_loss_db: number; dielectric_loss_db: number; te_modes: string; tm_modes: string; statuses: FalconParamStatus[] };
 /** result follows args.model. */
-interface KelvinTranslineReply { converged: boolean; result: KelvinLineResult | KelvinCoplanarResult | KelvinCoupledResult | KelvinCoupledMicrostripResult | KelvinTwistedPairResult | KelvinCoaxResult | KelvinWaveguideResult }
-interface KelvinBoardClassReply { classes: { class: number; min_line_width_m: number; min_clearance_m: number; min_via_diameter_over_hole_m: number | null; min_plated_pad_diameter_over_hole_m: number | null; min_unplated_pad_diameter_over_hole_m: number | null }[] }
-interface KelvinGalvanicReply {
+interface FalconTranslineReply { converged: boolean; result: FalconLineResult | FalconCoplanarResult | FalconCoupledResult | FalconCoupledMicrostripResult | FalconTwistedPairResult | FalconCoaxResult | FalconWaveguideResult }
+interface FalconBoardClassReply { classes: { class: number; min_line_width_m: number; min_clearance_m: number; min_via_diameter_over_hole_m: number | null; min_plated_pad_diameter_over_hole_m: number | null; min_unplated_pad_diameter_over_hole_m: number | null }[] }
+interface FalconGalvanicReply {
   entries: { name: string; symbol: string; potential_v: number }[];
   cells: { difference_mv: number; difference_mv_text: string; verdict: "SameMetal" | "WithinThreshold" | "RowIsMoreNoble" | "RowIsMoreAnodic"; shade: number }[][];
 }
 
-interface KelvinQueryResults {
-  "summary": KelvinSummaryReply;
-  "items": KelvinItemsReply;
-  "item": KelvinItemReply;
-  "item.properties": KelvinItemPropertiesReply;
-  "history": KelvinHistoryReply;
-  "components": KelvinComponentsReply;
-  "nets": KelvinNetsReply;
-  "layers": KelvinLayersReply;
-  "variants": KelvinVariantsReply;
-  "variant.item": KelvinVariantItemReply;
-  "annotation.check": KelvinAnnotationReply;
-  "grid.snap": KelvinGridSnapReply;
-  "terminal.point": KelvinTerminalReply;
-  "schematic.wire_label_name": KelvinWireLabelReply;
-  "bus.members": { members: KelvinBusMember[] };
-  "symbol.fields": KelvinSymbolFieldsReply;
-  "symbol.fields_table": KelvinFieldsTableReply;
-  "schematic.find": KelvinSchematicFindReply;
-  "schematic.search": KelvinSchematicSearchReply;
-  "board.search": KelvinBoardSearchReply;
-  "drc.markers": KelvinDrcMarkersReply;
-  "erc.markers": KelvinErcMarkersReply;
-  "drc.report": KelvinCheckReportReply;
-  "erc.report": KelvinCheckReportReply;
-  "drc_rules": KelvinDrcRulesReply;
-  "drc_rules.matches": KelvinDrcMatchesReply;
-  "custom_rules.check": KelvinRulesCheckReply;
-  "board.diff_footprint": KelvinInspectionReply;
-  "board.inspect_clearance": KelvinInspectionReply;
-  "board.inspect_constraints": KelvinInspectionReply;
-  "board.inspect_violation": KelvinInspectionReply;
-  "sch.diff_symbol": KelvinDiffSymbolReply;
-  "design.audit": KelvinAuditReply;
-  "board.autoroute_failed": KelvinAutorouteFailedReply;
-  "board.autoroute_intent": KelvinAutorouteIntentReply;
-  "board.expand_connection": KelvinIdsReply;
-  "board.filter_selection": KelvinIdsReply;
-  "board.select_net": KelvinIdsReply;
-  "board.select_sheet": KelvinIdsReply;
-  "board.sync_selection": KelvinIdsReply;
-  "board.unroute_segment_remainder": KelvinIdsReply;
-  "board.select_box": KelvinSelectBoxReply;
-  "board.select_lasso": KelvinSelectLassoReply;
-  "board.select_point": KelvinSelectPointReply;
-  "board.grab_unconnected": KelvinItemIdsReply;
-  "board.select_unconnected": KelvinItemIdsReply;
-  "board.export_hyperlynx": KelvinExportTextReply;
-  "board.export_specctra_dsn": KelvinExportTextReply;
+interface FalconQueryResults {
+  "summary": FalconSummaryReply;
+  "items": FalconItemsReply;
+  "item": FalconItemReply;
+  "item.properties": FalconItemPropertiesReply;
+  "history": FalconHistoryReply;
+  "components": FalconComponentsReply;
+  "nets": FalconNetsReply;
+  "layers": FalconLayersReply;
+  "variants": FalconVariantsReply;
+  "variant.item": FalconVariantItemReply;
+  "annotation.check": FalconAnnotationReply;
+  "grid.snap": FalconGridSnapReply;
+  "terminal.point": FalconTerminalReply;
+  "schematic.wire_label_name": FalconWireLabelReply;
+  "bus.members": { members: FalconBusMember[] };
+  "symbol.fields": FalconSymbolFieldsReply;
+  "symbol.fields_table": FalconFieldsTableReply;
+  "schematic.find": FalconSchematicFindReply;
+  "schematic.search": FalconSchematicSearchReply;
+  "board.search": FalconBoardSearchReply;
+  "drc.markers": FalconDrcMarkersReply;
+  "erc.markers": FalconErcMarkersReply;
+  "drc.report": FalconCheckReportReply;
+  "erc.report": FalconCheckReportReply;
+  "drc_rules": FalconDrcRulesReply;
+  "drc_rules.matches": FalconDrcMatchesReply;
+  "custom_rules.check": FalconRulesCheckReply;
+  "board.diff_footprint": FalconInspectionReply;
+  "board.inspect_clearance": FalconInspectionReply;
+  "board.inspect_constraints": FalconInspectionReply;
+  "board.inspect_violation": FalconInspectionReply;
+  "sch.diff_symbol": FalconDiffSymbolReply;
+  "design.audit": FalconAuditReply;
+  "board.autoroute_failed": FalconAutorouteFailedReply;
+  "board.autoroute_intent": FalconAutorouteIntentReply;
+  "board.expand_connection": FalconIdsReply;
+  "board.filter_selection": FalconIdsReply;
+  "board.select_net": FalconIdsReply;
+  "board.select_sheet": FalconIdsReply;
+  "board.sync_selection": FalconIdsReply;
+  "board.unroute_segment_remainder": FalconIdsReply;
+  "board.select_box": FalconSelectBoxReply;
+  "board.select_lasso": FalconSelectLassoReply;
+  "board.select_point": FalconSelectPointReply;
+  "board.grab_unconnected": FalconItemIdsReply;
+  "board.select_unconnected": FalconItemIdsReply;
+  "board.export_hyperlynx": FalconExportTextReply;
+  "board.export_specctra_dsn": FalconExportTextReply;
   "board.export_idf": { emn: string; emp: string };
   "board.export_vrml": { text: string; messages: string[] };
-  "board.footprint_field_table": { footprint: string; fields: KelvinFieldRow[] };
-  "footprint.field_table": { document: string; fields: KelvinFieldRow[] };
-  "board.generators": KelvinGeneratorsReply;
-  "board.import_layers": KelvinImportLayersReply;
-  "board.measure": KelvinMeasureReply;
+  "board.footprint_field_table": { footprint: string; fields: FalconFieldRow[] };
+  "footprint.field_table": { document: string; fields: FalconFieldRow[] };
+  "board.generators": FalconGeneratorsReply;
+  "board.import_layers": FalconImportLayersReply;
+  "board.measure": FalconMeasureReply;
   /** Nanometres. grid and drill are present when the call names no type. */
-  "board.origin": { type: "grid" | "drill"; point: KelvinXY; grid?: KelvinXY; drill?: KelvinXY };
-  /** Nanometres, not the millimetres of kelvin.find. Axis-aligned boxes. */
+  "board.origin": { type: "grid" | "drill"; point: FalconXY; grid?: FalconXY; drill?: FalconXY };
+  /** Nanometres, not the millimetres of falcon.find. Axis-aligned boxes. */
   "item.bounding_box": { items: { id: string; x: number; y: number; width: number; height: number }[]; missing: string[] };
   /** Nanometres. No solder mask or paste margin. */
-  "pad.polygon": { pads: { id: string; layer: string; on_layer: boolean; outline_count: number; outline: KelvinXY[] }[] };
+  "pad.polygon": { pads: { id: string; layer: string; on_layer: boolean; outline_count: number; outline: FalconXY[] }[] };
   /** Nanometres. */
   "text.extents": { x: number; y: number; width: number; height: number; font: string; font_substituted: boolean };
-  "board.migrate_3d_models_missing": KelvinMissingModelsReply;
+  "board.migrate_3d_models_missing": FalconMissingModelsReply;
   "board.unresolved_wrl_references": { count: number; has_unresolved: boolean };
-  "board.model3d": KelvinModel3dReply;
-  "board.multichannel_areas": KelvinMultichannelReply;
-  "board.rule_area_sources": KelvinRuleAreaSourcesReply;
-  "board.net_colors": KelvinNetColorsReply;
-  "board.net_inspector": KelvinNetInspectorReply;
-  "board.net_items": KelvinNetItemsReply;
-  "board.nets": KelvinBoardNetsReply;
-  "board.ratsnest": KelvinRatsnestReply;
-  "board.netclass_assignment": KelvinNetclassAssignmentReply;
-  "schematic.netclass_assignment": KelvinNetclassAssignmentReply;
-  "board.route_selected_anchors": KelvinRouteAnchorsReply;
-  "board.snap": KelvinSnapReply;
-  "board.statistics": KelvinStatisticsReply;
-  "board_item.edit_points": KelvinBoardEditPointsReply;
-  "sch_item.edit_points": KelvinPointsReply;
-  "lib_shape.edit_points": KelvinPointsReply;
-  "board_item.vertices": { vertices: KelvinXY[] };
+  "board.model3d": FalconModel3dReply;
+  "board.multichannel_areas": FalconMultichannelReply;
+  "board.rule_area_sources": FalconRuleAreaSourcesReply;
+  "board.net_colors": FalconNetColorsReply;
+  "board.net_inspector": FalconNetInspectorReply;
+  "board.net_items": FalconNetItemsReply;
+  "board.nets": FalconBoardNetsReply;
+  "board.ratsnest": FalconRatsnestReply;
+  "board.netclass_assignment": FalconNetclassAssignmentReply;
+  "schematic.netclass_assignment": FalconNetclassAssignmentReply;
+  "board.route_selected_anchors": FalconRouteAnchorsReply;
+  "board.snap": FalconSnapReply;
+  "board.statistics": FalconStatisticsReply;
+  "board_item.edit_points": FalconBoardEditPointsReply;
+  "sch_item.edit_points": FalconPointsReply;
+  "lib_shape.edit_points": FalconPointsReply;
+  "board_item.vertices": { vertices: FalconXY[] };
   "board_stackup.report": { report: string };
-  "pcb.courtyard_conflicts": KelvinCourtyardReply;
+  "pcb.courtyard_conflicts": FalconCourtyardReply;
   "zone.auto_assigned_priorities": { changed: boolean; priorities: Record<string, number> };
-  "tuning_profile.calculate": KelvinTuningCalculateReply;
-  "calc.regulator": KelvinRegulatorReply;
-  "calc.resistor_combination": KelvinResistorReply;
-  "calc.spacing_ipc2221": KelvinIpc2221Reply;
-  "calc.spacing_iec60664": KelvinIec60664Reply;
-  "calc.via_size": KelvinViaSizeReply;
-  "calc.track_width": KelvinTrackWidthReply;
-  "calc.fusing_current": KelvinFusingReply;
-  "calc.cable_size": KelvinCableReply;
-  "calc.wavelength": KelvinWavelengthReply;
-  "calc.attenuator": KelvinAttenuatorReply;
-  "calc.transline": KelvinTranslineReply;
+  "tuning_profile.calculate": FalconTuningCalculateReply;
+  "calc.regulator": FalconRegulatorReply;
+  "calc.resistor_combination": FalconResistorReply;
+  "calc.spacing_ipc2221": FalconIpc2221Reply;
+  "calc.spacing_iec60664": FalconIec60664Reply;
+  "calc.via_size": FalconViaSizeReply;
+  "calc.track_width": FalconTrackWidthReply;
+  "calc.fusing_current": FalconFusingReply;
+  "calc.cable_size": FalconCableReply;
+  "calc.wavelength": FalconWavelengthReply;
+  "calc.attenuator": FalconAttenuatorReply;
+  "calc.transline": FalconTranslineReply;
   "calc.eseries": { values_ohm: number[]; mantissas: number[] };
   "calc.color_code": { resistance_ohm: number; tolerance_percent: number };
-  "calc.board_class": KelvinBoardClassReply;
-  "calc.galvanic_corrosion": KelvinGalvanicReply;
-  "library.list": KelvinLibraryListReply;
-  "library.items": KelvinLibraryItemsReply;
-  "library.item": KelvinLibraryItemReply;
-  "library.search": KelvinLibrarySearchReply;
-  "part.search": KelvinPartSearchReply;
-  "design_block.libraries": KelvinDesignBlockLibrariesReply;
-  "design_block.list": KelvinDesignBlockListReply;
-  "design_block.info": KelvinDesignBlockInfoReply;
-  "design_block.layout": KelvinDesignBlockLayoutReply;
-  "ds_item": KelvinSheetItemReply;
-  "ds_items": KelvinSheetItemsReply;
-  "ds_settings": { properties: KelvinSheetProperty[] };
-  "ds_preview": KelvinSheetPreviewReply;
-  "footprint.check": KelvinFootprintCheckReply;
+  "calc.board_class": FalconBoardClassReply;
+  "calc.galvanic_corrosion": FalconGalvanicReply;
+  "library.list": FalconLibraryListReply;
+  "library.items": FalconLibraryItemsReply;
+  "library.item": FalconLibraryItemReply;
+  "library.search": FalconLibrarySearchReply;
+  "part.search": FalconPartSearchReply;
+  "design_block.libraries": FalconDesignBlockLibrariesReply;
+  "design_block.list": FalconDesignBlockListReply;
+  "design_block.info": FalconDesignBlockInfoReply;
+  "design_block.layout": FalconDesignBlockLayoutReply;
+  "ds_item": FalconSheetItemReply;
+  "ds_items": FalconSheetItemsReply;
+  "ds_settings": { properties: FalconSheetProperty[] };
+  "ds_preview": FalconSheetPreviewReply;
+  "footprint.check": FalconFootprintCheckReply;
   "footprint.copy": { footprint: string; text: string };
   "footprint.export_file": { file_name: string; text: string };
-  "footprint.pad_table": KelvinPadTableReply;
-  "footprint.wizards": KelvinWizardsReply;
-  "footprint.assignments": KelvinAssignmentsReply;
-  "footprint.auto_associate": KelvinAutoAssociateReply;
-  "footprint.candidates": KelvinCandidatesReply;
-  "footprint.legacy": KelvinLegacyReply;
+  "footprint.pad_table": FalconPadTableReply;
+  "footprint.wizards": FalconWizardsReply;
+  "footprint.assignments": FalconAssignmentsReply;
+  "footprint.auto_associate": FalconAutoAssociateReply;
+  "footprint.candidates": FalconCandidatesReply;
+  "footprint.legacy": FalconLegacyReply;
   "lib_symbol.check": { messages: string[] };
   "lib_symbol.file_symbols": { symbols: { name: string; derived: boolean; exists: boolean }[] };
-  "lib_symbol.items": KelvinLibSymbolItemsReply;
-  "lib_symbol.text": KelvinTextReply;
-  "lib_item.copy": KelvinTextReply;
-  "clipboard.copy": KelvinTextReply;
-  "clipboard.copy_as_text": KelvinTextReply;
-  "schematic.kicad_netlist": KelvinTextReply;
-  "lib_symbol.pin_table": { csv: string; pins: (KelvinPinRow & { id: string })[] };
-  "lib_pin.parse_table": { pins: (KelvinPinRow & { id: null })[]; messages: string[] };
+  "lib_symbol.items": FalconLibSymbolItemsReply;
+  "lib_symbol.text": FalconTextReply;
+  "lib_item.copy": FalconTextReply;
+  "clipboard.copy": FalconTextReply;
+  "clipboard.copy_as_text": FalconTextReply;
+  "schematic.kicad_netlist": FalconTextReply;
+  "lib_symbol.pin_table": { csv: string; pins: (FalconPinRow & { id: string })[] };
+  "lib_pin.parse_table": { pins: (FalconPinRow & { id: null })[]; messages: string[] };
   "lib_symbol.pin_table_text": { csv: string };
   "symbol.library_links": { rows: { lib_id: string; references: string; orphan: boolean; candidates: string[] }[] };
-  "symbol_library.fields_table": KelvinLibraryFieldsReply;
-  "circuit.copy": KelvinCircuitReply;
-  "project.rescue_candidates": KelvinRescueReply;
-  "sch.bom_generator": KelvinBomGeneratorReply;
-  "sch.bom_netlist": KelvinBomNetlistReply;
-  "schematic.bus_migrations": KelvinBusMigrationsReply;
+  "symbol_library.fields_table": FalconLibraryFieldsReply;
+  "circuit.copy": FalconCircuitReply;
+  "project.rescue_candidates": FalconRescueReply;
+  "sch.bom_generator": FalconBomGeneratorReply;
+  "sch.bom_netlist": FalconBomNetlistReply;
+  "schematic.bus_migrations": FalconBusMigrationsReply;
   "schematic.connection_at": { net: string };
-  "schematic.drag_net_collision": KelvinDragCollisionReply;
-  "schematic.expand_connection": KelvinExpandConnectionReply;
+  "schematic.drag_net_collision": FalconDragCollisionReply;
+  "schematic.expand_connection": FalconExpandConnectionReply;
   "schematic.item_name": { name: string | null };
-  "schematic.net_navigator": KelvinNetNavigatorReply;
+  "schematic.net_navigator": FalconNetNavigatorReply;
   "schematic.update_symbol_fields": { names: string[] };
-  "sheet.drop_target": KelvinDropTargetReply;
-  "sheet.pin_sync": KelvinPinSyncReply;
-  "setup": KelvinSetupPages[keyof KelvinSetupPages];
-  "sim.run": KelvinSimRunReply;
-  "sim.trace": KelvinSimTrace;
+  "sheet.drop_target": FalconDropTargetReply;
+  "sheet.pin_sync": FalconPinSyncReply;
+  "setup": FalconSetupPages[keyof FalconSetupPages];
+  "sim.run": FalconSimRunReply;
+  "sim.trace": FalconSimTrace;
   "sim.signals": { command: string; type: string; signals: string[] };
-  "sim.probe": KelvinSimProbeReply;
+  "sim.probe": FalconSimProbeReply;
   "sim.tuner": { reference: string; value: number; min: number; max: number };
   "sim.ngspice": { found: boolean; path: string | null; problem: string | null };
-  "sim.model_editor": KelvinSimModelReply;
-  "sim.library_model_editor": KelvinSimModelReply;
-  "sim.workbook": KelvinSimWorkbookReply;
+  "sim.model_editor": FalconSimModelReply;
+  "sim.library_model_editor": FalconSimModelReply;
+  "sim.workbook": FalconSimWorkbookReply;
   "sim.workbook_text": { workbook: string };
-  "sim.command_form": KelvinSimFormReply;
+  "sim.command_form": FalconSimFormReply;
   "sim.command_build": { command: string; type: string };
 }

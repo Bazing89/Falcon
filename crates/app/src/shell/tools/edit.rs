@@ -5,12 +5,12 @@
 
 use std::collections::HashSet;
 
-use kelvin_app::canvas::guides::Guided;
-use kelvin_engine::core::Call;
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::point_types::{PT_END, PT_ON_ELEMENT};
-use kelvin_engine::kiid::Kiid;
-use kelvin_render::Handle;
+use falcon_app::canvas::guides::Guided;
+use falcon_engine::core::Call;
+use falcon_engine::geom::V2;
+use falcon_engine::geom::point_types::{PT_END, PT_ON_ELEMENT};
+use falcon_engine::kiid::Kiid;
+use falcon_render::Handle;
 use rune::{Drag, El, LineCap, Mods, Phase, Shape, canvas};
 use serde_json::json;
 
@@ -792,7 +792,7 @@ pub(super) fn duplicate_outside(s: &State, m: &Move) -> bool {
     }
     let Some((lo, hi)) = s.selection_bounds() else { return false };
     let Some(board) = s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).map(|(_, board)| &**board) else { return false };
-    let outline = kelvin_engine::pcb::board_bbox::board_edges_bbox(board);
+    let outline = falcon_engine::pcb::board_bbox::board_edges_bbox(board);
     if outline.width() == 0 || outline.height() == 0 {
         return false;
     }
@@ -862,8 +862,8 @@ pub fn overlay(s: &State, m: &Move) -> Vec<El> {
 }
 
 pub fn drop_scene(s: &mut State) {
-    use kelvin_engine::sch::items::LineLayer;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::items::LineLayer;
+    use falcon_engine::sch::screen::SchItem;
     s.set_view(View::Schematic);
     let Some(document) = sheet_of(s).0 else { return };
     let Some(engine) = s.engine.as_ref() else { return };

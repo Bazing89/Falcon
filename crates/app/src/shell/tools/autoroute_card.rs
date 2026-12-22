@@ -2,9 +2,9 @@ use std::collections::VecDeque;
 
 use crate::shell::chrome::{Cut, scrolled};
 use crate::shell::net_name::display_net;
-use kelvin_engine::core::job::{Job, Stop};
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::board_connected_item::ItemRef;
+use falcon_engine::core::job::{Job, Stop};
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::board_connected_item::ItemRef;
 use rune::{Color, Cursor, El, Shape, canvas, col, el, row, spacer, text};
 use rune_kit::glyphs;
 use serde_json::Value;

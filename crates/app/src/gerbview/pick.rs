@@ -15,7 +15,7 @@ pub struct Picking {
 pub fn pick_files(options: FileDialogOptions, directory: Option<PathBuf>, kind: Kind, wake: Option<Waker>) -> Picking {
     let (send, receive) = channel();
     std::thread::Builder::new()
-        .name("kelvin-gerber-dialog".into())
+        .name("falcon-gerber-dialog".into())
         .spawn(move || {
             let mut dialog = rfd::FileDialog::new().set_title(options.title);
             if let Some(directory) = directory.filter(|directory| directory.is_dir()) {

@@ -7,21 +7,21 @@
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
-use kelvin_engine::action::construction_manager::{ConstructionItem, ConstructionManager};
-use kelvin_engine::action::grid_helper::{GridHelper, GridHelperGrids, SNAPPABLE};
-use kelvin_engine::action::snap_line_manager::SnapLineManager;
-use kelvin_engine::core::ViaMagnetic;
-use kelvin_engine::action::pcb_grid_helper::{AnchorSpec, get_item_grid, pad_anchors, track_anchors};
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::vector2d::V2D;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::geom::point_types::{PT_CENTER, PT_CORNER, PT_END, PT_INTERSECTION, PT_MID, PT_NONE, PT_ON_ELEMENT, PT_QUADRANT};
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::expr::item::ItemId;
-use kelvin_engine::pcb::layer::PcbLayerId;
-use kelvin_engine::pcb::shape::{EdaShape, ShapeType};
-use kelvin_engine::properties::ItemRef;
-use kelvin_render::{Handle, Scene, SlotsStamp};
+use falcon_engine::action::construction_manager::{ConstructionItem, ConstructionManager};
+use falcon_engine::action::grid_helper::{GridHelper, GridHelperGrids, SNAPPABLE};
+use falcon_engine::action::snap_line_manager::SnapLineManager;
+use falcon_engine::core::ViaMagnetic;
+use falcon_engine::action::pcb_grid_helper::{AnchorSpec, get_item_grid, pad_anchors, track_anchors};
+use falcon_engine::geom::V2;
+use falcon_engine::geom::vector2d::V2D;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::geom::point_types::{PT_CENTER, PT_CORNER, PT_END, PT_INTERSECTION, PT_MID, PT_NONE, PT_ON_ELEMENT, PT_QUADRANT};
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::expr::item::ItemId;
+use falcon_engine::pcb::layer::PcbLayerId;
+use falcon_engine::pcb::shape::{EdaShape, ShapeType};
+use falcon_engine::properties::ItemRef;
+use falcon_render::{Handle, Scene, SlotsStamp};
 use rune::{Color, El, LineCap, Mods, Shape, canvas, col, el, text};
 
 use super::super::{State, View};
@@ -278,7 +278,7 @@ fn snap_args(s: &State, at: V2, use_grid: bool, keep: &dyn Fn(Kiid) -> bool) -> 
 fn snap_query(s: &State, args: &serde_json::Value) -> Option<serde_json::Value> {
     let host = board::host(s)?;
     if host.footprint_editor {
-        return kelvin_engine::core::snap_board(host.board, args).ok();
+        return falcon_engine::core::snap_board(host.board, args).ok();
     }
     s.engine.as_ref()?.query("board.snap", args).ok()
 }
@@ -370,7 +370,7 @@ fn footprint_anchors(s: &State, host: &board::Host, f: usize, out: &mut Vec<Anch
 
 fn part_handles<'a>(host: &'a board::Host, f: usize) -> impl Iterator<Item = Handle> + 'a {
     let fp = &host.board.footprints[f];
-    let parts = (0..fp.pads.len()).map(move |p| kelvin_render::pcb::ItemId::FpPad(f, p)).chain((0..fp.drawings.len()).map(move |d| kelvin_render::pcb::ItemId::FpDrawing(f, d)));
+    let parts = (0..fp.pads.len()).map(move |p| falcon_render::pcb::ItemId::FpPad(f, p)).chain((0..fp.drawings.len()).map(move |d| falcon_render::pcb::ItemId::FpDrawing(f, d)));
     parts.flat_map(|part| host.pcb.handles(part).iter().copied())
 }
 
@@ -558,7 +558,7 @@ pub fn indicator(s: &State, anchor: Anchor, color: Color) -> Shape {
 
 fn debug_handles(s: &State) -> bool {
     static ENV: OnceLock<bool> = OnceLock::new();
-    *ENV.get_or_init(|| std::env::var("KELVIN_DEBUG_HANDLES").is_ok_and(|value| value == "1"))
+    *ENV.get_or_init(|| std::env::var("FALCON_DEBUG_HANDLES").is_ok_and(|value| value == "1"))
         || s.ui.advanced.enable_snap_anchors_debug
 }
 
@@ -655,7 +655,7 @@ mod tests {
     fn the_snap_to_grid_setting_of_the_gal_panel_decides_whether_the_tools_snap_to_the_grid() {
         use crate::shell::tools::grid_snapping;
         use crate::shell::{State, View};
-        use kelvin_engine::geom::V2;
+        use falcon_engine::geom::V2;
         let mut s = State::blank();
         s.set_view(View::Board);
         let at = V2::new(1_234_567, 7_654_321);
@@ -670,7 +670,7 @@ mod tests {
         assert!(grid_snapping(&s), "a view without an editor grid keeps the default");
     }
 
-    use kelvin_engine::pcb::expr::item::all_items;
+    use falcon_engine::pcb::expr::item::all_items;
     use crate::shell::keymap::Action;
     use crate::shell::State;
 
@@ -747,8 +747,8 @@ mod tests {
 
     #[test]
     fn align_to_grid_in_the_schematic_uses_the_grid_that_the_editor_shows() {
-        use kelvin_engine::core::Call;
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::core::Call;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = board();
         s.set_view(crate::shell::View::Schematic);
         let (document, _) = crate::shell::palette::form::sheet_of(&s);

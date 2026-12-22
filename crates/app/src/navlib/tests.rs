@@ -28,7 +28,7 @@ fn stand_in_path() -> &'static PathBuf {
     BUILT.get_or_init(|| {
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/navlib_stand_in/lib.rs");
         let directory = crate::test_ref::scratch("navlib-stand-in");
-        let name = if cfg!(windows) { "kelvin_navlib_stand_in.dll" } else { "libkelvin_navlib_stand_in.so" };
+        let name = if cfg!(windows) { "falcon_navlib_stand_in.dll" } else { "libfalcon_navlib_stand_in.so" };
         let library = directory.join(name);
         let output = Command::new("rustc").args(["--edition", "2021", "--crate-type", "cdylib", "-C", "opt-level=0", "--crate-name", "navlib_stand_in", "-o"]).arg(&library).arg(&source).output().expect("rustc starts");
         assert!(output.status.success(), "the stand-in did not compile: {}", String::from_utf8_lossy(&output.stderr));

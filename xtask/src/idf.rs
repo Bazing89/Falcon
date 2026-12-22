@@ -3,14 +3,14 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 use std::process::ExitCode;
 
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::export::export_idf::{board_reference_point, export_idf3, IdfModels, IdfOptions};
-use kelvin_engine::pcb::export::idf_common::IdfUnit;
-use kelvin_engine::pcb::export::DateTime;
-use kelvin_engine::pcb::model3d::resolver::FilenameResolver;
-use kelvin_engine::pcb::pad::PadAttrib;
-use kelvin_engine::pcb::padstack::DrillShape;
-use kelvin_engine::project::env_vars::Environment;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::export::export_idf::{board_reference_point, export_idf3, IdfModels, IdfOptions};
+use falcon_engine::pcb::export::idf_common::IdfUnit;
+use falcon_engine::pcb::export::DateTime;
+use falcon_engine::pcb::model3d::resolver::FilenameResolver;
+use falcon_engine::pcb::pad::PadAttrib;
+use falcon_engine::pcb::padstack::DrillShape;
+use falcon_engine::project::env_vars::Environment;
 
 const DATE: DateTime = DateTime { year: 2026, month: 11, day: 19, hour: 4, minute: 30, second: 0 };
 
@@ -97,7 +97,7 @@ fn check_loop(index: usize, records: &[Record], unit: IdfUnit) -> Result<(), Str
 
 fn check_board_file(text: &str, name: &str, unit: IdfUnit, expected: &Expected) -> Result<(usize, usize), String> {
     let unit_name = if unit == IdfUnit::Mm { "MM" } else { "THOU" };
-    let header = format!(".HEADER\nBOARD_FILE 3.0 \"Created by KiCad 10.0.8-kelvin\" 2026/10/19.4:30:0 1\n\"{name}\" {unit_name}\n.END_HEADER\n\n.BOARD_OUTLINE UNOWNED\n");
+    let header = format!(".HEADER\nBOARD_FILE 3.0 \"Created by KiCad 10.0.8-falcon\" 2026/10/19.4:30:0 1\n\"{name}\" {unit_name}\n.END_HEADER\n\n.BOARD_OUTLINE UNOWNED\n");
     let body = text.strip_prefix(&header).ok_or("the header differs")?;
     let (outline, rest) = body.split_once(".END_BOARD_OUTLINE\n\n.DRILLED_HOLES\n").ok_or("no drilled holes section after the outline")?;
     let drills = rest.strip_suffix(".END_DRILLED_HOLES\n\n").ok_or("the drilled holes section does not end the file")?;
@@ -167,7 +167,7 @@ pub fn check(filter: Option<&str>) -> ExitCode {
         if filter.is_some_and(|f| !name.contains(f)) {
             continue;
         }
-        let Some(board) = fs::read_to_string(&path).ok().and_then(|text| kelvin_engine::pcb::parse_board(&text).ok()) else {
+        let Some(board) = fs::read_to_string(&path).ok().and_then(|text| falcon_engine::pcb::parse_board(&text).ok()) else {
             skipped += 1;
             continue;
         };
@@ -191,7 +191,7 @@ pub fn check(filter: Option<&str>) -> ExitCode {
                     continue;
                 }
             };
-            if files.library != ".HEADER\nLIBRARY_FILE 3.0 \"Created by KiCad 10.0.8-kelvin\" 2026/10/19.4:30:0 1\n.END_HEADER\n\n" {
+            if files.library != ".HEADER\nLIBRARY_FILE 3.0 \"Created by KiCad 10.0.8-falcon\" 2026/10/19.4:30:0 1\n.END_HEADER\n\n" {
                 failures.push(format!("{name} ({unit:?}): the library file differs"));
             }
             match check_board_file(&files.board, &file_name, unit, &expected) {

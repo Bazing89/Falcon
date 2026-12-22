@@ -1,18 +1,18 @@
 // Port of KiCad 10.0.8 eeschema/symbol_viewer_frame.cpp (ReCreateLibList, ReCreateSymbolList, ClickOnLibList, ClickOnSymbolList, SetSelectedSymbol,
 // SelectNextSymbol, SelectPreviousSymbol, onSelectSymbolUnit, onSelectSymbolBodyStyle, updatePreviewSymbol, updateUnitChoice, updateBodyStyleChoice,
-// DisplayLibInfos, OnCharHook) and eeschema/tools/symbol_editor_control.cpp (AddSymbolToSchematic) in Kelvin's look.
+// DisplayLibInfos, OnCharHook) and eeschema/tools/symbol_editor_control.cpp (AddSymbolToSchematic) in Falcon's look.
 
 use crate::shell::feedback::Kind;
 
 pub mod scenes;
 pub mod view;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::library::LibraryKind;
-use kelvin_engine::library::pattern::CombinedMatcher;
-use kelvin_engine::sch::connectivity::design::letter_sub_reference;
-use kelvin_engine::sch::lib_symbol::{LibSymbol, str_num_cmp_ignore_case};
-use kelvin_render::library::symbol_editor_scene;
+use falcon_engine::geom::V2;
+use falcon_engine::library::LibraryKind;
+use falcon_engine::library::pattern::CombinedMatcher;
+use falcon_engine::sch::connectivity::design::letter_sub_reference;
+use falcon_engine::sch::lib_symbol::{LibSymbol, str_num_cmp_ignore_case};
+use falcon_render::library::symbol_editor_scene;
 use rune::TextEdit;
 use rune_kit::Kit;
 
@@ -23,7 +23,7 @@ use crate::shell::tools;
 use crate::shell::{PREVIEW, State, View};
 use crate::theme::schematic::sheet_colors;
 use crate::theme::kit;
-use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
+use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
 
 pub const TITLE: &str = "Symbol Library Browser";
 pub const PREVIEW_SIZE: (u32, u32) = (620, 330);

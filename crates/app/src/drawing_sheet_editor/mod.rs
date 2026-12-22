@@ -13,9 +13,9 @@ mod tree;
 
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::{Author, Call, CommandError, Engine, Transaction};
-use kelvin_engine::geom::V2;
-use kelvin_render::sch::DsHandle;
+use falcon_engine::core::{Author, Call, CommandError, Engine, Transaction};
+use falcon_engine::geom::V2;
+use falcon_render::sch::DsHandle;
 use rune::{Cx, Drag, El, FileDialogOptions, Phase, TextEdit, Tx, el, row};
 use serde_json::{Value, json};
 
@@ -423,7 +423,7 @@ fn save(s: &mut State) {
 
 pub fn scene(s: &mut State, name: &str) {
     if s.ds.is_none() {
-        eprintln!("kelvin: scene set-up drawing-sheet {name}: no drawing sheet editor is open");
+        eprintln!("falcon: scene set-up drawing-sheet {name}: no drawing sheet editor is open");
         return;
     }
     let first = |s: &State, kind: &str| s.ds.as_ref().and_then(|ed| ed.tree.iter().find(|r| r.kind == kind).and_then(|r| r.index));
@@ -447,8 +447,8 @@ pub fn scene(s: &mut State, name: &str) {
             run(s, Action::CycleLayerColors);
         }
         "user-theme" => {
-            use kelvin_engine::settings::color4d::Color4d;
-            use kelvin_engine::settings::layer_ids::{LAYER_SCHEMATIC_BACKGROUND, LAYER_SCHEMATIC_DRAWINGSHEET, LAYER_SCHEMATIC_PAGE_LIMITS};
+            use falcon_engine::settings::color4d::Color4d;
+            use falcon_engine::settings::layer_ids::{LAYER_SCHEMATIC_BACKGROUND, LAYER_SCHEMATIC_DRAWINGSHEET, LAYER_SCHEMATIC_PAGE_LIMITS};
             let color = |r: f64, g: f64, b: f64| Color4d { r, g, b, a: 1.0, m_text: None };
             s.ui.user_theme = Some(std::sync::Arc::new(std::collections::HashMap::from([
                 (LAYER_SCHEMATIC_BACKGROUND, color(0.96, 0.93, 0.84)),
@@ -461,7 +461,7 @@ pub fn scene(s: &mut State, name: &str) {
         "empty" => {
             let count = engine(s).design().drawing_sheet_doc().state.sheet.items.len();
             if count == 0 {
-                eprintln!("kelvin: scene set-up drawing-sheet {name}: the sheet holds no item to delete");
+                eprintln!("falcon: scene set-up drawing-sheet {name}: the sheet holds no item to delete");
             }
             select(s, (0..count).collect());
             delete_selection(s);
@@ -471,7 +471,7 @@ pub fn scene(s: &mut State, name: &str) {
                 select(s, vec![index]);
                 panel::type_into(s, Tab::Item, "line_width", "11");
             } else {
-                eprintln!("kelvin: scene set-up drawing-sheet {name}: no Line item in the sheet");
+                eprintln!("falcon: scene set-up drawing-sheet {name}: no Line item in the sheet");
             }
         }
         "choice" => {
@@ -479,14 +479,14 @@ pub fn scene(s: &mut State, name: &str) {
                 select(s, vec![index]);
                 panel::open_choice(s, Tab::Item, "h_justify");
             } else {
-                eprintln!("kelvin: scene set-up drawing-sheet {name}: no Text item in the sheet");
+                eprintln!("falcon: scene set-up drawing-sheet {name}: no Text item in the sheet");
             }
         }
         kind => {
             if let Some(index) = first(s, kind) {
                 select(s, vec![index]);
             } else {
-                eprintln!("kelvin: scene set-up drawing-sheet {name}: no {kind} item in the sheet");
+                eprintln!("falcon: scene set-up drawing-sheet {name}: no {kind} item in the sheet");
             }
         }
     }

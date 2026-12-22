@@ -4,7 +4,7 @@ use std::process::ExitCode;
 pub fn run(rest: &[&str]) -> ExitCode {
     use std::time::Instant;
 
-    use kelvin_engine::geom::kernel_fuzz::{fuzz_all, FuzzReport};
+    use falcon_engine::geom::kernel_fuzz::{fuzz_all, FuzzReport};
     let per_kind: usize = rest.first().and_then(|n| n.parse().ok()).unwrap_or(10_000);
     let seeds: u64 = rest.get(1).and_then(|n| n.parse().ok()).unwrap_or(40);
     let lowered = rest.get(2) == Some(&"lowered");

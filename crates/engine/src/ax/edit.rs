@@ -707,7 +707,7 @@ pub fn undo_run(engine: &mut Engine, to: Option<&str>) -> Result<(Edited, Applie
         let refused = |cause: String, hint: &str| AxError::new(Fault::Refused, to, cause, hint);
         match error {
             RunUndoError::Busy => refused("a plugin run is in progress".to_owned(), "wait for it or cancel it"),
-            RunUndoError::Nothing => refused("there is nothing of this session's work to take back".to_owned(), "make a change first; kelvin.changes() lists what differs from the saved files"),
+            RunUndoError::Nothing => refused("there is nothing of this session's work to take back".to_owned(), "make a change first; falcon.changes() lists what differs from the saved files"),
             RunUndoError::NotThisRuns { who, label } => refused(format!("the last change, {label:?}, is by {who}, and this session takes back only its own"), "ask the user to take back theirs first"),
             RunUndoError::NoCheckpoint(name) => refused(format!("the checkpoint {name:?} is not in the history; it was never made, or the changes after it were already taken back"), "do {undo: \"all\"} takes back the whole session"),
         }

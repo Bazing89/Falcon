@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 use serde_json::json;
 
 use crate::Mode;
@@ -12,7 +12,7 @@ const SCHEMATIC: &str = "(kicad_sch (version 20260306) (generator \"eeschema\") 
 #[test]
 fn a_connected_pin_without_a_copper_pad_refuses_the_whole_board_before_placement() {
     let (_dir, mut engine) = project("build-pin-without-pad");
-    let script = r#"return kelvin.build({
+    let script = r#"return falcon.build({
       parts:[{ref:"J1",symbol:"Connector_Generic:Conn_01x03",footprint:"Resistor_SMD:R_0603_1608Metric"},
              {ref:"R2",pick:"res 1k 0603"}],
       nets:{BUS:["J1.3","R2.1"]},board:{place:"auto",size_mm:[25,25]}
@@ -31,8 +31,8 @@ fn a_connected_pin_without_a_copper_pad_refuses_the_whole_board_before_placement
 #[test]
 fn resolving_parts_keeps_pin_65_and_flags_a_wrong_package_without_guessing() {
     let (_dir, mut engine) = project("resolve-parts");
-    let reply = value(go(&mut engine, r#"return kelvin.lib.resolve([
-      "ESP32-S3-MINI-1", "Device:Missing_Kelvin_Test", "LP5907",
+    let reply = value(go(&mut engine, r#"return falcon.lib.resolve([
+      "ESP32-S3-MINI-1", "Device:Missing_Falcon_Test", "LP5907",
       {symbol:"Connector_Generic:Conn_01x03", footprint:"Resistor_SMD:R_0603_1608Metric"},
       {pick:"cap 100nF 0603"}
     ])"#, Mode::Apply));
@@ -50,7 +50,7 @@ fn resolving_parts_keeps_pin_65_and_flags_a_wrong_package_without_guessing() {
     assert_eq!(reply[3]["missing_pads"], json!(["3"]));
     assert_eq!(reply[4]["symbol"], "Device:C");
     assert_eq!(reply[4]["status"], "numbers_match");
-    let selected = value(go(&mut engine, r#"return kelvin.lib.resolve([
+    let selected = value(go(&mut engine, r#"return falcon.lib.resolve([
         {symbol:"Connector_Generic:Conn_01x03", footprint:"Resistor_SMD:R_0603_1608Metric"}
     ], {pins:["1","missing"]})"#, Mode::Apply));
     assert_eq!(selected[0]["pin_count"], 3);
@@ -71,7 +71,7 @@ fn project(name: &str) -> (PathBuf, Engine) {
     (dir, engine)
 }
 
-const SPEC: &str = r##"return kelvin.build({
+const SPEC: &str = r##"return falcon.build({
   parts: [
     {ref: "J1", symbol: "Connector:USB_C_Receptacle_PowerOnly_6P", footprint: "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal"},
     {ref: "SW1", pick: "button"},
@@ -152,11 +152,11 @@ fn spec_nets(engine: &Engine) -> BTreeMap<String, BTreeSet<String>> {
 #[test]
 fn build_gives_exactly_the_nets_of_the_spec_as_kicad_reads_them() {
     let (_dir, mut engine) = project("build-nets");
-    let dry = value(go(&mut engine, &SPEC.replace("kelvin.build({", "kelvin.build({dry_run: true, "), Mode::Apply));
+    let dry = value(go(&mut engine, &SPEC.replace("falcon.build({", "falcon.build({dry_run: true, "), Mode::Apply));
     assert_eq!(dry["parts"], json!(6), "{dry}");
     assert_eq!(dry["placed"], json!(6), "{dry}");
     assert!(!engine.can_undo(), "dry_run changes nothing");
-    assert_eq!(value(go(&mut engine, "return kelvin.find({kind: \"symbol\"}).length", Mode::Apply)), json!(0));
+    assert_eq!(value(go(&mut engine, "return falcon.find({kind: \"symbol\"}).length", Mode::Apply)), json!(0));
     let reply = value(go(&mut engine, SPEC, Mode::Apply));
     assert_eq!(reply["parts"], json!(6), "{reply}");
     assert_eq!(reply["placed"], json!(6), "{reply}");
@@ -226,7 +226,7 @@ fn a_structured_value_cannot_write_object_object_to_the_schematic() {
     assert_eq!(engine.undo_depth(), 0);
     let ok = SPEC.replace("ref: \"R1\"", "ref:\"R1\", value:0");
     assert_eq!(value(go(&mut engine, &ok, Mode::Apply))["placed"], 6);
-    let zero = value(go(&mut engine, "return kelvin.find('symbol',{ref:'R1'}).symbols[0].value", Mode::Apply));
+    let zero = value(go(&mut engine, "return falcon.find('symbol',{ref:'R1'}).symbols[0].value", Mode::Apply));
     assert_eq!(zero, "0");
 }
 
@@ -280,13 +280,13 @@ fn a_failing_build_changes_nothing() {
 fn adding_a_subcircuit_to_powered_rails_keeps_one_driver_per_net() {
     let (_dir, mut engine) = project("build-add-on");
     value(go(&mut engine, SPEC, Mode::Apply));
-    let add = r#"return kelvin.build({parts: [{ref:"C2", pick:"cap 1uF 0603"}, {ref:"C3", pick:"cap 1uF 0603"}],
+    let add = r#"return falcon.build({parts: [{ref:"C2", pick:"cap 1uF 0603"}, {ref:"C3", pick:"cap 1uF 0603"}],
         nets: {"+5V":["C2.1"], "GND":["C2.2","C3.2"], "+3V3":["C3.1"]}})"#;
     let reply = value(go(&mut engine, add, Mode::Apply));
     assert_eq!(reply["power_symbols"], json!(5), "{reply}");
-    let erc = value(go(&mut engine, "return kelvin.erc()", Mode::Apply));
+    let erc = value(go(&mut engine, "return falcon.erc()", Mode::Apply));
     assert_eq!(erc["errors"], json!(0), "{erc}");
-    let flags = value(go(&mut engine, "return [...kelvin.find({kind:'pin', ref:'#FLG*'})].map(p=>p.net).sort()", Mode::Apply));
+    let flags = value(go(&mut engine, "return [...falcon.find({kind:'pin', ref:'#FLG*'})].map(p=>p.net).sort()", Mode::Apply));
     assert_eq!(flags, json!(["+3V3", "+5V", "GND"]));
 }
 
@@ -303,19 +303,19 @@ fn a_built_schematic_has_one_name_per_rail_and_no_erc_error() {
             let reply = value(go(&mut engine, spec, Mode::Apply));
             assert_eq!(reply["placed"], json!(1), "{reply}");
         }
-        let erc = value(go(&mut engine, "return kelvin.erc()", Mode::Apply));
+        let erc = value(go(&mut engine, "return falcon.erc()", Mode::Apply));
         assert_eq!(erc["errors"], json!(0), "{erc}");
         let rules: Vec<&str> = erc["rules"].as_array().unwrap().iter().filter_map(|rule| rule["rule"].as_str()).collect();
         assert!(!rules.contains(&"same_local_global_label") && !rules.contains(&"power_pin_not_driven"), "{erc}");
     }
     let nets = nets_of(&netlist(&engine));
     assert!(nets["+5V"].contains("C2.1") && nets["+5V"].contains("R1.1"), "{nets:?}");
-    let gap = value(go(&mut engine, "const pins = kelvin.find({kind: \"pin\", fields: [\"ref\", \"y\"], limit: 1000}); const ys = (added) => pins.filter((pin) => (pin.ref === \"C2\") === added).map((pin) => pin.y); return [Math.min(...ys(false)), Math.max(...ys(false)), Math.min(...ys(true))]", Mode::Apply));
+    let gap = value(go(&mut engine, "const pins = falcon.find({kind: \"pin\", fields: [\"ref\", \"y\"], limit: 1000}); const ys = (added) => pins.filter((pin) => (pin.ref === \"C2\") === added).map((pin) => pin.y); return [Math.min(...ys(false)), Math.max(...ys(false)), Math.min(...ys(true))]", Mode::Apply));
     assert!(gap[0].as_f64().unwrap() > 0.0, "the first parts are on the sheet: {gap}");
     assert!(gap[2].as_f64().unwrap() > gap[1].as_f64().unwrap(), "the added part is below the earlier ones: {gap}");
 }
 
-const BOARD_SPEC: &str = r##"const r = kelvin.build({
+const BOARD_SPEC: &str = r##"const r = falcon.build({
   parts: [
     {ref: "J1", symbol: "Connector:USB_C_Receptacle_PowerOnly_6P", footprint: "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal"},
     {ref: "U1", symbol: "Regulator_Linear:AP2112K-3.3"},
@@ -331,17 +331,17 @@ const BOARD_SPEC: &str = r##"const r = kelvin.build({
   },
   board: {place: "auto", size_mm: [40, 30], holes: 4},
 });
-const pads = kelvin.pads(["U1"]);
+const pads = falcon.pads(["U1"]);
 const at = (number) => pads.find((pad) => String(pad.number) === number);
 const dist = (cap, pad) => Math.hypot(cap.x - pad.x, cap.y - pad.y) / 1e6;
-return {board: r.board, unresolved: r.unresolved, c1_vin: dist(kelvin.footprint("C1"), at("1")), c2_gnd: dist(kelvin.footprint("C2"), at("2")), c2_vout: dist(kelvin.footprint("C2"), at("5"))};"##;
+return {board: r.board, unresolved: r.unresolved, c1_vin: dist(falcon.footprint("C1"), at("1")), c2_gnd: dist(falcon.footprint("C2"), at("2")), c2_vout: dist(falcon.footprint("C2"), at("5"))};"##;
 
 #[test]
 fn the_first_placement_puts_decoupling_near_its_pin() {
     let (_dir, mut engine) = project("build-placement");
     let reply = value(go(&mut engine, BOARD_SPEC, Mode::Apply));
     assert_eq!(reply["board"]["footprints"], json!(5), "{reply}");
-    use kelvin_engine::pcb::footprint::{FP_BOARD_ONLY, FP_EXCLUDE_FROM_BOM, FP_EXCLUDE_FROM_POS_FILES};
+    use falcon_engine::pcb::footprint::{FP_BOARD_ONLY, FP_EXCLUDE_FROM_BOM, FP_EXCLUDE_FROM_POS_FILES};
     let excluded = FP_EXCLUDE_FROM_BOM | FP_EXCLUDE_FROM_POS_FILES;
     for reference in ["H1", "H2", "H3", "H4"] {
         let hole = engine.design().pcb().footprints.iter().find(|fp| fp.reference() == reference).unwrap();
@@ -360,11 +360,11 @@ fn the_first_placement_puts_decoupling_near_its_pin() {
 #[test]
 fn a_pin_one_anchor_keeps_the_whole_header_inside_the_outline() {
     let (_dir, mut engine) = project("build-pin-one");
-    let reply = value(go(&mut engine, r#"const result = kelvin.build({
+    let reply = value(go(&mut engine, r#"const result = falcon.build({
       parts:[{ref:"J1",symbol:"Connector_Generic:Conn_01x06",footprint:"Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical"}],
       board:{place:"auto",size_mm:[22,24],holes:4}
     });
-    return {board:result.board, ys:kelvin.pads(["J1"]).map(p=>p.y/1e6)}"#, Mode::Apply));
+    return {board:result.board, ys:falcon.pads(["J1"]).map(p=>p.y/1e6)}"#, Mode::Apply));
     assert_eq!(reply["board"]["outside_outline"], json!([]), "{reply}");
     let ys = reply["ys"].as_array().unwrap();
     assert_eq!(ys.len(), 6);
@@ -375,7 +375,7 @@ fn a_pin_one_anchor_keeps_the_whole_header_inside_the_outline() {
 #[test]
 fn an_explicit_board_anchor_reserves_space_and_invalid_anchors_prevent_partial_builds() {
     let (_dir, mut engine) = project("build-anchors");
-    let script = r#"return kelvin.build({
+    let script = r#"return falcon.build({
       parts:[{ref:"R1",pick:"res 10k 0603"},{ref:"R2",pick:"res 1k 0603"}],
       board:{place:"auto",size_mm:[20,20],holes:1,anchors_mm:{H1:[116,116],R2:[103.55,102.8]}}
     })"#;
@@ -396,7 +396,7 @@ fn an_explicit_board_anchor_reserves_space_and_invalid_anchors_prevent_partial_b
 #[test]
 fn a_rotated_anchor_reserves_its_actual_courtyard_and_names_the_two_open_pads() {
     let (_dir, mut engine) = project("build-angle");
-    let script = r#"return kelvin.build({
+    let script = r#"return falcon.build({
       parts:[{ref:"R1",pick:"res 10k 0603"},{ref:"R2",pick:"res 1k 0603"}],
       nets:{SIG:["R1.1","R2.2"]},
       board:{place:"auto",size_mm:[20,20],anchors_mm:{R1:[105,110,90]}}
@@ -406,45 +406,45 @@ fn a_rotated_anchor_reserves_its_actual_courtyard_and_names_the_two_open_pads() 
     assert_eq!(engine.design().pcb().footprints.len(), 0);
     let reply = value(go(&mut engine, script, Mode::Apply));
     assert_eq!(reply["board"]["courtyard_overlaps"], 0, "{reply}");
-    let pads = value(go(&mut engine, r#"return kelvin.find({kind:"pad",ref:"R1",fields:["x","y"]}).pads"#, Mode::Apply));
+    let pads = value(go(&mut engine, r#"return falcon.find({kind:"pad",ref:"R1",fields:["x","y"]}).pads"#, Mode::Apply));
     assert_eq!(pads[0]["x"].as_f64(), Some(105.0));
     assert_eq!(pads[1]["x"].as_f64(), Some(105.0));
     let mut y = [pads[0]["y"].as_f64().unwrap(), pads[1]["y"].as_f64().unwrap()];
     y.sort_by(f64::total_cmp);
     assert_eq!(y, [109.175, 110.825]);
-    let opens = value(go(&mut engine, "return kelvin.board.opens()", Mode::Apply));
+    let opens = value(go(&mut engine, "return falcon.board.opens()", Mode::Apply));
     assert_eq!(opens["nets"], json!({"/SIG":1}));
     let edge = &opens["edges"][0];
     let mut names = [edge["source"]["pad"].as_str().unwrap(), edge["target"]["pad"].as_str().unwrap()];
     names.sort();
     assert_eq!(names, ["R1.1", "R2.2"]);
-    let counts = value(go(&mut engine, "return kelvin.board.opens({limit:0})", Mode::Apply));
+    let counts = value(go(&mut engine, "return falcon.board.opens({limit:0})", Mode::Apply));
     assert_eq!(counts["edges"], json!([]));
     assert_eq!(counts["total"], 1);
-    let page = value(go(&mut engine, "return kelvin.board.opens({nets:['/SIG'],limit:1})", Mode::Apply));
+    let page = value(go(&mut engine, "return falcon.board.opens({nets:['/SIG'],limit:1})", Mode::Apply));
     assert_eq!(page, opens);
-    assert!(go(&mut engine, "return kelvin.board.opens({nets:['/SIG','missing']})", Mode::Apply).result.is_err());
-    assert!(go(&mut engine, "return kelvin.board.opens({limit:-1})", Mode::Apply).result.is_err());
+    assert!(go(&mut engine, "return falcon.board.opens({nets:['/SIG','missing']})", Mode::Apply).result.is_err());
+    assert!(go(&mut engine, "return falcon.board.opens({limit:-1})", Mode::Apply).result.is_err());
 }
 
 #[test]
 fn a_second_build_leaves_moved_footprints_where_they_are() {
     let (_dir, mut engine) = project("build-moved");
     value(go(&mut engine, BOARD_SPEC, Mode::Apply));
-    value(go(&mut engine, "kelvin.apply(\"board.set_footprint_properties\", {selection: [\"R1\"], x: 128000000, y: 121000000}); return 0", Mode::Apply));
+    value(go(&mut engine, "falcon.apply(\"board.set_footprint_properties\", {selection: [\"R1\"], x: 128000000, y: 121000000}); return 0", Mode::Apply));
     let again = value(go(&mut engine, BOARD_SPEC, Mode::Apply));
     assert_eq!(again["board"]["footprints"], json!(5), "{again}");
-    let at = value(go(&mut engine, "const r = kelvin.footprint(\"R1\"); return [r.x, r.y]", Mode::Apply));
+    let at = value(go(&mut engine, "const r = falcon.footprint(\"R1\"); return [r.x, r.y]", Mode::Apply));
     assert_eq!(at, json!([128000000, 121000000]), "R1 was moved back");
 }
 
-const STACKED_SPEC: &str = r##"kelvin.build({
+const STACKED_SPEC: &str = r##"falcon.build({
   parts: [{ref: "U1", symbol: "RF_Module:ESP32-S3-MINI-1"}, {ref: "C1", pick: "cap 100nF 0603"}],
   nets: {"GND": ["U1.1", "C1.2"], "+3V3": ["U1.3", "C1.1"]},
 });
 const at = (x, y) => `${Math.round(x * 100)},${Math.round(y * 100)}`;
-const wired = new Set(kelvin.find({kind: "pin", fields: ["net", "x", "y"], limit: 1000}).filter((pin) => pin.net === "GND" || pin.net === "+3V3").map((pin) => at(pin.x, pin.y)));
-const marks = kelvin.items({kind: "no_connect"}).map((mark) => at(mark.x / 1e6, mark.y / 1e6));
+const wired = new Set(falcon.find({kind: "pin", fields: ["net", "x", "y"], limit: 1000}).filter((pin) => pin.net === "GND" || pin.net === "+3V3").map((pin) => at(pin.x, pin.y)));
+const marks = falcon.items({kind: "no_connect"}).map((mark) => at(mark.x / 1e6, mark.y / 1e6));
 return {marks: marks.length, spots: new Set(marks).size, on_wired: marks.filter((mark) => wired.has(mark)).length};"##;
 
 #[test]
@@ -456,7 +456,7 @@ fn a_pin_stacked_under_a_connected_pin_gets_no_no_connect() {
     assert_eq!(reply["marks"], reply["spots"], "one mark per place: {reply}");
 }
 
-const WROOM_SPEC: &str = r##"return kelvin.build({
+const WROOM_SPEC: &str = r##"return falcon.build({
   parts: [{ref: "U1", symbol: "RF_Module:ESP32-WROOM-32E"}, {ref: "U2", symbol: "Amplifier_Operational:LM358"}, {ref: "C1", pick: "cap 100nF 0603"}],
   nets: {"GND": ["U1.1", "U1.15", "U2.4", "C1.2"], "+3V3": ["U1.2", "U2.8", "C1.1"]},
   board: {place: "auto", size_mm: [80, 60]},
@@ -469,7 +469,7 @@ fn a_pad_number_of_a_stacked_pin_names_it_and_reaches_every_pad() {
     assert_eq!(reply["parts"], json!(3), "{reply}");
     let gnd: BTreeSet<String> = ["U1.1", "U1.15", "U1.38", "U1.39", "U2.4", "C1.2"].into_iter().map(str::to_owned).collect();
     assert_eq!(nets_of(&netlist(&engine))["GND"], gnd);
-    let pads = value(go(&mut engine, "return kelvin.pads([\"U1\"]).filter((pad) => [\"1\", \"15\", \"38\", \"39\"].includes(String(pad.number))).map((pad) => `${pad.number}=${pad.net}`)", Mode::Apply));
+    let pads = value(go(&mut engine, "return falcon.pads([\"U1\"]).filter((pad) => [\"1\", \"15\", \"38\", \"39\"].includes(String(pad.number))).map((pad) => `${pad.number}=${pad.net}`)", Mode::Apply));
     let pads: BTreeSet<&str> = pads.as_array().unwrap().iter().filter_map(|pad| pad.as_str()).collect();
     assert_eq!(pads, BTreeSet::from(["1=GND", "15=GND", "38=GND", "39=GND"]));
 }
@@ -502,7 +502,7 @@ fn custom_project(name: &str) -> (PathBuf, Engine) {
 #[test]
 fn a_custom_symbol_refuses_shared_pads_and_shared_names() {
     let (_dir, mut engine) = custom_project("build-stacked-custom");
-    let spec = |nets: &str| format!("return kelvin.build({{parts: [{{ref: \"U1\", symbol: \"Custom:Tie\"}}], rails: [\"X\", \"Y\"], unused: \"leave\", nets: {nets}}})");
+    let spec = |nets: &str| format!("return falcon.build({{parts: [{{ref: \"U1\", symbol: \"Custom:Tie\"}}], rails: [\"X\", \"Y\"], unused: \"leave\", nets: {nets}}})");
     for (nets, why) in [
         ("{X: [\"U1.A\"], Y: [\"U1.B\"]}", "pad 2 of U1 is already in net X"),
         ("{X: [\"U1.2\"]}", "U1.2 matches pins"),
@@ -515,7 +515,7 @@ fn a_custom_symbol_refuses_shared_pads_and_shared_names() {
     }
 }
 
-const TIED_SPEC: &str = r##"return kelvin.build({
+const TIED_SPEC: &str = r##"return falcon.build({
   parts: [{ref: "U1", symbol: "Regulator_Switching:MIC2207"}],
   nets: {"+3V3": ["U1.2"], "GND": ["U1.3", "U1.4", "U1.13"]},
   board: {place: "auto", size_mm: [60, 40]},
@@ -525,13 +525,13 @@ const TIED_SPEC: &str = r##"return kelvin.build({
 fn a_passive_goes_beside_the_pad_of_a_stacked_pin() {
     let (_dir, mut engine) = project("build-stacked-near");
     value(go(&mut engine, TIED_SPEC, Mode::Apply));
-    value(go(&mut engine, "kelvin.apply(\"board.set_footprint_properties\", {selection: [\"U1\"], x: 130000000, y: 120000000}); return 0", Mode::Apply));
+    value(go(&mut engine, "falcon.apply(\"board.set_footprint_properties\", {selection: [\"U1\"], x: 130000000, y: 120000000}); return 0", Mode::Apply));
     let grown = TIED_SPEC
         .replace("symbol: \"Regulator_Switching:MIC2207\"}", "symbol: \"Regulator_Switching:MIC2207\"}, {ref: \"C1\", pick: \"cap 100nF 0603\"}")
         .replace("[\"U1.2\"]", "[\"U1.2\", \"C1.1\"]")
         .replace("\"U1.13\"]", "\"U1.13\", \"C1.2\"]");
     value(go(&mut engine, &grown, Mode::Apply));
-    let distance = value(go(&mut engine, "const pad = kelvin.pads([\"U1\"]).find((one) => String(one.number) === \"2\"); const cap = kelvin.footprint(\"C1\"); return Math.hypot(cap.x - pad.x, cap.y - pad.y) / 1e6", Mode::Apply));
+    let distance = value(go(&mut engine, "const pad = falcon.pads([\"U1\"]).find((one) => String(one.number) === \"2\"); const cap = falcon.footprint(\"C1\"); return Math.hypot(cap.x - pad.x, cap.y - pad.y) / 1e6", Mode::Apply));
     let distance = distance.as_f64().unwrap();
     assert!(distance <= 6.0, "C1 ends {distance} mm from U1 pad 2");
 }
@@ -539,13 +539,13 @@ fn a_passive_goes_beside_the_pad_of_a_stacked_pin() {
 #[test]
 fn the_published_build_example_resolves_every_footprint() {
     let (_dir, mut engine) = project("build-published");
-    let example = crate::reference::TYPES.lines().find_map(|line| line.trim_start().strip_prefix("* kelvin.build(")).unwrap();
-    let reply = value(go(&mut engine, &format!("return kelvin.build({example}"), Mode::Apply));
+    let example = crate::reference::TYPES.lines().find_map(|line| line.trim_start().strip_prefix("* falcon.build(")).unwrap();
+    let reply = value(go(&mut engine, &format!("return falcon.build({example}"), Mode::Apply));
     assert_eq!(reply["unresolved"], json!([]), "{reply}");
     assert_eq!(reply["board"]["footprints"], json!(6), "{reply}");
 }
 
-const FINISH_SPEC: &str = r##"return kelvin.build({
+const FINISH_SPEC: &str = r##"return falcon.build({
   parts: [
     {ref: "J1", symbol: "Connector_Generic:Conn_01x02", footprint: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"},
     {ref: "R1", pick: "res 1k 0603"},
@@ -567,18 +567,18 @@ fn the_four_lamp_bank_routes_without_a_board_wide_detour_or_moving_an_existing_d
           nets["OUT"+i] = ["R"+i+".2", "D"+i+".A"];
           nets.GND.push("D"+i+".K");
         }
-        const built = kelvin.build({parts,nets,board:{place:"auto",size_mm:[32,25],holes:2},finish:{pour:{net:"GND",layers:["F.Cu","B.Cu"]}}});
-        const tracks = kelvin.find({kind:"track",fields:["length"],limit:1000});
-        return {built, mm:tracks.reduce((sum,part) => sum+part.length,0), vias:kelvin.find({kind:"via"}).matches}"#;
+        const built = falcon.build({parts,nets,board:{place:"auto",size_mm:[32,25],holes:2},finish:{pour:{net:"GND",layers:["F.Cu","B.Cu"]}}});
+        const tracks = falcon.find({kind:"track",fields:["length"],limit:1000});
+        return {built, mm:tracks.reduce((sum,part) => sum+part.length,0), vias:falcon.find({kind:"via"}).matches}"#;
     let result = value(go(&mut engine, bank, Mode::Apply));
     assert_eq!(result["built"]["finish"]["unconnected"]["total"], 0, "{result}");
     assert!((0.0..100.0).contains(&result["mm"].as_f64().unwrap()), "the original routes used 143 mm: {result}");
     assert!(result["vias"].as_u64().unwrap() < 5, "{result}");
-    let board = kelvin_engine::pcb::write_board(engine.design().pcb());
+    let board = falcon_engine::pcb::write_board(engine.design().pcb());
     let repeat = value(go(&mut engine, bank, Mode::Apply));
     assert_eq!(repeat["built"]["finish"]["unconnected"]["total"], 0, "{repeat}");
     assert!(repeat["built"]["finish"].get("repositioned").is_none());
-    assert!(board == kelvin_engine::pcb::write_board(engine.design().pcb()));
+    assert!(board == falcon_engine::pcb::write_board(engine.design().pcb()));
 }
 
 #[test]
@@ -591,18 +591,18 @@ fn finish_connects_every_net_in_one_call_and_a_repeat_changes_nothing() {
     assert_eq!(reply["finish"]["pour"]["added"], json!(["F.Cu"]), "{reply}");
     assert!(!engine.design().pcb().tracks.is_empty());
     assert_eq!(engine.design().pcb().zones.len(), 1);
-    let board = kelvin_engine::pcb::write_board(engine.design().pcb());
+    let board = falcon_engine::pcb::write_board(engine.design().pcb());
     let again = value(go(&mut engine, FINISH_SPEC, Mode::Apply));
     assert_eq!(again["finish"]["pour"]["kept"], json!(["F.Cu"]), "{again}");
     assert!(again["finish"].get("route").is_none() && again["finish"].get("silk").is_none(), "{again}");
-    assert_eq!(kelvin_engine::pcb::write_board(engine.design().pcb()), board);
+    assert_eq!(falcon_engine::pcb::write_board(engine.design().pcb()), board);
     assert_eq!(engine.undo_depth(), 1);
 }
 
 #[test]
 fn finish_refuses_to_hide_a_whole_unwired_part_behind_no_connect_flags() {
     let (_dir, mut engine) = project("build-missing-net");
-    let script = r#"return kelvin.build({
+    let script = r#"return falcon.build({
       parts:[{ref:"R1",pick:"res 1k 0603"},{ref:"C8",pick:"cap 100nF 0603"},{ref:"C9",pick:"cap 100nF 0603"}],
       nets:{A:["R1.1","C8.1"], B:["R1.2","C8.2"]}, board:{place:"auto",size_mm:[25,25]}, finish:true
     })"#;
@@ -623,7 +623,7 @@ fn finish_refuses_to_hide_a_whole_unwired_part_behind_no_connect_flags() {
 #[test]
 fn finish_keeps_nothing_when_a_part_does_not_fit() {
     let (_dir, mut engine) = project("build-finish-small");
-    let script = r#"return kelvin.build({
+    let script = r#"return falcon.build({
       parts:[{ref:"J1",symbol:"Connector_Generic:Conn_01x06",footprint:"Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical"}],
       board:{place:"auto",size_mm:[8,8]}, finish:true
     })"#;
@@ -632,7 +632,7 @@ fn finish_keeps_nothing_when_a_part_does_not_fit() {
     assert_eq!(reply["board"]["outside_outline"], json!(["J1"]), "{reply}");
     assert!(engine.design().pcb().footprints.is_empty() && engine.design().pcb().drawings.is_empty());
     assert!(!engine.can_undo());
-    let clash = value(go(&mut engine, r#"return kelvin.build({
+    let clash = value(go(&mut engine, r#"return falcon.build({
       parts:[{ref:"R1",pick:"res 10k 0603"},{ref:"R2",pick:"res 1k 0603"}],
       board:{place:"auto",size_mm:[20,20],anchors_mm:{R1:[110,110],R2:[110,110.5]}},finish:true
     })"#, Mode::Apply));
@@ -646,7 +646,7 @@ fn finish_keeps_nothing_when_a_part_does_not_fit() {
 #[test]
 fn a_dry_run_that_fails_part_way_says_why_instead_of_returning_nothing() {
     let (_dir, mut engine) = project("build-finish-dry");
-    let dry = FINISH_SPEC.replace("kelvin.build({", "kelvin.build({dry_run: true, ");
+    let dry = FINISH_SPEC.replace("falcon.build({", "falcon.build({dry_run: true, ");
     let planned = value(go(&mut engine, &dry, Mode::Apply));
     assert_eq!(planned["finish"]["route"]["run"], false, "{planned}");
     assert!(!engine.can_undo());
@@ -678,7 +678,7 @@ fn bad_finish_options_are_refused_before_anything_changes() {
 
 #[test]
 fn finish_leaves_the_users_labels_and_copper_alone() {
-    use kelvin_engine::pcb::text::FieldId;
+    use falcon_engine::pcb::text::FieldId;
     let (_dir, mut engine) = project("build-finish-kept");
     value(go(&mut engine, &FINISH_SPEC.replace("finish: {pour: {net: \"GND\", layers: [\"F.Cu\"]}},", ""), Mode::Apply));
     let (label, pad) = {
@@ -686,7 +686,7 @@ fn finish_leaves_the_users_labels_and_copper_alone() {
         (r1.fields.iter().find(|field| field.id == FieldId::Reference).unwrap().text.uuid, r1.pads[0].pos)
     };
     let user = format!(
-        "kelvin.apply('item.set', {{id: '{label}', property: 'Position X', value: {}}}); kelvin.apply('item.set', {{id: '{label}', property: 'Position Y', value: {}}}); kelvin.apply('board.add_track', {{start: [115000000, 118500000], end: [118000000, 118500000], layer: 'B.Cu'}}); return 0",
+        "falcon.apply('item.set', {{id: '{label}', property: 'Position X', value: {}}}); falcon.apply('item.set', {{id: '{label}', property: 'Position Y', value: {}}}); falcon.apply('board.add_track', {{start: [115000000, 118500000], end: [118000000, 118500000], layer: 'B.Cu'}}); return 0",
         pad.x, pad.y
     );
     value(go(&mut engine, &user, Mode::Apply));
@@ -701,7 +701,7 @@ fn finish_leaves_the_users_labels_and_copper_alone() {
     assert_eq!((kept.text.base.pos.x, kept.text.base.pos.y), (pad.x, pad.y));
 }
 
-const LAMP_SPEC: &str = r##"const r = kelvin.build({
+const LAMP_SPEC: &str = r##"const r = falcon.build({
   parts: [
     {ref: "J1", symbol: "Connector_Generic:Conn_01x04", footprint: "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"},
     {ref: "U1", symbol: "Regulator_Linear:AMS1117-3.3", footprint: "Package_TO_SOT_SMD:SOT-223-3_TabPin2"},
@@ -715,9 +715,9 @@ const LAMP_SPEC: &str = r##"const r = kelvin.build({
   board: {place: "auto", size_mm: [40, 30]},
   finish: {pour: {net: "GND", layers: ["F.Cu"]}},
 });
-kelvin.apply("zone.fill", {});
-const ground = [...kelvin.find({kind: "track", fields: ["net"], limit: 1000})].filter((track) => track.net === "GND").length;
-return {replaced: r.finish.pour.replaced, ground, open: kelvin.board.opens({limit: 0}).total};"##;
+falcon.apply("zone.fill", {});
+const ground = [...falcon.find({kind: "track", fields: ["net"], limit: 1000})].filter((track) => track.net === "GND").length;
+return {replaced: r.finish.pour.replaced, ground, open: falcon.board.opens({limit: 0}).total};"##;
 
 #[test]
 fn a_pour_replaces_ground_tracks_but_keeps_those_its_fill_needs() {
@@ -736,7 +736,7 @@ fn a_pour_never_replaces_ground_copper_the_user_drew() {
         let j1 = engine.design().pcb().footprints.iter().find(|fp| fp.reference() == "J1").unwrap();
         j1.pads[1].pos
     };
-    let draw = format!("kelvin.apply('board.add_track', {{start: [{x}, {y}], end: [{x}, {end}], layer: 'F.Cu'}}); return 0", x = pad.x, y = pad.y, end = pad.y + 2_000_000);
+    let draw = format!("falcon.apply('board.add_track', {{start: [{x}, {y}], end: [{x}, {end}], layer: 'F.Cu'}}); return 0", x = pad.x, y = pad.y, end = pad.y + 2_000_000);
     value(go(&mut engine, &draw, Mode::Apply));
     let drawn = engine.design().pcb().tracks.iter().next().unwrap().clone();
     assert_eq!(engine.design().pcb().net_name(drawn.net()), "GND");
@@ -760,7 +760,7 @@ mod holes;
 #[test]
 fn a_rolled_back_route_never_claims_the_draft_has_connected_the_board() {
     let (_dir, mut engine) = project("build-trial");
-    let js = format!("return kelvin.attempt(() => {{ const built = {}; if (built.finish.unconnected.total) throw Error('fixture failed'); return false; }});", FINISH_SPEC.trim_start_matches("return "));
+    let js = format!("return falcon.attempt(() => {{ const built = {}; if (built.finish.unconnected.total) throw Error('fixture failed'); return false; }});", FINISH_SPEC.trim_start_matches("return "));
     let outcome = go(&mut engine, &js, Mode::Apply);
     let routes = outcome.outputs.autoroute.len();
     assert_eq!(value(outcome), json!({"ok":false,"value":false}));
@@ -777,9 +777,9 @@ fn resolve_uses_the_schematic_assignment_for_a_reference_and_keeps_failed_rows_i
     let made = value(go(&mut engine, SPEC, Mode::Apply));
     assert_eq!(made["placed"], 6, "{made}");
     let rows = value(go(&mut engine, r#"return [
-      kelvin.lib.resolve({ref:"R1"}, {pins:["1"]}),
-      kelvin.lib.resolve("Device:R", {pins:[]}),
-      kelvin.lib.resolve([{ref:"R987"}, {ref:"R*"}, {ref:"R1",symbol:"Device:C"}, {ref:"D1"}], {pins:[]})
+      falcon.lib.resolve({ref:"R1"}, {pins:["1"]}),
+      falcon.lib.resolve("Device:R", {pins:[]}),
+      falcon.lib.resolve([{ref:"R987"}, {ref:"R*"}, {ref:"R1",symbol:"Device:C"}, {ref:"D1"}], {pins:[]})
     ]"#, Mode::Apply));
     let first = &rows[0][0];
     assert_eq!(first["symbol"], "Device:R", "{first}");

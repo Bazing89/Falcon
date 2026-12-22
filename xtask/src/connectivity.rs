@@ -4,14 +4,14 @@ use std::process::{ExitCode, Stdio};
 use std::time::{Duration, Instant};
 use std::{env, fs};
 
-use kelvin_engine::geom::util::ki_round;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::board_connected_item::ItemRef;
-use kelvin_engine::pcb::connectivity::{build_connectivity, ConnectivityData};
-use kelvin_engine::pcb::layer::Lset;
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::pcb::{self};
+use falcon_engine::geom::util::ki_round;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::board_connected_item::ItemRef;
+use falcon_engine::pcb::connectivity::{build_connectivity, ConnectivityData};
+use falcon_engine::pcb::layer::Lset;
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::pcb::{self};
 use serde_json::Value;
 
 const EXTENDED_ERROR_LIMIT: usize = 499;
@@ -506,7 +506,7 @@ fn connectivity_text(text: &mut String, board: &mut Board, data: &mut Connectivi
     }
     let mut map = BTreeMap::new();
     for (index, zone) in board.zones.iter().enumerate() {
-        if !zone.is_rule_area && zone.teardrop_type == kelvin_engine::pcb::zone::TeardropType::None {
+        if !zone.is_rule_area && zone.teardrop_type == falcon_engine::pcb::zone::TeardropType::None {
             let layers: &mut BTreeMap<_, _> = map.entry(index as u32).or_default();
             for layer in zone.layers.seq() {
                 layers.insert(layer, Default::default());
@@ -520,7 +520,7 @@ fn connectivity_text(text: &mut String, board: &mut Board, data: &mut Connectivi
 
 pub fn engine_open_time(file: &str) -> ExitCode {
     let started = Instant::now();
-    match kelvin_engine::core::Engine::open(std::path::Path::new(file)) {
+    match falcon_engine::core::Engine::open(std::path::Path::new(file)) {
         Ok(engine) => {
             println!("engine open {:.1} ms", started.elapsed().as_secs_f64() * 1000.0);
             drop(engine);

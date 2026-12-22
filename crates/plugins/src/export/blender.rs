@@ -2,15 +2,15 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::sch::items::base64_encode;
+use falcon_engine::core::Engine;
+use falcon_engine::sch::items::base64_encode;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::error::Failure;
 use crate::outputs::{self, Outputs, Reach};
 
-const OP: &str = "kelvin.blender.open";
+const OP: &str = "falcon.blender.open";
 const RIG: &str = include_str!("blender_rig.py");
 const RENDER_LIMIT: Duration = Duration::from_secs(600);
 
@@ -60,7 +60,7 @@ fn azimuth() -> f64 {
 }
 
 fn installed() -> Option<PathBuf> {
-    if let Some(chosen) = std::env::var_os("KELVIN_BLENDER") {
+    if let Some(chosen) = std::env::var_os("FALCON_BLENDER") {
         return Some(PathBuf::from(chosen)).filter(|path| path.is_file());
     }
     let mut places = Vec::new();
@@ -130,9 +130,9 @@ fn render(blender: &Path, script: &Path, picture: &Path, factory: bool) -> Resul
     };
     let said = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = std::fs::remove_file(&log);
-    let done = said.lines().find(|line| line.starts_with("KELVIN_RENDERED"));
+    let done = said.lines().find(|line| line.starts_with("FALCON_RENDERED"));
     match done {
-        Some(line) if status.success() && picture.is_file() => Ok(line.trim_start_matches("KELVIN_RENDERED").trim().to_string()),
+        Some(line) if status.success() && picture.is_file() => Ok(line.trim_start_matches("FALCON_RENDERED").trim().to_string()),
         _ => {
             let tail: Vec<&str> = said.lines().filter(|line| !line.trim().is_empty()).rev().take(6).collect();
             Err(failed(tail.into_iter().rev().collect::<Vec<_>>().join("\n")))
@@ -151,7 +151,7 @@ fn launch(blender: &Path, script: &Path) -> Result<(), Failure> {
         None => Command::new(blender),
     };
     command.arg("--python").arg(script).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-    let mut child = command.spawn().map_err(|error| Failure::new("cannot open Blender", OP, format!("{}: {error}", blender.display()), "set KELVIN_BLENDER to the Blender program"))?;
+    let mut child = command.spawn().map_err(|error| Failure::new("cannot open Blender", OP, format!("{}: {error}", blender.display()), "set FALCON_BLENDER to the Blender program"))?;
     std::thread::spawn(move || child.wait());
     Ok(())
 }
@@ -160,7 +160,7 @@ pub(crate) fn blender(engine: &Engine, reach: &Reach, may_start: bool, written: 
     let root = outputs::project_dir(engine, OP)?;
     let model = outputs::inside(engine, OP, &args.model)?;
     if !(16..=7680).contains(&args.resolution[0]) || !(16..=4320).contains(&args.resolution[1]) || !(1..=4096).contains(&args.samples) {
-        return Err(Failure::example("bad arguments", OP, "resolution is 16x16 to 7680x4320 and samples 1 to 4096", "pass a resolution and samples in those ranges", format!("kelvin.blender.open({{model: {:?}, resolution: [1280, 720], samples: 16}})", args.model)));
+        return Err(Failure::example("bad arguments", OP, "resolution is 16x16 to 7680x4320 and samples 1 to 4096", "pass a resolution and samples in those ranges", format!("falcon.blender.open({{model: {:?}, resolution: [1280, 720], samples: 16}})", args.model)));
     }
     if reach.dry {
         return Ok(json!({ "would_open": args.model }));
@@ -170,11 +170,11 @@ pub(crate) fn blender(engine: &Engine, reach: &Reach, may_start: bool, written: 
             "not allowed for an attached agent",
             OP,
             "it starts a program on the user's computer",
-            "leave render and open out, or write the model file with kelvin.export.model({format: \"pcb3d\"}) and ask the user to open it in Blender",
+            "leave render and open out, or write the model file with falcon.export.model({format: \"pcb3d\"}) and ask the user to open it in Blender",
         ));
     }
     if !model.is_file() {
-        return Err(Failure::new("no such model", OP, format!("{} does not exist", args.model), "write it first with kelvin.export.model"));
+        return Err(Failure::new("no such model", OP, format!("{} does not exist", args.model), "write it first with falcon.export.model"));
     }
     let rig = model.with_file_name(format!("{}-blender.py", outputs::stem(&model)));
     let picture = model.with_file_name(format!("{}-blender.png", outputs::stem(&model)));
@@ -186,7 +186,7 @@ pub(crate) fn blender(engine: &Engine, reach: &Reach, may_start: bool, written: 
     let found = installed();
     let mut reply = json!({ "script": super::shown(&root, &rig), "blender": found.as_ref().map(|path| path.display().to_string()) });
     let Some(program) = found else {
-        reply["note"] = json!("Blender was not found: open the script in Blender yourself (Scripting, Open, Run), or set KELVIN_BLENDER");
+        reply["note"] = json!("Blender was not found: open the script in Blender yourself (Scripting, Open, Run), or set FALCON_BLENDER");
         return Ok(reply);
     };
     if args.render {
@@ -214,7 +214,7 @@ pub(crate) fn blender(engine: &Engine, reach: &Reach, may_start: bool, written: 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kelvin_engine::sch::items::base64_decode;
+    use falcon_engine::sch::items::base64_decode;
 
     #[test]
     fn a_hostile_model_path_reaches_the_rig_as_data_only() {

@@ -4,9 +4,9 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;
 use std::{env, fs};
 
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::out::quote;
-use kelvin_engine::pcb::parse_board;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::out::quote;
+use falcon_engine::pcb::parse_board;
 
 const KICAD_CLI_TIMEOUT: Duration = Duration::from_secs(900);
 const LONG_TEXT: usize = 500;
@@ -151,7 +151,7 @@ fn cases(filter: Option<&str>) -> Vec<Case> {
             ("back-copper", "B.Cu", (160.0, 100.0, 180.0), (20.0, 20.0), true, true, None),
         ];
         for (label, layer, at, size, knockout, text_on, margins) in variants {
-            let barcode = barcode_text(kind, ecc, layer, at, size, "Kelvin 1234", 1.5, !text_on, knockout, margins);
+            let barcode = barcode_text(kind, ecc, layer, at, size, "Falcon 1234", 1.5, !text_on, knockout, margins);
             list.push(Case { name: format!("{kind}-variant-{label}"), kind, layer, board: page(barcode) });
         }
     }

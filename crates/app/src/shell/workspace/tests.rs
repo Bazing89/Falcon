@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use serde_json::json;
 
 use super::*;
@@ -94,7 +94,7 @@ fn closing_a_tab_with_unsaved_work_asks_and_a_clean_tab_closes_at_once() {
 
 #[test]
 fn a_quit_cancelled_on_a_later_tab_keeps_the_recovery_copy_of_an_earlier_discard() {
-    use kelvin_engine::vcs::HistoryConfig;
+    use falcon_engine::vcs::HistoryConfig;
     use std::cell::Cell;
     use std::rc::Rc;
 
@@ -217,7 +217,7 @@ fn the_bom_groups_parts_and_reads_stock_and_price_only_from_the_cache() {
     std::fs::create_dir_all(cache.join("data")).unwrap();
     let reply = json!({ "code": 200, "data": { "componentPageInfo": { "list": [{ "componentCode": "C25804", "stockCount": 120, "componentPrices": [{ "startNumber": 1, "productPrice": 0.0021 }, { "startNumber": 100, "productPrice": 0.0011 }] }] } } });
     std::fs::write(cache.join("data/C25804.json"), reply.to_string()).unwrap();
-    let answer = s.engine.as_ref().unwrap().query("symbol.fields_table", &json!({ "preset": kelvin_engine::settings::params::ParamValue::to_json(&kelvin_engine::settings::bom_settings::BomPreset::grouped_by_value_footprint()), "resolve": true })).unwrap();
+    let answer = s.engine.as_ref().unwrap().query("symbol.fields_table", &json!({ "preset": falcon_engine::settings::params::ParamValue::to_json(&falcon_engine::settings::bom_settings::BomPreset::grouped_by_value_footprint()), "resolve": true })).unwrap();
     let lines = bom::lines_of(&answer, &Some(cache.clone()));
     assert!(lines.len() > 10, "{} lines", lines.len());
     assert!(lines.iter().all(|line| line.offer == bom::Offer::NoPartNumber), "the demo names no LCSC part");
@@ -331,7 +331,7 @@ fn a_symbol_moved_to_another_sheet_is_named_and_the_promise_drops_placement_stay
     let design = s.engine.as_ref().unwrap().design();
     let schematic = design.schematic();
     let sheet = schematic.screens[schematic.hierarchy[0].screen].screen.items.iter().find_map(|item| match item {
-        kelvin_engine::sch::screen::SchItem::Sheet(sheet) => Some(sheet.uuid),
+        falcon_engine::sch::screen::SchItem::Sheet(sheet) => Some(sheet.uuid),
         _ => None,
     });
     let r1 = s.doc.components.iter().find(|component| component.reference == "R1").unwrap().symbols[0].id;
@@ -386,7 +386,7 @@ fn a_paste_into_a_board_that_waits_for_updates_says_how_to_go_on() {
 
 #[test]
 fn a_paste_whose_wires_join_the_sheets_wires_names_the_pins_it_disconnects_and_offers_undo() {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     let mut s = State::blank();
     open_here(&mut s, &demo_copy("video", "wires-from"));
     s.ui.view = View::Schematic;
@@ -683,7 +683,7 @@ fn the_project_menu_lists_every_open_project() {
 }
 
 fn retitle_board_from_outside(project: &std::path::Path) {
-    let mut outside = kelvin_engine::core::Engine::open(project).unwrap();
+    let mut outside = falcon_engine::core::Engine::open(project).unwrap();
     outside.apply_batch(&[Call { command: "board.set_page_settings".into(), args: json!({ "title": "theirs" }) }]).unwrap();
     outside.save().unwrap();
 }
@@ -707,14 +707,14 @@ fn an_outside_board_change_refreshes_in_place_and_preserves_the_terminal_drawer(
     open_here(&mut s, &project);
     s.terminal.open = true;
     s.terminal.height = 280.0;
-    let engine_address = s.engine.as_ref().unwrap() as *const kelvin_engine::core::Engine;
+    let engine_address = s.engine.as_ref().unwrap() as *const falcon_engine::core::Engine;
     let before_engine = s.engine.as_ref().unwrap().stamp();
     retitle_board_from_outside(&project);
     poll(&mut s, 2.0);
     assert!(!s.confirm.is_open(), "a clean external document refresh does not interrupt with a dialog");
     assert_eq!(s.engine.as_ref().unwrap().design().pcb().title_block.title, "theirs");
     assert_ne!(s.engine.as_ref().unwrap().stamp(), before_engine, "the open engine revision advances");
-    assert_eq!(s.engine.as_ref().unwrap() as *const kelvin_engine::core::Engine, engine_address, "the open Engine stays in place");
+    assert_eq!(s.engine.as_ref().unwrap() as *const falcon_engine::core::Engine, engine_address, "the open Engine stays in place");
     assert!(s.terminal.open, "the terminal drawer remains open");
     assert_eq!(s.terminal.height, 280.0, "the drawer keeps its height");
     assert!(s.pending.is_none(), "the app does not schedule a project reopen");
@@ -728,15 +728,15 @@ fn an_outside_schematic_change_refreshes_its_view_without_replacing_the_shell() 
     open_here(&mut s, &project);
     s.set_view(View::Schematic);
     s.terminal.open = true;
-    let engine_address = s.engine.as_ref().unwrap() as *const kelvin_engine::core::Engine;
+    let engine_address = s.engine.as_ref().unwrap() as *const falcon_engine::core::Engine;
     let view = s.ui.view;
     repaper_schematic_from_outside(&project, "A3");
 
     poll(&mut s, 2.0);
 
     assert!(!s.confirm.is_open(), "a clean external schematic refresh is automatic");
-    assert_eq!(s.engine.as_ref().unwrap().design().schematic().screens[0].screen.page.kind, kelvin_engine::sch::screen::PageType::A3);
-    assert_eq!(s.engine.as_ref().unwrap() as *const kelvin_engine::core::Engine, engine_address, "the open Engine stays in place");
+    assert_eq!(s.engine.as_ref().unwrap().design().schematic().screens[0].screen.page.kind, falcon_engine::sch::screen::PageType::A3);
+    assert_eq!(s.engine.as_ref().unwrap() as *const falcon_engine::core::Engine, engine_address, "the open Engine stays in place");
     assert_eq!(s.ui.view, view, "the active editor stays selected");
     assert!(s.terminal.open, "the terminal drawer stays open");
     assert!(s.pending.is_none(), "the app does not schedule a project reopen");
@@ -755,7 +755,7 @@ fn simultaneous_board_and_schematic_changes_refresh_both_documents() {
 
     let engine = s.engine.as_ref().unwrap();
     assert_eq!(engine.design().pcb().title_block.title, "theirs");
-    assert_eq!(engine.design().schematic().screens[0].screen.page.kind, kelvin_engine::sch::screen::PageType::A3);
+    assert_eq!(engine.design().schematic().screens[0].screen.page.kind, falcon_engine::sch::screen::PageType::A3);
     assert!(!s.confirm.is_open());
     assert!(s.pending.is_none());
     let _ = std::fs::remove_dir_all(project.parent().unwrap());
@@ -893,7 +893,7 @@ fn a_split_needs_two_available_views() {
     super::split::toggle(&mut s);
     assert_eq!((pair(&s), super::split::active(&s)), ((View::Board, View::Board3d), true), "without a schematic the board pairs with the 3D view");
     super::split::toggle(&mut s);
-    s.canvases[crate::shell::BOARD].scene = kelvin_render::Scene::new(kelvin_render::Rgb::default());
+    s.canvases[crate::shell::BOARD].scene = falcon_render::Scene::new(falcon_render::Rgb::default());
     super::split::toggle(&mut s);
     assert!(!s.split.on, "with no board there is nothing to split");
 }
@@ -961,7 +961,7 @@ fn a_parked_jobset_holds_quit_and_a_failed_save_keeps_the_tab_and_edits() {
     close_active(&mut s);
     answer(&mut s, Reply::Yes);
     assert_eq!(tabs(&s).len(), 1);
-    let saved = kelvin_engine::jobs::jobset::Jobset::parse(&std::fs::read_to_string(file).unwrap()).unwrap();
+    let saved = falcon_engine::jobs::jobset::Jobset::parse(&std::fs::read_to_string(file).unwrap()).unwrap();
     assert_eq!(saved.jobs[0].job_type, "pcb_drc");
 }
 

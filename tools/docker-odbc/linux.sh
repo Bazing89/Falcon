@@ -10,15 +10,15 @@ set -eu
 SRC=${1:?the source copy}
 REF=${2:?the reference copy}
 HERE=$(cd "$(dirname "$0")" && pwd)
-docker build -t kelvin-linux-build:1 -f "$HERE/Dockerfile.linux" "$HERE"
-docker run --rm --name kelvin-linux-odbc --memory 12g -v "$SRC":/src -v "$REF":/ref:ro -v kelvin-linux-target:/target -v kelvin-linux-cargo:/cargo \
-    -e CARGO_TARGET_DIR=/target -e CARGO_HOME=/cargo -e KELVIN_REF=/ref -e KELVIN_OFFLINE=1 -w /src kelvin-linux-build:1 bash -c '
+docker build -t falcon-linux-build:1 -f "$HERE/Dockerfile.linux" "$HERE"
+docker run --rm --name falcon-linux-odbc --memory 12g -v "$SRC":/src -v "$REF":/ref:ro -v falcon-linux-target:/target -v falcon-linux-cargo:/cargo \
+    -e CARGO_TARGET_DIR=/target -e CARGO_HOME=/cargo -e KELVIN_REF=/ref -e KELVIN_OFFLINE=1 -w /src falcon-linux-build:1 bash -c '
 set -eu
 service postgresql start
 for i in $(seq 1 30); do su postgres -c pg_isready >/dev/null 2>&1 && break; sleep 1; done
-su postgres -c "psql -c \"CREATE ROLE kelvin LOGIN PASSWORD '"'"'Kelvin-Test-1'"'"'\"" || true
-su postgres -c "psql -c \"CREATE DATABASE kelvin OWNER kelvin\"" || true
-printf "[kelvin_pg]\nDriver = PostgreSQL Unicode\nServername = 127.0.0.1\nPort = 5432\nDatabase = kelvin\n" > /tmp/odbc.ini
-export ODBCINI=/tmp/odbc.ini KELVIN_ODBC_DSN=kelvin_pg KELVIN_ODBC_DSN_LOGIN=kelvin:Kelvin-Test-1
-export KELVIN_ODBC_POSTGRES="Driver={PostgreSQL Unicode};Server=127.0.0.1;Port=5432;Database=kelvin;Uid=kelvin;Pwd=Kelvin-Test-1;"
-cargo test -p kelvin-engine --lib database:: -- --test-threads=1'
+su postgres -c "psql -c \"CREATE ROLE falcon LOGIN PASSWORD '"'"'Falcon-Test-1'"'"'\"" || true
+su postgres -c "psql -c \"CREATE DATABASE falcon OWNER falcon\"" || true
+printf "[falcon_pg]\nDriver = PostgreSQL Unicode\nServername = 127.0.0.1\nPort = 5432\nDatabase = falcon\n" > /tmp/odbc.ini
+export ODBCINI=/tmp/odbc.ini FALCON_ODBC_DSN=falcon_pg FALCON_ODBC_DSN_LOGIN=falcon:Falcon-Test-1
+export FALCON_ODBC_POSTGRES="Driver={PostgreSQL Unicode};Server=127.0.0.1;Port=5432;Database=falcon;Uid=falcon;Pwd=Falcon-Test-1;"
+cargo test -p falcon-engine --lib database:: -- --test-threads=1'

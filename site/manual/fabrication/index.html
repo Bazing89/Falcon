@@ -4,15 +4,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Fabrication output | Kelvin</title>
-    <meta name="description" content="This page explains how to generate files for a board house, an assembler, or a 3D CAD tool from both the Kelvin app and the kelvin command line, and how..." />
+    <title>Fabrication output | Falcon</title>
+    <meta name="description" content="This page explains how to generate files for a board house, an assembler, or a 3D CAD tool from both the Falcon app and the falcon command line, and how..." />
     <style>html { background: #ededee; }</style>
     <script type="module" src="/src/docs/main.ts"></script>
   </head>
   <body>
     <main id="doc" class="doc">
 <h1>Fabrication output</h1>
-<p class="doc-lead">This page explains how to generate files for a board house, an assembler, or a 3D CAD tool from both the Kelvin app and the <code>kelvin</code> command line, and how to verify them before ordering. Run your design checks first; see <a href="/manual/checks/">Checks</a>.</p>
+<p class="doc-lead">This page explains how to generate files for a board house, an assembler, or a 3D CAD tool from both the Falcon app and the <code>falcon</code> command line, and how to verify them before ordering. Run your design checks first; see <a href="/manual/checks/">Checks</a>.</p>
 <h2 id="gerbers-and-drill-files">Gerbers and drill files</h2>
 <p>Open the <strong>Board</strong> view and choose an output under <strong>File &gt; Fabrication Outputs</strong>:</p>
 <div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Menu entry</th><th scope="col">Writes</th></tr></thead><tbody>
@@ -27,13 +27,13 @@
 </tbody></table></div>
 <p>The <strong>File</strong> menu also includes <strong>File &gt; Plot...</strong> and <strong>File &gt; Print...</strong>. In the schematic editor, use <strong>Plot...</strong>, <strong>Print...</strong>, and <strong>Generate Bill of Materials...</strong> for schematic sheets and the schematic BOM.</p>
 <p>You can generate the same files from the command line. Each command takes the board file as its last argument, and <code>-o</code> sets the output file or folder:</p>
-<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>kelvin pcb export gerbers -o gerbers/ board.kicad_pcb
-kelvin pcb export drill -o gerbers/ board.kicad_pcb
-kelvin pcb export pos --format csv --units mm --side both -o board-pos.csv board.kicad_pcb
-kelvin pcb export ipc2581 -o board.xml board.kicad_pcb
-kelvin pcb export odb -o board.zip board.kicad_pcb
-kelvin pcb export ipcd356 -o board.d356 board.kicad_pcb
-kelvin pcb jobfile --gerber F.Cu=board-F_Cu.gtl --output board.gbrjob board.kicad_pcb</code></pre></div>
+<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>falcon pcb export gerbers -o gerbers/ board.kicad_pcb
+falcon pcb export drill -o gerbers/ board.kicad_pcb
+falcon pcb export pos --format csv --units mm --side both -o board-pos.csv board.kicad_pcb
+falcon pcb export ipc2581 -o board.xml board.kicad_pcb
+falcon pcb export odb -o board.zip board.kicad_pcb
+falcon pcb export ipcd356 -o board.d356 board.kicad_pcb
+falcon pcb jobfile --gerber F.Cu=board-F_Cu.gtl --output board.gbrjob board.kicad_pcb</code></pre></div>
 <p>Common flags:</p>
 <ul class="dots">
 <li><code>--layers F.Cu,B.Cu</code> limits Gerber output to the layers you name.</li>
@@ -52,32 +52,32 @@ kelvin pcb jobfile --gerber F.Cu=board-F_Cu.gtl --output board.gbrjob board.kica
 </ol>
 <p>The output folder contains the Gerbers and drill files (both loose and zipped), a BOM and placement CSV, a preflight sheet drawing every generated layer, and a report. Each preflight row reads <code>pass</code>, <code>info</code>, <code>warn</code>, or <code>FAIL</code>. Any DRC error under the project&#39;s own rules, or any feature beyond the board house&#39;s published limits, marks a row <code>FAIL</code>. Advisory rows (reference text, vias in pads, copper balance) report <code>info</code> or <code>warn</code> and never fail.</p>
 <p>To build the same bundle from the command line:</p>
-<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>kelvin pcb fab board.kicad_pcb --preset jlcpcb
-kelvin pcb fab board.kicad_pcb --preset pcbway -o out/pcbway --smd-only</code></pre></div>
+<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>falcon pcb fab board.kicad_pcb --preset jlcpcb
+falcon pcb fab board.kicad_pcb --preset pcbway -o out/pcbway --smd-only</code></pre></div>
 <p>Pass <code>--no-refill</code> to skip zone refilling and <code>--no-drc</code> to skip checks. The command exits with <code>0</code> when no row fails, and with <code>5</code> when it writes the files with at least one failed row.</p>
-<p>To check an existing fabrication folder (including one exported from another tool), run <code>kelvin fab check PROJECT FOLDER</code>. It reads the saved board and the folder without writing any files. It reports Gerbers that claim the same layer, copper layers that disagree with the board stack, drill coordinates that do not use the board origin, and missing files listed in the job file. Pass <code>--bare-board</code> for orders without paste layers, and <code>--json</code> for machine-readable output. It exits with <code>0</code> for no problems, <code>5</code> when it finds at least one problem, and <code>3</code> when it cannot read the project or folder.</p>
+<p>To check an existing fabrication folder (including one exported from another tool), run <code>falcon fab check PROJECT FOLDER</code>. It reads the saved board and the folder without writing any files. It reports Gerbers that claim the same layer, copper layers that disagree with the board stack, drill coordinates that do not use the board origin, and missing files listed in the job file. Pass <code>--bare-board</code> for orders without paste layers, and <code>--json</code> for machine-readable output. It exits with <code>0</code> for no problems, <code>5</code> when it finds at least one problem, and <code>3</code> when it cannot read the project or folder.</p>
 <h2 id="inspect-gerbers">Inspect Gerbers</h2>
 <p>Switch to the <strong>Gerber</strong> viewer before ordering to check the generated files. Use <strong>File &gt; Open Autodetected File(s)...</strong>, <strong>Open Gerber Job File...</strong>, or <strong>Open Zip Archive File...</strong> to load them, and <strong>Export to PCB Editor...</strong> to send loaded layers to a board. The Gerber viewer&#39;s shortcuts are listed in <a href="/manual/keyboard-shortcuts/">Keyboard shortcuts</a>.</p>
 <h2 id="assembly-files">Assembly files</h2>
 <ul class="dots">
-<li><strong>Interactive HTML BOM:</strong> Open the command palette (<code>Ctrl+K</code>) and run <strong>Interactive Assembly BOM</strong>, or run <code>kelvin pcb ibom board.kicad_pcb</code>. It writes one offline HTML file (<code>board-bom.html</code> beside the board by default) with the BOM beside front and back board views, search, pin 1 marks, and check boxes. Pass <code>--tracks</code> to draw outer tracks and vias, and <code>-o FILE.html</code> to name the output file.</li>
-<li><strong>Placement file:</strong> <code>kelvin pcb place</code> exposes placement export options in one command: <code>--units mm|in</code>, <code>--only-smd</code>, <code>--exclude-th</code>, <code>--exclude-dnp</code>, <code>--top</code>, <code>--bottom</code>, <code>--csv</code>, <code>--aux-origin</code>, <code>--negate-bottom-x</code>, and <code>--variant NAME</code>, with <code>-o FILE</code>.</li>
-<li><strong>Schematic BOM:</strong> <code>kelvin sch export bom schematic.kicad_sch -o bom.csv</code> accepts <code>--fields</code>, <code>--labels</code>, <code>--group-by</code>, <code>--sort-field</code>, <code>--exclude-dnp</code>, and delimiter options.</li>
+<li><strong>Interactive HTML BOM:</strong> Open the command palette (<code>Ctrl+K</code>) and run <strong>Interactive Assembly BOM</strong>, or run <code>falcon pcb ibom board.kicad_pcb</code>. It writes one offline HTML file (<code>board-bom.html</code> beside the board by default) with the BOM beside front and back board views, search, pin 1 marks, and check boxes. Pass <code>--tracks</code> to draw outer tracks and vias, and <code>-o FILE.html</code> to name the output file.</li>
+<li><strong>Placement file:</strong> <code>falcon pcb place</code> exposes placement export options in one command: <code>--units mm|in</code>, <code>--only-smd</code>, <code>--exclude-th</code>, <code>--exclude-dnp</code>, <code>--top</code>, <code>--bottom</code>, <code>--csv</code>, <code>--aux-origin</code>, <code>--negate-bottom-x</code>, and <code>--variant NAME</code>, with <code>-o FILE</code>.</li>
+<li><strong>Schematic BOM:</strong> <code>falcon sch export bom schematic.kicad_sch -o bom.csv</code> accepts <code>--fields</code>, <code>--labels</code>, <code>--group-by</code>, <code>--sort-field</code>, <code>--exclude-dnp</code>, and delimiter options.</li>
 <li><strong>Panels:</strong> The <strong>Panelizer</strong> plugin builds a panel from one board or a mix of two, with mouse-bite tabs or V-score lines, rails, fiducials, and tooling holes. It writes a KiCad board beside the original and checks it with DRC.</li>
 </ul>
 <h2 id="stack-up-and-impedance">Stack-up and impedance</h2>
-<p>Run <code>kelvin pcb stackup --list</code> to list the available board-house stack-ups. Run <code>kelvin pcb stackup --preset ID</code> to print the track widths for 50 ohm single-ended and 90 and 100 ohm differential lines on each signal layer. When you also pass a board file, Kelvin writes that stack-up into the board setup (in place, or to <code>-o</code>). Pass <code>--target CLASS=OHMS</code> (for example, <code>--target USB=90d</code>) to bind a net class to a target impedance so routing picks that width on each layer.</p>
+<p>Run <code>falcon pcb stackup --list</code> to list the available board-house stack-ups. Run <code>falcon pcb stackup --preset ID</code> to print the track widths for 50 ohm single-ended and 90 and 100 ohm differential lines on each signal layer. When you also pass a board file, Falcon writes that stack-up into the board setup (in place, or to <code>-o</code>). Pass <code>--target CLASS=OHMS</code> (for example, <code>--target USB=90d</code>) to bind a net class to a target impedance so routing picks that width on each layer.</p>
 <h2 id="3d-and-image-output">3D and image output</h2>
 <div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Output</th><th scope="col">In the app</th><th scope="col">Command line</th></tr></thead><tbody>
-<tr><th scope="row">STEP, GLB, BREP, XAO, PLY, STL</th><td><strong>File &gt; Export &gt; STEP/GLB/BREP/XAO/PLY/STL...</strong></td><td><code>kelvin pcb export step</code>, <code>glb</code>, <code>brep</code>, <code>xao</code>, <code>ply</code>, <code>stl</code>, <code>stpz</code></td></tr>
-<tr><th scope="row">VRML</th><td><strong>File &gt; Export &gt; VRML...</strong></td><td><code>kelvin pcb export vrml</code> or <code>kelvin pcb vrml --scale FACTOR --origin X,Y</code></td></tr>
-<tr><th scope="row">GLB with studio materials, for Blender and web viewers</th><td><strong>File &gt; Export &gt; STEP/GLB/BREP/XAO/PLY/STL...</strong>, format <strong>GLB for Blender and web viewers</strong></td><td><code>kelvin pcb export glb --studio BOARD</code></td></tr>
-<tr><th scope="row">pcb2blender file</th><td>Same dialog, format <strong>PCB3D for pcb2blender</strong></td><td><code>kelvin pcb export pcb3d BOARD</code></td></tr>
-<tr><th scope="row">Rendered picture</th><td><strong>3D</strong> view (<code>Alt+3</code>)</td><td><code>kelvin pcb render BOARD</code>, or <code>kelvin pcb render --studio BOARD</code> for studio lighting</td></tr>
-<tr><th scope="row">Turntable</th><td></td><td><code>kelvin pcb render --studio --turntable 120 BOARD</code> (writes an MP4 when <code>ffmpeg</code> is on your <code>PATH</code>)</td></tr>
+<tr><th scope="row">STEP, GLB, BREP, XAO, PLY, STL</th><td><strong>File &gt; Export &gt; STEP/GLB/BREP/XAO/PLY/STL...</strong></td><td><code>falcon pcb export step</code>, <code>glb</code>, <code>brep</code>, <code>xao</code>, <code>ply</code>, <code>stl</code>, <code>stpz</code></td></tr>
+<tr><th scope="row">VRML</th><td><strong>File &gt; Export &gt; VRML...</strong></td><td><code>falcon pcb export vrml</code> or <code>falcon pcb vrml --scale FACTOR --origin X,Y</code></td></tr>
+<tr><th scope="row">GLB with studio materials, for Blender and web viewers</th><td><strong>File &gt; Export &gt; STEP/GLB/BREP/XAO/PLY/STL...</strong>, format <strong>GLB for Blender and web viewers</strong></td><td><code>falcon pcb export glb --studio BOARD</code></td></tr>
+<tr><th scope="row">pcb2blender file</th><td>Same dialog, format <strong>PCB3D for pcb2blender</strong></td><td><code>falcon pcb export pcb3d BOARD</code></td></tr>
+<tr><th scope="row">Rendered picture</th><td><strong>3D</strong> view (<code>Alt+3</code>)</td><td><code>falcon pcb render BOARD</code>, or <code>falcon pcb render --studio BOARD</code> for studio lighting</td></tr>
+<tr><th scope="row">Turntable</th><td></td><td><code>falcon pcb render --studio --turntable 120 BOARD</code> (writes an MP4 when <code>ffmpeg</code> is on your <code>PATH</code>)</td></tr>
 <tr><th scope="row">Blender</th><td><strong>Open in Blender</strong> plugin from the command palette</td><td></td></tr>
 </tbody></table></div>
-<p>The <strong>3D</strong> viewer and 3D exports use the 3D models present on your machine. Run <code>kelvin pcb models BOARD</code> to list models referenced by the board that are missing, and add <code>--fetch</code> to download missing ones from KiCad&#39;s model library. Kelvin verifies downloaded files against the library&#39;s SHA-256 and size and stores them in Kelvin&#39;s own cache, not inside your project.</p>
+<p>The <strong>3D</strong> viewer and 3D exports use the 3D models present on your machine. Run <code>falcon pcb models BOARD</code> to list models referenced by the board that are missing, and add <code>--fetch</code> to download missing ones from KiCad&#39;s model library. Falcon verifies downloaded files against the library&#39;s SHA-256 and size and stores them in Falcon&#39;s own cache, not inside your project.</p>
 <p>Additional KiCad exports live under <strong>File &gt; Export</strong>: Specctra DSN, GenCAD, VRML, IDFv3, Footprint Association (.cmp) File, Hyperlynx, and Footprints. <strong>File &gt; Import</strong> supports Netlist, Specctra Session, and Graphics.</p>
     </main>
   </body>

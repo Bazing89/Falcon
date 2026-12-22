@@ -12,8 +12,8 @@ def cpu_seconds(server):
     for part in text.replace("-", ":").split(":"):
         seconds = seconds * 60 + float(part)
     return seconds
-for kelvin in binaries:
-    server = subprocess.Popen([kelvin, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+for falcon in binaries:
+    server = subprocess.Popen([falcon, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
     sent = [0]
     def call(name, args):
         sent[0] += 1
@@ -32,7 +32,7 @@ for kelvin in binaries:
         before = cpu_seconds(server)
         walls = [call("check", args)[1] for _ in range(calls)]
         after = cpu_seconds(server)
-        print(f"{kelvin:28} {label:18} warm: cpu {1000 * (after - before) / calls:7.1f} ms/call  wall median {statistics.median(walls):6.1f} min {min(walls):6.1f} ms")
+        print(f"{falcon:28} {label:18} warm: cpu {1000 * (after - before) / calls:7.1f} ms/call  wall median {statistics.median(walls):6.1f} min {min(walls):6.1f} ms")
     for label, args in scopes:
         cpus, walls, cycles = [], [], []
         for k in range(calls):
@@ -43,12 +43,12 @@ for kelvin in binaries:
             cpus.append(1000 * (cpu_seconds(server) - before))
             time.sleep(pause)
             cycles.append(1000 * (cpu_seconds(server) - start))
-        print(f"{kelvin:28} {label:18} check at once after an edit: cpu median {statistics.median(cpus):7.1f} ms  wall median {statistics.median(walls):6.1f} ms; whole cycle cpu median {statistics.median(cycles):7.1f} ms")
+        print(f"{falcon:28} {label:18} check at once after an edit: cpu median {statistics.median(cpus):7.1f} ms  wall median {statistics.median(walls):6.1f} ms; whole cycle cpu median {statistics.median(cycles):7.1f} ms")
     for label, args in scopes[:1]:
         walls = []
         for k in range(calls):
             move(k)
             time.sleep(pause)
             walls.append(call("check", args)[1])
-        print(f"{kelvin:28} {label:18} check {pause:.0f} s after an edit: wall median {statistics.median(walls):6.1f} ms")
+        print(f"{falcon:28} {label:18} check {pause:.0f} s after an edit: wall median {statistics.median(walls):6.1f} ms")
     server.stdin.close(); server.wait()

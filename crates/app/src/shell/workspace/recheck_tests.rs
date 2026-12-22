@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use serde_json::json;
 
 use super::*;
@@ -218,9 +218,9 @@ fn a_quit_refused_because_this_tab_is_busy_says_why() {
     open_here(&mut s, &copy_demo("video", "quitwhy"));
     s.workspace.tabs[1].asked = true;
     confirm::show(&mut s, confirm::Dialog::new("Busy", "A question", |_: &mut State, _| {}));
-    ask_next(&mut s, Box::new(|_: &mut State| panic!("Kelvin quit with an unsaved tab")));
+    ask_next(&mut s, Box::new(|_: &mut State| panic!("Falcon quit with an unsaved tab")));
     let last = toasts(&s).last().cloned().unwrap_or_default();
-    assert!(last.starts_with("Kelvin did not quit") && last.contains("pic_programmer") && last.contains("dialog is open"), "{last}");
+    assert!(last.starts_with("Falcon did not quit") && last.contains("pic_programmer") && last.contains("dialog is open"), "{last}");
 }
 
 #[test]

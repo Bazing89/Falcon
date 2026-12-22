@@ -136,7 +136,7 @@ fn loose(test: &str) -> (Engine, PathBuf) {
     let board = MASKED.iter().fold(DRILLED.to_owned(), |board, (from, to)| board.replace(from, to));
     std::fs::write(&file, board).unwrap();
     let mut engine = Engine::open(&file).unwrap();
-    value(go(&mut engine, "return kelvin.fab({folder: 'fab', drc: false, refill: false})", Mode::Apply));
+    value(go(&mut engine, "return falcon.fab({folder: 'fab', drc: false, refill: false})", Mode::Apply));
     let dir = engine.design().dir.clone();
     let job = std::fs::read_dir(dir.join("fab")).unwrap().map(|entry| entry.unwrap().path()).find(|path| path.extension().is_some_and(|extension| extension == "gbrjob")).expect("a job file");
     std::fs::remove_file(job).unwrap();
@@ -146,7 +146,7 @@ fn loose(test: &str) -> (Engine, PathBuf) {
 }
 
 fn check(engine: &mut Engine) -> Value {
-    value(go(engine, "return kelvin.fab.check({folder: 'fab', compact: true})", Mode::Apply))
+    value(go(engine, "return falcon.fab.check({folder: 'fab', compact: true})", Mode::Apply))
 }
 
 fn declare(dir: &Path, name: &str, from: &str, to: &str) {

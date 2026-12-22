@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/dialog_import_netlist.cpp (DIALOG_IMPORT_NETLIST: the netlist file, the way footprints match symbols, the options, Load and Test Netlist as the dry run, Update PCB as the import, the report).
 
-use kelvin_engine::core::{ArgDef, ArgKind, Call};
+use falcon_engine::core::{ArgDef, ArgKind, Call};
 use serde_json::Value;
 
 use crate::dialogs::{Button, Control, Dialog, Values, no_check, no_close, title_key, unchanged};

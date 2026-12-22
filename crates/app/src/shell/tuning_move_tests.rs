@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use kelvin_engine::geom::V2;
+use falcon_engine::geom::V2;
 
 use super::keymap::Action;
 use super::tools::Active;
@@ -51,7 +51,7 @@ fn a_click_on_a_track_of_a_tuning_pattern_selects_the_whole_pattern_as_kicads_se
         let board = s.engine.as_ref().unwrap().design().pcb();
         let generator = &board.generators[0];
         let member = board.tracks.iter().find(|track| track.uuid() == generator.members[0]).unwrap();
-        let kelvin_engine::pcb::track::BoardTrack::Track(track) = member else { panic!("a member is a segment") };
+        let falcon_engine::pcb::track::BoardTrack::Track(track) = member else { panic!("a member is a segment") };
         (generator.uuid, V2::new((track.start.x + track.end.x) / 2, (track.start.y + track.end.y) / 2))
     };
     let point = super::tools::screen(&s, middle);

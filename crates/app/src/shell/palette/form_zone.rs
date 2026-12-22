@@ -5,7 +5,7 @@ use rune::{Cursor, El, col, el, row, text};
 use super::form::{Form, Input, text_field};
 use super::hotkeys::button;
 use crate::dialogs::pcb::zone_manager::{self, Move};
-use kelvin_app::canvas::CANVAS_MARK;
+use falcon_app::canvas::CANVAS_MARK;
 
 use crate::shell::{PREVIEW, State};
 use crate::theme::{Colors, radius, text as ty};
@@ -15,8 +15,8 @@ const PREVIEW_H: f32 = zone_manager::PREVIEW_SIZE.1 as f32;
 const MOVES: [(&str, &str, Move); 4] = [("zone-move-top", "Top", Move::Top), ("zone-move-up", "Up", Move::Up), ("zone-move-down", "Down", Move::Down), ("zone-move-bottom", "Bottom", Move::Bottom)];
 
 fn zone_place(facts: &zone_manager::Facts, units: crate::shell::model::Units) -> String {
-    use kelvin_engine::libeval::units::{EdaDataType, PCB_IU_SCALE};
-    use kelvin_engine::properties::units::message_text_from_value;
+    use falcon_engine::libeval::units::{EdaDataType, PCB_IU_SCALE};
+    use falcon_engine::properties::units::message_text_from_value;
     let area = message_text_from_value(&PCB_IU_SCALE, units.eda(), facts.area_mm2 * 1.0e12, false, EdaDataType::Area);
     let at = |mm: f64| crate::shell::model::length_text((mm * 1e6).round() as i64, units);
     format!("{area} {} at {}, {}", crate::shell::model::area_unit(units.eda()), at(facts.centre_mm.0), at(facts.centre_mm.1))

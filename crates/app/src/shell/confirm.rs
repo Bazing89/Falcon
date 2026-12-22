@@ -2,8 +2,8 @@
 
 use std::collections::{HashMap, VecDeque};
 
-use kelvin_engine::library::pattern::PatternMatch;
-use kelvin_engine::sch::lib_symbol::str_num_cmp_ignore_case;
+use falcon_engine::library::pattern::PatternMatch;
+use falcon_engine::sch::lib_symbol::str_num_cmp_ignore_case;
 use rune::{Cursor, El, Key, KeyEvent, TextEdit, Tx, col, edit_access, el, icon, row, spacer, text, text_input};
 use rune_kit::{Button, ButtonVariant, Checkbox, RadioGroup, RadioItem, glyphs};
 
@@ -331,10 +331,10 @@ pub fn is_ok(s: &mut State, title: &str, message: &str, action: &str, then: impl
 }
 
 pub fn engine_failed(s: &mut State, what: &str, message: &str) {
-    let body = format!("Kelvin failed while running {what}: {message}. The design in memory may be damaged. Your files on disk are untouched, and the last recovery copy was kept.");
+    let body = format!("Falcon failed while running {what}: {message}. The design in memory may be damaged. Your files on disk are untouched, and the last recovery copy was kept.");
     show(
         s,
-        Dialog::new("Kelvin hit an internal error", &body, |s, a| match a.reply {
+        Dialog::new("Falcon hit an internal error", &body, |s, a| match a.reply {
             Reply::Ok => s.request_save_board(true),
             Reply::Yes => s.reopen(),
             Reply::No | Reply::Cancel => {}
@@ -346,7 +346,7 @@ pub fn engine_failed(s: &mut State, what: &str, message: &str) {
 }
 
 pub fn engine_lost(s: &mut State, message: &str) {
-    show(s, Dialog::new("Kelvin hit an internal error", message, |_, _| {}).icon(Icon::Error).buttons(&[(Reply::Ok, "Close")], Some(Reply::Ok)));
+    show(s, Dialog::new("Falcon hit an internal error", message, |_, _| {}).icon(Icon::Error).buttons(&[(Reply::Ok, "Close")], Some(Reply::Ok)));
 }
 
 pub fn display_error(s: &mut State, text: &str) {

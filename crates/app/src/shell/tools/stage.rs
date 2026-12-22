@@ -1,8 +1,8 @@
 use super::*;
 
 pub fn sheet_scene_at(s: &mut State, at: [f64; 2], points_per_mm: f64) {
-    use kelvin_engine::sch::items::LineLayer;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::items::LineLayer;
+    use falcon_engine::sch::screen::SchItem;
     s.set_view(View::Schematic);
     let target = V2::new((at[0] * 1e4) as i32, (at[1] * 1e4) as i32);
     let symbol = s.engine.as_ref().and_then(|engine| {
@@ -15,7 +15,7 @@ pub fn sheet_scene_at(s: &mut State, at: [f64; 2], points_per_mm: f64) {
         }).collect();
         sheet.items.iter().filter_map(|item| match item {
             SchItem::Symbol(symbol) => {
-                let wired = kelvin_engine::sch::wires::connection_points(item, &sheet.lib_symbols).into_iter().filter(|pin| ends.contains(pin)).count();
+                let wired = falcon_engine::sch::wires::connection_points(item, &sheet.lib_symbols).into_iter().filter(|pin| ends.contains(pin)).count();
                 (wired >= 2).then_some((symbol.uuid, symbol.position))
             }
             _ => None,
@@ -26,7 +26,7 @@ pub fn sheet_scene_at(s: &mut State, at: [f64; 2], points_per_mm: f64) {
         })
     });
     let Some((id, position)) = symbol else {
-        eprintln!("kelvin: scene set-up craft-rubber: no wired symbol near the target");
+        eprintln!("falcon: scene set-up craft-rubber: no wired symbol near the target");
         s.canvases[super::super::SHEET].jump_to(([at[0] * 1e4, at[1] * 1e4], points_per_mm * 1e-4));
         return;
     };
@@ -51,7 +51,7 @@ pub fn microwave_line_scene(s: &mut State, from: [f32; 2], to: [f32; 2]) {
 
 pub fn table_properties_scene(s: &mut State, filled: bool) {
     let layer = s.doc.layer(s.doc.active_layer).map(|row| row.name.clone()).unwrap_or_default();
-    s.engine_call(kelvin_engine::core::Call { command: "board.add_table".into(), args: serde_json::json!({ "layer": layer, "start": [146_000_000, 80_000_000], "end": [236_000_000, 98_000_000] }) });
+    s.engine_call(falcon_engine::core::Call { command: "board.add_table".into(), args: serde_json::json!({ "layer": layer, "start": [146_000_000, 80_000_000], "end": [236_000_000, 98_000_000] }) });
     let added = std::mem::take(&mut s.last_added).into_iter().collect();
     s.set_selection(added);
     s.item_action(crate::shell::model::ItemAction::TableProperties);
@@ -67,12 +67,12 @@ pub fn table_properties_scene(s: &mut State, filled: bool) {
 pub fn group_properties_scene(s: &mut State) {
     let mut ids = Vec::new();
     for (y, width) in [(90_000_000_i64, 250_000_i64), (93_000_000, 400_000)] {
-        s.engine_call(kelvin_engine::core::Call { command: "board.add_track".into(), args: serde_json::json!({ "layer": "F.Cu", "start": [150_000_000, y], "end": [160_000_000, y], "width": width }) });
+        s.engine_call(falcon_engine::core::Call { command: "board.add_track".into(), args: serde_json::json!({ "layer": "F.Cu", "start": [150_000_000, y], "end": [160_000_000, y], "width": width }) });
         ids.extend(std::mem::take(&mut s.last_added));
     }
     let ids: Vec<String> = ids.iter().map(ToString::to_string).collect();
-    s.engine_call(kelvin_engine::core::Call { command: "board_item.group".into(), args: serde_json::json!({ "ids": ids }) });
-    s.engine_call(kelvin_engine::core::Call { command: "board_group.set".into(), args: serde_json::json!({ "id": s.engine.as_ref().map(|engine| engine.design().pcb().groups[0].uuid.to_string()), "name": "Power stage", "library_link": "Blocks:Buck" }) });
+    s.engine_call(falcon_engine::core::Call { command: "board_item.group".into(), args: serde_json::json!({ "ids": ids }) });
+    s.engine_call(falcon_engine::core::Call { command: "board_group.set".into(), args: serde_json::json!({ "id": s.engine.as_ref().map(|engine| engine.design().pcb().groups[0].uuid.to_string()), "name": "Power stage", "library_link": "Blocks:Buck" }) });
     let member = s.engine.as_ref().and_then(|engine| engine.design().pcb().groups[0].members.first().copied());
     s.set_selection(member.into_iter().collect());
     s.run(crate::shell::keymap::Action::GroupProperties);

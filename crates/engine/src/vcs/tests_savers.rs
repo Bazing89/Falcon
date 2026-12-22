@@ -512,16 +512,16 @@ fn a_recovery_record_that_cannot_be_written_says_so_and_does_not_hide_the_offer(
     let opened = ["board.kicad_pcb".to_string()];
     assert!(history.note_the_files_under_the_autosave(&opened, &Default::default()));
     write(&dir, "board.kicad_pcb", "v3");
-    let record = dir.join(".history").join("kelvin-disk-under-autosave");
+    let record = dir.join(".history").join("falcon-disk-under-autosave");
     set_read_only(&record, true);
     assert!(!history.note_the_files_under_the_autosave(&opened, &Default::default()));
     assert!(history.recovery_offer().is_some(), "the record of the older tick would say that v3 was written over the auto-save");
 
     assert_eq!(history.start_save_journal(&[]).unwrap().failure(), None);
     history.drop_save_journal();
-    std::fs::create_dir(dir.join(".history").join("kelvin-save-journal")).unwrap();
+    std::fs::create_dir(dir.join(".history").join("falcon-save-journal")).unwrap();
     let journal = history.start_save_journal(&[]).unwrap();
-    assert!(journal.failure().is_some_and(|failure| failure.contains("kelvin-save-journal")), "{:?}", journal.failure());
+    assert!(journal.failure().is_some_and(|failure| failure.contains("falcon-save-journal")), "{:?}", journal.failure());
 }
 
 const BOARD: &str = "(kicad_pcb (version 20260206) (generator \"pcbnew\") (generator_version \"10.0\") (general (thickness 1.6)) (paper \"A4\") (layers (0 \"F.Cu\" signal) (2 \"B.Cu\" signal) (25 \"Edge.Cuts\" user)))";

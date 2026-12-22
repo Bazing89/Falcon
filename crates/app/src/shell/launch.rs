@@ -1,5 +1,5 @@
 use super::{BOARD, Opening, STARTED, State, View, tools};
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use serde_json::json;
 
 pub(crate) struct Probe {
@@ -24,7 +24,7 @@ fn ready(s: &State) -> bool {
 
 impl Probe {
     pub(crate) fn start() -> Option<Self> {
-        let run = std::env::var("KELVIN_BENCH_LAUNCH").ok()?;
+        let run = std::env::var("FALCON_BENCH_LAUNCH").ok()?;
         let has = |flag: &str| std::env::args().any(|arg| arg == flag);
         (rune::is_headless() && has("--snap") && has("--first-pixels") && !has("--scene") && std::env::var("KELVIN_OFFLINE").as_deref() == Ok("1"))
             .then_some(Self { run, encoded_ms: None })
@@ -38,8 +38,8 @@ impl Probe {
 
     pub(crate) fn finish(self, s: &mut State) {
         match self.measure(s) {
-            Ok(record) => println!("kelvin-launch {record}"),
-            Err(reason) => eprintln!("kelvin: launch probe failed at {reason}"),
+            Ok(record) => println!("falcon-launch {record}"),
+            Err(reason) => eprintln!("falcon: launch probe failed at {reason}"),
         }
     }
 

@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 eeschema/dialogs/dialog_lib_symbol_properties_base.cpp: the tabs, fields grid and buttons of the dialog in Kelvin's look.
+// Port of KiCad 10.0.8 eeschema/dialogs/dialog_lib_symbol_properties_base.cpp: the tabs, fields grid and buttons of the dialog in Falcon's look.
 
 use rune::{El, col, el, row, text};
 use rune_kit::{Button, ButtonVariant, Checkbox, ControlSize, SegmentedControl, TextInput};
@@ -9,7 +9,7 @@ use crate::shell::State;
 use crate::shell::chrome::{Cut, group_label};
 use crate::shell::dialog_shell;
 use crate::theme::{Colors, space, text as ty};
-use kelvin_engine::sch::connectivity::design::letter_sub_reference;
+use falcon_engine::sch::connectivity::design::letter_sub_reference;
 
 const WIDTH: f32 = 1240.0;
 const HEIGHT: f32 = 720.0;

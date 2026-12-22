@@ -1,4 +1,4 @@
-use kelvin_ax::ax::Client;
+use falcon_ax::ax::Client;
 use rune::Icon;
 
 use crate::shell::terminal::launch::Like;

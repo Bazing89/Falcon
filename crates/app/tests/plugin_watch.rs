@@ -4,14 +4,14 @@ mod watch;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use kelvin_plugins::Registry;
+use falcon_plugins::Registry;
 use watch::Watch;
 
 fn watched(name: &str) -> (std::path::PathBuf, std::path::PathBuf, Registry) {
-    let project = std::env::temp_dir().join(format!("kelvin-app-plugin-{name}-{}", std::process::id()));
+    let project = std::env::temp_dir().join(format!("falcon-app-plugin-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&project);
-    let plugin = kelvin_plugins::scaffold(&kelvin_plugins::project_plugins(&project), "probe", None, "", kelvin_plugins::Runtime::Js).unwrap().dir;
-    let registry = Registry::at(Some(kelvin_plugins::project_plugins(&project)), project.join("user"));
+    let plugin = falcon_plugins::scaffold(&falcon_plugins::project_plugins(&project), "probe", None, "", falcon_plugins::Runtime::Js).unwrap().dir;
+    let registry = Registry::at(Some(falcon_plugins::project_plugins(&project)), project.join("user"));
     (project, plugin, registry)
 }
 

@@ -4,10 +4,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use kelvin_engine::core::job::Job as RunJob;
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::project::backup::sha256_hex;
-use kelvin_plugins::Level;
+use falcon_engine::core::job::Job as RunJob;
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::project::backup::sha256_hex;
+use falcon_plugins::Level;
 use serde_json::{Value, json};
 
 use super::{publish, run};
@@ -41,7 +41,7 @@ struct Project {
 impl Project {
     fn new(settings: &str) -> Project {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let base = std::env::temp_dir().join(format!("kelvin-job-test-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let base = std::env::temp_dir().join(format!("falcon-job-test-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         let dir = base.join("proj");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("t.kicad_pcb"), BOARD).unwrap();
@@ -190,7 +190,7 @@ fn contract_a_job_path_cannot_leave_the_project() {
     std::os::unix::fs::symlink(&outside, project.dir.join("link")).unwrap();
     let engine = project.open();
     let absolute = outside.join("x.d356").to_string_lossy().into_owned();
-    let mut outputs = vec!["../x.d356", absolute.as_str(), ".kelvin/x.d356", ".git/x.d356", "${HOME}/x.d356", "~/x.d356", "a/../../x.d356"];
+    let mut outputs = vec!["../x.d356", absolute.as_str(), ".falcon/x.d356", ".git/x.d356", "${HOME}/x.d356", "~/x.d356", "a/../../x.d356"];
     if cfg!(unix) {
         outputs.push("link/x.d356");
     }

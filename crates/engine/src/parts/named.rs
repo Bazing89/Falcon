@@ -19,7 +19,7 @@ use crate::sch::lib_symbol::{LibSymbol, SymbolLib};
 use crate::sch::symbol_editor::{dialog_symbol_name, symbol_name_in_use};
 use crate::sch::{GENERATOR_VERSION, SEXPR_SYMBOL_LIB_FILE_VERSION, parse_symbol_lib, write_symbol_lib};
 
-const TABLE_DESCRIPTION: &str = "Parts created in Kelvin";
+const TABLE_DESCRIPTION: &str = "Parts created in Falcon";
 const MOST_NICKNAME_BYTES: usize = 64;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -138,7 +138,7 @@ fn existing_symbols(file: &Path) -> Result<SymbolLib, PartError> {
         let text = std::fs::read_to_string(file).map_err(|error| failed(&error))?;
         let parsed = parse_symbol_lib(&text).map_err(|error| failed(&error))?;
         if write_symbol_lib(&parsed) != text {
-            return Err(bad(format!("{} is not in the layout that Kelvin writes, so adding a symbol would reformat the symbols that are in it; open and save the library in the symbol editor first, or name another library", file.display())));
+            return Err(bad(format!("{} is not in the layout that Falcon writes, so adding a symbol would reformat the symbols that are in it; open and save the library in the symbol editor first, or name another library", file.display())));
         }
         return Ok(parsed);
     }
@@ -193,7 +193,7 @@ pub fn plan_named(design: &Design, spec: &NamedSpec) -> Result<PlannedNamed, Par
             }
         }
         if symbol_file.symlink_metadata().is_ok() || !free_folder(&folder) {
-            return Err(bad(format!("{} or {} exists but the project does not register {library}; Kelvin does not adopt files it did not register. Name another library, or register that one first", symbol_file.display(), folder.display())));
+            return Err(bad(format!("{} or {} exists but the project does not register {library}; Falcon does not adopt files it did not register. Name another library, or register that one first", symbol_file.display(), folder.display())));
         }
     }
 

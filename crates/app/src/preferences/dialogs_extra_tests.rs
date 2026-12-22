@@ -28,7 +28,7 @@ fn hotkey_row(editor: &crate::shell::keymap::editor::Editor, name: &str) -> (usi
 
 #[test]
 fn the_hotkeys_page_sits_under_common_and_holds_the_editor_that_ok_writes_as_user_hotkeys() {
-    use kelvin_engine::action::hotkeys_basic::key_code_from_key_name;
+    use falcon_engine::action::hotkeys_basic::key_code_from_key_name;
 
     let alt_f7 = if cfg!(target_os = "macos") { "Option+F7" } else { "Alt+F7" };
     let alt_f7_caps = if cfg!(target_os = "macos") { "⌥F7" } else { "Alt+F7" };
@@ -63,7 +63,7 @@ fn the_hotkeys_page_sits_under_common_and_holds_the_editor_that_ok_writes_as_use
 
 #[test]
 fn the_advanced_configuration_dialog_lists_the_89_keys_filters_edits_toggles_resets_and_writes_the_file() {
-    use kelvin_engine::project::advanced_entries::ENTRIES;
+    use falcon_engine::project::advanced_entries::ENTRIES;
     let dir = crate::test_ref::scratch("advanced-dialog");
     std::fs::write(dir.join("kicad_advanced"), "# my notes\nDrawBoundingBoxes=0\n").unwrap();
     let mut s = State::blank();
@@ -102,7 +102,7 @@ fn preferences_stay_open_when_a_settings_file_cannot_be_written() {
     s.preferences
         .as_mut()
         .unwrap()
-        .put(super::pages::File::Common, "environment.vars.KELVIN_S1E_TEST", serde_json::Value::String("kept".into()));
+        .put(super::pages::File::Common, "environment.vars.FALCON_S1E_TEST", serde_json::Value::String("kept".into()));
     let dir = crate::test_ref::scratch("preferences-blocked");
     let blocked = dir.join("kicad_common.json");
     std::fs::create_dir_all(&blocked).unwrap();

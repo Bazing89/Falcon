@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::items::{Line, LineLayer};
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::items::{Line, LineLayer};
+use falcon_engine::sch::screen::SchItem;
 
 use crate::scene::{Emphasis, Handle, Scene};
 
@@ -109,8 +109,8 @@ mod tests {
     use std::collections::HashMap;
     use std::path::PathBuf;
 
-    use kelvin_engine::core::Engine;
-    use kelvin_engine::sch::hierarchy::Schematic;
+    use falcon_engine::core::Engine;
+    use falcon_engine::sch::hierarchy::Schematic;
 
     use super::*;
 

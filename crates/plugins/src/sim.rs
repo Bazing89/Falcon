@@ -3,22 +3,22 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::sch::netlist::spice::{OPTION_DEFAULT_FLAGS, SpiceExporter};
-use kelvin_engine::sch::netlist::with_loaded;
-use kelvin_engine::sim::simulator::circuit_model::{command_to_sim_type, sch_text_sim_command};
-use kelvin_engine::sim::simulator::frame::noise_source;
-use kelvin_engine::sim::simulator::ngspice::{CANCELLED, CancelFlag, Live, NOT_FOUND};
-use kelvin_engine::sim::simulator::queries::{RunRequest, run_request, simulation_input};
-use kelvin_engine::sim::simulator::{SimType, is_plottable};
-use kelvin_engine::sim::types::Type;
+use falcon_engine::core::Engine;
+use falcon_engine::sch::netlist::spice::{OPTION_DEFAULT_FLAGS, SpiceExporter};
+use falcon_engine::sch::netlist::with_loaded;
+use falcon_engine::sim::simulator::circuit_model::{command_to_sim_type, sch_text_sim_command};
+use falcon_engine::sim::simulator::frame::noise_source;
+use falcon_engine::sim::simulator::ngspice::{CANCELLED, CancelFlag, Live, NOT_FOUND};
+use falcon_engine::sim::simulator::queries::{RunRequest, run_request, simulation_input};
+use falcon_engine::sim::simulator::{SimType, is_plottable};
+use falcon_engine::sim::types::Type;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 use crate::error::Failure;
 use crate::sim_summary::{axis_unit, band_edges, base_name, crossings, fourier_unfit, fourier_vector, fundamental_hz, noise_unit, pick, short_of_tstop, solver_reason, spectrum, tuned_value};
 
-const TARGET: &str = "kelvin.sim.run";
+const TARGET: &str = "falcon.sim.run";
 const DEFAULT_TIMEOUT: u64 = 30;
 const MAX_TIMEOUT: u64 = 300;
 const DEFAULT_POINTS: usize = 64;
@@ -515,7 +515,7 @@ fn bounded(reply: &Value, requested: &[String], fourier: &[Fourier], points: usi
     }
 }
 
-fn analysis_command(loaded: &kelvin_engine::sch::eeschema_helpers::LoadedSchematic, explicit: Option<&str>) -> Result<String, Failure> {
+fn analysis_command(loaded: &falcon_engine::sch::eeschema_helpers::LoadedSchematic, explicit: Option<&str>) -> Result<String, Failure> {
     let command = match explicit {
         Some(given) if given.trim().is_empty() => return Err(bad("command is blank".to_string(), "omit command to use the schematic's analysis")),
         Some(given) => given.to_owned(),
@@ -539,7 +539,7 @@ fn gain_by_default(command: &str, signals: &mut [String]) {
     }
 }
 
-fn missing_models(loaded: &kelvin_engine::sch::eeschema_helpers::LoadedSchematic) -> Vec<String> {
+fn missing_models(loaded: &falcon_engine::sch::eeschema_helpers::LoadedSchematic) -> Vec<String> {
     let found = with_loaded(loaded, |netlist| {
         let mut exporter = SpiceExporter::new(netlist, false);
         exporter.read_schematic_and_libraries();
@@ -554,14 +554,14 @@ fn missing_models(loaded: &kelvin_engine::sch::eeschema_helpers::LoadedSchematic
     found.unwrap_or_default()
 }
 
-fn failed(cause: String, loaded: &kelvin_engine::sch::eeschema_helpers::LoadedSchematic) -> Failure {
+fn failed(cause: String, loaded: &falcon_engine::sch::eeschema_helpers::LoadedSchematic) -> Failure {
     let lacking = missing_models(loaded);
     let cause = if lacking.is_empty() {
         cause
     } else {
         format!("{cause}\nno simulation model on: {}", lacking.join(", "))
     };
-    Failure::new("simulation failed", TARGET, cause, "fix the schematic, then run again; kelvin.sim.run changes nothing")
+    Failure::new("simulation failed", TARGET, cause, "fix the schematic, then run again; falcon.sim.run changes nothing")
 }
 
 pub fn run(engine: &Engine, args: SimRun, stop: impl Fn() -> bool + Sync) -> Result<Value, Failure> {
@@ -593,7 +593,7 @@ pub fn run(engine: &Engine, args: SimRun, stop: impl Fn() -> bool + Sync) -> Res
             }
         });
         let result = (|| {
-            let loaded = simulation_input(engine).map_err(|error| Failure::new("simulation failed", TARGET, error.to_string(), "open a schematic first; kelvin.summary() shows what is open"))?;
+            let loaded = simulation_input(engine).map_err(|error| Failure::new("simulation failed", TARGET, error.to_string(), "open a schematic first; falcon.summary() shows what is open"))?;
             let command = analysis_command(&loaded, args.command.as_deref())?;
             if brief && !requested.is_empty() {
                 gain_by_default(&command, &mut requested);
@@ -664,17 +664,17 @@ mod tests {
     use std::sync::Arc;
     use std::time::{Duration, Instant};
 
-    use kelvin_engine::core::Engine;
+    use falcon_engine::core::Engine;
     use serde_json::{Value, json};
 
     use super::{Fourier, SimRun, bounded, downsample, run};
 
     fn ngspice_path() -> Option<String> {
-        if kelvin_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_ok() {
+        if falcon_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_ok() {
             return None;
         }
         let mut candidates: Vec<PathBuf> = ["/opt/homebrew/lib/libngspice.dylib", "/opt/homebrew/lib/libngspice.0.dylib", "/usr/local/lib/libngspice.dylib", "/usr/lib/libngspice.so", "/usr/lib/libngspice.so.0"].iter().map(PathBuf::from).collect();
-        if let Some(dir) = kelvin_engine::project::env_vars::install_bin_dir() {
+        if let Some(dir) = falcon_engine::project::env_vars::install_bin_dir() {
             candidates.push(dir.join("ngspice.dll"));
         }
         candidates.into_iter().find(|path| path.is_file()).map(|path| path.display().to_string())
@@ -707,7 +707,7 @@ mod tests {
 
     #[test]
     fn an_rc_divider_operating_point_is_the_hand_value() {
-        assert!(ngspice_path().is_some() || kelvin_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_ok(), "ngspice is not installed for this test");
+        assert!(ngspice_path().is_some() || falcon_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_ok(), "ngspice is not installed for this test");
         let direct = engine("sim-divider");
         let reply = run(&direct, args(json!({ "command": ".op", "signals": ["V(/out)"] })), || false).unwrap();
         let point = operating(&reply, "V(/out)");
@@ -716,7 +716,7 @@ mod tests {
         assert_eq!(reply["ok"], true);
         assert!(serde_json::to_string(&reply).unwrap().len() <= 3 * 1024, "{reply}");
         let mut scripted = engine("sim-divider");
-        let value = script_value(&mut scripted, "return kelvin.sim.run({command: '.op', signals: ['V(/out)']})");
+        let value = script_value(&mut scripted, "return falcon.sim.run({command: '.op', signals: ['V(/out)']})");
         let point = operating(&value, "V(/out)");
         assert!((point["value"].as_f64().unwrap() - 3.0).abs() < 1e-6, "{value}");
         let measured = run(&direct, args(json!({ "command": ".tran 1u 1m", "signals": ["V(/out)"], "measure": ["MAX V(/out)"] })), || false).unwrap();
@@ -845,7 +845,7 @@ mod tests {
 
     #[test]
     fn an_rc_low_pass_fundamental_is_the_hand_value() {
-        assert!(ngspice_path().is_some() || kelvin_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_ok(), "ngspice is not installed for this test");
+        assert!(ngspice_path().is_some() || falcon_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_ok(), "ngspice is not installed for this test");
         let engine = engine("sim-lowpass");
         let reply = run(&engine, args(json!({ "fourier": ["V(/out)=1k"] })), || false).unwrap();
         assert_eq!(reply["ok"], true, "{reply}");
@@ -882,9 +882,9 @@ mod tests {
 
     #[test]
     fn brief_reads_a_bare_name_as_gain_for_the_schematic_ac_directive() {
-        assert!(ngspice_path().is_some() || kelvin_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_ok(), "ngspice is not installed for this test");
+        assert!(ngspice_path().is_some() || falcon_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_ok(), "ngspice is not installed for this test");
         let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/sim-lowpass/sim-lowpass.kicad_sch");
-        let folder = std::env::temp_dir().join(format!("kelvin-sim-ac-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("falcon-sim-ac-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         let file = folder.join("sim-lowpass.kicad_sch");
         let text = std::fs::read_to_string(fixture).unwrap();
@@ -933,7 +933,7 @@ mod tests {
 
     #[test]
     fn an_unknown_signal_lists_the_near_names() {
-        assert!(ngspice_path().is_some() || kelvin_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_ok(), "ngspice is not installed for this test");
+        assert!(ngspice_path().is_some() || falcon_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_ok(), "ngspice is not installed for this test");
         let engine = engine("sim-divider");
         let reply = run(&engine, args(json!({ "command": ".op", "signals": ["V(ouT)"] })), || false).unwrap();
         let problems = reply["problems"].as_array().unwrap().iter().map(|problem| problem.as_str().unwrap()).collect::<Vec<_>>().join("\n");
@@ -970,7 +970,7 @@ mod tests {
     #[test]
     fn a_session_below_level_all_starts_no_simulator() {
         let mut engine = engine("sim-divider");
-        let script = "return kelvin.sim.run({command: '.op\\n.control\\nshell true\\n.endc'})";
+        let script = "return falcon.sim.run({command: '.op\\n.control\\nshell true\\n.endc'})";
         let outcome = crate::run(&mut engine, crate::run::Script::agent(script, crate::policy::Level::Project.permissions()), crate::Mode::Apply);
         let refused = outcome.result.expect_err("the simulator can run programs").to_string();
         assert!(refused.contains("needs level all"), "{refused}");

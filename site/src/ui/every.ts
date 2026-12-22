@@ -50,14 +50,14 @@ export function mountEvery(stage: HTMLElement, place: Place): void {
     if (done.length <= LIST_MAX) {
       const table = el('table', 'tip-runs');
       const head = el('tr');
-      head.append(el('th', '', names[o.id] ?? o.id), el('th', '', c.tip.kicad), el('th', 'tip-kelvin', c.tip.kelvin));
+      head.append(el('th', '', names[o.id] ?? o.id), el('th', '', c.tip.kicad), el('th', 'tip-falcon', c.tip.falcon));
       table.append(head);
       for (const r of done) {
         const line = el('tr');
         line.append(
           el('td', '', boards[r.board] ?? r.board),
           el('td', '', `${seconds(r.kicad as number)}\u00a0s`),
-          el('td', 'tip-kelvin', `${seconds(r.kelvin)}\u00a0s`),
+          el('td', 'tip-falcon', `${seconds(r.falcon)}\u00a0s`),
         );
         table.append(line);
       }

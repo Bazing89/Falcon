@@ -1,6 +1,6 @@
-use kelvin_app::canvas::{STEP_POINTS, steady_factor};
-use kelvin_render::model3d::camera::{ProjectionType, TrackBall};
-use kelvin_render::model3d::glm;
+use falcon_app::canvas::{STEP_POINTS, steady_factor};
+use falcon_render::model3d::camera::{ProjectionType, TrackBall};
+use falcon_render::model3d::glm;
 use rune::{GesturePhase, MagnifyEvent, WheelEvent};
 
 use super::WHEEL_ZOOM;

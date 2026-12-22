@@ -3,10 +3,10 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use kelvin_engine::action::hotkey_store::{HotkeyStore, get_section_name};
-use kelvin_engine::action::hotkeys_basic::*;
-use kelvin_engine::action::{BoundAction, default_bindings};
-use kelvin_engine::project::user_settings_dir;
+use falcon_engine::action::hotkey_store::{HotkeyStore, get_section_name};
+use falcon_engine::action::hotkeys_basic::*;
+use falcon_engine::action::{BoundAction, default_bindings};
+use falcon_engine::project::user_settings_dir;
 use rune::{Chord, Key, KeyEvent, KeyPlatform, TextEdit};
 
 use super::kicad_chord;
@@ -35,7 +35,7 @@ pub struct Editor {
     pub conflict: Option<Conflict>,
     pub differs: bool,
     pub notice: Option<String>,
-    pub translations: kelvin_engine::i18n::Translations,
+    pub translations: falcon_engine::i18n::Translations,
 }
 
 const RESERVED: [&str; 2] = ["Ctrl+Tab", "Ctrl+Shift+Tab"];
@@ -114,7 +114,7 @@ impl Editor {
             conflict: None,
             differs: false,
             notice: None,
-            translations: kelvin_engine::i18n::Translations::english(),
+            translations: falcon_engine::i18n::Translations::english(),
         };
         editor.update_shown_items();
         editor
@@ -302,7 +302,7 @@ impl Editor {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::action::find_action;
+    use falcon_engine::action::find_action;
 
     use super::*;
 
@@ -334,7 +334,7 @@ mod tests {
             conflict: None,
             differs: false,
             notice: None,
-            translations: kelvin_engine::i18n::Translations::english(),
+            translations: falcon_engine::i18n::Translations::english(),
         };
         editor.update_shown_items();
         editor
@@ -374,7 +374,7 @@ mod tests {
         editor.write(&file).unwrap();
         let written = std::fs::read_to_string(&file).unwrap();
 
-        let mut expected: BTreeMap<&str, (i32, i32)> = kelvin_engine::action::ACTIONS.iter().map(|a| (a.name, (a.get_default_hot_key(), a.get_default_hot_key_alt()))).collect();
+        let mut expected: BTreeMap<&str, (i32, i32)> = falcon_engine::action::ACTIONS.iter().map(|a| (a.name, (a.get_default_hot_key(), a.get_default_hot_key_alt()))).collect();
         for (name, key, alternate) in changes {
             let entry = expected.get_mut(name).unwrap();
             if alternate { entry.1 = key_code_from_key_name(key) } else { entry.0 = key_code_from_key_name(key) }

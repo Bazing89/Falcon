@@ -1,6 +1,6 @@
 use std::time::Instant;
 
-use kelvin_render::{CompositeTarget, Renderer};
+use falcon_render::{CompositeTarget, Renderer};
 use rune::compose::{Compositor, DeviceKey, Frame};
 use rune::render::{EffectHook, Instance, KIND_EFFECT};
 

@@ -70,7 +70,7 @@ pub fn run_tests(engine: &DrcEngine, board: &ExprBoard, state: &BoardState, opti
         for violation in &mut run.violations[first..] {
             violation.provider = index;
         }
-        if std::env::var_os("KELVIN_DRC_TRACE").is_some() {
+        if std::env::var_os("FALCON_DRC_TRACE").is_some() {
             eprintln!("provider {}: {:.2} s, {} violations", provider.name, started.elapsed().as_secs_f64(), run.violations.len());
         }
     };

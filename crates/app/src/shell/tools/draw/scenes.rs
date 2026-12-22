@@ -109,7 +109,7 @@ pub fn scene(s: &mut State, kind: Kind, state: &str) {
         let mut tx = Tx::default();
         place_text(s, &mut tx);
         if let Some(form) = s.palette.form.as_mut() {
-            form.fill("text", "KELVIN");
+            form.fill("text", "FALCON");
         }
         crate::shell::palette::form::apply(s);
     } else if state == "commit" && kind == Kind::TextBox {

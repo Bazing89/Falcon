@@ -1,6 +1,6 @@
 use rune::{Color, Cursor, El, col, el, row, spacer, text};
 
-use kelvin_engine::core::Diff;
+use falcon_engine::core::Diff;
 
 use super::form::Form;
 use crate::shell::dialog_shell::Body;
@@ -377,7 +377,7 @@ pub(super) fn summary(diff: &Diff, changed: Option<usize>) -> String {
 mod summary_tests {
     use serde_json::json;
 
-    use kelvin_engine::core::{Diff, ItemChange};
+    use falcon_engine::core::{Diff, ItemChange};
 
     use super::{summary, summary_line};
 

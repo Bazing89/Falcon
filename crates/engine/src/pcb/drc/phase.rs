@@ -3,7 +3,7 @@ use std::time::Instant;
 
 fn traced() -> bool {
     static TRACED: OnceLock<bool> = OnceLock::new();
-    *TRACED.get_or_init(|| std::env::var_os("KELVIN_DRC_TRACE").is_some())
+    *TRACED.get_or_init(|| std::env::var_os("FALCON_DRC_TRACE").is_some())
 }
 
 pub struct Phase {

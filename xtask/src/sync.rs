@@ -4,10 +4,10 @@ use std::process::ExitCode;
 use std::time::Instant;
 use std::{env, fs};
 
-use kelvin_engine::core::{Call, DocId, Engine};
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::zone::Zone;
-use kelvin_engine::pcb::text::FieldId;
+use falcon_engine::core::{Call, DocId, Engine};
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::zone::Zone;
+use falcon_engine::pcb::text::FieldId;
 use serde_json::{Value, json};
 
 fn reports(dir: &Path, found: &mut Vec<PathBuf>) {
@@ -123,9 +123,9 @@ fn update(board: &Path) -> Outcome {
     Outcome::Unchecked(kinds)
 }
 
-fn violations(engine: &Engine, schematic: &Path) -> Result<Vec<(kelvin_engine::pcb::drc::code::DrcCode, String)>, String> {
-    let netlist = kelvin_engine::pcb::drc::job::schematic_netlist(schematic)?;
-    Ok(kelvin_engine::pcb::drc::schematic_parity::test_netlist(engine.design().pcb(), &netlist).into_iter().map(|violation| (violation.code, violation.message)).collect())
+fn violations(engine: &Engine, schematic: &Path) -> Result<Vec<(falcon_engine::pcb::drc::code::DrcCode, String)>, String> {
+    let netlist = falcon_engine::pcb::drc::job::schematic_netlist(schematic)?;
+    Ok(falcon_engine::pcb::drc::schematic_parity::test_netlist(engine.design().pcb(), &netlist).into_iter().map(|violation| (violation.code, violation.message)).collect())
 }
 
 fn repair(board: &Path) -> Result<(usize, Vec<String>), String> {
@@ -222,7 +222,7 @@ pub fn compare(args: &[&str]) -> ExitCode {
 const EDIT_LIMIT: std::time::Duration = std::time::Duration::from_secs(900);
 
 fn kicad_parity(board: &Path) -> Result<Vec<String>, String> {
-    let out = board.with_file_name("kelvin-parity.json");
+    let out = board.with_file_name("falcon-parity.json");
     let _ = fs::remove_file(&out);
     let mut command = crate::kicad_cli::command();
     command.args(["pcb", "drc", "--format", "json", "--severity-all", "--schematic-parity", "--output"]).arg(&out).arg(board);
@@ -245,7 +245,7 @@ fn edit_then_update(source: &Path, work: &Path) -> Result<(usize, Vec<String>), 
     let mut references: Vec<String> = engine.design().pcb().footprints.iter().map(|footprint| footprint.reference().to_string()).filter(|reference| !reference.is_empty() && !reference.starts_with('#')).collect();
     references.sort();
     references.dedup();
-    let edits: Vec<Value> = references.iter().take(2).map(|reference| json!({ "reference": reference, "field": "Value", "value": format!("kelvin-{reference}") })).collect();
+    let edits: Vec<Value> = references.iter().take(2).map(|reference| json!({ "reference": reference, "field": "Value", "value": format!("falcon-{reference}") })).collect();
     if edits.is_empty() {
         return Err("the board has no footprint with a reference".to_string());
     }
@@ -277,11 +277,11 @@ pub fn edit_compare(args: &[&str]) -> ExitCode {
         if parity != Some(0) {
             continue;
         }
-        let work = env::temp_dir().join("kelvin-sync-edit").join(name.replace(['/', ' '], "_"));
+        let work = env::temp_dir().join("falcon-sync-edit").join(name.replace(['/', ' '], "_"));
         match edit_then_update(&board, &work) {
             Ok((seen, left)) if seen > 0 && left.is_empty() => {
                 passed += 1;
-                println!("{name}: KiCad saw {seen} parity rows after the schematic edit and none after Kelvin's update");
+                println!("{name}: KiCad saw {seen} parity rows after the schematic edit and none after Falcon's update");
             }
             Ok((0, _)) => failures.push(format!("{name}: KiCad saw no parity row after the schematic edit")),
             Ok((_, left)) => failures.push(format!("{name}: KiCad still reports {}", left.join(", "))),
@@ -292,6 +292,6 @@ pub fn edit_compare(args: &[&str]) -> ExitCode {
     for line in &failures {
         println!("{line}");
     }
-    println!("sync-edit: {passed} boards in parity after an edit and Kelvin's update, {} failed; {:.1} s", failures.len(), started.elapsed().as_secs_f64());
+    println!("sync-edit: {passed} boards in parity after an edit and Falcon's update, {} failed; {:.1} s", failures.len(), started.elapsed().as_secs_f64());
     if failures.is_empty() && passed > 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE }
 }

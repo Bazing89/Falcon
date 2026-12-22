@@ -556,7 +556,7 @@ fn left_behind(source: &Path) -> Vec<String> {
 
 pub fn bring_over(target: &Path, source: &Path, parts: Parts) -> Report {
     if writes_into_kicad(target, source) {
-        let refused = "Kelvin's settings folder is inside KiCad's, so nothing was copied";
+        let refused = "Falcon's settings folder is inside KiCad's, so nothing was copied";
         return Report { failed: parts.selected().map(|part| Failed { part, path: target.to_path_buf(), error: refused.to_owned() }).collect(), ..Report::default() };
     }
     let environment = Environment::from_process();

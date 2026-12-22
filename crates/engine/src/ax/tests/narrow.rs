@@ -343,7 +343,7 @@ fn a_track_that_only_a_via_joins_to_a_deleted_track_is_checked_again() {
 }
 
 #[test]
-#[ignore = "release: many boards; run in release: cargo test --release -p kelvin-engine --lib -- --ignored chains_of_edits"]
+#[ignore = "release: many boards; run in release: cargo test --release -p falcon-engine --lib -- --ignored chains_of_edits"]
 fn chains_of_edits_on_real_boards_give_the_scenes_that_full_runs_give() {
     let boards = [
         ("pic_programmer", "pic_programmer", 60),
@@ -356,8 +356,8 @@ fn chains_of_edits_on_real_boards_give_the_scenes_that_full_runs_give() {
         ("openair-max", "One-Air-Max", 40),
         ("jetson-agx-thor-baseboard", "jetson-agx-thor-baseboard", 24),
     ];
-    let seed = std::env::var("KELVIN_EDIT_SEED").ok().and_then(|seed| seed.parse().ok()).unwrap_or(0x2545_f491_4f6c_dd1d_u64);
-    let only = std::env::var("KELVIN_EDIT_BOARD").ok();
+    let seed = std::env::var("FALCON_EDIT_SEED").ok().and_then(|seed| seed.parse().ok()).unwrap_or(0x2545_f491_4f6c_dd1d_u64);
+    let only = std::env::var("FALCON_EDIT_BOARD").ok();
     let mut tally = Tally::default();
     for (project, stem, edits) in boards {
         if only.as_deref().is_none_or(|only| only == project) {

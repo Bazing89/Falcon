@@ -45,7 +45,7 @@ mod test_ref;
 mod package_window_tests;
 #[cfg(all(test, windows))]
 mod interactive_bench;
-mod kelvin_json;
+mod falcon_json;
 mod simulator;
 mod connect_agents;
 mod first_run;
@@ -60,7 +60,7 @@ mod vcs;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::time::Instant;
 
-use kelvin_app::canvas::CanvasCompositor;
+use falcon_app::canvas::CanvasCompositor;
 use rune::AppSpec;
 use rune::compose::{Compositor, DeviceKey, Frame};
 
@@ -105,8 +105,8 @@ impl Compositor<State> for ShellCompositor {
         if !self.drawn {
             self.drawn = true;
             if let Some(started) = shell::STARTED.get() {
-                eprintln!("kelvin: first frame {:.0} ms after start", started.elapsed().as_secs_f64() * 1000.0);
-                kelvin_engine::trace::mark("first frame");
+                eprintln!("falcon: first frame {:.0} ms after start", started.elapsed().as_secs_f64() * 1000.0);
+                falcon_engine::trace::mark("first frame");
             }
         }
         let key = f.device_key();
@@ -145,7 +145,7 @@ fn scroll_argv() -> Vec<String> {
 fn main() {
     if std::env::args_os().nth(1).is_some_and(|arg| arg == "--bench-agent-host") {
         if let Err(error) = shell::benchmark_host() {
-            eprintln!("Kelvin benchmark host: {error}");
+            eprintln!("Falcon benchmark host: {error}");
             std::process::exit(1);
         }
         return;
@@ -160,26 +160,26 @@ fn main() {
     #[cfg(feature = "mem-probe")]
     kprobe::start();
     let _ = shell::STARTED.set(Instant::now());
-    kelvin_engine::cache::hold_writes();
-    kelvin_engine::trace::mark("main");
+    falcon_engine::cache::hold_writes();
+    falcon_engine::trace::mark("main");
     #[cfg(windows)]
-    if let Some(base) = kelvin_engine::project::pcm::user_cache_base() {
-        kelvin_render::keep_compiled_shaders_in(base.join("kelvin").join("10.0").join("shaders"));
+    if let Some(base) = falcon_engine::project::pcm::user_cache_base() {
+        falcon_render::keep_compiled_shaders_in(base.join("falcon").join("10.0").join("shaders"));
     }
     if !std::env::args().any(|argument| argument == "--scene" || argument == "--snap") {
         preferences::adapter::apply_at_start();
     }
     if std::env::args().any(|argument| argument == "--scene") {
-        kelvin_engine::offline::forbid_network();
+        falcon_engine::offline::forbid_network();
     } else if std::env::args().any(|argument| argument == "--snap") {
-        kelvin_engine::cache::turn_off();
+        falcon_engine::cache::turn_off();
     }
     #[cfg(any(target_os = "windows", target_os = "linux"))]
     {
         let arguments: Vec<String> = std::env::args().collect();
         let paths: Vec<std::path::PathBuf> = arguments.iter().skip(1).filter(|argument| !argument.starts_with('-')).map(std::path::PathBuf::from).collect();
         let helper = smoke.is_some() || arguments.iter().any(|argument| matches!(argument.as_str(), "--scene" | "--snap" | "--new-drawing-sheet" | "--calculator")) || shell::gerbview::is_gerber_set(&paths);
-        if !helper && !rune::single_instance("dev.kelvin.Kelvin") {
+        if !helper && !rune::single_instance("dev.falcon.Falcon") {
             return;
         }
     }
@@ -194,7 +194,7 @@ fn main() {
         on_key: Some(shell::on_key),
         hold: Some(shell::holds),
         hold_input: Some(shell::holds_input),
-        ..AppSpec::new("Kelvin", (1440.0, 900.0), shell::init, shell::view)
+        ..AppSpec::new("Falcon", (1440.0, 900.0), shell::init, shell::view)
     };
     let app = rune::App::new(spec).args(scroll_argv()).modifier_keys().standard_menus().guard_close(shell::leaving::holds, shell::leaving::asked).on_close(shell::leaving::left).on_quit(shell::leaving::left).on_open_file(shell::os_open::open_from_os).on_reopen(shell::os_open::reopened);
     shell::leaving::connect(&app.handle());

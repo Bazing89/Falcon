@@ -2,10 +2,10 @@ use std::sync::Arc;
 use std::sync::mpsc::Sender;
 use std::time::Duration;
 
-use kelvin_ax::ax::Out;
-use kelvin_ax::codemode;
-use kelvin_engine::core::Author;
-use kelvin_plugins::{Failure, Invocation, Level, Mode, Outcome, Progress, Session};
+use falcon_ax::ax::Out;
+use falcon_ax::codemode;
+use falcon_engine::core::Author;
+use falcon_plugins::{Failure, Invocation, Level, Mode, Outcome, Progress, Session};
 use serde_json::Value;
 
 use super::super::engine_away::{Preview, Returned};
@@ -29,7 +29,7 @@ pub(in crate::shell) struct Run {
     pub(super) author: String,
     pub(super) started: f64,
     cancel: bool,
-    stop: Arc<kelvin_plugins::Clock>,
+    stop: Arc<falcon_plugins::Clock>,
 }
 
 impl Run {
@@ -197,7 +197,7 @@ impl State {
     }
 
     fn plugin_finished(&mut self, run: super::Run, mut ran: Outcome, seen: Option<Seen>) {
-        let report = kelvin_plugins::outcome(&ran);
+        let report = falcon_plugins::outcome(&ran);
         let parked = ran.parked.take();
         let author = match run.origin {
             Origin::User { .. } => Author::Human,
@@ -223,9 +223,9 @@ impl State {
             }
             Origin::Agent { session, reply, out, preview } => match parked {
                 Some(parked) if !preview => {
-                    self.commit_parked(parked, run.title, author, session, true, Some(reply), Some(out), kelvin_plugins::reply(&ran));
+                    self.commit_parked(parked, run.title, author, session, true, Some(reply), Some(out), falcon_plugins::reply(&ran));
                 }
-                Some(parked) => self.propose_parked(parked, seen, run.title, author, session, Some(reply), Some(out), result_lines(&report), kelvin_plugins::reply(&ran)),
+                Some(parked) => self.propose_parked(parked, seen, run.title, author, session, Some(reply), Some(out), result_lines(&report), falcon_plugins::reply(&ran)),
                 None if run.cancel => {
                     let cancelled = Failure::new("cancelled", run.title, "the user stopped the run", "ask the user before running it again");
                     let _ = reply.send(Err(codemode::failed_run(&cancelled, &ran.logs, out)));
@@ -238,7 +238,7 @@ impl State {
     }
 
     pub(in crate::shell) fn selected_references(&self) -> Vec<String> {
-        let chosen = |id: &kelvin_engine::kiid::Kiid| self.selected.contains(id);
+        let chosen = |id: &falcon_engine::kiid::Kiid| self.selected.contains(id);
         self.doc
             .components
             .iter()
@@ -252,7 +252,7 @@ impl State {
     }
 }
 
-fn ended(engine: &mut kelvin_engine::core::Engine, session: Session, cancel: bool) -> (Outcome, Option<Seen>) {
+fn ended(engine: &mut falcon_engine::core::Engine, session: Session, cancel: bool) -> (Outcome, Option<Seen>) {
     let mut ran = if cancel { session.cancel(engine) } else { session.finish(engine) };
     let seen = ran.parked.as_mut().and_then(|parked| inspect(engine, parked));
     (ran, seen)

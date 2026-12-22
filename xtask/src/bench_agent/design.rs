@@ -264,7 +264,7 @@ fn draft(name: &str, prompt: String, wanted: Wanted) -> Draft {
 }
 
 pub fn generate(rng: &mut Rng) -> Result<Draft, String> {
-    let stock_dir = kelvin_engine::project::env_vars::stock_data_dir().ok_or("KiCad's stock libraries are not installed: set KICAD_STOCK_DATA_HOME")?;
+    let stock_dir = falcon_engine::project::env_vars::stock_data_dir().ok_or("KiCad's stock libraries are not installed: set KICAD_STOCK_DATA_HOME")?;
     let module = rng.pick(&MODULES);
     let name = *rng.pick(&NAMES);
     let regulators: &[Stock] = if module.volts == 33 { &REGULATORS_3V3 } else { &REGULATORS_5V };
@@ -325,7 +325,7 @@ mod tests {
 
     #[test]
     fn a_stock_symbol_is_found_in_a_library_with_windows_line_endings() {
-        let dir = std::env::temp_dir().join(format!("kelvin-stock-crlf-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("falcon-stock-crlf-{}", std::process::id()));
         fs::create_dir_all(dir.join("symbols")).unwrap();
         fs::create_dir_all(dir.join("footprints/Lib.pretty")).unwrap();
         fs::write(dir.join("symbols/Lib.kicad_sym"), "(kicad_symbol_lib\r\n\t(symbol \"Part\"\r\n\t)\r\n)\r\n").unwrap();
@@ -339,8 +339,8 @@ mod tests {
     fn a_seed_gives_the_same_job_and_two_seeds_give_two() {
         let mut prompts = BTreeSet::new();
         for seed in 0..50 {
-            let first = full_prompt(&job(seed), &arms::by_name("kelvin").unwrap());
-            assert_eq!(first, full_prompt(&job(seed), &arms::by_name("kelvin").unwrap()), "seed {seed}");
+            let first = full_prompt(&job(seed), &arms::by_name("falcon").unwrap());
+            assert_eq!(first, full_prompt(&job(seed), &arms::by_name("falcon").unwrap()), "seed {seed}");
             prompts.insert(first);
         }
         assert!(prompts.len() >= 40, "{} distinct prompts of 50", prompts.len());
@@ -348,7 +348,7 @@ mod tests {
 
     #[test]
     fn every_generated_design_job_names_only_parts_that_the_stock_library_has() {
-        let stock_dir = kelvin_engine::project::env_vars::stock_data_dir().expect("the lane has KiCad's stock libraries");
+        let stock_dir = falcon_engine::project::env_vars::stock_data_dir().expect("the lane has KiCad's stock libraries");
         let all = MODULES.iter().map(|module| &module.part).chain(&REGULATORS_3V3).chain(&REGULATORS_5V).chain(&SENSORS);
         let missing: Vec<String> = all.filter_map(|part| missing_from_stock(&stock_dir, part)).collect();
         assert_eq!(missing, Vec::<String>::new());

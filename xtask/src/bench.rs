@@ -5,24 +5,24 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::{Duration, Instant, SystemTime};
 use std::env;
 
-use kelvin_engine::jobs::{RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
-use kelvin_engine::libeval::units::EdaUnits;
-use kelvin_engine::pcb::connectivity::build_connectivity;
-use kelvin_engine::pcb::drc::job::DrcBoard;
-use kelvin_engine::pcb::drc::provider::RunOptions;
-use kelvin_engine::pcb::drc::report::{effective_exclusions, resolve_exclusions, Providers, ReportContext};
-use kelvin_engine::pcb::drc::run::run_tests;
-use kelvin_engine::pcb::export::{BoardFile, DateTime};
-use kelvin_engine::sch::eeschema_helpers::load_schematic;
-use kelvin_engine::sch::erc::{self, settings::ErcSettings};
-use kelvin_engine::sch::netlist::{new_design, Netlist};
+use falcon_engine::jobs::{RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
+use falcon_engine::libeval::units::EdaUnits;
+use falcon_engine::pcb::connectivity::build_connectivity;
+use falcon_engine::pcb::drc::job::DrcBoard;
+use falcon_engine::pcb::drc::provider::RunOptions;
+use falcon_engine::pcb::drc::report::{effective_exclusions, resolve_exclusions, Providers, ReportContext};
+use falcon_engine::pcb::drc::run::run_tests;
+use falcon_engine::pcb::export::{BoardFile, DateTime};
+use falcon_engine::sch::eeschema_helpers::load_schematic;
+use falcon_engine::sch::erc::{self, settings::ErcSettings};
+use falcon_engine::sch::netlist::{new_design, Netlist};
 use serde_json::{json, Value};
 
 const PCB_BOARDS: [&str; 5] = ["jetson-agx-thor-baseboard", "vme-wren", "video", "kit-dev-coldfire-xilinx_5213", "pic_programmer"];
 const SCH_ONLY_BOARDS: [&str; 1] = ["complex_hierarchy"];
 const PHASE_SCRIPT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures/bench/pcbnew_phases.py");
 const BOARDS_HOME: &str = "C:/kelvin-build/bench/boards";
-const COMMAND: &str = "TMP=C:/kelvin-build/tmp-bench TEMP=C:/kelvin-build/tmp-bench CARGO_TARGET_DIR=C:/kelvin-build/target-bench sh -c 'cargo build --profile perf -p kelvin-cli -p xtask && cargo xtask bench'";
+const COMMAND: &str = "TMP=C:/kelvin-build/tmp-bench TEMP=C:/kelvin-build/tmp-bench CARGO_TARGET_DIR=C:/kelvin-build/target-bench sh -c 'cargo build --profile perf -p falcon-cli -p xtask && cargo xtask bench'";
 const USAGE: &str = "usage: cargo xtask bench [--job <name part>] [--board <name part>] [--runs N] [--timeout SECONDS] [--reuse <scoreboard.json>] [--quiet-check]";
 const SEVERITY_ALL: i32 = RPT_SEVERITY_ERROR | RPT_SEVERITY_WARNING | RPT_SEVERITY_EXCLUSION;
 
@@ -154,29 +154,29 @@ struct Row {
     board: String,
     kind: &'static str,
     kicad: Side,
-    kelvin: Side,
+    falcon: Side,
     note: String,
     missing: Option<String>,
 }
 
 impl Row {
     fn new(job: &str, board: &str, kind: &'static str) -> Row {
-        Row { job: job.to_string(), board: board.to_string(), kind, kicad: Side::default(), kelvin: Side::default(), note: String::new(), missing: None }
+        Row { job: job.to_string(), board: board.to_string(), kind, kicad: Side::default(), falcon: Side::default(), note: String::new(), missing: None }
     }
 
     fn ratio(&self) -> Option<f64> {
-        Some(self.kelvin.median()? / self.kicad.median()?).filter(|ratio| ratio.is_finite())
+        Some(self.falcon.median()? / self.kicad.median()?).filter(|ratio| ratio.is_finite())
     }
 
     fn memory_ratio(&self) -> Option<f64> {
         (self.kind == "process").then_some(())?;
-        Some(self.kelvin.peak? as f64 / self.kicad.peak? as f64).filter(|ratio| ratio.is_finite())
+        Some(self.falcon.peak? as f64 / self.kicad.peak? as f64).filter(|ratio| ratio.is_finite())
     }
 }
 
 fn run_order(run: usize) -> [bool; 2] {
-    let kelvin_first = run > 0 && run % 2 == 0;
-    [kelvin_first, !kelvin_first]
+    let falcon_first = run > 0 && run % 2 == 0;
+    [falcon_first, !falcon_first]
 }
 
 pub fn run(args: &[&str]) -> ExitCode {
@@ -184,7 +184,7 @@ pub fn run(args: &[&str]) -> ExitCode {
         eprintln!("{USAGE}");
         return ExitCode::from(2);
     };
-    let (kelvin, phases_program) = match perf_binaries() {
+    let (falcon, phases_program) = match perf_binaries() {
         Ok(found) => found,
         Err(message) => {
             eprintln!("bench: {message}");
@@ -226,15 +226,15 @@ pub fn run(args: &[&str]) -> ExitCode {
             }
             let mut row = Row::new(job.name, board.unwrap_or("-"), "process");
             for run in 0..=options.runs {
-                for kelvin_side in run_order(run) {
-                    let side = if kelvin_side { &mut row.kelvin } else { &mut row.kicad };
+                for falcon_side in run_order(run) {
+                    let side = if falcon_side { &mut row.falcon } else { &mut row.kicad };
                     if matches!(side.status, Some(Status::Timeout)) {
                         continue;
                     }
-                    let program = if kelvin_side { Command::new(&kelvin) } else { crate::kicad_cli::command() };
+                    let program = if falcon_side { Command::new(&falcon) } else { crate::kicad_cli::command() };
                     let sample = run_job(program, job, board, boards, &scratch, options.timeout);
                     let label = if run == 0 { "warm-up | " } else { "" };
-                    println!("{} | {} | {} | {label}{:.2} s | {}", job.name, board.unwrap_or("-"), if kelvin_side { "kelvin" } else { "kicad" }, sample.seconds, sample.status.text());
+                    println!("{} | {} | {} | {label}{:.2} s | {}", job.name, board.unwrap_or("-"), if falcon_side { "falcon" } else { "kicad" }, sample.seconds, sample.status.text());
                     if run > 0 || matches!(sample.status, Status::Timeout) {
                         side.add(&sample);
                     }
@@ -293,7 +293,7 @@ fn reused_rows(path: &Path) -> Result<(Vec<Row>, String), String> {
             board: row["board"].as_str().unwrap_or_default().to_string(),
             kind: "process",
             kicad: side(&row["kicad"]),
-            kelvin: side(&row["kelvin"]),
+            falcon: side(&row["falcon"]),
             note: String::new(),
             missing: None,
         })
@@ -336,10 +336,10 @@ fn perf_binaries() -> Result<(PathBuf, PathBuf), String> {
     let target = own.parent().and_then(Path::parent).ok_or("this program is not in a cargo build directory")?;
     let perf = target.join("perf");
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let build = format!("build them first: CARGO_TARGET_DIR={} cargo build --profile perf -p kelvin-cli -p xtask", target.display());
+    let build = format!("build them first: CARGO_TARGET_DIR={} cargo build --profile perf -p falcon-cli -p xtask", target.display());
     let cli_sources = ["crates/engine", "crates/render", "crates/api", "crates/ax", "crates/cli", "vendor", "Cargo.lock", "Cargo.toml"];
     let mut found = Vec::new();
-    for (name, extra) in [("kelvin", &[][..]), ("xtask", &["xtask/src", "xtask/Cargo.toml"][..])] {
+    for (name, extra) in [("falcon", &[][..]), ("xtask", &["xtask/src", "xtask/Cargo.toml"][..])] {
         let path = perf.join(format!("{name}{}", env::consts::EXE_SUFFIX));
         let built = fs::metadata(&path).and_then(|metadata| metadata.modified()).map_err(|_| format!("{} is absent; {build}", path.display()))?;
         let newest = cli_sources.iter().chain(extra).filter_map(|source| newest_source(&root.join(source))).max();
@@ -474,7 +474,7 @@ fn phase_rows(board: &str, names: &[&str], kind: &'static str) -> BTreeMap<Strin
     names.iter().map(|name| (name.to_string(), Row::new(&format!("phase {name}"), board, kind))).collect()
 }
 
-fn add_phases(rows: &mut BTreeMap<String, Row>, sample: &Sample, kelvin_side: bool) {
+fn add_phases(rows: &mut BTreeMap<String, Row>, sample: &Sample, falcon_side: bool) {
     let values = last_json(&sample.stdout);
     let counts = values.as_ref().map(|values| Value::Object(values.as_object().expect("an object").iter().filter(|(_, v)| v.is_u64()).map(|(k, v)| (k.clone(), v.clone())).collect()));
     for (name, row) in rows.iter_mut() {
@@ -484,12 +484,12 @@ fn add_phases(rows: &mut BTreeMap<String, Row>, sample: &Sample, kelvin_side: bo
             (status, _) => status.clone(),
         };
         let phase = Sample { seconds: seconds.unwrap_or(sample.seconds), peak: sample.peak, status, stdout: String::new(), counts: counts.clone().unwrap_or(Value::Null) };
-        if kelvin_side { row.kelvin.add(&phase) } else { row.kicad.add(&phase) }
+        if falcon_side { row.falcon.add(&phase) } else { row.kicad.add(&phase) }
     }
 }
 
-fn timed_out(rows: &BTreeMap<String, Row>, kelvin_side: bool) -> bool {
-    rows.values().any(|row| matches!((if kelvin_side { &row.kelvin } else { &row.kicad }).status, Some(Status::Timeout)))
+fn timed_out(rows: &BTreeMap<String, Row>, falcon_side: bool) -> bool {
+    rows.values().any(|row| matches!((if falcon_side { &row.falcon } else { &row.kicad }).status, Some(Status::Timeout)))
 }
 
 fn pcb_phases(board: &str, boards: &Path, phases_program: &Path, scratch: &Path, options: &Options) -> Vec<Row> {
@@ -497,16 +497,16 @@ fn pcb_phases(board: &str, boards: &Path, phases_program: &Path, scratch: &Path,
     let mut rows = phase_rows(board, &PCB_PHASES, "phase");
     for run in 0..=options.runs {
         let label = if run == 0 { "warm-up | " } else { "" };
-        for kelvin_side in run_order(run) {
-            if timed_out(&rows, kelvin_side) {
+        for falcon_side in run_order(run) {
+            if timed_out(&rows, falcon_side) {
                 continue;
             }
             let _ = fs::remove_dir_all(scratch);
             let _ = fs::create_dir_all(scratch.join("out"));
-            let program = if kelvin_side {
-                let mut kelvin = Command::new(phases_program);
-                kelvin.args(["bench-phases", "pcb"]).arg(&path).arg(scratch.join("out").join("drc.rpt"));
-                kelvin
+            let program = if falcon_side {
+                let mut falcon = Command::new(phases_program);
+                falcon.args(["bench-phases", "pcb"]).arg(&path).arg(scratch.join("out").join("drc.rpt"));
+                falcon
             } else {
                 let (interpreter, environment) = crate::kicad_cli::python();
                 let mut python = Command::new(interpreter);
@@ -514,9 +514,9 @@ fn pcb_phases(board: &str, boards: &Path, phases_program: &Path, scratch: &Path,
                 python
             };
             let sample = measure(program, &scratch.join("out"), scratch, options.timeout);
-            println!("phases | {board} | {} | {label}{:.2} s | {}", if kelvin_side { "kelvin" } else { "kicad" }, sample.seconds, sample.status.text());
+            println!("phases | {board} | {} | {label}{:.2} s | {}", if falcon_side { "falcon" } else { "kicad" }, sample.seconds, sample.status.text());
             if run > 0 || matches!(sample.status, Status::Timeout) {
-                add_phases(&mut rows, &sample, kelvin_side);
+                add_phases(&mut rows, &sample, falcon_side);
             }
         }
     }
@@ -537,10 +537,10 @@ fn sch_phases(board: &str, boards: &Path, phases_program: &Path, scratch: &Path,
         }
         let _ = fs::remove_dir_all(scratch);
         let _ = fs::create_dir_all(scratch.join("out"));
-        let mut kelvin = Command::new(phases_program);
-        kelvin.args(["bench-phases", "sch"]).arg(&path);
-        let sample = measure(kelvin, &scratch.join("out"), scratch, options.timeout);
-        println!("phases | {board} | kelvin | {}{:.2} s | {}", if run == 0 { "warm-up | " } else { "" }, sample.seconds, sample.status.text());
+        let mut falcon = Command::new(phases_program);
+        falcon.args(["bench-phases", "sch"]).arg(&path);
+        let sample = measure(falcon, &scratch.join("out"), scratch, options.timeout);
+        println!("phases | {board} | falcon | {}{:.2} s | {}", if run == 0 { "warm-up | " } else { "" }, sample.seconds, sample.status.text());
         if run > 0 || matches!(sample.status, Status::Timeout) {
             add_phases(&mut rows, &sample, true);
         }
@@ -550,11 +550,11 @@ fn sch_phases(board: &str, boards: &Path, phases_program: &Path, scratch: &Path,
     let load = median("sch upgrade (load only)", board);
     let erc = median("sch erc", board);
     if let Some(row) = rows.get_mut("sch-load") {
-        row.note = "KiCad: `sch upgrade` without `--force` (load and connection graph, no save) minus `start (version)`; Kelvin: load plus connection graph".into();
+        row.note = "KiCad: `sch upgrade` without `--force` (load and connection graph, no save) minus `start (version)`; Falcon: load plus connection graph".into();
         derive(row, &[("`sch upgrade`", load), ("`start (version)`", start)]);
     }
     if let Some(row) = rows.get_mut("erc") {
-        row.note = "KiCad: `sch erc` minus `sch upgrade` without `--force`; Kelvin: the ERC tests after the connection graph".into();
+        row.note = "KiCad: `sch erc` minus `sch upgrade` without `--force`; Falcon: the ERC tests after the connection graph".into();
         derive(row, &[("`sch erc`", erc), ("`sch upgrade`", load)]);
     }
     rows.into_values().collect()
@@ -678,9 +678,9 @@ fn machine() -> Machine {
     let tasks = text_of("tasklist", &["/FO", "CSV", "/NH"]);
     let names: Vec<String> = tasks.lines().filter_map(|line| line.strip_prefix('"')?.split('"').next()).map(str::to_ascii_lowercase).collect();
     let count = |name: &str| names.iter().filter(|other| *other == name).count();
-    let kelvins = names.iter().filter(|name| name.starts_with("kelvin")).count();
+    let falcons = names.iter().filter(|name| name.starts_with("falcon")).count();
     let own_cargo = usize::from(env::var_os("CARGO").is_some());
-    let others: Vec<String> = [("rustc.exe", count("rustc.exe")), ("cargo.exe", count("cargo.exe").saturating_sub(own_cargo)), ("kelvin*.exe", kelvins)]
+    let others: Vec<String> = [("rustc.exe", count("rustc.exe")), ("cargo.exe", count("cargo.exe").saturating_sub(own_cargo)), ("falcon*.exe", falcons)]
         .into_iter()
         .filter(|(_, count)| *count > 0)
         .map(|(name, count)| format!("{count} {name}"))
@@ -688,7 +688,7 @@ fn machine() -> Machine {
     Machine {
         cpu,
         logical: std::thread::available_parallelism().map_or(0, |count| count.get()),
-        compilers: format!("{} rustc.exe, {} cargo.exe ({own_cargo} of them runs this bench), {kelvins} kelvin*.exe", count("rustc.exe"), count("cargo.exe")),
+        compilers: format!("{} rustc.exe, {} cargo.exe ({own_cargo} of them runs this bench), {falcons} falcon*.exe", count("rustc.exe"), count("cargo.exe")),
         others,
         head: text_of("git", &["rev-parse", "--short", "HEAD"]).trim().to_string(),
         dev: text_of("git", &["rev-parse", "--short", "main"]).trim().to_string(),
@@ -734,13 +734,13 @@ fn report(rows: &mut Vec<Row>, machine: &Machine, options: &Options, elapsed: Du
     let quiet = if options.quiet_check { " --quiet-check" } else { "" };
     let command = COMMAND.replace("xtask bench", &format!("xtask bench --runs {} --timeout {}{quiet}", options.runs, options.timeout.as_secs()));
     md.push_str(&format!("- To repeat the complete suite: `{command}`\n"));
-    md.push_str("- Measured pairs start with KiCad on odd runs and Kelvin on even runs. An even number of successful runs uses the mean of the two middle times.\n");
+    md.push_str("- Measured pairs start with KiCad on odd runs and Falcon on even runs. An even number of successful runs uses the mean of the two middle times.\n");
     md.push_str("- Both programs used private settings with the same stock symbol and footprint tables.\n");
-    md.push_str("- Kelvin: `perf` profile. KiCad: 10.0.8 `kicad-cli`, and KiCad's Python for the `phase` rows. Boards: copies on drive C.\n");
+    md.push_str("- Falcon: `perf` profile. KiCad: 10.0.8 `kicad-cli`, and KiCad's Python for the `phase` rows. Boards: copies on drive C.\n");
     md.push_str("- Kind: `process` = whole process (start, load, work, write) on both sides; `phase` = in-process timers on both sides; `derived` = KiCad's time is a difference of process times (see the notes).\n");
     md.push_str("- Each job and side runs once as a warm-up before the timed runs; the warm-up is not counted. A side whose warm-up times out has no timed runs and is marked as a timeout.\n");
-    md.push_str("- Ratio = Kelvin / KiCad; under 1.0 means Kelvin is faster. Peak memory: peak working set of each side's process (`phase` rows: KiCad's Python process and Kelvin's xtask). Memory ratio = Kelvin / KiCad, for `process` rows.\n\n");
-    md.push_str("| Job | Board | Kind | KiCad | Kelvin | Ratio | KiCad peak memory | Kelvin peak memory | Memory ratio |\n| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n");
+    md.push_str("- Ratio = Falcon / KiCad; under 1.0 means Falcon is faster. Peak memory: peak working set of each side's process (`phase` rows: KiCad's Python process and Falcon's xtask). Memory ratio = Falcon / KiCad, for `process` rows.\n\n");
+    md.push_str("| Job | Board | Kind | KiCad | Falcon | Ratio | KiCad peak memory | Falcon peak memory | Memory ratio |\n| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n");
     let ratio_text = |ratio: Option<f64>| ratio.map_or("n/a".into(), |ratio| format!("{ratio:.2}"));
     for row in rows.iter() {
         md.push_str(&format!(
@@ -749,31 +749,31 @@ fn report(rows: &mut Vec<Row>, machine: &Machine, options: &Options, elapsed: Du
             row.board,
             row.kind,
             seconds(row.kicad.median(), &row.kicad),
-            seconds(row.kelvin.median(), &row.kelvin),
+            seconds(row.falcon.median(), &row.falcon),
             ratio_text(row.ratio()),
             megabytes(row.kicad.peak),
-            megabytes(row.kelvin.peak),
+            megabytes(row.falcon.peak),
             ratio_text(row.memory_ratio())
         ));
     }
     md.push_str("\n## Five worst ratios\n\n");
     for row in rows.iter().filter(|row| row.ratio().is_some()).take(5) {
-        md.push_str(&format!("1. {} on {}: {:.2} (KiCad {}, Kelvin {})\n", row.job, row.board, row.ratio().unwrap_or(0.0), seconds(row.kicad.median(), &row.kicad), seconds(row.kelvin.median(), &row.kelvin)));
+        md.push_str(&format!("1. {} on {}: {:.2} (KiCad {}, Falcon {})\n", row.job, row.board, row.ratio().unwrap_or(0.0), seconds(row.kicad.median(), &row.kicad), seconds(row.falcon.median(), &row.falcon)));
     }
-    let mut slowest: Vec<&Row> = rows.iter().filter(|row| row.kelvin.median().is_some()).collect();
-    slowest.sort_by(|a, b| b.kelvin.median().unwrap_or(0.0).total_cmp(&a.kelvin.median().unwrap_or(0.0)));
-    md.push_str("\n## Five largest Kelvin times\n\n");
+    let mut slowest: Vec<&Row> = rows.iter().filter(|row| row.falcon.median().is_some()).collect();
+    slowest.sort_by(|a, b| b.falcon.median().unwrap_or(0.0).total_cmp(&a.falcon.median().unwrap_or(0.0)));
+    md.push_str("\n## Five largest Falcon times\n\n");
     for row in slowest.iter().take(5) {
-        md.push_str(&format!("1. {} on {}: {} (KiCad {})\n", row.job, row.board, seconds(row.kelvin.median(), &row.kelvin), seconds(row.kicad.median(), &row.kicad)));
+        md.push_str(&format!("1. {} on {}: {} (KiCad {})\n", row.job, row.board, seconds(row.falcon.median(), &row.falcon), seconds(row.kicad.median(), &row.kicad)));
     }
     md.push_str("\n## Work checks\n\nRows where the two sides report different output counts (files, report items, zones, fill outlines):\n\n");
     let mut differ = 0;
     for row in rows.iter() {
-        let (Some(kicad), Some(kelvin)) = (row.kicad.counts.as_object(), row.kelvin.counts.as_object()) else { continue };
+        let (Some(kicad), Some(falcon)) = (row.kicad.counts.as_object(), row.falcon.counts.as_object()) else { continue };
         let different: Vec<String> = kicad
             .iter()
             .filter(|(key, _)| *key != "bytes")
-            .filter_map(|(key, value)| kelvin.get(key).filter(|other| *other != value).map(|other| format!("{key}: KiCad {value}, Kelvin {other}")))
+            .filter_map(|(key, value)| falcon.get(key).filter(|other| *other != value).map(|other| format!("{key}: KiCad {value}, Falcon {other}")))
             .collect();
         if !different.is_empty() {
             differ += 1;
@@ -807,7 +807,7 @@ fn report(rows: &mut Vec<Row>, machine: &Machine, options: &Options, elapsed: Du
         "timeout_s": options.timeout.as_secs(),
         "command": command,
         "quiet_check": options.quiet_check,
-        "first_per_measured_pair": (1..=options.runs).map(|run| if run_order(run)[0] { "kelvin" } else { "kicad" }).collect::<Vec<_>>(),
+        "first_per_measured_pair": (1..=options.runs).map(|run| if run_order(run)[0] { "falcon" } else { "kicad" }).collect::<Vec<_>>(),
         "rows": rows.iter().map(|row| json!({
             "job": row.job,
             "board": row.board,
@@ -815,7 +815,7 @@ fn report(rows: &mut Vec<Row>, machine: &Machine, options: &Options, elapsed: Du
             "ratio": row.ratio(),
             "memory_ratio": row.memory_ratio(),
             "kicad": row.kicad.json(),
-            "kelvin": row.kelvin.json(),
+            "falcon": row.falcon.json(),
             "note": row.note,
             "missing": row.missing,
         })).collect::<Vec<_>>(),

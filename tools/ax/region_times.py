@@ -11,8 +11,8 @@ scopes = [
 ]
 
 
-def session(kelvin):
-    server = subprocess.Popen([kelvin, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+def session(falcon):
+    server = subprocess.Popen([falcon, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
     sent = [0]
 
     def call(name, args):
@@ -27,13 +27,13 @@ def session(kelvin):
     return server, call
 
 
-taken = {(kelvin, label): [] for kelvin in binaries for label, _ in scopes}
+taken = {(falcon, label): [] for falcon in binaries for label, _ in scopes}
 for _ in range(rounds):
-    for kelvin in binaries:
-        server, call = session(kelvin)
+    for falcon in binaries:
+        server, call = session(falcon)
         for label, args in scopes:
-            taken[(kelvin, label)].append(call("check", {**args, "format": "json"})["took_ms"])
+            taken[(falcon, label)].append(call("check", {**args, "format": "json"})["took_ms"])
         server.stdin.close()
         server.wait()
-for (kelvin, label), times in taken.items():
-    print(f"{kelvin:40} {label:18} took_ms median {statistics.median(times):6.0f}  all {times}")
+for (falcon, label), times in taken.items():
+    print(f"{falcon:40} {label:18} took_ms median {statistics.median(times):6.0f}  all {times}")

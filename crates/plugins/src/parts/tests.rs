@@ -76,7 +76,7 @@ fn the_package_fields_that_lib_create_checks_are_the_ones_the_engine_reads_so_a_
         let probe = json!({"name": "S", "package": {"type": kind, "zz_probe": 1}, "pins": []});
         let said = parse_spec(&probe.to_string()).unwrap_err().to_string();
         let engine_known: BTreeSet<String> = said.split("expected one of ").nth(1).expect("serde lists the fields").split('`').skip(1).step_by(2).map(str::to_string).collect();
-        let asked = go(&mut engine, &format!("try {{ kelvin.lib.create({{register: true, name: 'S', pin_type: 'passive', pins: ['A'], package: {{type: '{kind}', zz_probe: 1}}}}) }} catch (e) {{ return e.problems }}"), Mode::Apply);
+        let asked = go(&mut engine, &format!("try {{ falcon.lib.create({{register: true, name: 'S', pin_type: 'passive', pins: ['A'], package: {{type: '{kind}', zz_probe: 1}}}}) }} catch (e) {{ return e.problems }}"), Mode::Apply);
         let problems = value(asked);
         let problems = problems.as_array().unwrap();
         let pick = |reason: &str| problems.iter().filter(|problem| problem["reason"] == reason).collect::<Vec<_>>();
@@ -97,9 +97,9 @@ fn the_package_fields_that_lib_create_checks_are_the_ones_the_engine_reads_so_a_
 fn an_aliased_package_is_built_like_the_bare_one_and_a_conflicting_one_writes_nothing() {
     let mut engine = project("package-alias");
     let folder = engine.design().dir.clone();
-    let made = value(go(&mut engine, "return [kelvin.parts.create({spec: {name: 'A', package: {kind: 'connector', rows: 1, columns: 2, pitch_mm: 2.54, body_mm: [5, 3], pad_mm: [1.7, 1.7], drill_mm: 1}, pins: [{type: 'passive'}, {type: 'passive'}]}}).footprint_id, kelvin.parts.create({spec: {name: 'B', package: {type: 'connector', rows: 1, columns: 2, pitch: 2.54, body: [5, 3], pad: [1.7, 1.7], drill: 1}, pins: [{type: 'passive'}, {type: 'passive'}]}}).footprint_id]", Mode::Preview));
+    let made = value(go(&mut engine, "return [falcon.parts.create({spec: {name: 'A', package: {kind: 'connector', rows: 1, columns: 2, pitch_mm: 2.54, body_mm: [5, 3], pad_mm: [1.7, 1.7], drill_mm: 1}, pins: [{type: 'passive'}, {type: 'passive'}]}}).footprint_id, falcon.parts.create({spec: {name: 'B', package: {type: 'connector', rows: 1, columns: 2, pitch: 2.54, body: [5, 3], pad: [1.7, 1.7], drill: 1}, pins: [{type: 'passive'}, {type: 'passive'}]}}).footprint_id]", Mode::Preview));
     assert_eq!(made[0], made[1]);
-    let conflict = error(go(&mut engine, "return kelvin.lib.create({register: true, name: 'A', pin_type: 'passive', pins: ['A', 'B'], package: {type: 'connector', rows: 1, columns: 2, pitch: 2.54, pitch_mm: 2.54, body: [5, 3], pad: [1.7, 1.7]}})", Mode::Apply));
+    let conflict = error(go(&mut engine, "return falcon.lib.create({register: true, name: 'A', pin_type: 'passive', pins: ['A', 'B'], package: {type: 'connector', rows: 1, columns: 2, pitch: 2.54, pitch_mm: 2.54, body: [5, 3], pad: [1.7, 1.7]}})", Mode::Apply));
     assert!(conflict.contains("package.pitch and package.pitch_mm both set pitch"), "{conflict}");
     assert!(!folder.join("libs").exists() && !folder.join("sym-lib-table").exists() && !folder.join("fp-lib-table").exists());
 }
@@ -107,7 +107,7 @@ fn an_aliased_package_is_built_like_the_bare_one_and_a_conflicting_one_writes_no
 #[test]
 fn independent_invalid_fields_of_one_call_are_reported_together_through_the_script_boundary() {
     let mut engine = project("package-problems");
-    let source = "return kelvin.lib.create({register: true, footprint_library: 'Local', name: 'A', value: 'x', pin_type: 'passive', pins: ['A'], package: {kind: 'soic', pins: 8, pitch_mm: 1.27, body_width: 4}})";
+    let source = "return falcon.lib.create({register: true, footprint_library: 'Local', name: 'A', value: 'x', pin_type: 'passive', pins: ['A'], package: {kind: 'soic', pins: 8, pitch_mm: 1.27, body_width: 4}})";
     let failure = go(&mut engine, source, Mode::Apply).result.expect_err("the call is refused");
     assert!(failure.cause.starts_with("7 problems: "), "{}", failure.cause);
     let detail = failure.detail.expect("structured detail");
@@ -122,13 +122,13 @@ fn independent_invalid_fields_of_one_call_are_reported_together_through_the_scri
 fn a_library_the_project_does_not_register_is_refused_with_the_deliberate_route_and_nothing_is_written() {
     let mut engine = project("fresh-project");
     let folder = engine.design().dir.clone();
-    let source = format!("return kelvin.lib.create({{library: 'Local', name: 'X', package: {CONNECTOR}, pin_type: 'passive', pins: ['A', 'B']}})");
+    let source = format!("return falcon.lib.create({{library: 'Local', name: 'X', package: {CONNECTOR}, pin_type: 'passive', pins: ['A', 'B']}})");
     let text = error(go(&mut engine, &source, Mode::Apply));
     assert!(text.contains("does not register a library named \"Local\", so nothing was created"), "{text}");
     assert!(text.contains("repeat the call with register:true and without library"), "{text}");
     assert!(!folder.join("libs").exists() && !folder.join("sym-lib-table").exists() && !folder.join("fp-lib-table").exists());
-    let made = value(go(&mut engine, &format!("return kelvin.lib.create({{register: true, name: 'X', package: {CONNECTOR}, pin_type: 'passive', pins: ['A', 'B']}}).symbol_id"), Mode::Apply));
-    assert_eq!(made, "kelvin-parts:X");
+    let made = value(go(&mut engine, &format!("return falcon.lib.create({{register: true, name: 'X', package: {CONNECTOR}, pin_type: 'passive', pins: ['A', 'B']}}).symbol_id"), Mode::Apply));
+    assert_eq!(made, "falcon-parts:X");
     assert!(folder.join("sym-lib-table").is_file() && folder.join("fp-lib-table").is_file());
 }
 
@@ -136,7 +136,7 @@ fn a_library_the_project_does_not_register_is_refused_with_the_deliberate_route_
 fn brief_gives_the_written_files_relative_to_the_project_and_the_default_keeps_them_absolute() {
     let mut engine = project("brief-written");
     let folder = engine.design().dir.clone();
-    let both = value(go(&mut engine, &format!("return [kelvin.lib.create({{register: true, name: 'A', package: {CONNECTOR}, pin_type: 'passive', pins: ['A', 'B']}}).written, kelvin.lib.create({{register: true, name: 'B', brief: true, package: {{type: 'connector', rows: 1, columns: 2, pitch: 3.5, body: [6, 3], pad: [1.7, 1.7], drill: 1}}, pin_type: 'passive', pins: ['A', 'B']}}).written]"), Mode::Apply));
+    let both = value(go(&mut engine, &format!("return [falcon.lib.create({{register: true, name: 'A', package: {CONNECTOR}, pin_type: 'passive', pins: ['A', 'B']}}).written, falcon.lib.create({{register: true, name: 'B', brief: true, package: {{type: 'connector', rows: 1, columns: 2, pitch: 3.5, body: [6, 3], pad: [1.7, 1.7], drill: 1}}, pin_type: 'passive', pins: ['A', 'B']}}).written]"), Mode::Apply));
     for file in both[0].as_array().unwrap() {
         assert!(Path::new(file.as_str().unwrap()).is_absolute(), "{file}");
     }

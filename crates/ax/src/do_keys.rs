@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use kelvin_engine::ax::toon;
-use kelvin_plugins::REPLY_RESULT_BYTES;
+use falcon_engine::ax::toon;
+use falcon_plugins::REPLY_RESULT_BYTES;
 use serde_json::{Map, Value, json};
 
 use crate::do_tool::Answer;
@@ -31,7 +31,7 @@ pub fn take_kept(reply: &mut Value, keys: &mut Keys) {
     let Some(map) = reply.as_object_mut() else { return };
     if let Some(Value::String(spec)) = map.remove("build_spec_kept") {
         let id = keys.store_kept(spec);
-        map.insert("retry_build".into(), json!({"snapshot":id, "how":"Correct params.snapshot in code, then return kelvin.build(params.snapshot). Use the open project."}));
+        map.insert("retry_build".into(), json!({"snapshot":id, "how":"Correct params.snapshot in code, then return falcon.build(params.snapshot). Use the open project."}));
     }
     if let Some(Value::String(full)) = map.remove("result_kept") {
         let structured = full.trim_start().starts_with(['{', '[']);
@@ -131,7 +131,7 @@ fn intent(args: &Value) -> String {
         });
     }
     canonical.sort_all_objects();
-    kelvin_engine::vcs::sha256::hash256_hex_string(canonical.to_string().as_bytes())
+    falcon_engine::vcs::sha256::hash256_hex_string(canonical.to_string().as_bytes())
 }
 
 const CONFLICT: &str = "do: this key was used for a different request or project. Inspect the open design before choosing a new key.";
@@ -402,7 +402,7 @@ mod tests {
                     json!({ "result": 1 }).to_string()
                 } else if code == "nested" {
                     let summary = json!({"check": {"drc": {"errors": 1}}, "parts": 2});
-                    let full = json!({"check": {"$kelvin": "brief", "summary": {"drc": {"errors": 1}}, "details": {"drc": {"errors": 1, "rules": [{"rule": "clearance"}]}}}, "parts": [{"reference": "R1"}, {"reference": "C1"}]});
+                    let full = json!({"check": {"$falcon": "brief", "summary": {"drc": {"errors": 1}}, "details": {"drc": {"errors": 1, "rules": [{"rule": "clearance"}]}}}, "parts": [{"reference": "R1"}, {"reference": "C1"}]});
                     json!({"applied": true, "result": summary, "result_bytes": 300, "nested_briefs": true, "result_kept": full.to_string()}).to_string()
                 } else {
                     json!({ "applied": true, "n": state.executes }).to_string()

@@ -91,7 +91,7 @@ fn alt_f_expands_the_panel_and_opens_a_hidden_dock() {
 
 #[test]
 fn the_filter_state_survives_a_restart() {
-    let dir = std::env::temp_dir().join(format!("kelvin-filter-dock-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-filter-dock-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let names = ["board", "schematic", "gerber", "viewer3d", "footprint", "symbol"];
     let mut layouts = [Layout::defaults(0); 6];

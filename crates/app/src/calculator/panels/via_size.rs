@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 pcb_calculator/calculator_panels/panel_via_size.cpp.
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::settings::pcb_calculator_settings::PcbCalculatorSettings;
+use falcon_engine::core::Engine;
+use falcon_engine::settings::pcb_calculator_settings::PcbCalculatorSettings;
 use serde_json::json;
 
 use crate::calculator::form::{Access, Body, Event, FieldSpec, Form, Panel, Row, ask, number};
@@ -47,7 +47,7 @@ const FIELDS: &[FieldSpec] = &[
     FieldSpec::output("Voltage drop:", "", Units::Fixed).suffix("V"),
     FieldSpec::output("Power loss:", "", Units::Fixed).suffix("W"),
     FieldSpec::output("Estimated ampacity:", "Based on temperature rise", Units::Fixed).suffix("A"),
-    FieldSpec::output("Thermal resistance:", "Using thermal conductivity value 401 Watts/(meter-Kelvin)", Units::Fixed).suffix("\u{b0}C/W"),
+    FieldSpec::output("Thermal resistance:", "Using thermal conductivity value 401 Watts/(meter-Falcon)", Units::Fixed).suffix("\u{b0}C/W"),
     FieldSpec::output("Capacitance:", "", Units::Fixed).suffix("pF"),
     FieldSpec::output("Rise time degradation:", "Rise time degradation for given Z0 and calculated capacitance", Units::Fixed).suffix("ps"),
     FieldSpec::output("Inductance:", "", Units::Fixed).suffix("nH"),

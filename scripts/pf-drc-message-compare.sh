@@ -1,7 +1,7 @@
 #!/bin/bash
-# Usage: pf-drc-message-compare.sh <reference kelvin> <candidate kelvin> <scratch> <boards dir> <board>...
-# Runs `kelvin pcb drc` (json and report, with and without --all-track-errors; with --schematic-parity too
-# where a schematic stands beside the board) and `kelvin ax check --json` of both programs on a copy of each
+# Usage: pf-drc-message-compare.sh <reference falcon> <candidate falcon> <scratch> <boards dir> <board>...
+# Runs `falcon pcb drc` (json and report, with and without --all-track-errors; with --schematic-parity too
+# where a schematic stands beside the board) and `falcon ax check --json` of both programs on a copy of each
 # board under every rule set below and compares the bytes. The normaliser removes dates and run times and
 # masks uuids that the board file does not hold (the outline marker draws one).
 # Run one instance per scratch folder.

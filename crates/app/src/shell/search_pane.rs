@@ -4,10 +4,10 @@ use std::borrow::Cow;
 use std::cmp::Ordering;
 use std::collections::HashSet;
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::lib_symbol::str_num_cmp_ignore_case;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::lib_symbol::str_num_cmp_ignore_case;
 use rune::{Cursor, El, GrowthSpec, Key, KeyEvent, TextEdit, Tx, col, el, row, text};
-use kelvin_engine::settings::app_settings_params::AppSettingsParams;
+use falcon_engine::settings::app_settings_params::AppSettingsParams;
 use rune_kit::TextInput;
 use serde_json::{Value, json};
 
@@ -183,7 +183,7 @@ pub fn toggle(s: &mut State) {
         }
         return;
     }
-    let has = |engine: &kelvin_engine::core::Engine| if s.ui.view == View::Schematic { engine.design().schematic.is_some() } else { engine.design().board.is_some() };
+    let has = |engine: &falcon_engine::core::Engine| if s.ui.view == View::Schematic { engine.design().schematic.is_some() } else { engine.design().board.is_some() };
     if !matches!(s.ui.view, View::Board | View::Schematic) || s.engine.as_ref().is_none_or(|engine| !has(engine)) {
         return;
     }

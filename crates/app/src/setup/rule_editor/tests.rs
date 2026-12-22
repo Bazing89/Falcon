@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use kelvin_engine::libeval::units::{EdaDataType, EdaUnits, PCB_IU_SCALE, double_value_from_string_units};
-use kelvin_engine::pcb::drc::rule_editor::enums::ConstraintName;
-use kelvin_engine::pcb::drc::rule_editor::rule_tree::Target;
+use falcon_engine::libeval::units::{EdaDataType, EdaUnits, PCB_IU_SCALE, double_value_from_string_units};
+use falcon_engine::pcb::drc::rule_editor::enums::ConstraintName;
+use falcon_engine::pcb::drc::rule_editor::rule_tree::Target;
 use rune::TextEdit;
 use serde_json::json;
 
@@ -221,9 +221,9 @@ fn a_custom_rule_is_saved_as_typed_and_a_rule_with_a_condition_keeps_its_conditi
     let draft = draft_mut(&mut s);
     draft.name = edit("pads_only");
     draft.rows = vec![RowDraft::new(
-        kelvin_engine::pcb::drc::rule_editor::condition::BoolOperator::And,
-        kelvin_engine::pcb::drc::rule_editor::condition::ObjectTarget::ObjectA,
-        kelvin_engine::pcb::drc::rule_editor::condition::ConditionType::Custom,
+        falcon_engine::pcb::drc::rule_editor::condition::BoolOperator::And,
+        falcon_engine::pcb::drc::rule_editor::condition::ObjectTarget::ObjectA,
+        falcon_engine::pcb::drc::rule_editor::condition::ConditionType::Custom,
         edit("A.Type == 'Pad'"),
     )];
     if let Fields::Numeric { value, .. } = &mut draft.fields {
@@ -276,8 +276,8 @@ fn an_unsaved_edit_of_a_rule_survives_a_change_of_the_selected_rule() {
 
 #[test]
 fn the_area_selector_lists_the_named_rule_areas_of_the_board_and_a_pick_writes_the_area_condition() {
-    use kelvin_engine::core::Call;
-    use kelvin_engine::pcb::drc::rule_editor::condition::{BoolOperator, ConditionType, ObjectTarget};
+    use falcon_engine::core::Call;
+    use falcon_engine::pcb::drc::rule_editor::condition::{BoolOperator, ConditionType, ObjectTarget};
     let mut s = board();
     let square = json!([[0, 0], [5_000_000, 0], [5_000_000, 5_000_000], [0, 5_000_000]]);
     for name in ["Keepout B", "Keepout A"] {
@@ -302,7 +302,7 @@ fn the_area_selector_lists_the_named_rule_areas_of_the_board_and_a_pick_writes_t
 
 #[test]
 fn a_condition_row_keeps_the_value_of_each_kind_while_the_kind_changes() {
-    use kelvin_engine::pcb::drc::rule_editor::condition::{BoolOperator, ConditionType, ObjectTarget};
+    use falcon_engine::pcb::drc::rule_editor::condition::{BoolOperator, ConditionType, ObjectTarget};
     let mut row = RowDraft::new(BoolOperator::And, ObjectTarget::ObjectA, ConditionType::Net, edit("GND"));
     row.choose(ConditionType::Netclass);
     assert_eq!(row.value.text, "");

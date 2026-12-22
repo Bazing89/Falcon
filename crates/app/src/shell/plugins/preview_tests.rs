@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use serde_json::json;
 
 use super::super::Panel;
@@ -9,14 +9,14 @@ use super::super::tests::opened;
 use super::*;
 use crate::shell::open;
 
-const SAYS: &str = "for (let i = 0; i < 200000; i++) {} return {facts: [`${kelvin.footprint('R1').x} ${params.grid_mm}`]};";
+const SAYS: &str = "for (let i = 0; i < 200000; i++) {} return {facts: [`${falcon.footprint('R1').x} ${params.grid_mm}`]};";
 
 fn previewing(name: &str, script: &str) -> State {
     let (mut s, plugin) = opened(name, "return 1");
     std::fs::write(plugin.join("preview.js"), script).unwrap();
-    let manifest = std::fs::read_to_string(plugin.join("kelvin-plugin.toml")).unwrap();
-    std::fs::write(plugin.join("kelvin-plugin.toml"), format!("{}\n[[params]]\nname = \"grid_mm\"\nkind = \"length_mm\"\ndefault = 1.27\nmin = 0.01\nmax = 25.4\n", manifest.replace("entry = \"index.js\"", "entry = \"index.js\"\npreview = \"preview.js\""))).unwrap();
-    let registry = kelvin_plugins::Registry::new(Some(plugin.parent().unwrap().parent().unwrap().parent().unwrap()));
+    let manifest = std::fs::read_to_string(plugin.join("falcon-plugin.toml")).unwrap();
+    std::fs::write(plugin.join("falcon-plugin.toml"), format!("{}\n[[params]]\nname = \"grid_mm\"\nkind = \"length_mm\"\ndefault = 1.27\nmin = 0.01\nmax = 25.4\n", manifest.replace("entry = \"index.js\"", "entry = \"index.js\"\npreview = \"preview.js\""))).unwrap();
+    let registry = falcon_plugins::Registry::new(Some(plugin.parent().unwrap().parent().unwrap().parent().unwrap()));
     s.native.adopt(super::super::watch::Found::of(&registry, vec!["mover".into()], Vec::new()));
     let mut panel = Panel::of(&s.native, "mover", None);
     panel.fields[0].text = rune::TextEdit::new("R1");
@@ -132,7 +132,7 @@ fn a_preview_of_older_parameters_or_an_older_design_is_dropped() {
 
 #[test]
 fn an_outdated_preview_is_taken_down_when_the_new_one_is_late() {
-    let mut s = previewing("preview-late", "for (let i = 0; i < 200000; i++) {} if (kelvin.footprint('R1').x != 110130000) for (;;) {} return {facts: ['first']};");
+    let mut s = previewing("preview-late", "for (let i = 0; i < 200000; i++) {} if (falcon.footprint('R1').x != 110130000) for (;;) {} return {facts: ['first']};");
     at(&mut s, 0.0);
     at(&mut s, 1.0);
     finish(&s);

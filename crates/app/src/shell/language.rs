@@ -1,10 +1,10 @@
 // Port of KiCad 10.0.8 common/pgm_base.cpp (PGM_BASE::SetLanguage, SetLanguageIdentifier) and common/eda_base_frame.cpp (EDA_BASE_FRAME::AddMenuLanguageList).
 
-use kelvin_engine::i18n::{DEFAULT_LABEL, LANGUAGES_LIST, Translations, language_by_label, locale_data_path, system_locale};
+use falcon_engine::i18n::{DEFAULT_LABEL, LANGUAGES_LIST, Translations, language_by_label, locale_data_path, system_locale};
 
 pub const PARTLY_TRANSLATED: &str = "Partly translated: untranslated text appears in English";
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::common_settings::new_common_settings;
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::common_settings::new_common_settings;
 
 use super::State;
 use crate::dialogs::{app_settings, session_only};

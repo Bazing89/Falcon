@@ -9,7 +9,7 @@ SHR = pcbnew.SHAPE_RECT
 SHC = pcbnew.SHAPE_CIRCLE
 SHS = pcbnew.SHAPE_SEGMENT
 RD_O = pcbnew.FILE_OUTPUTFORMATTER
-RD_DIR = tempfile.mkdtemp(prefix="kelvin_nb_")
+RD_DIR = tempfile.mkdtemp(prefix="falcon_nb_")
 SH_RECTS = [lambda: SHR(), lambda: SHR(1, 2, 3, 4), lambda: SHR(-50, -20, 100, 40), lambda: SHR(0, 0, 100, 50), lambda: SHR(10, 10, 0, 0), lambda: SHR(5, 5, -3, -3), lambda: SHR(1000000, 2000000, 3000000, 1500000)]
 SH_CIRCLES = [lambda: SHC(), lambda: SHC(SHV(10, 20), 5), lambda: SHC(SHV(150, 25), 30), lambda: SHC(SHV(0, 0), 100), lambda: SHC(SHV(-5, -5), 0), lambda: SHC(SHV(50, 25), 5)]
 SH_SEGS = [lambda: SHS(), lambda: SHS(SHV(0, 0), SHV(100, 0), 10), lambda: SHS(SHV(0, 100), SHV(100, 100), 20), lambda: SHS(SHV(10, 10), SHV(20, 20), 4), lambda: SHS(SHV(0, 0), SHV(0, 0), 8), lambda: SHS(SHV(0, 0), SHV(30, 40), 0), lambda: SHS(SHV(100, 100), SHV(0, 0), 6)]

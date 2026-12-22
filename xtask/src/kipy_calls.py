@@ -30,7 +30,7 @@ BOARD = sys.argv[1]
 SAVE_AS = sys.argv[2]
 LABEL = os.path.basename(BOARD)
 
-NEEDS_EDITOR = "needs the editor of Kelvin: `kelvin api serve` has no tool manager"
+NEEDS_EDITOR = "needs the editor of Falcon: `falcon api serve` has no tool manager"
 
 KNOWN = {}
 

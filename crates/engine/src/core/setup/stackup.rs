@@ -337,7 +337,7 @@ fn stackup_set(commit: &mut Commit, args: &Args) -> Result<(), CommandError> {
     let removed = removed_layers_with_items(board, enabled);
     if !removed.is_empty() {
         return Err(CommandError::Refused(format!(
-            "Items have been found on removed layers: {}. Kelvin does not delete them; remove the items first.",
+            "Items have been found on removed layers: {}. Falcon does not delete them; remove the items first.",
             removed.join(", ")
         )));
     }

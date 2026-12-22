@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use rune::TextEdit;
 use serde_json::{Value, json};
 
-use kelvin_engine::library::pattern::CombinedMatcher;
-use kelvin_engine::sim::spice_value::{PFX_NONE, SpiceValue};
+use falcon_engine::library::pattern::CombinedMatcher;
+use falcon_engine::sim::spice_value::{PFX_NONE, SpiceValue};
 
 use super::plot::Margins;
 use super::{DEFAULT_OPTIONS, Simulator, TITLE, sim};
@@ -258,7 +258,7 @@ impl State {
         match reply {
             Err(error) => {
                 let message = match error {
-                    kelvin_engine::core::CommandError::Argument { reason, .. } => reason,
+                    falcon_engine::core::CommandError::Argument { reason, .. } => reason,
                     other => other.to_string(),
                 };
                 if let Some(form) = self.analysis_mut() {

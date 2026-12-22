@@ -54,7 +54,7 @@ fn a_schematic_embeds_its_drawing_sheet_in_the_step_that_sets_the_link_and_undo_
     let project = engine.project.as_ref().unwrap();
     assert_eq!(project.file.schematic_drawing_sheet_file(), "kicad-embed://own.kicad_wks");
     let path = project.schematic_drawing_sheet_file.clone().expect("the link resolves to a file");
-    assert!(path.is_file() && path.starts_with(std::env::temp_dir().join("kelvin-embed")));
+    assert!(path.is_file() && path.starts_with(std::env::temp_dir().join("falcon-embed")));
     assert_eq!(engine.design().drawing_sheet.items.len(), 1, "the sheet is the embedded empty one");
 
     engine.undo().unwrap();

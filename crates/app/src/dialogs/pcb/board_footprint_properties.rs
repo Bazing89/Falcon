@@ -1,9 +1,9 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/dialog_footprint_properties.cpp (the board editor's Footprint Properties: position, side, attributes, clearances and zone connection).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
-use kelvin_engine::properties::CoordType;
-use kelvin_engine::pcb::footprint::{FP_BOARD_ONLY, FP_SMD, FP_THROUGH_HOLE, Footprint};
-use kelvin_engine::pcb::layer::B_CU;
+use falcon_engine::core::{ArgDef, ArgKind};
+use falcon_engine::properties::CoordType;
+use falcon_engine::pcb::footprint::{FP_BOARD_ONLY, FP_SMD, FP_THROUGH_HOLE, Footprint};
+use falcon_engine::pcb::layer::B_CU;
 use serde_json::{Value, json};
 
 use super::{ANGLE, LENGTH};
@@ -82,7 +82,7 @@ fn edit_library_footprint(s: &mut State) {
 }
 
 fn exchange(s: &mut State, action: Action) {
-    let ids: std::collections::HashSet<_> = s.palette.form.as_ref().map(|form| form.ids.iter().filter_map(|id| kelvin_engine::kiid::Kiid::parse(id)).collect()).unwrap_or_default();
+    let ids: std::collections::HashSet<_> = s.palette.form.as_ref().map(|form| form.ids.iter().filter_map(|id| falcon_engine::kiid::Kiid::parse(id)).collect()).unwrap_or_default();
     s.palette.form = None;
     s.ui.palette_open = false;
     s.set_selection(ids);

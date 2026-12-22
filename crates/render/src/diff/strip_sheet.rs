@@ -1,12 +1,12 @@
-use kelvin_engine::geom::V2;
-use kelvin_engine::project::drawing_sheet::DrawingSheet;
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::sch::eeschema_helpers::LoadedSchematic;
-use kelvin_engine::vcs::diff::{Diff, Entry};
+use falcon_engine::geom::V2;
+use falcon_engine::project::drawing_sheet::DrawingSheet;
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::sch::eeschema_helpers::LoadedSchematic;
+use falcon_engine::vcs::diff::{Diff, Entry};
 
 use super::strip::{compose, Document, StripOptions, Which};
 use super::{sheet_overlay, DiffColors, Overlay, SheetSide};
-use crate::sch::{build_sheet_scene, kelvin_sheet_theme, sheet_nets, Connectivity, SchRenderSettings, SchematicSettings, SheetContext, SheetScene};
+use crate::sch::{build_sheet_scene, falcon_sheet_theme, sheet_nets, Connectivity, SchRenderSettings, SchematicSettings, SheetContext, SheetScene};
 use crate::{Camera, Headless};
 
 struct Loaded<'a> {
@@ -120,6 +120,6 @@ impl Document for SchematicDocument {
 }
 
 pub fn schematic_strip(before: &LoadedSchematic, after: &LoadedSchematic, diff: &Diff, title: &str, options: &StripOptions) -> Result<Vec<u8>, String> {
-    let views = sheet_views(before, after, diff, options.colors(), &kelvin_sheet_theme(options.dark));
+    let views = sheet_views(before, after, diff, options.colors(), &falcon_sheet_theme(options.dark));
     compose(&mut SchematicDocument { views }, diff, title, options)
 }

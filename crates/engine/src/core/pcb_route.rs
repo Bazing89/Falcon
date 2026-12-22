@@ -243,7 +243,7 @@ pub(super) struct Warm {
 impl Warm {
     pub(super) fn spawn(board: Arc<Board>, inputs: RouterInputs) -> Option<Warm> {
         let (on, with) = (board.clone(), inputs.clone());
-        let thread = std::thread::Builder::new().name("kelvin-router-warm".into()).spawn(move || with.build(&on)).ok()?;
+        let thread = std::thread::Builder::new().name("falcon-router-warm".into()).spawn(move || with.build(&on)).ok()?;
         Some(Warm { board, inputs, thread })
     }
 

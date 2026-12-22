@@ -53,7 +53,7 @@ fn plotting_writes_the_plot_settings_into_the_board_and_undo_takes_them_back() {
     let plot = &s.engine.as_ref().unwrap().design().pcb().plot_params;
     assert!(!plot.use_gerber_x2_format && plot.plot_pad_numbers, "the options of the form are in the board");
     assert_eq!(plot.output_directory, "fab-out", "an output directory below the board file is written relative to it");
-    assert!(plot.plot_on_all_layers.contains(kelvin_engine::pcb::layer::EDGE_CUTS) && plot.plot_on_all_layers_sequence == [kelvin_engine::pcb::layer::EDGE_CUTS]);
+    assert!(plot.plot_on_all_layers.contains(falcon_engine::pcb::layer::EDGE_CUTS) && plot.plot_on_all_layers_sequence == [falcon_engine::pcb::layer::EDGE_CUTS]);
     s.plot_board();
     assert_eq!(s.palette.form.as_ref().unwrap().export.as_ref().unwrap().path.text, out.to_string_lossy(), "the next dialog starts in the last plot path of the project");
     form::close(&mut s);
@@ -180,7 +180,7 @@ fn the_board_print_scale_is_fit_to_page_one_to_one_or_a_custom_scale_inside_the_
 #[test]
 #[ignore = "release: each case renders real plots/prints of a copied board and checks output pages, widths, variant text or metadata; release-tier cost"]
 fn the_print_follows_the_objects_tab_of_the_appearance_manager_only_when_the_option_is_ticked() {
-    use kelvin_engine::settings::layer_ids::LAYER_TRACKS;
+    use falcon_engine::settings::layer_ids::LAYER_TRACKS;
     let (directory, mut s) = board_copy("print-objects");
     let mut print = |s: &mut State, name: &str, as_objects: bool| {
         s.print_board();
@@ -207,7 +207,7 @@ fn the_print_follows_the_objects_tab_of_the_appearance_manager_only_when_the_opt
 #[ignore = "release: prints the board of pic_programmer on the printer Microsoft Print to PDF with an output file in the scratch folder: it runs the print job of the system, which needs the desktop session"]
 fn interactive_print_hands_the_pdf_to_the_system_printer() {
     const PRINTER: &str = "Microsoft Print to PDF";
-    let (printers, _) = kelvin_engine::print::printer_list::get_printer_list();
+    let (printers, _) = falcon_engine::print::printer_list::get_printer_list();
     assert!(printers.iter().any(|name| name == PRINTER), "the printer {PRINTER} does not exist; printers: {printers:?}");
     let (directory, mut s) = board_copy("print-system");
     s.print_board();

@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Run KiCad DRC and Gerber export in GitHub Actions | Kelvin</title>
-    <meta name="description" content="Run KiCad DRC, ERC, and Gerber export in GitHub Actions using Kelvin's CLI, which takes kicad-cli subcommands and builds fab packages on every push." />
+    <title>Run KiCad DRC and Gerber export in GitHub Actions | Falcon</title>
+    <meta name="description" content="Run KiCad DRC, ERC, and Gerber export in GitHub Actions using Falcon's CLI, which takes kicad-cli subcommands and builds fab packages on every push." />
     <style>html { background: #ededee; }</style>
     <script type="module" src="/src/docs/main.ts"></script>
   </head>
@@ -12,7 +12,7 @@
     <main id="doc" class="doc">
       <h1>Run KiCad DRC and Gerber export in GitHub&nbsp;Actions</h1>
       <p class="doc-lead">
-        To run KiCad DRC and Gerber export in GitHub Actions, download Kelvin's Linux build in one step and call it with the same subcommands as <code>kicad-cli</code>. One job runs <code>kelvin pcb drc</code>, <code>kelvin sch erc</code> and <code>kelvin pcb fab</code> on every push, with <strong>no KiCad install</strong> and no Docker image.
+        To run KiCad DRC and Gerber export in GitHub Actions, download Falcon's Linux build in one step and call it with the same subcommands as <code>kicad-cli</code>. One job runs <code>falcon pcb drc</code>, <code>falcon sch erc</code> and <code>falcon pcb fab</code> on every push, with <strong>no KiCad install</strong> and no Docker image.
       </p>
       <div class="doc-cta">
         <a class="btn btn--primary" href="#workflow">Get the workflow</a>
@@ -29,10 +29,10 @@
       </dl>
 
       <h2 id="workflow">The workflow</h2>
-      <p>Save this as <code>.github/workflows/kelvin.yml</code> and change the board paths. It ran as written on a hosted <code>ubuntu-24.04</code> runner on December 18, 2026, with KiCad's PIC programmer demo as the board. The test repository is <a href="https://github.com/hridaya423/kelvin-ci-check">kelvin-ci-check</a>.</p>
+      <p>Save this as <code>.github/workflows/falcon.yml</code> and change the board paths. It ran as written on a hosted <code>ubuntu-24.04</code> runner on December 18, 2026, with KiCad's PIC programmer demo as the board. The test repository is <a href="https://github.com/hridaya423/kelvin-ci-check">falcon-ci-check</a>.</p>
       <div class="term doc-hero" data-name="workflow" data-copy>
-        <div class="term-head"><span>.github/workflows/kelvin.yml</span></div>
-        <pre><code><span class="k">name</span>: Kelvin checks
+        <div class="term-head"><span>.github/workflows/falcon.yml</span></div>
+        <pre><code><span class="k">name</span>: Falcon checks
 
 <span class="k">on</span>: [push, pull_request]
 
@@ -40,7 +40,7 @@
   contents: read
 
 <span class="k">env</span>:
-  KELVIN_VERSION: 0.2.0
+  FALCON_VERSION: 0.2.0
 
 <span class="k">jobs</span>:
   board:
@@ -48,58 +48,58 @@
     steps:
       - uses: actions/checkout@v4
 
-      - name: Restore the Kelvin download
+      - name: Restore the Falcon download
         id: cache
         uses: actions/cache@v4
         with:
-          path: kelvin-dl
-          key: kelvin-${{ env.KELVIN_VERSION }}-linux-x86_64
+          path: falcon-dl
+          key: falcon-${{ env.FALCON_VERSION }}-linux-x86_64
 
-      - name: Download and verify Kelvin
+      - name: Download and verify Falcon
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           base=https://github.com/hridaya423/kelvin/releases/download/v${KELVIN_VERSION}
-          mkdir kelvin-dl &amp;&amp; cd kelvin-dl
-          curl -fsSLO $base/Kelvin-linux-x86_64.tar.xz
+          mkdir falcon-dl &amp;&amp; cd falcon-dl
+          curl -fsSLO $base/Falcon-linux-x86_64.tar.xz
           curl -fsSLO $base/SHA256SUMS
-          grep ' Kelvin-linux-x86_64.tar.xz$' SHA256SUMS | sha256sum -c -
+          grep ' Falcon-linux-x86_64.tar.xz$' SHA256SUMS | sha256sum -c -
 
-      - name: Install Kelvin
+      - name: Install Falcon
         run: |
-          tar -xJf kelvin-dl/Kelvin-linux-x86_64.tar.xz
-          echo "$PWD/Kelvin/bin" &gt;&gt; "$GITHUB_PATH"
+          tar -xJf falcon-dl/Falcon-linux-x86_64.tar.xz
+          echo "$PWD/Falcon/bin" &gt;&gt; "$GITHUB_PATH"
 
-      - run: kelvin version
+      - run: falcon version
 
       - name: DRC
-        run: kelvin pcb drc --exit-code-violations -o drc.rpt board/pic_programmer.kicad_pcb
+        run: falcon pcb drc --exit-code-violations -o drc.rpt board/pic_programmer.kicad_pcb
 
       - name: ERC
-        run: kelvin sch erc --exit-code-violations -o erc.rpt board/pic_programmer.kicad_sch
+        run: falcon sch erc --exit-code-violations -o erc.rpt board/pic_programmer.kicad_sch
 
       - name: JLCPCB fab package
         env:
           <span class="k">RAYON_NUM_THREADS: 4</span>
-        run: kelvin pcb fab board/pic_programmer.kicad_pcb --preset jlcpcb -o fab
+        run: falcon pcb fab board/pic_programmer.kicad_pcb --preset jlcpcb -o fab
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: kelvin-output
+          name: falcon-output
           path: |
             drc.rpt
             erc.rpt
             fab</code></pre>
       </div>
       <div class="note">
-        <p><strong>Keep <code>RAYON_NUM_THREADS: 4</code> on the fab step.</strong> In Kelvin 0.2.0, <code>kelvin pcb fab</code> stalls during zone refill when it has two threads or fewer, and a hosted runner has two CPUs. With four threads the step takes about a second. <code>--no-refill</code> also avoids it, but then the Gerbers use the zone fills saved in the file.</p>
+        <p><strong>Keep <code>RAYON_NUM_THREADS: 4</code> on the fab step.</strong> In Falcon 0.2.0, <code>falcon pcb fab</code> stalls during zone refill when it has two threads or fewer, and a hosted runner has two CPUs. With four threads the step takes about a second. <code>--no-refill</code> also avoids it, but then the Gerbers use the zone fills saved in the file.</p>
       </div>
 
       <h2 id="steps">What each step does</h2>
       <dl class="tools">
         <div><dt>cache</dt><dd>Keeps the 94 MB download between runs. On the tested runner it saved no time: restoring took 3 s and downloading took 3 s. Keep it to spare the release server.</dd></div>
         <div><dt>verify</dt><dd>Checks the archive against the release's <code>SHA256SUMS</code> before anything runs.</dd></div>
-        <div><dt>install</dt><dd>Unpacks to <code>Kelvin/</code> in about 7 s and puts <code>Kelvin/bin</code> on <code>PATH</code>. KiCad's stock symbols and footprints ship in <code>Kelvin/share/kicad</code>, so library tables that use <code>${KICAD10_FOOTPRINT_DIR}</code> resolve with no setup.</dd></div>
+        <div><dt>install</dt><dd>Unpacks to <code>Falcon/</code> in about 7 s and puts <code>Falcon/bin</code> on <code>PATH</code>. KiCad's stock symbols and footprints ship in <code>Falcon/share/kicad</code>, so library tables that use <code>${KICAD10_FOOTPRINT_DIR}</code> resolve with no setup.</dd></div>
         <div><dt>drc</dt><dd>Writes <code>drc.rpt</code> and exits 5 when it finds a violation.</dd></div>
         <div><dt>erc</dt><dd>The same for the schematic, with <code>erc.rpt</code>.</dd></div>
         <div><dt>fab</dt><dd>Writes Gerbers and drill files, also zipped, a BOM, a placement CSV, a preflight image and a JSON report into <code>fab/</code>. Its <code>--help</code> says it exits 5 when a preflight row fails.</dd></div>
@@ -127,7 +127,7 @@
       <p>To test the failure, one 0.25 mm <code>GND</code> track was added on <code>F.Cu</code> across the <code>VCC</code> track. The DRC step stopped the job:</p>
       <div class="term" data-name="failing drc">
         <div class="term-head"><span>DRC step log</span></div>
-        <pre><code><span class="p">$ </span><span class="cmd">kelvin pcb drc --exit-code-violations -o drc.rpt board/pic_programmer.kicad_pcb</span>
+        <pre><code><span class="p">$ </span><span class="cmd">falcon pcb drc --exit-code-violations -o drc.rpt board/pic_programmer.kicad_pcb</span>
 <span class="o">Found </span><span class="bad">4 violations</span>
 <span class="o">Found 1 unconnected items
 Saved DRC Report to drc.rpt</span>
@@ -139,9 +139,9 @@ Saved DRC Report to drc.rpt</span>
       <h2 id="notes">Notes</h2>
       <ul class="dots">
         <li>With both <code>push</code> and <code>pull_request</code>, a branch with an open pull request runs the job twice. Use <code>on: { push: { branches: [main] }, pull_request: }</code> to run it once.</li>
-        <li><code>Kelvin/kelvin.sh</code> starts the desktop app. CI wants <code>Kelvin/bin/kelvin</code>.</li>
-        <li><code>kelvin version</code> prints the bare number, <code>0.2.0</code>, so a step can check it.</li>
-        <li>If you already run <code>kicad-cli</code> in the <code>kicad/kicad</code> Docker image or through KiBot, Kelvin takes the same <code>pcb</code>, <code>sch</code>, <code>fp</code>, <code>sym</code> and <code>jobset</code> subcommands, so one step can switch at a time.</li>
+        <li><code>Falcon/falcon.sh</code> starts the desktop app. CI wants <code>Falcon/bin/falcon</code>.</li>
+        <li><code>falcon version</code> prints the bare number, <code>0.2.0</code>, so a step can check it.</li>
+        <li>If you already run <code>kicad-cli</code> in the <code>kicad/kicad</code> Docker image or through KiBot, Falcon takes the same <code>pcb</code>, <code>sch</code>, <code>fp</code>, <code>sym</code> and <code>jobset</code> subcommands, so one step can switch at a time.</li>
       </ul>
     </main>
   </body>

@@ -12,7 +12,7 @@ fn opened() -> State {
     let mut s = State::blank();
     s.install(open::open(Path::new(pic_path()), s.look(), None).unwrap());
     s.set_view(View::Board);
-    s.appearance.hidden = std::collections::HashSet::from([kelvin_engine::settings::layer_ids::LAYER_DRC_EXCLUSION, kelvin_engine::settings::layer_ids::LAYER_BOARD_OUTLINE_AREA]);
+    s.appearance.hidden = std::collections::HashSet::from([falcon_engine::settings::layer_ids::LAYER_DRC_EXCLUSION, falcon_engine::settings::layer_ids::LAYER_BOARD_OUTLINE_AREA]);
     s
 }
 
@@ -79,7 +79,7 @@ fn viewports_save_the_view_rectangle_apply_it_again_and_shift_tab_lists_them_in_
 
 #[test]
 fn a_built_in_preset_matches_only_with_the_default_objects_and_applies_the_objects_of_the_last_built_in_choice() {
-    use kelvin_engine::settings::layer_ids::{LAYER_PADS, LAYER_ZONES};
+    use falcon_engine::settings::layer_ids::{LAYER_PADS, LAYER_ZONES};
     let mut s = opened();
     presets::apply(&mut s, "Front Layers");
     assert_eq!(presets::current(&s).as_deref(), Some("Front Layers"));
@@ -113,7 +113,7 @@ fn a_saved_preset_holds_every_layer_bit_of_the_visible_set_including_layers_that
     s.appearance.preset_name = rune::TextEdit::new("Front only");
     presets::save_current(&mut s);
     let front = stored(&s, "Front only");
-    assert!(front.iter().all(|id| enabled.contains(id) || kelvin_engine::pcb::layer::Lset::front_mask().contains(kelvin_engine::pcb::layer::PcbLayerId(*id as i32))), "a built-in preset clears the bits of layers that the board does not enable: {front:?}");
+    assert!(front.iter().all(|id| enabled.contains(id) || falcon_engine::pcb::layer::Lset::front_mask().contains(falcon_engine::pcb::layer::PcbLayerId(*id as i32))), "a built-in preset clears the bits of layers that the board does not enable: {front:?}");
     assert!(front.len() < all.len());
     presets::apply(&mut s, "Everything");
     assert_eq!(stored(&s, "Everything"), all);

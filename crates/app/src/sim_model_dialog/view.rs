@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 eeschema/dialogs/dialog_sim_model_base.cpp: the source, device and type lists, the parameter grid, the pin assignments, the code preview and the Value option of the Simulation Model Editor in Kelvin's look.
+// Port of KiCad 10.0.8 eeschema/dialogs/dialog_sim_model_base.cpp: the source, device and type lists, the parameter grid, the pin assignments, the code preview and the Value option of the Simulation Model Editor in Falcon's look.
 
 use rune::{Color, Cursor, El, FileDialogOptions, Tx, col, el, row, spacer, text};
 use rune_kit::{Button, ButtonVariant, Checkbox, ControlSize, TextInput};

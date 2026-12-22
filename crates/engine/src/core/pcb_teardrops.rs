@@ -127,7 +127,7 @@ pub(super) fn push_hook(commit: &mut Commit) -> Result<(), CommandError> {
 
 pub fn free_teardrop_ids(rebuilt: &mut Board, mut taken: BTreeSet<Kiid>) {
     for zone in rebuilt.zones.iter_mut().filter(|zone| zone.is_teardrop_area()) {
-        // Forced by the item ids of Kelvin's boards: every id is unique, and the id of a teardrop (the combined ids of a track and a pad) can equal the id of another item, so the teardrop takes the next free id.
+        // Forced by the item ids of Falcon's boards: every id is unique, and the id of a teardrop (the combined ids of a track and a pad) can equal the id of another item, so the teardrop takes the next free id.
         while taken.contains(&zone.uuid) {
             zone.uuid.increment();
         }

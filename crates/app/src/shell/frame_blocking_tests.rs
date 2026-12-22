@@ -1,8 +1,8 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::core::checks::DrcInput;
+use falcon_engine::core::Call;
+use falcon_engine::core::checks::DrcInput;
 use serde_json::json;
 
 use super::keymap::Action;
@@ -120,7 +120,7 @@ fn what_the_frame_thread_waits_for_on_the_jetson_board() {
     let mut spawns = Vec::new();
     for _ in 0..50 {
         let started = Instant::now();
-        let handle = std::thread::Builder::new().name("kelvin-probe".into()).spawn(|| {}).unwrap();
+        let handle = std::thread::Builder::new().name("falcon-probe".into()).spawn(|| {}).unwrap();
         spawns.push(started.elapsed().as_secs_f64() * 1000.0);
         handle.join().unwrap();
     }
@@ -247,7 +247,7 @@ fn a_search_runs_beside_the_frame_and_an_outdated_result_is_dropped() {
     beside(&mut s);
     s.run(Action::Find);
     s.find_bar.as_mut().unwrap().edit = rune::TextEdit::new("R1");
-    let (_, touches) = kelvin_engine::frame_guard::watching(|| find_bar::search(&mut s, true));
+    let (_, touches) = falcon_engine::frame_guard::watching(|| find_bar::search(&mut s, true));
     assert!(touches.is_empty(), "the frame ran {touches:?}");
     assert!(s.selected.is_empty(), "nothing is selected before the result comes");
     poll_until(&mut s, |s| !s.selected.is_empty());

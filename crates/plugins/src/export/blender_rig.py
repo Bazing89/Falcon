@@ -67,7 +67,7 @@ def stage(low, high):
     centre = (low + high) / 2
     span = max((high - low).x, (high - low).y)
 
-    world = bpy.data.worlds.new("Kelvin studio")
+    world = bpy.data.worlds.new("Falcon studio")
     world.use_nodes = True
     backdrop = world.node_tree.nodes["Background"]
     backdrop.inputs["Color"].default_value = (*look["world"], 1.0)
@@ -149,7 +149,7 @@ def main():
         scene.render.filepath = arguments[arguments.index("--render") + 1]
         scene.render.image_settings.file_format = "PNG"
         bpy.ops.render.render(write_still=True)
-        print(f"KELVIN_RENDERED device={device} objects={len(scene.collection.objects)}")
+        print(f"FALCON_RENDERED device={device} objects={len(scene.collection.objects)}")
     else:
         bpy.app.timers.register(show, first_interval=0.2)
 

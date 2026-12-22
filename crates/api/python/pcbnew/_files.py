@@ -23,7 +23,7 @@ def report():
 
 
 def allow(*paths):
-    scratch = os.environ.get("KELVIN_PREVIEW")
+    scratch = os.environ.get("FALCON_PREVIEW")
     if not scratch:
         return
     inside = os.path.normcase(os.path.join(os.path.realpath(scratch), ""))
@@ -84,7 +84,7 @@ def write(path, data, newline=None):
         return
     if mode is not None:
         os.close(os.open(target, os.O_WRONLY))
-    temporary = os.path.join(os.path.dirname(target), f".kelvin-save-{uuid.uuid4().hex}")
+    temporary = os.path.join(os.path.dirname(target), f".falcon-save-{uuid.uuid4().hex}")
     descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o666)
     try:
         raw = io.FileIO(descriptor, "w")

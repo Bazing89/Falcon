@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 gerbview/dialogs/dialog_draw_layers_settings.cpp and GERBVIEW_FRAME::SetLayerDrawPrms
 // (the menu item "Layers Display Parameters: Offset and Rotation" of gerbview/widgets/gerbview_layer_widget.cpp).
 
-use kelvin_engine::gerber::IU_PER_MM;
+use falcon_engine::gerber::IU_PER_MM;
 use rune::{Cursor, El, Key, TextEdit, col, row, spacer, text, text_input};
 use rune_kit::{RadioItem, glyphs};
 
@@ -23,7 +23,7 @@ pub struct DrawParams {
 }
 
 fn in_units(iu: i32, units: crate::shell::model::Units) -> String {
-    kelvin_engine::properties::units::string_from_value(&GERB_SCALE, units.eda(), f64::from(iu), false, kelvin_engine::libeval::units::EdaDataType::Distance)
+    falcon_engine::properties::units::string_from_value(&GERB_SCALE, units.eda(), f64::from(iu), false, falcon_engine::libeval::units::EdaDataType::Distance)
 }
 
 fn number(field: &TextEdit, name: &str) -> Result<f64, String> {
@@ -173,7 +173,7 @@ pub fn panel(s: &State) -> Option<El> {
 mod tests {
     use super::super::{Gerbview, load::Loaded};
     use super::*;
-    use kelvin_engine::gerber::GerberImage;
+    use falcon_engine::gerber::GerberImage;
 
     fn three_layers() -> Gerbview {
         let mut gerbview = Gerbview::default();

@@ -27,7 +27,7 @@ fn plot_current_page_svg(s: &mut State, directory: &Path) -> String {
 }
 
 fn leftover_copies() -> Vec<PathBuf> {
-    let prefix = format!("kelvin-plot-{}-", std::process::id());
+    let prefix = format!("falcon-plot-{}-", std::process::id());
     std::fs::read_dir(std::env::temp_dir()).unwrap().filter_map(Result::ok).map(|e| e.path()).filter(|p| p.file_name().is_some_and(|n| n.to_string_lossy().starts_with(&prefix))).collect()
 }
 
@@ -37,9 +37,9 @@ fn the_plot_takes_the_sheet_in_memory_and_leaves_the_file_and_no_copy_behind() {
     let mut s = schematic();
     let directory = crate::test_ref::scratch("plot-memory-test");
     let saved = plot_current_page_svg(&mut s, &directory);
-    let root = s.engine.as_ref().unwrap().design().file(kelvin_engine::core::DocId::Screen(0)).to_path_buf();
+    let root = s.engine.as_ref().unwrap().design().file(falcon_engine::core::DocId::Screen(0)).to_path_buf();
     let on_disk = std::fs::read(&root).unwrap();
-    let call = kelvin_engine::core::Call { command: "schematic.set_page_settings".into(), args: json!({ "paper": "A3", "title": "Plotted before saving" }) };
+    let call = falcon_engine::core::Call { command: "schematic.set_page_settings".into(), args: json!({ "paper": "A3", "title": "Plotted before saving" }) };
     s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
     assert!(super::plot::unsaved(s.engine.as_ref().unwrap()), "the edit is not saved");
     s.plot();
@@ -138,13 +138,13 @@ fn a_design_variant_plots_the_value_that_the_variant_sets() {
     let id = {
         let schematic = s.engine.as_ref().unwrap().design().schematic();
         schematic.screens[0].screen.items.iter().find_map(|item| match item {
-            kelvin_engine::sch::screen::SchItem::Symbol(symbol) if !symbol.instances.is_empty() => Some(symbol.uuid.to_string()),
+            falcon_engine::sch::screen::SchItem::Symbol(symbol) if !symbol.instances.is_empty() => Some(symbol.uuid.to_string()),
             _ => None,
         }).expect("the first sheet holds a symbol")
     };
     let calls = [
-        kelvin_engine::core::Call { command: "variant.add".into(), args: json!({ "editor": "schematic", "name": "Shop" }) },
-        kelvin_engine::core::Call { command: "variant.set_field".into(), args: json!({ "id": id, "variant": "Shop", "field": "Value", "text": "VARIANT-VALUE" }) },
+        falcon_engine::core::Call { command: "variant.add".into(), args: json!({ "editor": "schematic", "name": "Shop" }) },
+        falcon_engine::core::Call { command: "variant.set_field".into(), args: json!({ "id": id, "variant": "Shop", "field": "Value", "text": "VARIANT-VALUE" }) },
     ];
     s.engine.as_mut().unwrap().apply_batch(&calls).unwrap();
     let listed = choices_of(&mut s, "variant_name");

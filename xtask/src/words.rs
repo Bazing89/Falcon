@@ -2,8 +2,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::process::{Command, ExitCode};
 
-use kelvin_engine::core::{find_command, find_query};
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::core::{find_command, find_query};
+use falcon_engine::kiid::Kiid;
 
 const ALLOW: &str = "xtask/checks/words.txt";
 type Hits = BTreeMap<String, usize>;

@@ -67,7 +67,7 @@ pub(super) const PATCH_FIELDS: CommandDef = CommandDef {
     title: "Show or hide footprint fields",
     description: "Shows or hides fields of footprints of the board, such as the reference label, and changes nothing else: every other \
                   field, text, variant and embedded file stays. `changes` is a list of {footprint, field, shown}: `footprint` is the id of \
-                  the footprint, and kelvin.apply and edit also take its reference, such as pcb:R1, or its handle; `field` is the field \
+                  the footprint, and falcon.apply and edit also take its reference, such as pcb:R1, or its handle; `field` is the field \
                   name, such as Reference or Value; `shown` is true or false. All changes are one step of Undo. The whole list is checked \
                   first: a wrong key or type, an unknown, ambiguous or locked target or two changes that disagree refuse the list, and \
                   the refusal names every problem.",

@@ -1,4 +1,4 @@
-use kelvin_engine::jobs::Job;
+use falcon_engine::jobs::Job;
 
 use crate::shell::State;
 
@@ -25,7 +25,7 @@ fn the_execute_dialog_changes_a_known_job_and_the_saved_jobset_file_holds_the_ne
     assert!(crate::project_manager::jobset::save(&mut s), "the jobset is written");
     let written = std::fs::read_to_string(&file).expect("the file exists");
     let _ = std::fs::remove_file(&file);
-    let reread = kelvin_engine::jobs::jobset::Jobset::parse(&written).expect("the written file parses");
+    let reread = falcon_engine::jobs::jobset::Jobset::parse(&written).expect("the written file parses");
     let Job::SpecialExecute(job) = &reread.jobs.last().expect("a job").job else { panic!("an execute job") };
     assert_eq!((job.command.as_str(), job.ignore_exit_code, job.record_output, job.base.output_path.as_str()), ("tar -cf ${KIPRJMOD}", true, true, "${KIPRJMOD}/out/tar.log"));
 }

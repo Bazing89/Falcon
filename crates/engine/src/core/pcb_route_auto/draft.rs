@@ -181,7 +181,7 @@ impl RouteDraft {
             "sha256": sha256,
             "head": head,
             "pid": std::process::id(),
-            "kelvin": env!("CARGO_PKG_VERSION"),
+            "falcon": env!("CARGO_PKG_VERSION"),
             "contract": start.contract,
             "on_disk": start.on_disk.iter().map(|(file, hash)| json!([file, hash])).collect::<Vec<_>>(),
             "routed": routed,
@@ -189,7 +189,7 @@ impl RouteDraft {
         let before = self.written.take().map_or_else(|| start.unsaved.clone(), |written| written.before);
         self.written = Some(Written { head, sha256, board_file: start.board_file.clone(), dir: start.dir.clone(), before, project_files: start.project_files.clone(), routed });
         if let Err(error) = crate::atomic_file::write(&manifest_file(&config, &start.dir), manifest.to_string().as_bytes()) {
-            eprintln!("kelvin: the route draft was stored without its description: {error}");
+            eprintln!("falcon: the route draft was stored without its description: {error}");
         }
         Ok(())
     }
@@ -203,7 +203,7 @@ impl RouteDraft {
                 return;
             }
             if !history.mark_the_files_on_disk_as_saved(AUTOSAVE_BASELINE) {
-                eprintln!("kelvin: the discarded route draft could not be removed");
+                eprintln!("falcon: the discarded route draft could not be removed");
                 return;
             }
         } else {
@@ -215,7 +215,7 @@ impl RouteDraft {
             manager.remove_autosave_files_of(std::slice::from_ref(&written.board_file));
         }
         if !written.before.is_empty() && !store(&written.dir, written.before, &config, false, false, &written.project_files) {
-            eprintln!("kelvin: the recovery copy of the earlier unsaved work was not written");
+            eprintln!("falcon: the recovery copy of the earlier unsaved work was not written");
         }
         let _ = std::fs::remove_file(manifest_file(&config, &written.dir));
     }

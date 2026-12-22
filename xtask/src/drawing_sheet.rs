@@ -4,9 +4,9 @@ use std::process::ExitCode;
 use std::time::Duration;
 use std::{env, fs};
 
-use kelvin_engine::drawing_sheet::{build_draw_items, Clock, DrawItem, PageInfo, PageSizeType, ProjectVars, SheetContext, TitleBlock};
-use kelvin_engine::project::drawing_sheet::{CornerAnchor, DrawingSheet, DsBitmap, DsItem, DsItemKind, PointCoord, Xy, DEFAULT_DRAWING_SHEET};
-use kelvin_engine::project::env_vars::stock_data_dir;
+use falcon_engine::drawing_sheet::{build_draw_items, Clock, DrawItem, PageInfo, PageSizeType, ProjectVars, SheetContext, TitleBlock};
+use falcon_engine::project::drawing_sheet::{CornerAnchor, DrawingSheet, DsBitmap, DsItem, DsItemKind, PointCoord, Xy, DEFAULT_DRAWING_SHEET};
+use falcon_engine::project::env_vars::stock_data_dir;
 
 const SCHEMATIC_DEFAULT_PEN_WIDTH: i32 = 1524;
 const TEST_VARIABLE: (&str, &str) = ("DS_TEST", "hello");
@@ -258,7 +258,7 @@ struct Expected {
 }
 
 fn expected(items: &[DrawItem], default_pen_width: i32) -> Expected {
-    let point = |p: kelvin_engine::geom::V2| (i64::from(p.x), i64::from(p.y));
+    let point = |p: falcon_engine::geom::V2| (i64::from(p.x), i64::from(p.y));
     let mut out = Expected { polys: Vec::new(), texts: Vec::new(), bitmaps: Vec::new(), outline_groups: Vec::new() };
     for item in items {
         match item {
@@ -285,7 +285,7 @@ fn expected(items: &[DrawItem], default_pen_width: i32) -> Expected {
                 let glyphs = text.plot_glyphs(default_pen_width);
                 let outline: Vec<(i64, i64)> = glyphs
                     .iter()
-                    .filter_map(|glyph| if let kelvin_engine::font::Glyph::Outline(outline) = glyph { Some(outline) } else { None })
+                    .filter_map(|glyph| if let falcon_engine::font::Glyph::Outline(outline) = glyph { Some(outline) } else { None })
                     .flat_map(|outline| outline.polygons.iter().flat_map(|polygon| polygon.outline.iter().chain(polygon.holes.iter().flatten())))
                     .map(|p| point(*p))
                     .collect();

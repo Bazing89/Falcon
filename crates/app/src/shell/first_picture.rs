@@ -3,9 +3,9 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::SystemTime;
 
-use kelvin_app::canvas::picture::Capture;
-use kelvin_engine::cache::{Cache, Key, kpic};
-use kelvin_engine::drawing_sheet::Clock;
+use falcon_app::canvas::picture::Capture;
+use falcon_engine::cache::{Cache, Key, kpic};
+use falcon_engine::drawing_sheet::Clock;
 use rune::{El, Pixels, Waker, el};
 
 use super::open::{self, Look};
@@ -102,7 +102,7 @@ fn drawn_inputs<'a>(files: impl Iterator<Item = &'a [u8]>) -> Option<Vec<(String
     let mut faces = BTreeSet::new();
     let mut dated = false;
     for bytes in files {
-        let text = kelvin_engine::richio::utf8_text(bytes);
+        let text = falcon_engine::richio::utf8_text(bytes);
         faces.extend(text.match_indices(FACE).filter_map(|(at, _)| text[at + FACE.len()..].split('"').next()).map(str::to_owned));
         for (at, _) in text.match_indices('{') {
             if !text[..at].ends_with(['$', '@']) {
@@ -121,7 +121,7 @@ fn drawn_inputs<'a>(files: impl Iterator<Item = &'a [u8]>) -> Option<Vec<(String
     }
     for name in faces {
         for (bold, italic) in [(false, false), (true, false), (false, true), (true, true)] {
-            let found = kelvin_engine::font::fontconfig::find_font(&name, bold, italic, &[]);
+            let found = falcon_engine::font::fontconfig::find_font(&name, bold, italic, &[]);
             let identity = found.map_or_else(String::new, |font| format!("{} {}", file_identity(&font.file), font.face_index));
             inputs.push((format!("font {name} {bold} {italic}"), identity.into_bytes()));
         }
@@ -131,7 +131,7 @@ fn drawn_inputs<'a>(files: impl Iterator<Item = &'a [u8]>) -> Option<Vec<(String
 
 fn key(project: &Path, looks: &str) -> Option<Key> {
     let board = std::fs::read(project.with_extension("kicad_pcb")).ok()?;
-    kelvin_engine::trace::mark("first picture: board read");
+    falcon_engine::trace::mark("first picture: board read");
     let mut inputs: Vec<(String, Vec<u8>)> = std::fs::read_dir(project.parent()?)
         .ok()?
         .flatten()
@@ -139,13 +139,13 @@ fn key(project: &Path, looks: &str) -> Option<Key> {
         .filter_map(|entry| Some((entry.file_name().to_string_lossy().into_owned(), std::fs::read(entry.path()).ok()?)))
         .collect();
     inputs.sort();
-    if let Some(sheet) = kelvin_engine::project::Project::open(project).ok().and_then(|opened| opened.board_drawing_sheet_file) {
+    if let Some(sheet) = falcon_engine::project::Project::open(project).ok().and_then(|opened| opened.board_drawing_sheet_file) {
         inputs.push((format!("sheet {}", sheet.display()), std::fs::read(&sheet).unwrap_or_default()));
     }
     let drawn = drawn_inputs(inputs.iter().map(|(_, bytes)| bytes.as_slice()).chain([board.as_slice()]))?;
     inputs.extend(drawn);
     inputs.push(("project".into(), project.as_os_str().as_encoded_bytes().to_vec()));
-    kelvin_engine::trace::mark("first picture: inputs");
+    falcon_engine::trace::mark("first picture: inputs");
     inputs.push(("looks".into(), looks.as_bytes().to_vec()));
     inputs.push(("board".into(), board));
     let borrowed: Vec<(&str, &[u8])> = inputs.iter().map(|(name, bytes)| (name.as_str(), bytes.as_slice())).collect();
@@ -156,9 +156,9 @@ fn find(path: &Path, looks: String) -> Option<Found> {
     let cache = Cache::open()?;
     let project = std::path::absolute(open::project_file(path).ok()?).ok()?;
     let key = key(&project, &looks)?;
-    kelvin_engine::trace::mark("first picture: key");
+    falcon_engine::trace::mark("first picture: key");
     let picture = kpic::load(&cache, &key).ok();
-    kelvin_engine::trace::mark("first picture: read");
+    falcon_engine::trace::mark("first picture: read");
     Some((Entry { cache, key, project, looks }, picture))
 }
 
@@ -166,7 +166,7 @@ impl Lookup {
     pub fn start(path: &Path, look: &Look, waker: Waker) -> Lookup {
         let (send, receive) = channel();
         let (path, looks) = (path.to_path_buf(), looks(look));
-        let spawned = std::thread::Builder::new().name("kelvin-first-picture".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("falcon-first-picture".into()).spawn(move || {
             if let Some(found) = find(&path, looks) {
                 if send.send(found).is_ok() {
                     waker();
@@ -182,7 +182,7 @@ impl Lookup {
         self.entry = Some((entry, picture.as_ref().map(Held::of)));
         let Some(picture) = picture else { return false };
         self.shown = Some(Shown::new(picture));
-        kelvin_engine::trace::mark("first picture: found");
+        falcon_engine::trace::mark("first picture: found");
         true
     }
 
@@ -205,7 +205,7 @@ impl Lookup {
 mod tests {
     use std::sync::mpsc::channel;
 
-    use kelvin_engine::cache::{Cache, finish_writes, kpic};
+    use falcon_engine::cache::{Cache, finish_writes, kpic};
 
     use super::{Entry, Wanted, drawn_inputs, key};
 

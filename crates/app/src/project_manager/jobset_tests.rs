@@ -1,4 +1,4 @@
-use kelvin_engine::jobs::jobset::Jobset;
+use falcon_engine::jobs::jobset::Jobset;
 
 use super::{Pane, Prompt, jobset};
 use crate::shell::State;

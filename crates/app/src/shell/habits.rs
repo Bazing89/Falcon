@@ -21,20 +21,20 @@ pub struct Habits {
 
 impl Habits {
     pub const KICAD: Self = Self { two_finger_pans: false, smooth_motion: false, steady_zoom: false };
-    pub const KELVIN: Self = Self { two_finger_pans: true, smooth_motion: true, steady_zoom: true };
+    pub const FALCON: Self = Self { two_finger_pans: true, smooth_motion: true, steady_zoom: true };
 
     fn profile(dir: &Path) -> Profile {
-        match crate::kelvin_json::read(dir)["keymap"]["preset"].as_str() {
+        match crate::falcon_json::read(dir)["keymap"]["preset"].as_str() {
             Some("kicad") => Profile::Chose(false),
-            Some("kelvin") => Profile::Chose(true),
+            Some("falcon") => Profile::Chose(true),
             _ if dir.join("kicad_common.json").exists() => Profile::Existing,
             _ => Profile::New,
         }
     }
 
     pub(crate) fn defaults(dir: Option<&Path>) -> Habits {
-        let kelvin = dir.is_none_or(|dir| !matches!(Self::profile(dir), Profile::Chose(false) | Profile::Existing));
-        Habits { two_finger_pans: kelvin, smooth_motion: true, steady_zoom: kelvin }
+        let falcon = dir.is_none_or(|dir| !matches!(Self::profile(dir), Profile::Chose(false) | Profile::Existing));
+        Habits { two_finger_pans: falcon, smooth_motion: true, steady_zoom: falcon }
     }
 
     pub fn load(dir: Option<&Path>) -> Habits {
@@ -59,7 +59,7 @@ impl Habits {
     }
 
     pub fn save(&self, dir: &Path) {
-        if let Err(error) = crate::kelvin_json::update(dir, |settings| {
+        if let Err(error) = crate::falcon_json::update(dir, |settings| {
             let section = &mut settings["habits"];
             if !section.is_object() {
                 *section = json!({});
@@ -68,7 +68,7 @@ impl Habits {
             section["smooth_motion"] = json!(self.smooth_motion);
             section["steady_zoom"] = json!(self.steady_zoom);
         }) {
-            eprintln!("kelvin: navigation settings could not be saved: {error}");
+            eprintln!("falcon: navigation settings could not be saved: {error}");
         }
     }
 
@@ -93,13 +93,13 @@ impl Habits {
 
 impl State {
     pub(super) fn switch_keymap(&mut self) {
-        let preset = if self.keymap.preset == Preset::Kelvin { Preset::KiCad } else { Preset::Kelvin };
+        let preset = if self.keymap.preset == Preset::Falcon { Preset::KiCad } else { Preset::Falcon };
         self.use_keymap(preset);
         self.say(feedback::Kind::Info, "Keymap", format!("{}. Every tooltip and hint follows it.", preset.name()));
     }
 
     pub(crate) fn work_like(&mut self, kicad: bool, quiet: bool) {
-        let (preset, habits) = if kicad { (Preset::KiCad, Habits::KICAD) } else { (Preset::Kelvin, Habits::KELVIN) };
+        let (preset, habits) = if kicad { (Preset::KiCad, Habits::KICAD) } else { (Preset::Falcon, Habits::FALCON) };
         if !quiet && let Some(p) = self.preferences.as_mut() {
             p.work_like = Some(preset);
             p.habits = habits;
@@ -120,8 +120,8 @@ impl State {
         }
         let title = "Keymap, scroll and motion";
         match preset {
-            Preset::KiCad if habits == Habits::KICAD => self.say_with_action(title, "Keys, scroll and motion now follow KiCad. Work like Kelvin undoes it.", ("See what differs", Action::ComingFromKicad)),
-            Preset::Kelvin if habits == Habits::KELVIN => self.say(feedback::Kind::Info, title, "Keys, scroll and motion are Kelvin's again."),
+            Preset::KiCad if habits == Habits::KICAD => self.say_with_action(title, "Keys, scroll and motion now follow KiCad. Work like Falcon undoes it.", ("See what differs", Action::ComingFromKicad)),
+            Preset::Falcon if habits == Habits::FALCON => self.say(feedback::Kind::Info, title, "Keys, scroll and motion are Falcon's again."),
             _ => {}
         }
     }
@@ -142,12 +142,12 @@ mod tests {
     }
 
     #[test]
-    fn a_new_profile_gets_kelvin_navigation_and_a_common_settings_file_written_later_does_not_change_it() {
+    fn a_new_profile_gets_falcon_navigation_and_a_common_settings_file_written_later_does_not_change_it() {
         let dir = crate::test_ref::scratch("habits-new-profile");
-        assert_eq!(Habits::load(Some(&dir)), Habits::KELVIN);
+        assert_eq!(Habits::load(Some(&dir)), Habits::FALCON);
         std::fs::write(dir.join("kicad_common.json"), b"{}").unwrap();
-        assert_eq!(Habits::load(Some(&dir)), Habits::KELVIN, "the first load pinned the choice in kelvin.json");
-        assert_eq!(Habits::load(None), Habits::KELVIN);
+        assert_eq!(Habits::load(Some(&dir)), Habits::FALCON, "the first load pinned the choice in kelvin.json");
+        assert_eq!(Habits::load(None), Habits::FALCON);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -164,8 +164,8 @@ mod tests {
     fn a_saved_preset_or_habit_wins_over_the_presence_of_a_common_settings_file() {
         let dir = crate::test_ref::scratch("habits-explicit");
         std::fs::write(dir.join("kicad_common.json"), b"{}").unwrap();
-        crate::update_notice::remember_in(&dir, "keymap", "preset", json!("kelvin"));
-        assert_eq!(Habits::load(Some(&dir)), Habits::KELVIN, "an explicit Kelvin preset");
+        crate::update_notice::remember_in(&dir, "keymap", "preset", json!("falcon"));
+        assert_eq!(Habits::load(Some(&dir)), Habits::FALCON, "an explicit Falcon preset");
         let other = crate::test_ref::scratch("habits-explicit-kicad");
         crate::update_notice::remember_in(&other, "keymap", "preset", json!("kicad"));
         assert_eq!(Habits::load(Some(&other)), kicad_navigation(), "an explicit KiCad preset, with no KiCad file");
@@ -187,7 +187,7 @@ mod tests {
     }
 
     #[test]
-    fn habits_are_stored_in_their_own_section_and_the_rest_of_kelvin_json_stays() {
+    fn habits_are_stored_in_their_own_section_and_the_rest_of_falcon_json_stays() {
         let dir = crate::test_ref::scratch("habits-store");
         let kicad = b"kicad_common.json is written by KiCad alone";
         std::fs::write(dir.join("kicad_common.json"), kicad).unwrap();

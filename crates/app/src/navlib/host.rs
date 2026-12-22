@@ -5,7 +5,7 @@ use std::ffi::c_long;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
-use kelvin_engine::action::{ACTIONS, Action};
+use falcon_engine::action::{ACTIONS, Action};
 
 use super::abi;
 use super::loader::Library;

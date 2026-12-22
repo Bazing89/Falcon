@@ -1,13 +1,13 @@
 #![cfg(windows)]
 
-use kelvin_engine::geom::V2;
-use kelvin_render::{Camera, LayerStyle, Scene, Shape, render_rgba};
+use falcon_engine::geom::V2;
+use falcon_render::{Camera, LayerStyle, Scene, Shape, render_rgba};
 
 #[test]
 fn a_picture_is_the_same_without_a_shader_cache_with_a_kept_one_and_with_a_damaged_one() {
-    let directory = std::env::temp_dir().join(format!("kelvin-shader-cache-test-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("falcon-shader-cache-test-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&directory);
-    kelvin_render::keep_compiled_shaders_in(directory.clone());
+    falcon_render::keep_compiled_shaders_in(directory.clone());
     let mut scene = Scene::new([0.0; 3]);
     let layer = scene.add_layer(LayerStyle { color: [1.0, 0.5, 0.0], opacity: 0.8, visible: true });
     scene.insert(layer, &Shape::Circle { center: V2::new(-200_000, 0), radius: 150_000 });

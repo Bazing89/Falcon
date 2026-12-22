@@ -20,10 +20,10 @@ pub(crate) use agent::{DEFAULT_BUDGET_USD, command as agent_command, finish as a
 
 const USAGE: &str = "usage: cargo xtask bench-ax tasks
        cargo xtask bench-ax prepare <task> <arm> <dir>
-       cargo xtask bench-ax run <task> <arm> --root DIR [--kelvin BIN] [--label NAME] [--timeout SECONDS]
+       cargo xtask bench-ax run <task> <arm> --root DIR [--falcon BIN] [--label NAME] [--timeout SECONDS]
        cargo xtask bench-ax check <task> <run dir>
        cargo xtask bench-ax report --out FILE <label>=<root>...
-  <task> is 1 to 12, <arm> is kelvin or kicad.";
+  <task> is 1 to 12, <arm> is falcon or kicad.";
 
 pub struct Task {
     pub number: u32,
@@ -190,7 +190,7 @@ fn run_one(task: &str, arm: &str, rest: &[&str]) -> Result<(), String> {
     let task = task_by(task)?;
     let arm = Arm::parse(arm)?;
     let mut root = None;
-    let mut kelvin = None;
+    let mut falcon = None;
     let mut label = None;
     let mut timeout = 1800;
     let mut words = rest.iter();
@@ -198,7 +198,7 @@ fn run_one(task: &str, arm: &str, rest: &[&str]) -> Result<(), String> {
         let mut value = || words.next().copied().ok_or_else(|| format!("{word} needs a value"));
         match *word {
             "--root" => root = Some(PathBuf::from(value()?)),
-            "--kelvin" => kelvin = Some(PathBuf::from(value()?)),
+            "--falcon" => falcon = Some(PathBuf::from(value()?)),
             "--label" => label = Some(value()?.to_string()),
             "--timeout" => timeout = value()?.parse().map_err(|_| "--timeout takes seconds".to_string())?,
             other => return Err(format!("unknown flag {other}\n{USAGE}")),
@@ -208,12 +208,12 @@ fn run_one(task: &str, arm: &str, rest: &[&str]) -> Result<(), String> {
     let name = label.unwrap_or_else(|| format!("t{:02}", task.number));
     let run_dir = root.join(arm.name()).join(name);
     fs::create_dir_all(&run_dir).map_err(|e| e.to_string())?;
-    if arm == Arm::Kelvin && kelvin.is_none() {
-        return Err("the kelvin arm needs --kelvin BIN".into());
+    if arm == Arm::Falcon && falcon.is_none() {
+        return Err("the falcon arm needs --falcon BIN".into());
     }
     prepare(&task, arm, &run_dir)?;
     let spec = crate::bench_agent::arms::by_name(arm.name())?;
-    let record = agent::run(&spec, &run_dir, kelvin.as_deref(), MODEL, DEFAULT_BUDGET_USD, Duration::from_secs(timeout))?;
+    let record = agent::run(&spec, &run_dir, falcon.as_deref(), MODEL, DEFAULT_BUDGET_USD, Duration::from_secs(timeout))?;
     let mut record = record;
     record["task"] = json!(task.number);
     record["title"] = json!(task.title);
@@ -233,9 +233,9 @@ fn run_one(task: &str, arm: &str, rest: &[&str]) -> Result<(), String> {
 
 fn tool_version(arm: Arm) -> String {
     let mut command = match arm {
-        Arm::Kelvin => {
+        Arm::Falcon => {
             let mut git = std::process::Command::new("git");
-            git.args(["log", "-1", "--format=kelvin, parent of the run snapshot: %p %cs"]);
+            git.args(["log", "-1", "--format=falcon, parent of the run snapshot: %p %cs"]);
             git
         }
         Arm::Kicad => {

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::kiid::Kiid;
 
 use super::sync_selection::{footprint_spec, parse};
 use super::{State, View, open};
@@ -51,7 +51,7 @@ fn sync_selection_selects_the_footprint_or_the_pad_that_the_schematic_names_and_
     let board = s.engine.as_ref().unwrap().design().pcb();
     let (reference, pad) = board.footprints.iter().find(|footprint| footprint.pads.iter().any(|pad| pad.net > 0)).map(|footprint| (footprint.reference().to_owned(), footprint.pads.iter().find(|pad| pad.net > 0).unwrap().clone())).unwrap();
     let pad_id = pad.uuid;
-    s.mail_to_board(&format!("$SELECT: 0,P{}/{}", kelvin_engine::font::strings::escape_string(&reference, kelvin_engine::font::strings::EscapeContext::Ipc), pad.number));
+    s.mail_to_board(&format!("$SELECT: 0,P{}/{}", falcon_engine::font::strings::escape_string(&reference, falcon_engine::font::strings::EscapeContext::Ipc), pad.number));
     assert!(s.selected.contains(&pad_id), "the pad {reference}/{} is selected", pad.number);
     s.mail_to_board("$SELECT: 0,FNOSUCH");
     assert!(s.selected.is_empty(), "a list without a match clears the selection");

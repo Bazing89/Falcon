@@ -3,13 +3,13 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::{Duration, Instant};
 use std::{env, fs};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::write_board;
-use kelvin_engine::project::backup::sha256_hex;
-use kelvin_engine::project::project_file::ProjectFile;
-use kelvin_engine::specctra::export::export_board_to_specctra_file;
-use kelvin_engine::specctra::import::import_specctra_session;
+use falcon_engine::core::Engine;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::write_board;
+use falcon_engine::project::backup::sha256_hex;
+use falcon_engine::project::project_file::ProjectFile;
+use falcon_engine::specctra::export::export_board_to_specctra_file;
+use falcon_engine::specctra::import::import_specctra_session;
 use serde_json::Value;
 
 use crate::router_bench::child;
@@ -45,11 +45,11 @@ fn parse(args: &[&str]) -> Result<Options, String> {
 }
 
 pub(crate) fn jar_path() -> PathBuf {
-    if let Ok(path) = env::var("KELVIN_FREEROUTING_JAR") {
+    if let Ok(path) = env::var("FALCON_FREEROUTING_JAR") {
         return PathBuf::from(path);
     }
     let home = env::var("HOME").or_else(|_| env::var("USERPROFILE")).unwrap_or_default();
-    Path::new(&home).join("kelvin-build/freerouting").join(JAR_NAME)
+    Path::new(&home).join("falcon-build/freerouting").join(JAR_NAME)
 }
 
 pub(crate) fn java_path() -> PathBuf {
@@ -96,7 +96,7 @@ pub(crate) fn require_jar_and_java() -> Result<(PathBuf, String), String> {
     let jar = jar_path();
     if !jar.is_file() {
         return Err(format!(
-            "the Freerouting jar is not at {} (or KELVIN_FREEROUTING_JAR); ask the owner to put the jar there; the runner never downloads it",
+            "the Freerouting jar is not at {} (or FALCON_FREEROUTING_JAR); ask the owner to put the jar there; the runner never downloads it",
             jar.display()
         ));
     }
@@ -147,18 +147,18 @@ pub(crate) fn prepare_stripped(source: &Path, dir: &Path) -> Result<Prepared, St
 }
 
 pub(crate) struct Pair {
-    kelvin: PathBuf,
+    falcon: PathBuf,
     freerouting_board: PathBuf,
 }
 
 pub(crate) fn prepare_pair(stripped: &Path, dir: &Path) -> Result<Pair, String> {
-    let kelvin = copy_board_with_project(stripped, &dir.join("kelvin"), "kelvin.kicad_pcb")?;
+    let falcon = copy_board_with_project(stripped, &dir.join("falcon"), "falcon.kicad_pcb")?;
     let freerouting_board = copy_board_with_project(stripped, &dir.join("freerouting"), "freerouting.kicad_pcb")?;
     let board = load_board(&freerouting_board)?;
     let project = project_of(&freerouting_board);
     let exported = export_board_to_specctra_file(&board, project.as_ref(), "board.dsn");
     fs::write(dir.join("freerouting/board.dsn"), &exported.text).map_err(|e| format!("write the DSN: {e}"))?;
-    Ok(Pair { kelvin, freerouting_board })
+    Ok(Pair { falcon, freerouting_board })
 }
 
 pub(crate) fn strip_pours(stripped: &Path, dir: &Path) -> Result<PathBuf, String> {
@@ -340,8 +340,8 @@ const AXES: [(&str, bool); 12] = [
     ("deterministic", true),
 ];
 
-fn verdict(higher_wins: bool, kelvin: Option<f64>, freerouting: Option<f64>) -> &'static str {
-    let (Some(k), Some(f)) = (kelvin, freerouting) else { return "-" };
+fn verdict(higher_wins: bool, falcon: Option<f64>, freerouting: Option<f64>) -> &'static str {
+    let (Some(k), Some(f)) = (falcon, freerouting) else { return "-" };
     if (k - f).abs() <= 1e-9 {
         return "tie";
     }
@@ -359,11 +359,11 @@ fn format_value(axis: &str, value: Option<f64>) -> String {
     }
 }
 
-fn print_axes(title: &str, kelvin: &Axes, kept: &Option<Axes>, removed: &Option<Axes>) {
+fn print_axes(title: &str, falcon: &Axes, kept: &Option<Axes>, removed: &Option<Axes>) {
     println!("{title}");
-    println!("axis\tkelvin\tfreerouting\tfreerouting_no_pours\tverdict");
+    println!("axis\tfalcon\tfreerouting\tfreerouting_no_pours\tverdict");
     for (axis, higher_wins) in AXES {
-        let k = kelvin.value(axis);
+        let k = falcon.value(axis);
         let f = kept.as_ref().and_then(|axes| axes.value(axis));
         let n = removed.as_ref().and_then(|axes| axes.value(axis));
         println!("{axis}\t{}\t{}\t{}\t{}", format_value(axis, k), format_value(axis, f), format_value(axis, n), verdict(higher_wins, k, f));
@@ -395,7 +395,7 @@ fn average_axes(rows: &[Axes]) -> Axes {
     }
 }
 
-fn axes_from_kelvin(record: &Value, prepare_s: f64) -> Axes {
+fn axes_from_falcon(record: &Value, prepare_s: f64) -> Axes {
     let result = &record["quality"]["result"];
     let number = |pointer: &str| record.pointer(pointer).and_then(Value::as_f64);
     Axes {
@@ -481,7 +481,7 @@ fn freerouting_variant(
     Ok(VariantResult { axes: axes_from_freerouting(&quality, stripped_counts.unconnected, &after, stripped_counts, wall_s, deterministic), flag_notes, default_thread_ses_differs })
 }
 
-fn kelvin_run(row: &Row, timeout_s: u64, out_dir: &Path) -> Result<Value, String> {
+fn falcon_run(row: &Row, timeout_s: u64, out_dir: &Path) -> Result<Value, String> {
     fs::create_dir_all(out_dir).map_err(|e| format!("create {}: {e}", out_dir.display()))?;
     let exe = env::current_exe().map_err(|e| format!("own program: {e}"))?;
     let log = fs::File::create(out_dir.join("route-bench-stdout.txt")).map_err(|e| format!("create the bench log: {e}"))?;
@@ -491,17 +491,17 @@ fn kelvin_run(row: &Row, timeout_s: u64, out_dir: &Path) -> Result<Value, String
     let limit = Duration::from_secs(timeout_s) + Duration::from_secs(timeout_s.max(900)) * 3 + Duration::from_secs(1500);
     match crate::oracle_run::run_child(&mut command, limit) {
         Ok(_) => {}
-        Err(e) => return Err(format!("the Kelvin bench run for {} ended early: {e}", row.name)),
+        Err(e) => return Err(format!("the Falcon bench run for {} ended early: {e}", row.name)),
     }
-    let text = fs::read_to_string(out_dir.join("run.jsonl")).map_err(|e| format!("read the Kelvin records: {e}"))?;
+    let text = fs::read_to_string(out_dir.join("run.jsonl")).map_err(|e| format!("read the Falcon records: {e}"))?;
     text.lines()
         .filter_map(|line| serde_json::from_str::<Value>(line).ok())
         .find(|record| record["identity"]["row"].as_str() == Some(row.name))
-        .ok_or_else(|| format!("the Kelvin bench run for {} wrote no record", row.name))
+        .ok_or_else(|| format!("the Falcon bench run for {} wrote no record", row.name))
 }
 
 struct BoardReport {
-    kelvin: Axes,
+    falcon: Axes,
     kept: Option<Axes>,
     removed: Option<Axes>,
     flag_notes: Vec<String>,
@@ -520,11 +520,11 @@ fn compare_row(row: &Row, options: &Options, jar: &Path) -> Result<BoardReport, 
     fs::create_dir_all(&work).map_err(|e| format!("create {}: {e}", work.display()))?;
     let prepared = prepare_stripped(&source, &work)?;
     let pair = prepare_pair(&prepared.stripped, &work.join("pair"))?;
-    let record = kelvin_run(row, limit_s, &work.join("kelvin-bench"))?;
-    let kelvin = axes_from_kelvin(&record, prepared.seconds);
+    let record = falcon_run(row, limit_s, &work.join("falcon-bench"))?;
+    let falcon = axes_from_falcon(&record, prepared.seconds);
     let kicad_limit = limit.max(Duration::from_secs(900));
     let stripped_report = work.join("stripped.json");
-    let stripped_counts = strip::counts(&strip::drc(&pair.kelvin, &stripped_report, kicad_limit)?);
+    let stripped_counts = strip::counts(&strip::drc(&pair.falcon, &stripped_report, kicad_limit)?);
     let designer_engine_note = prepared.designer.clone();
     let kept_result = freerouting_variant(&pair.freerouting_board, &stripped_counts, &designer_engine_note, &work.join("freerouting-kept"), jar, limit, prepared.seconds);
     let (kept, mut flag_notes, mut default_differs) = match &kept_result {
@@ -558,7 +558,7 @@ fn compare_row(row: &Row, options: &Options, jar: &Path) -> Result<BoardReport, 
         };
         return Err(reason);
     }
-    Ok(BoardReport { kelvin, kept, removed, flag_notes, default_thread_differs: default_differs.then(|| vec![row.name.to_string()]).unwrap_or_default() })
+    Ok(BoardReport { falcon, kept, removed, flag_notes, default_thread_differs: default_differs.then(|| vec![row.name.to_string()]).unwrap_or_default() })
 }
 
 pub fn run(args: &[&str]) -> ExitCode {
@@ -594,8 +594,8 @@ pub fn run(args: &[&str]) -> ExitCode {
         eprintln!("router-vs-freerouting: create {}: {e}", options.out_dir.display());
         return ExitCode::FAILURE;
     }
-    println!("freerouting-vs-kelvin\tjar {}\tjava {}", jar.display(), java);
-    let mut kelvin_rows: Vec<Axes> = Vec::new();
+    println!("freerouting-vs-falcon\tjar {}\tjava {}", jar.display(), java);
+    let mut falcon_rows: Vec<Axes> = Vec::new();
     let mut kept_rows: Vec<Axes> = Vec::new();
     let mut removed_rows: Vec<Axes> = Vec::new();
     let mut notes: Vec<String> = Vec::new();
@@ -603,8 +603,8 @@ pub fn run(args: &[&str]) -> ExitCode {
     for row in &rows {
         match compare_row(row, &options, &jar) {
             Ok(report) => {
-                print_axes(&format!("board {} ({})", row.name, row.set), &report.kelvin, &report.kept, &report.removed);
-                kelvin_rows.push(report.kelvin);
+                print_axes(&format!("board {} ({})", row.name, row.set), &report.falcon, &report.kept, &report.removed);
+                falcon_rows.push(report.falcon);
                 if let Some(axes) = &report.kept {
                     kept_rows.push(axes.clone());
                 }
@@ -622,11 +622,11 @@ pub fn run(args: &[&str]) -> ExitCode {
             Err(e) => println!("board {}\tERROR\t{e}\n", row.name),
         }
     }
-    if !kelvin_rows.is_empty() {
-        print_axes(&format!("average ({} boards)", kelvin_rows.len()), &average_axes(&kelvin_rows), &(!kept_rows.is_empty()).then(|| average_axes(&kept_rows)), &(!removed_rows.is_empty()).then(|| average_axes(&removed_rows)));
+    if !falcon_rows.is_empty() {
+        print_axes(&format!("average ({} boards)", falcon_rows.len()), &average_axes(&falcon_rows), &(!kept_rows.is_empty()).then(|| average_axes(&kept_rows)), &(!removed_rows.is_empty()).then(|| average_axes(&removed_rows)));
         println!();
     }
-    println!("both routers get the same stripped board, the same filled zones and the same wall-clock limit (the larger of the row timeout and 300 s); the Freerouting wall time includes export and import, the Kelvin wall time includes stripping and filling the board");
+    println!("both routers get the same stripped board, the same filled zones and the same wall-clock limit (the larger of the row timeout and 300 s); the Freerouting wall time includes export and import, the Falcon wall time includes stripping and filling the board");
     for note in &notes {
         println!("freerouting: {note}");
     }
@@ -664,17 +664,17 @@ mod tests {
         fs::write(&source, BOARD).expect("write the scratch board");
         let prepared = prepare_stripped(&source, &dir.join("work")).expect("prepare the stripped board");
         let pair = prepare_pair(&prepared.stripped, &dir.join("pair")).expect("prepare the pair of inputs");
-        let kelvin_board = load_board(&pair.kelvin).expect("the Kelvin copy opens");
+        let falcon_board = load_board(&pair.falcon).expect("the Falcon copy opens");
         let freerouting_board = load_board(&pair.freerouting_board).expect("the Freerouting copy opens");
-        assert!(kelvin_board.tracks.is_empty(), "the Kelvin copy still has copper");
+        assert!(falcon_board.tracks.is_empty(), "the Falcon copy still has copper");
         assert!(freerouting_board.tracks.is_empty(), "the Freerouting copy still has copper");
-        assert_eq!(crate::route_bench::result_hash(&kelvin_board), crate::route_bench::result_hash(&freerouting_board));
-        assert_eq!(kelvin_board.zones.len(), freerouting_board.zones.len());
-        assert!(!kelvin_board.zones.is_empty(), "the pair lost its zones");
-        let project = project_of(&pair.kelvin);
-        let kelvin_dsn = export_board_to_specctra_file(&kelvin_board, project.as_ref(), "board.dsn");
+        assert_eq!(crate::route_bench::result_hash(&falcon_board), crate::route_bench::result_hash(&freerouting_board));
+        assert_eq!(falcon_board.zones.len(), freerouting_board.zones.len());
+        assert!(!falcon_board.zones.is_empty(), "the pair lost its zones");
+        let project = project_of(&pair.falcon);
+        let falcon_dsn = export_board_to_specctra_file(&falcon_board, project.as_ref(), "board.dsn");
         let freerouting_dsn = fs::read_to_string(dir.join("pair/freerouting/board.dsn")).expect("the Freerouting DSN is written");
-        assert_eq!(kelvin_dsn.text, freerouting_dsn, "the two copies export different rule text");
+        assert_eq!(falcon_dsn.text, freerouting_dsn, "the two copies export different rule text");
         let _ = fs::remove_dir_all(&dir);
     }
 }

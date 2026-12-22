@@ -338,7 +338,7 @@ fn condition(carried: &Carried, source: &str, applies: &[usize]) -> Result<Rewri
                     continue;
                 }
                 "existsonlayer" | "isplated" | "ismicrovia" | "isblindvia" | "isburiedvia" | "isblindburiedvia" | "memberof" | "memberofgroup" | "memberofsheet" | "memberofsheetorchildren" | "iscoupleddiffpair" => continue,
-                _ => return Err(format!("{field}() is not a function Kelvin knows how to carry")),
+                _ => return Err(format!("{field}() is not a function Falcon knows how to carry")),
             };
             if domain == Domain::Footprint && arguments.iter().all(|argument| matches!(argument.as_str(), "A" | "B")) {
                 continue;

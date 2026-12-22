@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Time of `open` and of the first scoped check after it, in one `kelvin mcp` session.
+"""Time of `open` and of the first scoped check after it, in one `falcon mcp` session.
 
-Usage: open_check.py <kelvin> <board .kicad_pro> [probe prefix]
+Usage: open_check.py <falcon> <board .kicad_pro> [probe prefix]
 
 With OPEN_CHECK_IDLE=1 it then rests 45 s, moves C276 and times the scoped check that follows.
 With a probe prefix (a binary built with `mem-probe`) it also writes heap reports after `open`,

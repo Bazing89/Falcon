@@ -1,11 +1,11 @@
 #!/bin/sh
-# Prints the accessibility tree that a Kelvin build exposes on macOS, asked from inside the
+# Prints the accessibility tree that a Falcon build exposes on macOS, asked from inside the
 # process, so no Accessibility grant is needed. It opens a window: run it on a spare Mac.
-# Usage: scripts/mac-ax-probe.sh <Kelvin.app or path to kelvin-app, not hardened> [project]
+# Usage: scripts/mac-ax-probe.sh <Falcon.app or path to falcon-app, not hardened> [project]
 set -eu
 app=$1
 shift
-case $app in *.app | *.app/) app=${app%/}/Contents/MacOS/kelvin-app ;; esac
+case $app in *.app | *.app/) app=${app%/}/Contents/MacOS/falcon-app ;; esac
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 clang -dynamiclib -fobjc-arc -framework AppKit "$(dirname "$0")/mac-ax-probe.m" -o "$work/probe.dylib"

@@ -2,20 +2,20 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::Duration;
 
-use kelvin_engine::sch::netlist::spice::{OPTION_DEFAULT_FLAGS, SpiceExporter};
-use kelvin_engine::sch::netlist::{Netlist, with_netlist};
-use kelvin_engine::sim::simulator::circuit_model::{command_to_sim_type, sch_text_sim_command};
-use kelvin_engine::sim::simulator::frame::{Simulation, op_point_text, op_points, sort_signals, vector_name_from_signal_name};
-use kelvin_engine::sim::simulator::measure::RunExtras;
-use kelvin_engine::sim::simulator::multi_run::{MultiRun, MultiRunTuner, new_multi_run_tuner, simulate_multi_run};
-use kelvin_engine::sim::simulator::ngspice::Ngspice;
-use kelvin_engine::sim::simulator::plot_tab::{PlotTrace, export_csv, trace_id};
-use kelvin_engine::sim::simulator::workbook::{Workbook, init_workbook};
-use kelvin_engine::sim::simulator::{SimType, trace, type_to_name};
-use kelvin_engine::sim::spice_value::{PFX_NONE, SpiceValue};
-use kelvin_engine::sim::value::format_g;
+use falcon_engine::sch::netlist::spice::{OPTION_DEFAULT_FLAGS, SpiceExporter};
+use falcon_engine::sch::netlist::{Netlist, with_netlist};
+use falcon_engine::sim::simulator::circuit_model::{command_to_sim_type, sch_text_sim_command};
+use falcon_engine::sim::simulator::frame::{Simulation, op_point_text, op_points, sort_signals, vector_name_from_signal_name};
+use falcon_engine::sim::simulator::measure::RunExtras;
+use falcon_engine::sim::simulator::multi_run::{MultiRun, MultiRunTuner, new_multi_run_tuner, simulate_multi_run};
+use falcon_engine::sim::simulator::ngspice::Ngspice;
+use falcon_engine::sim::simulator::plot_tab::{PlotTrace, export_csv, trace_id};
+use falcon_engine::sim::simulator::workbook::{Workbook, init_workbook};
+use falcon_engine::sim::simulator::{SimType, trace, type_to_name};
+use falcon_engine::sim::spice_value::{PFX_NONE, SpiceValue};
+use falcon_engine::sim::value::format_g;
 use serde_json::Value;
-use kelvin_plugins::sim_summary::{axis_unit, base_name, fourier_unfit, fourier_vector, fundamental_hz, log_failure, short_of_tstop, single_analysis, solver_reason, spectrum, tuned_value};
+use falcon_plugins::sim_summary::{axis_unit, base_name, fourier_unfit, fourier_vector, fundamental_hz, log_failure, short_of_tstop, single_analysis, solver_reason, spectrum, tuned_value};
 
 use super::Outcome;
 use super::argparse::levenshtein;
@@ -24,7 +24,7 @@ use super::sim_netlist::{ac_summary, coordinates, readings, swept_summary, thres
 use crate::access::shell_allows_programs;
 use super::common::{ERR_ARGS, ERR_INVALID_INPUT_FILE, ERR_UNKNOWN, EXIT_OK};
 
-const USAGE: &str = "Usage: kelvin sch sim [--help] [--command COMMAND] [--options OPTIONS] [--signal SIGNAL]... [--workbook FILE] \
+const USAGE: &str = "Usage: falcon sch sim [--help] [--command COMMAND] [--options OPTIONS] [--signal SIGNAL]... [--workbook FILE] \
                      [--tune REF=VALUE]... [--multi-run REF[=MIN:MAX:STEPS]]... [--fourier SIGNAL FUNDAMENTAL]... \
                      [--brief] [--json] [--at VALUE]... [--cross LEVEL]... \
                      [--output OUTPUT_FILE] [--timeout SECONDS] INPUT_FILE";
@@ -440,7 +440,7 @@ fn summary_json(multi: &MultiRun, readout: &Readout, command: &str, mut notes: V
         SimType::Ac => "ac",
         _ => "tran",
     };
-    Ok(json::reply("kelvin sch sim", json::analysis(kind, command, readout.axis_unit), signals, notes))
+    Ok(json::reply("falcon sch sim", json::analysis(kind, command, readout.axis_unit), signals, notes))
 }
 
 fn refused_tunes(multi: &MultiRun) -> Vec<String> {
@@ -639,7 +639,7 @@ pub fn run(argv: &[String]) -> Outcome {
             return out;
         }
     };
-    if let Err(refused) = shell_allows_programs("kelvin sch sim") {
+    if let Err(refused) = shell_allows_programs("falcon sch sim") {
         json::refuse(&mut out, args.json, ERR_ARGS, &refused);
         return out;
     }
@@ -695,7 +695,7 @@ pub fn run(argv: &[String]) -> Outcome {
     });
     match (result, &args.output) {
         (Ok(text), Some(path)) => {
-            if let Err(error) = kelvin_engine::atomic_file::write(Path::new(path), text.as_bytes()) {
+            if let Err(error) = falcon_engine::atomic_file::write(Path::new(path), text.as_bytes()) {
                 json::refuse(&mut out, args.json, ERR_UNKNOWN, &format!("Failed to write {path}: {error}"));
                 return out;
             }

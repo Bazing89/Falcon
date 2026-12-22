@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::SystemTime;
 
-use kelvin_engine::project::paths::demo_project_in;
+use falcon_engine::project::paths::demo_project_in;
 use rune::{Cursor, El, Pixels, col, el, icon, row, spacer, text};
 use rune_kit::glyphs;
 
@@ -111,7 +111,7 @@ fn card(project: &Path, kind: Kind) -> Card {
 }
 
 pub fn demo_folder() -> Option<PathBuf> {
-    demo_folder_in(kelvin_engine::project::env_vars::stock_data_dir())
+    demo_folder_in(falcon_engine::project::env_vars::stock_data_dir())
 }
 
 pub(super) fn demo_folder_in(stock: Option<PathBuf>) -> Option<PathBuf> {
@@ -158,7 +158,7 @@ fn draw_in_background(s: &mut State) {
     s.manager.welcome.drawn = Some(drawn);
     for (index, card) in s.manager.welcome.cards.iter().enumerate().filter(|(_, card)| card.plate == Plate::Drawing) {
         let (board, send, waker) = (card.board.clone(), send.clone(), waker.clone());
-        let _ = rune::task::spawn("kelvin-plate", move || {
+        let _ = rune::task::spawn("falcon-plate", move || {
             let _ = send.send((index, plate::draw(&board, ROOM, MARGIN)));
             waker();
         });
@@ -299,7 +299,7 @@ fn actions(s: &State, c: &Colors) -> El {
 
 fn want_unit(s: &State) -> Units {
     match s.ui.pcbnew.base.system_units {
-        kelvin_engine::settings::app_settings::EDA_UNITS_MILS => Units::Mil,
+        falcon_engine::settings::app_settings::EDA_UNITS_MILS => Units::Mil,
         0 => Units::Inch,
         _ => Units::Mm,
     }
@@ -307,7 +307,7 @@ fn want_unit(s: &State) -> Units {
 
 fn millimetres(nm: i64, unit: Units) -> String {
     let precision = if unit == Units::Inch { 2 } else { 1 };
-    let value = kelvin_engine::properties::units::to_user_unit(&kelvin_engine::libeval::units::PCB_IU_SCALE, unit.eda(), nm as f64);
+    let value = falcon_engine::properties::units::to_user_unit(&falcon_engine::libeval::units::PCB_IU_SCALE, unit.eda(), nm as f64);
     format!("{value:.precision$}")
 }
 
@@ -403,7 +403,7 @@ fn agents(s: &State, c: &Colors) -> Option<El> {
             .items_center()
             .child(el().size(6.0, 6.0).radius(radius::FULL).fill(c.accent))
             .child(text("Listening for agents").font(ty::LABEL).color(c.ink_muted))
-            .child(text("kelvin mcp --attach").font(ty::MONO).color(c.ink).selectable(true)),
+            .child(text("falcon mcp --attach").font(ty::MONO).color(c.ink).selectable(true)),
     )
 }
 

@@ -6,8 +6,8 @@ mod view;
 use crate::shell::explain::{ErrorKind, explain};
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::database::lib_settings::{DatabaseCacheSettings, DatabaseLibSettings, DatabaseSource};
-use kelvin_engine::database::sch_io_database::SchIoDatabase;
+use falcon_engine::database::lib_settings::{DatabaseCacheSettings, DatabaseLibSettings, DatabaseSource};
+use falcon_engine::database::sch_io_database::SchIoDatabase;
 use rune::TextEdit;
 use rune_kit::Kit;
 
@@ -129,11 +129,11 @@ impl State {
         };
         opened.plugin = SchIoDatabase::new();
         opened.plugin.settings = Some(settings);
-        if kelvin_engine::offline::network_is_forbidden() {
+        if falcon_engine::offline::network_is_forbidden() {
             let driver = opened.connection_string.text.split(';').next().unwrap_or_default().trim();
             if !opened.by_string || !(driver.eq_ignore_ascii_case("Driver={SQLite3}") || driver.eq_ignore_ascii_case("Driver=SQLite3")) {
                 opened.connection_status = if opened.by_string { "Connection testing is offline.".to_owned() } else { format!("Cannot test the DSN “{}” while offline.", opened.dsn.text.trim()) };
-                opened.details = Some(kelvin_engine::offline::REFUSAL.to_owned());
+                opened.details = Some(falcon_engine::offline::REFUSAL.to_owned());
                 return;
             }
         }

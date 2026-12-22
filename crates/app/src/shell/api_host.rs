@@ -9,13 +9,13 @@ use std::sync::Arc;
 use std::task::Poll;
 use std::time::Duration;
 
-use kelvin_api::nng::{Callback, ConnectionClosed, RequestServer, StopHandle, default_socket_path};
-use kelvin_api::pcb::{Appearance, EditorView};
-use kelvin_api::server::{ApiServer, Discards, bad_request, busy_response, failure_bytes};
-use kelvin_engine::core::{AppRequest, Call, DocId, Engine};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::layer::PcbLayerId;
-use kelvin_render::pcb::HighContrastMode;
+use falcon_api::nng::{Callback, ConnectionClosed, RequestServer, StopHandle, default_socket_path};
+use falcon_api::pcb::{Appearance, EditorView};
+use falcon_api::server::{ApiServer, Discards, bad_request, busy_response, failure_bytes};
+use falcon_engine::core::{AppRequest, Call, DocId, Engine};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::layer::PcbLayerId;
+use falcon_render::pcb::HighContrastMode;
 
 use rune::Waker;
 
@@ -35,7 +35,7 @@ pub(crate) enum Discarded {
 
 const DISCARDED_KEPT: usize = 4;
 const RESTORE: (&str, Action) = ("Restore", Action::RestoreDiscarded);
-const NO_RECOVERY_COPY: &str = "Kelvin could not store a recovery copy, so it changed nothing";
+const NO_RECOVERY_COPY: &str = "Falcon could not store a recovery copy, so it changed nothing";
 
 fn worth_keeping(engine: &Engine) -> bool {
     super::plot::unsaved(engine) || engine.undo_depth() > 0
@@ -83,7 +83,7 @@ pub struct ApiHost {
     copy: RecoveryCopy,
 }
 
-const SOCKET_TAKEN: &str = "Another Kelvin or KiCad holds its socket. Quit it, then switch the server off and on in Preferences.";
+const SOCKET_TAKEN: &str = "Another Falcon or KiCad holds its socket. Quit it, then switch the server off and on in Preferences.";
 
 fn why_off(error: &std::io::Error) -> String {
     use std::io::ErrorKind;
@@ -134,7 +134,7 @@ impl ApiHost {
         let closed: Box<ConnectionClosed> = Box::new(move |connection| {
             let _ = closed_send.send(HostMessage::Closed(connection));
         });
-        std::thread::Builder::new().name("kelvin-api".into()).spawn(move || drop(listener.run(callback, closed)))?;
+        std::thread::Builder::new().name("falcon-api".into()).spawn(move || drop(listener.run(callback, closed)))?;
         Ok(ApiHost { requests, enabled, stop, socket, token, servers: HashMap::new(), connections: HashMap::new(), waiting: VecDeque::new(), copy: RecoveryCopy::default() })
     }
 
@@ -165,7 +165,7 @@ impl State {
                 if self.ui.pointer.is_none()
                     && let Some((low, high)) = self.selection_bounds()
                 {
-                    self.ui.pointer = Some(super::tools::screen(self, kelvin_engine::geom::V2::new((low.x + high.x) / 2, (low.y + high.y) / 2)));
+                    self.ui.pointer = Some(super::tools::screen(self, falcon_engine::geom::V2::new((low.x + high.x) / 2, (low.y + high.y) / 2)));
                 }
                 self.run(Action::Move);
                 super::tools::edit::set_api_client(self, client, connection);
@@ -173,7 +173,7 @@ impl State {
         }
     }
 
-    pub(super) fn stage_api_call(&mut self, connection: u64, client: &str, call: kelvin_engine::core::Call) {
+    pub(super) fn stage_api_call(&mut self, connection: u64, client: &str, call: falcon_engine::core::Call) {
         let mut staged = false;
         if let (Some(host), Some(engine)) = (&mut self.api, self.engine.as_ref()) {
             let key = project_key(engine);
@@ -207,7 +207,7 @@ impl State {
         match path.and_then(|path| ApiHost::start(waker, &path)) {
             Ok(host) => self.api = Some(Box::new(host)),
             Err(error) => {
-                eprintln!("kelvin: the API server did not start: {error}");
+                eprintln!("falcon: the API server did not start: {error}");
                 self.say(Kind::Refusal { near: None }, "API server is off", why_off(&error));
             }
         }
@@ -395,7 +395,7 @@ impl State {
                 false
             }
             Poll::Ready(false) => {
-                self.say_kept("Not restored", "Kelvin could not store a recovery copy of the current design. Save it, then restore.", RESTORE);
+                self.say_kept("Not restored", "Falcon could not store a recovery copy of the current design. Save it, then restore.", RESTORE);
                 true
             }
             Poll::Ready(true) => {
@@ -515,7 +515,7 @@ impl State {
                     let engine = self.engine.as_mut().unwrap_or(&mut idle);
                     let server = host.servers.entry(front_key.clone()).or_insert_with(|| {
                         let mut server = ApiServer::for_session(engine, &token);
-                        server.set_save_gate(kelvin_ax::cli::gate::ipc);
+                        server.set_save_gate(falcon_ax::cli::gate::ipc);
                         server
                     });
                     let kept = match server.discards(&request.bytes) {
@@ -587,7 +587,7 @@ impl State {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::core::AppRequest;
+    use falcon_engine::core::AppRequest;
 
     use crate::shell::plot_board_tests::board_copy;
 
@@ -610,23 +610,23 @@ mod tests {
         assert!(crate::shell::api_actions::knows_action("common.Control.save"), "RunAction refuses the save action");
         let engine = s.engine.as_mut().unwrap();
         let file = engine.design().board.as_ref().unwrap().0.clone();
-        engine.mark_unsaved(kelvin_engine::core::DocId::Board);
+        engine.mark_unsaved(falcon_engine::core::DocId::Board);
         let before = std::fs::metadata(&file).unwrap().modified().unwrap();
         std::thread::sleep(std::time::Duration::from_millis(50));
         s.run_app_request(AppRequest::RunAction("common.Control.save".to_owned()));
-        assert!(!s.engine.as_ref().unwrap().modified().contains(&kelvin_engine::core::DocId::Board), "the board is still unsaved");
+        assert!(!s.engine.as_ref().unwrap().modified().contains(&falcon_engine::core::DocId::Board), "the board is still unsaved");
         assert_ne!(std::fs::metadata(&file).unwrap().modified().unwrap(), before, "the board file was not written");
         let _ = std::fs::remove_dir_all(&directory);
     }
 
     #[test]
     fn a_client_on_the_socket_runs_an_action_and_starts_the_move_tool_in_the_app() {
-        use kelvin_api::kiapi::board::commands as bc;
-        use kelvin_api::kiapi::common::ApiStatusCode;
-        use kelvin_api::kiapi::common::commands as cmd;
-        use kelvin_api::kiapi::common::types as ct;
-        use kelvin_api::nng::RequestClient;
-        use kelvin_api::server::{request_bytes, response_status_code};
+        use falcon_api::kiapi::board::commands as bc;
+        use falcon_api::kiapi::common::ApiStatusCode;
+        use falcon_api::kiapi::common::commands as cmd;
+        use falcon_api::kiapi::common::types as ct;
+        use falcon_api::nng::RequestClient;
+        use falcon_api::server::{request_bytes, response_status_code};
         let (directory, mut s) = board_copy("api-socket-actions");
         s.waker = Some(std::sync::Arc::new(|| {}));
         s.ui.common.api_enable_server = true;
@@ -658,11 +658,11 @@ mod tests {
 
     #[test]
     fn a_move_that_a_client_starts_is_staged_in_its_commit_and_becomes_one_undo_entry_when_the_commit_ends() {
-        use kelvin_api::kiapi::board::commands as bc;
-        use kelvin_api::kiapi::common::ApiStatusCode;
-        use kelvin_api::kiapi::common::commands as cmd;
-        use kelvin_api::kiapi::common::types as ct;
-        use kelvin_api::server::{request_bytes, response_status_code};
+        use falcon_api::kiapi::board::commands as bc;
+        use falcon_api::kiapi::common::ApiStatusCode;
+        use falcon_api::kiapi::common::commands as cmd;
+        use falcon_api::kiapi::common::types as ct;
+        use falcon_api::server::{request_bytes, response_status_code};
         let (directory, mut s) = board_copy("api-staged-move");
         let (token, path) = started_api(&mut s);
         let client = persistent_client(&path);
@@ -677,7 +677,7 @@ mod tests {
         let (depth, start) = state(&s);
         let reply = ask(&mut s, request_bytes(&token, "script", &cmd::BeginCommit { header: header() }));
         assert_eq!(response_status_code(&reply), Some(ApiStatusCode::AsOk as i32));
-        let id = kelvin_api::server::response_message::<cmd::BeginCommitResponse>(&reply).expect("the response unpacks").id.expect("a commit id");
+        let id = falcon_api::server::response_message::<cmd::BeginCommitResponse>(&reply).expect("the response unpacks").id.expect("a commit id");
         let reply = ask(&mut s, request_bytes(&token, "script", &bc::InteractiveMoveItems { board: Some(board.clone()), items: vec![ct::Kiid { value: footprint.to_string() }] }));
         assert_eq!(response_status_code(&reply), Some(ApiStatusCode::AsOk as i32));
         assert!(s.tools.active.is_some(), "the move tool runs on the item");
@@ -700,7 +700,7 @@ mod tests {
     }
 
     fn persistent_client(path: &std::path::Path) -> PersistentClient {
-        use kelvin_api::nng::RequestClient;
+        use falcon_api::nng::RequestClient;
         let (send, recv) = std::sync::mpsc::channel::<(Vec<u8>, std::sync::mpsc::Sender<Vec<u8>>)>();
         let path = path.to_path_buf();
         std::thread::spawn(move || {
@@ -730,16 +730,16 @@ mod tests {
         }
     }
 
-    fn board_document() -> kelvin_api::kiapi::common::types::DocumentSpecifier {
-        use kelvin_api::kiapi::common::types as ct;
+    fn board_document() -> falcon_api::kiapi::common::types::DocumentSpecifier {
+        use falcon_api::kiapi::common::types as ct;
         ct::DocumentSpecifier { r#type: ct::DocumentType::DoctypePcb as i32, project: None, identifier: Some(ct::document_specifier::Identifier::BoardFilename("pic_programmer.kicad_pcb".to_owned())) }
     }
 
     #[test]
     fn a_client_s_view_requests_drive_the_layer_panel_and_read_it_back() {
-        use kelvin_api::kiapi::board::commands as bc;
-        use kelvin_api::kiapi::board::types::BoardLayer;
-        use kelvin_api::server::{request_bytes, response_message};
+        use falcon_api::kiapi::board::commands as bc;
+        use falcon_api::kiapi::board::types::BoardLayer;
+        use falcon_api::server::{request_bytes, response_message};
         use crate::shell::model::LayerId;
         let (directory, mut s) = board_copy("api-view");
         let (token, path) = started_api(&mut s);
@@ -767,9 +767,9 @@ mod tests {
 
     #[test]
     fn restore_brings_back_what_a_client_s_revert_discarded_and_the_reply_is_unchanged() {
-        use kelvin_api::kiapi::common::commands as cmd;
-        use kelvin_api::server::{ApiServer, request_bytes};
-        use kelvin_engine::core::{Call, Engine};
+        use falcon_api::kiapi::common::commands as cmd;
+        use falcon_api::server::{ApiServer, request_bytes};
+        use falcon_engine::core::{Call, Engine};
         let (directory, mut s) = board_copy("api-revert");
         let file = directory.join("pic_programmer.kicad_pcb");
         let disk = std::fs::read(&file).unwrap();
@@ -797,11 +797,11 @@ mod tests {
 
     #[test]
     fn restore_brings_back_the_text_variables_that_a_client_replaced() {
-        use kelvin_api::kiapi::common::commands as cmd;
-        use kelvin_api::kiapi::common::project as cp;
-        use kelvin_api::kiapi::common::types as ct;
-        use kelvin_api::server::{request_bytes, response_status_code};
-        use kelvin_engine::core::Call;
+        use falcon_api::kiapi::common::commands as cmd;
+        use falcon_api::kiapi::common::project as cp;
+        use falcon_api::kiapi::common::types as ct;
+        use falcon_api::server::{request_bytes, response_status_code};
+        use falcon_engine::core::Call;
         let (directory, mut s) = board_copy("api-variables");
         let engine = s.engine.as_mut().unwrap();
         engine.apply_batch(&[Call { command: "text_variables.set".into(), args: serde_json::json!({ "variables": { "MINE": "kept" }, "validate": false }) }]).unwrap();
@@ -812,7 +812,7 @@ mod tests {
         let document = ct::DocumentSpecifier { r#type: ct::DocumentType::DoctypeProject as i32, project: None, identifier: None };
         let variables = cp::TextVariables { variables: [("THEIRS".to_owned(), "new".to_owned())].into_iter().collect() };
         let reply = client.request(&mut s, request_bytes(&token, "script", &cmd::SetTextVariables { document: Some(document), variables: Some(variables), merge_mode: ct::MapMergeMode::MmmReplace as i32 }));
-        assert_eq!(response_status_code(&reply), Some(kelvin_api::kiapi::common::ApiStatusCode::AsOk as i32));
+        assert_eq!(response_status_code(&reply), Some(falcon_api::kiapi::common::ApiStatusCode::AsOk as i32));
         assert!(!std::fs::read_to_string(&project).unwrap().contains("MINE"), "the replace wrote the project file");
         s.run(super::Action::RestoreDiscarded);
         assert!(std::fs::read_to_string(&project).unwrap().contains("MINE"), "the project file holds the variable again");
@@ -823,7 +823,7 @@ mod tests {
     #[test]
     fn contract_a_recovery_copy_of_a_design_edited_while_it_was_written_does_not_count() {
         use std::task::Poll;
-        use kelvin_engine::core::Call;
+        use falcon_engine::core::Call;
         let (directory, mut s) = board_copy("api-stale-copy");
         let footprint = s.engine.as_ref().unwrap().design().pcb().footprints[0].uuid.to_string();
         let nudge = |s: &mut crate::shell::State| s.engine_call(Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint.clone()], "dx": 1_000_000, "dy": 0 }) });
@@ -841,7 +841,7 @@ mod tests {
     #[test]
     fn a_taken_socket_leaves_the_api_off_and_says_why() {
         let path = super::socket_path().expect("a socket path");
-        let _first = kelvin_api::nng::RequestServer::bind(&path).expect("the first instance binds");
+        let _first = falcon_api::nng::RequestServer::bind(&path).expect("the first instance binds");
         let mut s = crate::shell::State::blank();
         s.start_api(std::sync::Arc::new(|| {}), Ok(path.clone()));
         assert!(s.api_socket().is_none());
@@ -873,11 +873,11 @@ mod tests {
 
     #[test]
     fn a_session_cannot_edit_the_project_in_front_if_it_is_another() {
-        use kelvin_api::kiapi::board::commands as bc;
-        use kelvin_api::kiapi::common::ApiStatusCode;
-        use kelvin_api::kiapi::common::commands as cmd;
-        use kelvin_api::kiapi::common::types as ct;
-        use kelvin_api::server::{bad_request, failure_bytes, request_bytes, response_status_code};
+        use falcon_api::kiapi::board::commands as bc;
+        use falcon_api::kiapi::common::ApiStatusCode;
+        use falcon_api::kiapi::common::commands as cmd;
+        use falcon_api::kiapi::common::types as ct;
+        use falcon_api::server::{bad_request, failure_bytes, request_bytes, response_status_code};
         let (directory, mut s) = board_copy("api-session-front-a");
         let (token, path) = started_api(&mut s);
         let footprint = s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.footprints[0].uuid;
@@ -900,7 +900,7 @@ mod tests {
             request_bytes(
                 &token,
                 "test",
-                &bc::KelvinMoveItems {
+                &bc::FalconMoveItems {
                     header,
                     items: vec![ct::Kiid { value: footprint.to_string() }],
                     delta: Some(ct::Vector2 { x_nm: 1_000_000, y_nm: 0 }),
@@ -921,10 +921,10 @@ mod tests {
 
     #[test]
     fn a_commit_begun_before_a_document_switch_answers_that_its_project_was_closed() {
-        use kelvin_api::kiapi::common::ApiStatusCode;
-        use kelvin_api::kiapi::common::commands as cmd;
-        use kelvin_api::kiapi::common::types as ct;
-        use kelvin_api::server::{bad_request, failure_bytes, request_bytes, response_message, response_status_code};
+        use falcon_api::kiapi::common::ApiStatusCode;
+        use falcon_api::kiapi::common::commands as cmd;
+        use falcon_api::kiapi::common::types as ct;
+        use falcon_api::server::{bad_request, failure_bytes, request_bytes, response_message, response_status_code};
         let (directory, mut s) = board_copy("api-commit-switch-a");
         let (token, path) = started_api(&mut s);
         let client = persistent_client(&path);

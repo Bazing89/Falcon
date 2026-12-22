@@ -29,7 +29,7 @@ def always_raises(function, errors):
     if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
         return None
     if call.func.id in errors:
-        return "TypeError for every argument in Kelvin's pcbnew"
+        return "TypeError for every argument in Falcon's pcbnew"
     if call.func.id != "NotImplementedError":
         return None
     said = call.args[0] if call.args else None

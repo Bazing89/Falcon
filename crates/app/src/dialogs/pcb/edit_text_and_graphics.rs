@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/dialog_global_edit_text_and_graphics.cpp (the board editor's Edit Text and Graphic Properties).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::{ArgDef, ArgKind};
 use serde_json::{Value, json};
 
 use super::LENGTH;

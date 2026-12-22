@@ -1,5 +1,5 @@
 use super::{corpus, identity, parse, rows, sample_load, strip};
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 use serde_json::Value;
 use std::{env, fs, process::Command};
 
@@ -23,7 +23,7 @@ pub(super) fn run() -> Result<bool, String> {
         id.row = "contract".into();
         id.board = slug.into();
         let mut command = Command::new(env::var_os("CARGO").unwrap_or_else(|| "cargo".into()));
-        command.args(["test", "-p", "kelvin-cli", "--bin", "kelvin"]);
+        command.args(["test", "-p", "falcon-cli", "--bin", "falcon"]);
         if !cfg!(debug_assertions) {
             command.args(["--profile", "perf"]);
         }
@@ -31,9 +31,9 @@ pub(super) fn run() -> Result<bool, String> {
         let report = root.join(format!("{slug}.json"));
         let out = command
             .args(["--", "--ignored", "the_mcp_autoroute_contract_on_scratch_boards"])
-            .env("KELVIN_CONTRACT_BOARD", &file)
-            .env("KELVIN_CONTRACT_ROW", slug)
-            .env("KELVIN_CONTRACT_REPORT", &report)
+            .env("FALCON_CONTRACT_BOARD", &file)
+            .env("FALCON_CONTRACT_ROW", slug)
+            .env("FALCON_CONTRACT_REPORT", &report)
             .output()
             .map_err(|e| e.to_string())?;
         sample_load(&mut id);

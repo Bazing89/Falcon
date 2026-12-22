@@ -42,7 +42,7 @@ fn ask(s: &mut State, tool: &str, args: Value) -> String {
 #[test]
 fn an_attached_call_writes_outside_the_design_only_alone_and_inside_the_project() {
     let (mut s, dir) = opened("outside");
-    let outside = dir.with_file_name(format!("kelvin-attach-outside-victim-{}", std::process::id()));
+    let outside = dir.with_file_name(format!("falcon-attach-outside-victim-{}", std::process::id()));
     std::fs::create_dir_all(&outside).unwrap();
     let victim = outside.join("victim.txt");
     std::fs::write(&victim, "precious").unwrap();
@@ -140,7 +140,7 @@ fn an_attached_query_runs_no_simulator() {
 #[test]
 fn an_attached_query_reads_no_file_it_is_given() {
     let (mut s, dir) = opened("reads");
-    let secret = dir.with_file_name(format!("kelvin-attach-reads-secret-{}.equ", std::process::id()));
+    let secret = dir.with_file_name(format!("falcon-attach-reads-secret-{}.equ", std::process::id()));
     std::fs::write(&secret, "'1N4004' 'SECRETLIB:SECRET_VALUE'\n").unwrap();
     let at = secret.display().to_string();
     for (name, args) in [("footprint.auto_associate", json!({ "equivalence_files": [at] })), ("lib_pin.parse_table", json!({ "library": "4xxx", "symbol": "4001", "path": at }))] {
@@ -153,7 +153,7 @@ fn an_attached_query_reads_no_file_it_is_given() {
 #[test]
 fn an_attached_edit_reads_no_file_it_is_given() {
     let (mut s, dir) = opened("edit-reads");
-    let secret = dir.with_file_name(format!("kelvin-attach-edit-secret-{}.csv", std::process::id()));
+    let secret = dir.with_file_name(format!("falcon-attach-edit-secret-{}.csv", std::process::id()));
     std::fs::write(&secret, "SECRET_VALUE,other\n1,2\n").unwrap();
     std::fs::write(dir.join("pins.csv"), "OWN_COLUMN,other\n1,2\n").unwrap();
     let import = |path: String| json!({ "calls": [{ "command": "lib_pin.import_table", "args": { "library": "4xxx", "symbol": "4001", "path": path } }] });
@@ -164,8 +164,8 @@ fn an_attached_edit_reads_no_file_it_is_given() {
     }
     let own = ask(&mut s, "edit", import("pins.csv".to_string()));
     assert!(own.contains("OWN_COLUMN"), "a file of the project is still read: {own}");
-    let mut calls = vec![kelvin_engine::core::Call { command: "board.append_board".into(), args: json!({ "file": "other.kicad_pcb" }) }];
-    kelvin_plugins::admit(s.engine.as_ref().unwrap(), &mut calls).unwrap();
+    let mut calls = vec![falcon_engine::core::Call { command: "board.append_board".into(), args: json!({ "file": "other.kicad_pcb" }) }];
+    falcon_plugins::admit(s.engine.as_ref().unwrap(), &mut calls).unwrap();
     assert!(std::path::Path::new(calls[0].args["file"].as_str().unwrap()).is_absolute(), "this command reads relative names from the working directory: {}", calls[0].args["file"]);
     std::fs::remove_file(secret).unwrap();
 }
@@ -173,9 +173,9 @@ fn an_attached_edit_reads_no_file_it_is_given() {
 #[test]
 fn a_lone_staged_write_offers_no_undo_of_the_users_own_edit() {
     let (mut s, dir) = opened("undo");
-    let board = |s: &State| s.engine.as_ref().unwrap().design().render(kelvin_engine::core::DocId::Board);
+    let board = |s: &State| s.engine.as_ref().unwrap().design().render(falcon_engine::core::DocId::Board);
     let before = board(&s);
-    let moved: Vec<kelvin_engine::core::Call> = serde_json::from_value(json!([{ "command": "item.move", "args": { "ids": ["pcb:U1"], "dx": "5mm" } }])).unwrap();
+    let moved: Vec<falcon_engine::core::Call> = serde_json::from_value(json!([{ "command": "item.move", "args": { "ids": ["pcb:U1"], "dx": "5mm" } }])).unwrap();
     let engine = s.engine.as_mut().unwrap();
     let calls = engine.ax().resolve(&moved).unwrap();
     engine.apply_batch(&calls).unwrap();
@@ -190,7 +190,7 @@ fn a_lone_staged_write_offers_no_undo_of_the_users_own_edit() {
 #[test]
 fn an_attached_edit_writes_a_staged_file_only_inside_the_project_and_shows_its_path() {
     let (mut s, dir) = opened("staged");
-    let outside = dir.with_file_name(format!("kelvin-attach-staged-outside-{}", std::process::id()));
+    let outside = dir.with_file_name(format!("falcon-attach-staged-outside-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&outside);
     std::fs::create_dir_all(&outside).unwrap();
     let target = outside.join("written-outside.kicad_sch");

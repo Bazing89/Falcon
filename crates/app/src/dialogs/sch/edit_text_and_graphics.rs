@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_global_edit_text_and_graphics.cpp (the schematic editor's Edit Text and Graphic Properties).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::{ArgDef, ArgKind};
 use serde_json::{Value, json};
 
 use crate::dialogs::{Control, Dialog, Picker, Values, no_check, no_close, no_load, title_key, unchanged, text};

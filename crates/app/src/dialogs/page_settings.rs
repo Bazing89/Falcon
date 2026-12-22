@@ -1,11 +1,11 @@
 // Port of KiCad 10.0.8 common/dialogs/dialog_page_settings.cpp (the paper, the custom size, the title block, OnDateApplyClick), eeschema/dialogs/dialog_eeschema_page_settings.cpp (Export to other sheets) and pcbnew/dialogs/dialog_pcb_page_settings.cpp.
 
-use kelvin_engine::core::{ArgDef, ArgKind};
-use kelvin_engine::drawing_sheet::Clock;
-use kelvin_engine::project::drawing_sheet::DrawingSheet;
-use kelvin_engine::project::{EMBED_PREFIX, read_drawing_sheet};
-use kelvin_engine::sch::screen::{PageInfo, PageType, TitleBlock};
-use kelvin_render::library::page_preview;
+use falcon_engine::core::{ArgDef, ArgKind};
+use falcon_engine::drawing_sheet::Clock;
+use falcon_engine::project::drawing_sheet::DrawingSheet;
+use falcon_engine::project::{EMBED_PREFIX, read_drawing_sheet};
+use falcon_engine::sch::screen::{PageInfo, PageType, TitleBlock};
+use falcon_render::library::page_preview;
 use serde_json::{Value, json};
 
 use super::{Button, Control, Dialog, Picker, Values, no_check, no_close, title_key, unchanged};
@@ -243,9 +243,9 @@ pub fn chosen(s: &mut State, path: &std::path::Path) {
     let project_dir = project.dir().to_string_lossy().replace('\\', "/");
     let full = path.to_string_lossy().replace('\\', "/");
     let short = if full.starts_with(&project_dir) {
-        kelvin_engine::project::env_paths::normalize_path_for_project(&full, &project.environment, &project_dir, false)
+        falcon_engine::project::env_paths::normalize_path_for_project(&full, &project.environment, &project_dir, false)
     } else {
-        kelvin_engine::design_block::library::normalize_path(path, &project.environment, None)
+        falcon_engine::design_block::library::normalize_path(path, &project.environment, None)
     };
     let embedded_name = path.file_name().map(|name| format!("{EMBED_PREFIX}{}", name.to_string_lossy()));
     if let Some(form) = s.palette.form.as_mut().filter(|form| form.dialog.is_some_and(is_page_settings)) {

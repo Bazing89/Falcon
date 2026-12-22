@@ -4,15 +4,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Schematic editing | Kelvin</title>
-    <meta name="description" content="This page covers drawing and editing .kicad_sch schematic sheets in Kelvin: placing symbols, wiring connections, organizing sub-sheets, running electrical..." />
+    <title>Schematic editing | Falcon</title>
+    <meta name="description" content="This page covers drawing and editing .kicad_sch schematic sheets in Falcon: placing symbols, wiring connections, organizing sub-sheets, running electrical..." />
     <style>html { background: #ededee; }</style>
     <script type="module" src="/src/docs/main.ts"></script>
   </head>
   <body>
     <main id="doc" class="doc">
 <h1>Schematic editing</h1>
-<p class="doc-lead">This page covers drawing and editing <code>.kicad_sch</code> schematic sheets in Kelvin: placing symbols, wiring connections, organizing sub-sheets, running electrical rules checks (ERC), updating the PCB, running SPICE simulations, and generating a bill of materials.</p>
+<p class="doc-lead">This page covers drawing and editing <code>.kicad_sch</code> schematic sheets in Falcon: placing symbols, wiring connections, organizing sub-sheets, running electrical rules checks (ERC), updating the PCB, running SPICE simulations, and generating a bill of materials.</p>
 <p>Open the <strong>Schematic</strong> view to edit a project&#39;s sheets. Placing tools sit in the tool strip at the bottom of the canvas, the <strong>Sheets</strong> tree sits in the left sidebar, and <strong>Checks</strong> opens on the right for ERC. All of KiCad&#39;s schematic menus (<strong>File</strong>, <strong>Edit</strong>, <strong>View</strong>, <strong>Place</strong>, <strong>Inspect</strong>, <strong>Tools</strong>, and <strong>Preferences</strong>) and commands are present, and you can run any command named here from the <a href="/manual/window/#search-and-the-command-palette">command palette</a>.</p>
 <h2 id="place-and-wire">Place and wire</h2>
 <p>Select a tool from the tool strip or press its shortcut key, then click on the sheet to place items. Press <code>Esc</code> to cancel the active tool.</p>
@@ -46,7 +46,7 @@
 <p>The <strong>Sheets</strong> tree in the left sidebar lists the root sheet and its sub-sheets along with the number of items on each. Click any sheet in the tree to open it.</p>
 <p>To navigate a hierarchy from the keyboard, select a sheet symbol and press <code>Enter</code> to enter it, press <code>Alt+Backspace</code> to leave a sheet, or press <code>Alt+Up</code> to move to the parent sheet. Press <code>Alt+Left</code> and <code>Alt+Right</code> to move back and forward through sheets you opened, <code>Page Up</code> and <code>Page Down</code> to switch to the previous or next sheet, and <code>Alt+H</code> to open the hierarchy navigator.</p>
 <h2 id="libraries-and-symbols">Libraries and symbols</h2>
-<p>Kelvin includes KiCad&#39;s stock symbol and footprint libraries.</p>
+<p>Falcon includes KiCad&#39;s stock symbol and footprint libraries.</p>
 <ul class="dots">
 <li>To edit library symbols, open <strong>Tools &gt; Symbol Editor</strong> to switch to the <strong>Symbol</strong> view.</li>
 <li>To open the library entry for a symbol already on the sheet, select it and run <strong>Edit Library Symbol...</strong> (<code>Ctrl+Shift+E</code>).</li>
@@ -56,8 +56,8 @@
 <h2 id="check-the-schematic">Check the schematic</h2>
 <p>Before moving to layout, run <strong>Inspect &gt; Electrical Rules Checker</strong> or click <strong>Run ERC</strong> in the <strong>Checks</strong> panel. Use <strong>Next Marker</strong> and <strong>Previous Marker</strong> in the <strong>Inspect</strong> menu to step through findings. See <a href="/manual/checks/">Checks</a>.</p>
 <h2 id="send-the-schematic-to-the-board">Send the schematic to the board</h2>
-<p>Run <strong>Tools &gt; Update PCB from Schematic...</strong> (<code>F8</code> in the schematic editor, and also available in the board editor) to transfer schematic changes to the board. Kelvin adds new footprints, replaces changed ones, and deletes footprints that have no matching symbol when that option is enabled. Existing placement and routing stay in place; new footprints arrive beside the board, unrouted.</p>
-<p>If you open the schematic and board side by side in <a href="/manual/window/#split-view">split view</a>, Kelvin compares the board with the schematic after each edit and displays <strong>Update board (N)</strong> whenever they differ. Turn off <strong>Check the board after each edit</strong> to stop automatic comparisons, or click <strong>Check now</strong> to compare on demand.</p>
+<p>Run <strong>Tools &gt; Update PCB from Schematic...</strong> (<code>F8</code> in the schematic editor, and also available in the board editor) to transfer schematic changes to the board. Falcon adds new footprints, replaces changed ones, and deletes footprints that have no matching symbol when that option is enabled. Existing placement and routing stay in place; new footprints arrive beside the board, unrouted.</p>
+<p>If you open the schematic and board side by side in <a href="/manual/window/#split-view">split view</a>, Falcon compares the board with the schematic after each edit and displays <strong>Update board (N)</strong> whenever they differ. Turn off <strong>Check the board after each edit</strong> to stop automatic comparisons, or click <strong>Check now</strong> to compare on demand.</p>
 <p>To reuse a circuit together with its PCB layout, select it in the schematic and run <strong>Copy the selected circuit with its board layout</strong> (<code>Ctrl+Alt+C</code>). Then run <strong>Paste the copied circuit with its board layout</strong> (<code>Ctrl+Alt+V</code>) inside a project that has both a schematic and a board.</p>
 <h2 id="simulate">Simulate</h2>
 <p>Open <strong>Inspect &gt; Simulator</strong> to run SPICE simulations with ngspice. Use <strong>Probe Schematic...</strong> (<code>Shift+P</code>) and <strong>Add Tuned Value...</strong> (<code>Shift+T</code>) directly on the schematic. Windows and macOS packages include ngspice; on Linux, install <code>libngspice</code>.</p>

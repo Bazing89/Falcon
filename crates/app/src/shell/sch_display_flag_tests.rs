@@ -31,10 +31,10 @@ fn the_schematic_draws_hidden_pins_and_hidden_fields_only_with_their_display_opt
 
 #[test]
 fn the_schematic_draws_the_erc_markers_of_each_severity_only_with_its_display_option() {
-    use kelvin_engine::geom::V2;
-    use kelvin_engine::kiid::Kiid;
-    use kelvin_engine::settings::layer_ids::{LAYER_ERC_ERR, LAYER_ERC_EXCLUSION, LAYER_ERC_WARN};
-    use kelvin_render::sch::{ErcMarker, ScreenMarker};
+    use falcon_engine::geom::V2;
+    use falcon_engine::kiid::Kiid;
+    use falcon_engine::settings::layer_ids::{LAYER_ERC_ERR, LAYER_ERC_EXCLUSION, LAYER_ERC_WARN};
+    use falcon_render::sch::{ErcMarker, ScreenMarker};
     let mut s = opened();
     let screen = {
         let sheets = s.sheets.as_ref().unwrap();
@@ -72,7 +72,7 @@ fn the_schematic_draws_directive_labels_and_the_alternate_pin_icons_only_with_th
     }
     let mut s = State::blank();
     s.install(open::open(Path::new(jetson_path()), s.look(), None).unwrap());
-    let flags: [(&str, fn(&mut State, bool), fn(&kelvin_engine::sch::screen::Screen, &kelvin_engine::sch::screen::SchItem) -> bool); 2] = [
+    let flags: [(&str, fn(&mut State, bool), fn(&falcon_engine::sch::screen::Screen, &falcon_engine::sch::screen::SchItem) -> bool); 2] = [
         ("directive labels", |s, on| s.ui.eeschema.appearance_show_directive_labels = on, directive_label),
         ("alternate pin icons", |s, on| s.ui.eeschema.appearance_show_pin_alt_icons = on, alternate_pins),
     ];
@@ -103,7 +103,7 @@ fn the_schematic_draws_the_page_limits_only_with_their_display_option() {
 fn a_symbol_excluded_from_the_simulation_draws_its_mark_only_with_the_display_option() {
     use std::collections::HashSet;
 
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     let mut s = opened();
     let symbol = {
         let schematic = s.engine.as_ref().unwrap().design().schematic.as_ref().unwrap();
@@ -123,7 +123,7 @@ fn a_symbol_excluded_from_the_simulation_draws_its_mark_only_with_the_display_op
 
 #[test]
 fn the_override_item_colors_setting_is_written_into_the_user_theme_file_and_read_back() {
-    use kelvin_engine::settings::settings_manager::SettingsManager;
+    use falcon_engine::settings::settings_manager::SettingsManager;
     let directory = crate::test_ref::scratch("override-colors");
     let mut manager = SettingsManager::new(directory.clone());
     std::fs::create_dir_all(manager.color_settings_path()).unwrap();

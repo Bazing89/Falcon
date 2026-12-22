@@ -69,7 +69,7 @@ fn fp_fields_validation_cases() {
 
 #[test]
 fn field_layer_choices_use_canonical_names_and_pin_the_current_once() {
-    use kelvin_engine::pcb::layer::{F_SILKS, PcbLayerId};
+    use falcon_engine::pcb::layer::{F_SILKS, PcbLayerId};
     let mut s = editor();
     s.footprint_editor.board.as_mut().unwrap().layers[F_SILKS.0 as usize].user_name = "MySilk".to_owned();
     let choices = crate::fp_fields::pick::layer_choices(&s, false);

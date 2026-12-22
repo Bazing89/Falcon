@@ -1,6 +1,6 @@
 # Board layout and routing
 
-This page walks through laying out and routing a `.kicad_pcb` board in Kelvin: bringing in footprints from the schematic, setting up the stack-up and design rules, placing and orienting parts, routing tracks and vias, tuning lengths or autorouting, pouring zones, managing layers, and inspecting the finished board.
+This page walks through laying out and routing a `.kicad_pcb` board in Falcon: bringing in footprints from the schematic, setting up the stack-up and design rules, placing and orienting parts, routing tracks and vias, tuning lengths or autorouting, pouring zones, managing layers, and inspecting the finished board.
 
 Open the **Board** view to edit a project's `.kicad_pcb`. The left sidebar holds the appearance panel (**Layers**, **Objects**, and **Nets**), the tool strip sits at the bottom of the canvas, and **Checks** opens on the right. All of KiCad's board menus (**File**, **Edit**, **View**, **Place**, **Route**, **Inspect**, **Tools**, and **Preferences**) are present, and every command named here can be run from the [command palette](window.md#search-and-the-command-palette).
 
@@ -10,7 +10,7 @@ Run **Update PCB from Schematic...** (`F8`) whenever you change the schematic. N
 
 ## Board setup
 
-Open **File > Board Setup...** to configure the board stack-up, net classes, design rule constraints, pre-defined track and via sizes, and the severity of each DRC rule. Kelvin saves this setup in the project files so KiCad 10 reads it directly. For board-house stack-ups and the track widths that hit a target impedance, see `kelvin pcb stackup` in [Command line](command-line.md).
+Open **File > Board Setup...** to configure the board stack-up, net classes, design rule constraints, pre-defined track and via sizes, and the severity of each DRC rule. Falcon saves this setup in the project files so KiCad 10 reads it directly. For board-house stack-ups and the track widths that hit a target impedance, see `falcon pcb stackup` in [Command line](command-line.md).
 
 ## Place footprints
 
@@ -34,7 +34,7 @@ Items snap to the active grid. Press `N` and `Shift+N` to switch to the next and
 
 ## Route
 
-Choose **Route** in the tool strip, or press `X` for a single track or `6` for a differential pair. Click a pad or track end to start, click to place corners, and press `End` to finish. Kelvin runs KiCad's push-and-shove router.
+Choose **Route** in the tool strip, or press `X` for a single track or `6` for a differential pair. Click a pad or track end to start, click to place corners, and press `End` to finish. Falcon runs KiCad's push-and-shove router.
 
 While you route, a readout beside the track shows the segment length, total net length, width, and an estimated impedance with the stack-up it assumes (for example, **Microstrip over bottom_layer**). The sidebar displays the current route's layer, width, corner mode, and router mode.
 
@@ -67,9 +67,9 @@ Run **Route > Tune Length of a Single Track** (`7`), **Tune Length of a Differen
 
 ### Autoroute
 
-Run **Attempt Finish Selected (Autoroute)** (`Shift+F`) to open the **Autoroute** tab in the bottom panel. It routes the whole board, the selected items, or a list of nets in the background. You can stop a run while it is working, inspect routed and failed connections, choose which nets to keep, and press **Keep** (`Ctrl+Enter`) or **Discard** (`Ctrl+Backspace`). One undo removes everything the run added. Existing tracks and vias stay in place unless you allow Kelvin to move them.
+Run **Attempt Finish Selected (Autoroute)** (`Shift+F`) to open the **Autoroute** tab in the bottom panel. It routes the whole board, the selected items, or a list of nets in the background. You can stop a run while it is working, inspect routed and failed connections, choose which nets to keep, and press **Keep** (`Ctrl+Enter`) or **Discard** (`Ctrl+Backspace`). One undo removes everything the run added. Existing tracks and vias stay in place unless you allow Falcon to move them.
 
-The autorouter uses through vias and targets small and medium two-layer boards and selected nets. Dense or multilayer boards can leave connections open, and Kelvin does not plan BGA escapes. Check its report, refill zones, and run DRC before fabrication. See the [router guide](https://github.com/hridaya423/kelvin/blob/main/docs/release/0.2.0-router.md) for the full checks and limits.
+The autorouter uses through vias and targets small and medium two-layer boards and selected nets. Dense or multilayer boards can leave connections open, and Falcon does not plan BGA escapes. Check its report, refill zones, and run DRC before fabrication. See the [router guide](https://github.com/hridaya423/kelvin/blob/main/docs/release/0.2.0-router.md) for the full checks and limits.
 
 ## Zones
 

@@ -8,15 +8,15 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use kelvin_ax::access::Level;
-use kelvin_ax::attach::{DEFAULT_PORT, MAX_LINE_BYTES, TOKEN_VAR, token_file};
+use falcon_ax::access::Level;
+use falcon_ax::attach::{DEFAULT_PORT, MAX_LINE_BYTES, TOKEN_VAR, token_file};
 use rune::Waker;
 use serde_json::{Value, json};
 
-pub const PORT_VAR: &str = "KELVIN_ATTACH_PORT";
+pub const PORT_VAR: &str = "FALCON_ATTACH_PORT";
 const MAX_CONNECTIONS: usize = 16;
 const MAX_UNAUTHENTICATED: usize = 8;
-const OUTDATED: &str = "this MCP client is older than the Kelvin app: it sent no attach token. Use the kelvin binary that ships with this app";
+const OUTDATED: &str = "this MCP client is older than the Falcon app: it sent no attach token. Use the falcon binary that ships with this app";
 const HANDSHAKE_TIME: Duration = Duration::from_secs(5);
 const BUSY: &str = "a call is already waiting; cancel it first";
 const HELLO_FIELDS: [&str; 4] = ["hello", "token", "run", "level"];
@@ -156,7 +156,7 @@ pub fn listen(port: u16, folder: Option<&Path>, waker: Waker) -> io::Result<List
     let file = folder.map(|folder| token_file(folder, port)).filter(|file| match save(file, &text) {
         Ok(()) => true,
         Err(error) => {
-            eprintln!("kelvin: `kelvin mcp --attach` cannot attach, the token file {} was not written: {error}", file.display());
+            eprintln!("falcon: `falcon mcp --attach` cannot attach, the token file {} was not written: {error}", file.display());
             false
         }
     });
@@ -165,7 +165,7 @@ pub fn listen(port: u16, folder: Option<&Path>, waker: Waker) -> io::Result<List
     let expected: Arc<str> = text.as_str().into();
     let (send, events) = channel();
     let token = Token { text, file, port, closed };
-    std::thread::Builder::new().name("kelvin-attach".into()).spawn(move || {
+    std::thread::Builder::new().name("falcon-attach".into()).spawn(move || {
         let open = Arc::new(AtomicUsize::new(0));
         let waiting = Waiting::default();
         let mut connections = Vec::<std::sync::Weak<TcpStream>>::new();
@@ -181,12 +181,12 @@ pub fn listen(port: u16, folder: Option<&Path>, waker: Waker) -> io::Result<List
             let Ok(held) = stream.try_clone() else { continue };
             waiting.add(session, held);
             let (send, waker, expected, open, waiting) = (send.clone(), waker.clone(), expected.clone(), open.clone(), waiting.clone());
-            if let Err(error) = std::thread::Builder::new().name("kelvin-agent".into()).spawn(move || {
+            if let Err(error) = std::thread::Builder::new().name("falcon-agent".into()).spawn(move || {
                 serve(session, stream, &expected, (&waiting, &open), &send, &waker);
                 drop(active);
                 waiting.leave(session);
             }) {
-                eprintln!("kelvin: `kelvin mcp --attach` cannot serve a connection, its thread did not start: {error}");
+                eprintln!("falcon: `falcon mcp --attach` cannot serve a connection, its thread did not start: {error}");
             }
         }
         for socket in connections.into_iter().filter_map(|weak| weak.upgrade()) {

@@ -2,7 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use kelvin_ax::attach::TOKEN_VAR;
+use falcon_ax::attach::TOKEN_VAR;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -56,37 +56,37 @@ fn budget_text(budget_usd: f64) -> String {
     if budget_usd.fract() == 0.0 { format!("{}", budget_usd as i64) } else { format!("{budget_usd}") }
 }
 
-pub(super) fn launch(run_dir: &Path, kelvin: Option<&Path>, model: &str, budget_usd: f64) -> Result<(Host, Command), String> {
+pub(super) fn launch(run_dir: &Path, falcon: Option<&Path>, model: &str, budget_usd: f64) -> Result<(Host, Command), String> {
     let run = std::path::absolute(run_dir).map_err(|e| e.to_string())?;
-    let kelvin = std::path::absolute(kelvin.ok_or("the app family needs --kelvin BIN")?).map_err(|e| e.to_string())?;
-    if !kelvin.is_file() {
-        return Err(format!("the app family needs the Kelvin CLI at {}", kelvin.display()));
+    let falcon = std::path::absolute(falcon.ok_or("the app family needs --falcon BIN")?).map_err(|e| e.to_string())?;
+    if !falcon.is_file() {
+        return Err(format!("the app family needs the Falcon CLI at {}", falcon.display()));
     }
-    let (host, endpoint) = Host::start(&run, &kelvin)?;
-    let command = launch_command(&run, &kelvin, model, budget_usd, endpoint)?;
+    let (host, endpoint) = Host::start(&run, &falcon)?;
+    let command = launch_command(&run, &falcon, model, budget_usd, endpoint)?;
     Ok((host, command))
 }
 
-fn launch_command(run_dir: &Path, kelvin: &Path, model: &str, budget_usd: f64, endpoint: Endpoint) -> Result<Command, String> {
+fn launch_command(run_dir: &Path, falcon: &Path, model: &str, budget_usd: f64, endpoint: Endpoint) -> Result<Command, String> {
     let work = run_dir.join("work");
     let config = run_dir.join("mcp.json");
     let run = format!("bench-{}", endpoint.port);
-    let env = json!({"KELVIN_AGENT_NAME": "Claude", "KELVIN_AGENT_RUN": run, "KELVIN_OFFLINE": "1"});
-    let servers = json!({"mcpServers": {"kelvin": {"type": "stdio", "command": kelvin, "args": ["mcp", "--attach", endpoint.port.to_string()], "env": env}}});
+    let env = json!({"FALCON_AGENT_NAME": "Claude", "FALCON_AGENT_RUN": run, "KELVIN_OFFLINE": "1"});
+    let servers = json!({"mcpServers": {"falcon": {"type": "stdio", "command": falcon, "args": ["mcp", "--attach", endpoint.port.to_string()], "env": env}}});
     crate::bench_ax::write_json(&config, &servers)?;
     let program = std::env::var_os("BENCH_AX_CLAUDE").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("claude"));
     let mut command = Command::new(program);
     command
         .current_dir(&work)
         .env(TOKEN_VAR, endpoint.token)
-        .env("KELVIN_AGENT_NAME", "Claude")
-        .env("KELVIN_AGENT_RUN", run)
-        .env_remove("KELVIN_MCP_TOOLS")
-        .env_remove("KELVIN_MCP_INSTRUCTIONS")
-        .env_remove("KELVIN_ATTACH_PORT")
+        .env("FALCON_AGENT_NAME", "Claude")
+        .env("FALCON_AGENT_RUN", run)
+        .env_remove("FALCON_MCP_TOOLS")
+        .env_remove("FALCON_MCP_INSTRUCTIONS")
+        .env_remove("FALCON_ATTACH_PORT")
         .args(["-p", "--model", model, "--output-format", "stream-json", "--verbose", "--setting-sources", "user", "--mcp-config"])
         .arg(&config)
-        .args(["--strict-mcp-config", "--no-session-persistence", "--max-budget-usd", &budget_text(budget_usd), "--tools", "", "--allowedTools", "mcp__kelvin", "--append-system-prompt", kelvin_ax::attach::BRIEF])
+        .args(["--strict-mcp-config", "--no-session-persistence", "--max-budget-usd", &budget_text(budget_usd), "--tools", "", "--allowedTools", "mcp__falcon", "--append-system-prompt", falcon_ax::attach::BRIEF])
         .env("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "1");
     Ok(command)
 }
@@ -104,22 +104,22 @@ mod tests {
 
     #[test]
     fn the_app_launch_uses_the_private_attach_port_and_never_an_unattended_project() {
-        let run_dir = std::env::temp_dir().join(format!("kelvin-app-launch-{}", std::process::id()));
+        let run_dir = std::env::temp_dir().join(format!("falcon-app-launch-{}", std::process::id()));
         let _ = fs::remove_dir_all(&run_dir);
         fs::create_dir_all(run_dir.join("work")).unwrap();
         let endpoint = Endpoint { port: 43210u16.try_into().unwrap(), token: "private-test-token".into() };
-        let command = launch_command(&run_dir, Path::new("/bin/kelvin"), "model-x", 6.0, endpoint).unwrap();
+        let command = launch_command(&run_dir, Path::new("/bin/falcon"), "model-x", 6.0, endpoint).unwrap();
         let args: Vec<String> = command.get_args().map(|arg| arg.to_string_lossy().into_owned()).collect();
         assert!(args.windows(2).any(|pair| pair == ["--tools", ""]), "{args:?}");
-        assert!(args.windows(2).any(|pair| pair == ["--allowedTools", "mcp__kelvin"]), "{args:?}");
-        assert!(args.windows(2).any(|pair| pair == ["--append-system-prompt", kelvin_ax::attach::BRIEF]), "{args:?}");
+        assert!(args.windows(2).any(|pair| pair == ["--allowedTools", "mcp__falcon"]), "{args:?}");
+        assert!(args.windows(2).any(|pair| pair == ["--append-system-prompt", falcon_ax::attach::BRIEF]), "{args:?}");
         assert!(args.iter().any(|arg| arg == "--strict-mcp-config"), "{args:?}");
         assert!(command.get_envs().any(|(key, value)| key == TOKEN_VAR && value.is_some_and(|token| token == "private-test-token")));
         let config_text = fs::read_to_string(run_dir.join("mcp.json")).unwrap();
         assert!(!config_text.contains("private-test-token"));
         let config: Value = serde_json::from_str(&config_text).unwrap();
-        let server = &config["mcpServers"]["kelvin"];
-        assert_eq!(server["command"], "/bin/kelvin");
+        let server = &config["mcpServers"]["falcon"];
+        assert_eq!(server["command"], "/bin/falcon");
         assert_eq!(server["args"], json!(["mcp", "--attach", "43210"]));
         fs::remove_dir_all(&run_dir).unwrap();
     }

@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 bitmap2component/bitmap2cmp_panel_base.cpp: the image information, the output size, the options, the output format and the three pictures of the panel in Kelvin's look.
+// Port of KiCad 10.0.8 bitmap2component/bitmap2cmp_panel_base.cpp: the image information, the output size, the options, the output format and the three pictures of the panel in Falcon's look.
 
 use rune::{Cursor, Drag, El, Key, Phase, SurfaceFit, col, el, row, text};
 use rune_kit::{Button, ButtonVariant, Checkbox, ControlSize, RadioGroup, RadioItem, SegmentedControl, Select, SelectAppearance, TextInput};
@@ -8,7 +8,7 @@ use crate::shell::State;
 use crate::shell::chrome::{Cut, self, Weight, group_label};
 use crate::shell::dialog_shell::{Action, Body, Footer, Primary, Spec, Width, dialog, fit};
 use crate::theme::{Colors, motion, radius, space, step, text as ty};
-use kelvin_engine::bitmap2component::image::{FOOTPRINT_LAYERS, SizeUnit};
+use falcon_engine::bitmap2component::image::{FOOTPRINT_LAYERS, SizeUnit};
 
 const WIDTH: f32 = 1040.0;
 const HEIGHT: f32 = 780.0;

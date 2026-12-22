@@ -1,7 +1,7 @@
 import shots from '../../public/shots/index.json';
 import { el } from './dom';
 
-export const shotUrl = (name: string) => `/shots/${name}.webp?v=${import.meta.env.VITE_KELVIN_VERSION}`;
+export const shotUrl = (name: string) => `/shots/${name}.webp?v=${import.meta.env.VITE_FALCON_VERSION}`;
 
 const NARROW = '(max-width: 899px) or (orientation: portrait)';
 export const HERO_SIZES = `${NARROW} calc(100vw - 40px), 70vw`;
@@ -9,7 +9,7 @@ const VIEW_SIZES = `${NARROW} calc(100vw - 40px), 58vw`;
 
 function srcset(name: string): string {
   const width = shots.find((s) => s.name === name)?.width ?? 2560;
-  const v = import.meta.env.VITE_KELVIN_VERSION;
+  const v = import.meta.env.VITE_FALCON_VERSION;
   return [...[800, 1280, 1920].filter((w) => w < width).map((w) => `/shots/${name}-${w}.webp?v=${v} ${w}w`), `${shotUrl(name)} ${width}w`].join(', ');
 }
 

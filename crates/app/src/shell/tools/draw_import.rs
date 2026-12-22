@@ -1,11 +1,11 @@
 // Port of KiCad 10.0.8 pcbnew/tools/drawing_tool.cpp (PlaceImportedGraphics: the dialog, then the imported items that
 // follow the cursor until a click places them). The preview is what the command commits: `Engine::import_graphics_preview`.
 
-use kelvin_engine::core::Call;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::shape::{FillType, ShapeType};
-use kelvin_render::pcb::paint::text_polylines;
+use falcon_engine::core::Call;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::shape::{FillType, ShapeType};
+use falcon_render::pcb::paint::text_polylines;
 use rune::{El, Shape, canvas};
 use serde_json::{Value, json};
 
@@ -25,7 +25,7 @@ const LOGO: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="30mm" heig
 const OUTLINE: &str = "0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n\
 0\nLWPOLYLINE\n8\n0\n90\n4\n70\n1\n10\n0\n20\n0\n10\n24\n20\n0\n10\n24\n20\n14\n10\n0\n20\n14\n\
 0\nCIRCLE\n8\n0\n10\n12\n20\n7\n40\n3\n\
-0\nTEXT\n8\n0\n10\n2\n20\n2\n40\n2\n1\nKELVIN\n\
+0\nTEXT\n8\n0\n10\n2\n20\n2\n40\n2\n1\nFALCON\n\
 0\nENDSEC\n0\nEOF\n";
 
 pub fn open_dialog(s: &mut State) -> bool {

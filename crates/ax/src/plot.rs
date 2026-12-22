@@ -1,16 +1,16 @@
 use std::path::Path;
 
-use kelvin_engine::jobs::Job;
-use kelvin_engine::pcb::export::Reporter;
-use kelvin_engine::pcb::plot::controller::{plot_controller_layers, ControllerPlot};
-use kelvin_engine::pcb::plot::jobs::{convert_layer_arg, get_board};
-use kelvin_engine::pcb::plot::script::run_script;
-use kelvin_engine::pcb::plot::{DxfOutlineMode, PlotParams};
-use kelvin_engine::plot::PlotFormat;
+use falcon_engine::jobs::Job;
+use falcon_engine::pcb::export::Reporter;
+use falcon_engine::pcb::plot::controller::{plot_controller_layers, ControllerPlot};
+use falcon_engine::pcb::plot::jobs::{convert_layer_arg, get_board};
+use falcon_engine::pcb::plot::script::run_script;
+use falcon_engine::pcb::plot::{DxfOutlineMode, PlotParams};
+use falcon_engine::plot::PlotFormat;
 
 use crate::cli::Outcome;
 
-pub const USAGE: &str = "usage: kelvin pcb plot --output FILE --layers LAYER[,LAYER...] [--single-layer] [--no-kicad-version] [--sheet-name NAME] [--sheet-path PATH] \
+pub const USAGE: &str = "usage: falcon pcb plot --output FILE --layers LAYER[,LAYER...] [--single-layer] [--no-kicad-version] [--sheet-name NAME] [--sheet-path PATH] \
                      [--color-mode on|off] [--script FILE] [--variant NAME] [--set OPTION=VALUE]... BOARD";
 
 fn failure(message: String) -> Outcome {

@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::project::carry_over::{self, Problem, Scan};
-use kelvin_engine::project::env_vars::{Environment, versioned_env_var_name};
-use kelvin_engine::project::library_table::LibraryTableType;
-use kelvin_engine::project::start_wizard::invalid_global_tables;
+use falcon_engine::project::carry_over::{self, Problem, Scan};
+use falcon_engine::project::env_vars::{Environment, versioned_env_var_name};
+use falcon_engine::project::library_table::LibraryTableType;
+use falcon_engine::project::start_wizard::invalid_global_tables;
 
 use super::{Blocked, FirstRun, Step};
 use crate::connect_agents::Agents;
@@ -138,7 +138,7 @@ fn removing_what_was_brought_over_restores_the_files_and_forgets_the_brought_pre
     assert!(s.first_run.is_none(), "Remove closes the report");
     assert_eq!(snapshot(&dir), own, "the user's files are back byte for byte");
     assert!(carry_over::read_ledger(&dir).unwrap().is_none(), "the ledger is gone");
-    assert_eq!(s.keymap.preset, Preset::Kelvin, "the brought preset is forgotten");
+    assert_eq!(s.keymap.preset, Preset::Falcon, "the brought preset is forgotten");
 }
 
 #[test]

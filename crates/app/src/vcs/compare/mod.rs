@@ -6,14 +6,14 @@ use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, SystemTime};
 
-use kelvin_app::canvas::Canvas;
-use kelvin_engine::core::{VcsProject, vcs_call};
-use kelvin_engine::geom::V2;
-use kelvin_engine::vcs::diff::{Diff, DocKind, Entry};
-use kelvin_engine::vcs::review::{Pin, Review};
-use kelvin_render::Scene;
-use kelvin_render::diff::{DiffColors, Marker};
-use kelvin_render::pcb::paint::view_scale;
+use falcon_app::canvas::Canvas;
+use falcon_engine::core::{VcsProject, vcs_call};
+use falcon_engine::geom::V2;
+use falcon_engine::vcs::diff::{Diff, DocKind, Entry};
+use falcon_engine::vcs::review::{Pin, Review};
+use falcon_render::Scene;
+use falcon_render::diff::{DiffColors, Marker};
+use falcon_render::pcb::paint::view_scale;
 use rune::{Drag, Key, KeyEvent, Phase, PointerButton, TextEdit, Tx};
 use serde_json::{Value, json};
 
@@ -143,8 +143,8 @@ impl Compare {
 
     pub fn iu_per_mm(&self) -> f64 {
         match self.kind {
-            DocKind::Board => kelvin_engine::vcs::diff::BOARD_IU_PER_MM,
-            DocKind::Schematic => kelvin_engine::vcs::diff::SCHEMATIC_IU_PER_MM,
+            DocKind::Board => falcon_engine::vcs::diff::BOARD_IU_PER_MM,
+            DocKind::Schematic => falcon_engine::vcs::diff::SCHEMATIC_IU_PER_MM,
         }
     }
 
@@ -281,7 +281,7 @@ impl State {
         let work = move || {
             let started = std::time::Instant::now();
             let built = load::build(request);
-            eprintln!("kelvin: compare built in {:.0} ms", started.elapsed().as_secs_f64() * 1000.0);
+            eprintln!("falcon: compare built in {:.0} ms", started.elapsed().as_secs_f64() * 1000.0);
             let _ = send.send(built);
         };
         if waits {
@@ -290,7 +290,7 @@ impl State {
             return;
         }
         std::thread::Builder::new()
-            .name("kelvin-compare".into())
+            .name("falcon-compare".into())
             .spawn(move || {
                 work();
                 if let Some(waker) = waker {
@@ -603,7 +603,7 @@ impl State {
             let action = if button == PointerButton::Middle { settings.middle_drag } else { settings.right_drag };
             let master = &mut self.canvases[CHANGES];
             match action {
-                kelvin_app::canvas::DragAction::Zoom => master.zoom_drag(drag, settings.zoom_speed),
+                falcon_app::canvas::DragAction::Zoom => master.zoom_drag(drag, settings.zoom_speed),
                 _ => master.drag(drag, tx.clock()),
             }
         } else {

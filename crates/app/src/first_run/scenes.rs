@@ -1,17 +1,17 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_ax::ax::{Client, Machine, Os};
-use kelvin_engine::project::carry_over::{self, Failed, Ledger, Missing, MissingLibrary, Part, Parts, Problem, Report, Scan};
-use kelvin_engine::project::library_table::LibraryTableType;
-use kelvin_engine::project::env_vars::Environment;
-use kelvin_engine::settings::settings_manager::Platform;
+use falcon_ax::ax::{Client, Machine, Os};
+use falcon_engine::project::carry_over::{self, Failed, Ledger, Missing, MissingLibrary, Part, Parts, Problem, Report, Scan};
+use falcon_engine::project::library_table::LibraryTableType;
+use falcon_engine::project::env_vars::Environment;
+use falcon_engine::settings::settings_manager::Platform;
 
 use super::boards::{self, Thumbs};
 use super::{Failure, FirstRun, Step};
 use crate::connect_agents::Agents;
 use crate::shell::State;
 
-const KELVIN: &str = "/Applications/Kelvin.app/Contents/MacOS/kelvin";
+const FALCON: &str = "/Applications/Falcon.app/Contents/MacOS/falcon";
 const BOARDS: [(&str, &str); 3] = [("pic_programmer", "pic_programmer"), ("stickhub", "StickHub"), ("ecc83", "ecc83-pp")];
 const CHANGED_KEYS: [&str; 3] = ["pcbnew.InteractiveRouter.SingleTrack\tQ\t", "pcbnew.InteractiveEdit.moveExact\tShift+Q\t", "common.Control.zoomFitScreen\tShift+Home\t"];
 
@@ -50,7 +50,7 @@ pub(super) fn fixtures(name: &str, versions: &[&str]) -> (Machine, PathBuf, Path
 }
 
 fn fixtures_with(name: &str, versions: &[&str], history: &str) -> (Machine, PathBuf, PathBuf) {
-    let home = std::env::temp_dir().join("kelvin-first-run-scene").join(name);
+    let home = std::env::temp_dir().join("falcon-first-run-scene").join(name);
     let _ = std::fs::remove_dir_all(&home);
     for version in versions {
         kicad_folder(&home, version, history);
@@ -70,7 +70,7 @@ fn open(s: &mut State, name: &str, versions: &[&str]) {
     let (machine, home, dir) = fixtures(name, versions);
     let home_text = home.to_string_lossy().into_owned();
     let found = carry_over::scan(Platform::Mac, &|key| (key == "HOME").then(|| home_text.clone())).found;
-    let mut open = FirstRun::new(dir, Environment::new(), Agents::of(machine, Some(KELVIN.to_owned()))).expect("an empty settings folder needs the first run");
+    let mut open = FirstRun::new(dir, Environment::new(), Agents::of(machine, Some(FALCON.to_owned()))).expect("an empty settings folder needs the first run");
     open.take_found(found);
     Thumbs::draw_now(&mut open.boards);
     s.open_first_run(open);
@@ -138,7 +138,7 @@ pub fn failed_part(s: &mut State) {
 
 fn open_scan(s: &mut State, name: &str, scan: Scan, installed: Option<PathBuf>) {
     let (machine, _home, dir) = fixtures(name, &[]);
-    let mut open = FirstRun::new(dir, Environment::new(), Agents::of(machine, Some(KELVIN.to_owned()))).expect("an empty settings folder needs the first run");
+    let mut open = FirstRun::new(dir, Environment::new(), Agents::of(machine, Some(FALCON.to_owned()))).expect("an empty settings folder needs the first run");
     open.take_scan(scan, installed);
     Thumbs::draw_now(&mut open.boards);
     s.open_first_run(open);
@@ -146,8 +146,8 @@ fn open_scan(s: &mut State, name: &str, scan: Scan, installed: Option<PathBuf>) 
 }
 
 fn empty_machine(name: &str) -> Machine {
-    let home = std::env::temp_dir().join("kelvin-first-run-scene").join(name);
-    put(&home.join(".kelvin-scene-home"), "");
+    let home = std::env::temp_dir().join("falcon-first-run-scene").join(name);
+    put(&home.join(".falcon-scene-home"), "");
     let mut machine = Machine::at(&home);
     machine.os = Os::Mac;
     machine.app_data = home.join("Library/Application Support");
@@ -157,7 +157,7 @@ fn empty_machine(name: &str) -> Machine {
 pub fn no_agent_found(s: &mut State) {
     kicad(s);
     if let Some(open) = s.first_run.as_mut() {
-        open.agents = Agents::of(empty_machine("no-agents-home"), Some(KELVIN.to_owned()));
+        open.agents = Agents::of(empty_machine("no-agents-home"), Some(FALCON.to_owned()));
     }
     at(s, Step::Ai);
 }
@@ -167,9 +167,9 @@ pub fn replaces_entry(s: &mut State) {
     let machine = empty_machine("replaces-home");
     put(&Client::ClaudeCode.config(&machine), "{}");
     put(&machine.home.join(".claude/settings.json"), "{}");
-    put(&Client::Cursor.config(&machine), "{\"mcpServers\":{\"kelvin\":{\"command\":\"/theirs/kelvin\",\"args\":[\"mcp\"]}}}");
+    put(&Client::Cursor.config(&machine), "{\"mcpServers\":{\"falcon\":{\"command\":\"/theirs/falcon\",\"args\":[\"mcp\"]}}}");
     if let Some(open) = s.first_run.as_mut() {
-        open.agents = Agents::of(machine, Some(KELVIN.to_owned()));
+        open.agents = Agents::of(machine, Some(FALCON.to_owned()));
     }
     at(s, Step::Ai);
 }
@@ -178,7 +178,7 @@ pub fn no_board(s: &mut State) {
     let (machine, home, dir) = fixtures_with("no-board", &["10.0"], "");
     let home_text = home.to_string_lossy().into_owned();
     let found = carry_over::scan(Platform::Mac, &|key| (key == "HOME").then(|| home_text.clone())).found;
-    let mut open = FirstRun::new(dir, Environment::new(), Agents::of(machine, Some(KELVIN.to_owned()))).expect("an empty settings folder needs the first run");
+    let mut open = FirstRun::new(dir, Environment::new(), Agents::of(machine, Some(FALCON.to_owned()))).expect("an empty settings folder needs the first run");
     open.take_found(found);
     Thumbs::draw_now(&mut open.boards);
     s.open_first_run(open);
@@ -195,7 +195,7 @@ fn open_demo(s: &mut State) {
 
 fn after_open(s: &mut State, ai: bool) {
     open_demo(s);
-    let detail = if ai { "Kelvin added to 3 agents" } else { "AI is off" };
+    let detail = if ai { "Falcon added to 3 agents" } else { "AI is off" };
     s.say(crate::shell::feedback::Kind::Info, "pic_programmer opened", detail);
 }
 
@@ -270,7 +270,7 @@ pub fn again(s: &mut State) {
     put(&dir.join("carry-over.json"), "{\"at\":\"2026-12-09 14:03\",\"source\":\"/kicad/10.0\",\"source_name\":\"KiCad 10.0\",\"parts\":{\"settings\":true,\"keys\":true,\"colours\":true,\"libraries\":true},\"written\":[],\"replaced\":[],\"fingerprints\":{},\"report\":{\"brought\":[],\"failed\":[],\"left\":[],\"library_failures\":[]},\"problems\":[],\"missing\":[]}");
     let home_text = home.to_string_lossy().into_owned();
     let found = carry_over::scan(Platform::Mac, &|key| (key == "HOME").then(|| home_text.clone())).found;
-    let mut open = FirstRun::new_forced(dir, Environment::new(), Agents::of(machine, Some(KELVIN.to_owned())), true);
+    let mut open = FirstRun::new_forced(dir, Environment::new(), Agents::of(machine, Some(FALCON.to_owned())), true);
     open.take_found(found);
     Thumbs::draw_now(&mut open.boards);
     s.open_first_run(open);

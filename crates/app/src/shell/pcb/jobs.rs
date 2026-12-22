@@ -15,7 +15,7 @@ impl Connected {
 pub fn spawn_connectivity(snapshot: Arc<Board>, waker: Option<Waker>) -> Receiver<Connected> {
     let (send, result) = channel();
     std::thread::Builder::new()
-        .name("kelvin-connectivity".into())
+        .name("falcon-connectivity".into())
         .spawn(move || {
             let started = Instant::now();
             let mut shared = ReadOnly { board: &snapshot, wrote: false };
@@ -28,7 +28,7 @@ pub fn spawn_connectivity(snapshot: Arc<Board>, waker: Option<Waker>) -> Receive
             let board = written.as_ref().unwrap_or(&snapshot);
             let inputs = Inputs::from_connectivity(board, &connectivity);
             let edges = connectivity.unconnected_edges();
-            eprintln!("kelvin: connectivity {:.0} ms, {} ratsnest lines", started.elapsed().as_secs_f64() * 1000.0, edges.len());
+            eprintln!("falcon: connectivity {:.0} ms, {} ratsnest lines", started.elapsed().as_secs_f64() * 1000.0, edges.len());
             let _ = send.send(Connected { board: snapshot.clone(), inputs, edges });
             if let Some(waker) = waker {
                 waker();
@@ -84,7 +84,7 @@ pub struct Restyle {
 pub fn spawn_restyle(job: Restyle, waker: Option<Waker>) -> Receiver<(Pcb, Scene)> {
     let (send, done) = channel();
     std::thread::Builder::new()
-        .name("kelvin-board-restyle".into())
+        .name("falcon-board-restyle".into())
         .spawn(move || {
             let Restyle { mut pcb, mut scene, uploaded, look, stager } = job;
             pcb.restyle(&mut scene, look);
@@ -107,7 +107,7 @@ pub fn spawn_display(mut pcb: Pcb, mut scene: Scene, options: DisplayOptions, wa
     let (send, done) = channel();
     let uploaded = scene.clone();
     std::thread::Builder::new()
-        .name("kelvin-board-display".into())
+        .name("falcon-board-display".into())
         .spawn(move || {
             let board = pcb.board().clone();
             pcb.display(&mut scene, &board, options);
@@ -125,7 +125,7 @@ pub fn spawn_display(mut pcb: Pcb, mut scene: Scene, options: DisplayOptions, wa
 pub fn spawn_rebuild(job: Rebuild, waker: Option<Waker>) -> Receiver<(Pcb, Scene)> {
     let (send, done) = channel();
     std::thread::Builder::new()
-        .name("kelvin-board-rebuild".into())
+        .name("falcon-board-rebuild".into())
         .spawn(move || {
             let connecting = job.connected.is_none().then(|| spawn_connectivity(job.snapshot.clone(), None));
             let (mut pcb, mut scene) = Pcb::rebuilt(&job.snapshot, job.view, job.viewport, job.carry);
@@ -187,7 +187,7 @@ pub fn board_page_source(engine: &Engine) -> (Option<std::sync::Arc<DrawingSheet
     (sheet, file_name.unwrap_or_default())
 }
 
-pub fn board_page_sheet(project: Option<&kelvin_engine::project::Project>) -> Option<std::sync::Arc<DrawingSheet>> {
+pub fn board_page_sheet(project: Option<&falcon_engine::project::Project>) -> Option<std::sync::Arc<DrawingSheet>> {
     let sheet = project.and_then(|project| project.board_drawing_sheet_file.as_deref()).and_then(|path| read_drawing_sheet(Some(path)).ok());
     sheet.map(std::sync::Arc::new)
 }

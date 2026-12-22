@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::action::find_action;
-use kelvin_engine::project::user_settings_dir;
+use falcon_engine::action::find_action;
+use falcon_engine::project::user_settings_dir;
 use serde_json::{Value, json};
 
 use crate::dialogs::session_only;
@@ -56,20 +56,20 @@ pub fn kicad_caps(name: &str) -> Vec<String> {
 impl Preset {
     pub fn name(self) -> &'static str {
         match self {
-            Preset::Kelvin => "Kelvin keys",
+            Preset::Falcon => "Falcon keys",
             Preset::KiCad => "KiCad keys",
         }
     }
 
     fn key(self) -> &'static str {
         match self {
-            Preset::Kelvin => "kelvin",
+            Preset::Falcon => "falcon",
             Preset::KiCad => "kicad",
         }
     }
 
     fn from_key(key: &str) -> Preset {
-        if key == Preset::KiCad.key() { Preset::KiCad } else { Preset::Kelvin }
+        if key == Preset::KiCad.key() { Preset::KiCad } else { Preset::Falcon }
     }
 }
 
@@ -83,7 +83,7 @@ impl Keymap {
     }
 
     pub fn at_start(settings_dir: Option<&Path>) -> Keymap {
-        Keymap::in_settings_dir(settings_dir.map_or(Preset::Kelvin, saved_preset_in), settings_dir)
+        Keymap::in_settings_dir(settings_dir.map_or(Preset::Falcon, saved_preset_in), settings_dir)
     }
 
     pub fn in_settings_dir(preset: Preset, settings_dir: Option<&Path>) -> Keymap {
@@ -95,9 +95,9 @@ pub(super) fn saved_preset_in(dir: &Path) -> Preset {
     let saved = section(dir, SETTINGS_SECTION).get(PRESET_KEY).cloned();
     match saved {
         Some(Value::String(key)) => Preset::from_key(key.as_str()),
-        Some(_) => Preset::Kelvin,
+        Some(_) => Preset::Falcon,
         None if dir.join("user.hotkeys").exists() => Preset::KiCad,
-        None => Preset::Kelvin,
+        None => Preset::Falcon,
     }
 }
 

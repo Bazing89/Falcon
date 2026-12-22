@@ -1,5 +1,5 @@
 // Port of KiCad 10.0.8 eeschema/symbol_viewer_frame.cpp (the library list, the symbol list, the two filters, the canvas, the unit and body style
-// choices and the toolbar of SYMBOL_VIEWER_FRAME) in Kelvin's look.
+// choices and the toolbar of SYMBOL_VIEWER_FRAME) in Falcon's look.
 
 use std::borrow::Cow;
 
@@ -11,7 +11,7 @@ use crate::shell::chrome::{Cut, group_label};
 use crate::shell::dialog_shell;
 use crate::shell::{PREVIEW, State};
 use crate::theme::{radius, space, text as ty};
-use kelvin_app::canvas::CANVAS_MARK;
+use falcon_app::canvas::CANVAS_MARK;
 
 const WIDTH: f32 = 1240.0;
 const HEIGHT: f32 = 760.0;

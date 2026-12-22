@@ -132,7 +132,7 @@ pub(super) fn matches(expected: &Value, actual: &Value) -> bool {
 fn binding(stamp: &super::Stamp, diff: &Value) -> Option<String> {
     let (Some(revision), Some(project)) = stamp else { return None };
     changes(diff)?;
-    Some(kelvin_engine::project::backup::sha256_hex(json!([project, revision, diff]).to_string().as_bytes()))
+    Some(falcon_engine::project::backup::sha256_hex(json!([project, revision, diff]).to_string().as_bytes()))
 }
 
 pub(super) fn reviewed(keys: &super::Keys, id: &Value, revision: Option<u64>, project: &Option<String>, diff: &Value) -> bool {
@@ -148,7 +148,7 @@ pub(super) fn rule_id(keys: &mut super::Keys, stamp: &super::Stamp, diff: &Value
     {
         return Some(id.clone());
     }
-    let id = format!("rules-{}", kelvin_engine::kiid::Kiid::random());
+    let id = format!("rules-{}", falcon_engine::kiid::Kiid::random());
     keys.rule_offer = Some((binding, id.clone()));
     Some(id)
 }

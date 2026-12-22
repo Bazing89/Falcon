@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
 
-use kelvin_ax::access::{Access, Level};
-use kelvin_ax::attach::tool_name;
-use kelvin_ax::ax::TOOLS;
-use kelvin_engine::core::QUERIES;
+use falcon_ax::access::{Access, Level};
+use falcon_ax::attach::tool_name;
+use falcon_ax::ax::TOOLS;
+use falcon_engine::core::QUERIES;
 use serde_json::{Value, json};
 
 use super::{State, calls_of};
@@ -44,7 +44,7 @@ impl State {
     pub(super) fn admit_agent(&mut self, session: u64, tool: &str, args: &mut Value) -> Result<(), String> {
         let access = self.access_of(session)?;
         let engine = self.engine.as_mut().ok_or("the app has no project open")?;
-        let said = |failure: kelvin_plugins::Failure| failure.to_string();
+        let said = |failure: falcon_plugins::Failure| failure.to_string();
         if let Some(def) = QUERIES.iter().find(|def| tool_name(def.name) == tool) {
             return access.admit(Some(engine), "query", &mut json!({ "name": def.name, "args": args })).map_err(said);
         }
@@ -70,19 +70,19 @@ impl State {
         let sargs = if args["args"].is_null() { json!({}) } else { args["args"].clone() };
         let level = self.level_of(session);
         let folder = self.engine.as_ref().map(|engine| engine.design().dir.clone()).unwrap_or_default();
-        let replaces = |name: &str| format!("{name} replaces files of the open project; the person does it in Kelvin, or an unattached `kelvin mcp` runs it");
+        let replaces = |name: &str| format!("{name} replaces files of the open project; the person does it in Falcon, or an unattached `falcon mcp` runs it");
         let checked = match tool {
-            "vcs" => match kelvin_engine::core::find_vcs_command(&name) {
-                Some(def) if kelvin_engine::core::REWRITES.contains(&def.name) => Err(replaces(def.name)),
+            "vcs" => match falcon_engine::core::find_vcs_command(&name) {
+                Some(def) if falcon_engine::core::REWRITES.contains(&def.name) => Err(replaces(def.name)),
                 Some(def) => {
-                    let needed = kelvin_plugins::operation(def.name).map_or(Level::All, |op| kelvin_plugins::level_for(&op, &sargs));
+                    let needed = falcon_plugins::operation(def.name).map_or(Level::All, |op| falcon_plugins::level_for(&op, &sargs));
                     level.require(needed, def.name).map_err(|failure| failure.to_string())
                 }
                 None => Err(format!("no Git command has this name: {name}")),
             },
-            _ => match kelvin_engine::core::project::find_project_op(&name) {
+            _ => match falcon_engine::core::project::find_project_op(&name) {
                 Some(def) if matches!(def.name, "project.import_schematic" | "project.import_board") => Err(replaces(def.name)),
-                Some(def) => level.require(kelvin_plugins::project_needs(def.name, &sargs, &folder), def.name).map_err(|failure| failure.to_string()).and_then(|()| match self.written_over_in_a_tab(def.name, &sargs)? {
+                Some(def) => level.require(falcon_plugins::project_needs(def.name, &sargs, &folder), def.name).map_err(|failure| failure.to_string()).and_then(|()| match self.written_over_in_a_tab(def.name, &sargs)? {
                     true => Err(replaces(def.name)),
                     false => Ok(()),
                 }),
@@ -96,8 +96,8 @@ impl State {
         let answer = {
             let engine = self.engine.as_mut().expect("calls arrive only with a project open");
             match tool {
-                "vcs" => kelvin_engine::core::vcs_command(Some(engine), &name, &sargs).map_err(|error| error.to_string()),
-                _ => kelvin_engine::core::project_op(&name, &sargs).map_err(|error| error.to_string()),
+                "vcs" => falcon_engine::core::vcs_command(Some(engine), &name, &sargs).map_err(|error| error.to_string()),
+                _ => falcon_engine::core::project_op(&name, &sargs).map_err(|error| error.to_string()),
             }
         };
         let _ = reply.send(answer);
@@ -126,7 +126,7 @@ mod tests {
         let folder = project.parent().unwrap();
         let out = crate::test_ref::scratch("attach-project-overwrite-out");
         let (zip, template) = (out.join("same.zip"), out.join("tpl"));
-        kelvin_engine::core::project_op("project.archive", &json!({ "project": project, "output": zip })).unwrap();
+        falcon_engine::core::project_op("project.archive", &json!({ "project": project, "output": zip })).unwrap();
         std::fs::create_dir_all(template.join("meta")).unwrap();
         std::fs::write(template.join("meta/info.html"), "<html><head><title>T</title></head></html>").unwrap();
         std::fs::write(template.join("tpl.kicad_pro"), "{}").unwrap();

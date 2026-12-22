@@ -15,7 +15,7 @@ struct Replay {
 
 pub(crate) fn scratch(name: &str) -> PathBuf {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    let folder = std::env::temp_dir().join(format!("kelvin-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    let folder = std::env::temp_dir().join(format!("falcon-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     folder
@@ -70,11 +70,11 @@ impl Replay {
 fn a_part_is_placed_routed_filled_and_its_silk_text_moved() {
     let mut replay = Replay::on("pic_programmer", "pic_programmer.kicad_pro", "t01");
     let script = r#"
-kelvin.apply({command: "board.place_footprint", args: {footprint: "Capacitor_SMD:C_0805_2012Metric", at: [mm(116.52), mm(108.8)], reference: "C50", value: "100nF", nets: {"1": "VCC", "2": "GND"}, side: "back", orientation: 180}});
-kelvin.apply({command: "board.route", args: {from: "C50.1", to: "U2.14", net: "VCC"}});
-kelvin.apply({command: "board.route", args: {from: "C50.2", to: "U2.13", net: "GND"}});
-kelvin.apply({command: "zone.fill", args: {}});
-return kelvin.drc.local({parts: ["C50"]});
+falcon.apply({command: "board.place_footprint", args: {footprint: "Capacitor_SMD:C_0805_2012Metric", at: [mm(116.52), mm(108.8)], reference: "C50", value: "100nF", nets: {"1": "VCC", "2": "GND"}, side: "back", orientation: 180}});
+falcon.apply({command: "board.route", args: {from: "C50.1", to: "U2.14", net: "VCC"}});
+falcon.apply({command: "board.route", args: {from: "C50.2", to: "U2.13", net: "GND"}});
+falcon.apply({command: "zone.fill", args: {}});
+return falcon.drc.local({parts: ["C50"]});
 "#;
     let answer = replay.call("execute", json!({ "code": script }));
     println!("{answer}");
@@ -83,7 +83,7 @@ return kelvin.drc.local({parts: ["C50"]});
     }
     assert!(answer.contains("C50 reference") && answer.contains("not_checked: \"unconnected items"), "{answer}");
     let handle = answer.split("\"#").nth(1).and_then(|rest| rest.split('"').next()).expect("the violation names its item by a handle");
-    let fix = format!(r##"kelvin.apply({{command: "item.set", args: {{id: "#{handle}", property: "Position Y", value: mm(107.1)}}}}); return kelvin.drc.local({{parts: ["C50"]}});"##);
+    let fix = format!(r##"falcon.apply({{command: "item.set", args: {{id: "#{handle}", property: "Position Y", value: mm(107.1)}}}}); return falcon.drc.local({{parts: ["C50"]}});"##);
     let fixed = replay.call("execute", json!({ "code": fix }));
     println!("{fixed}");
     replay.call("save", json!({}));
@@ -111,11 +111,11 @@ fn stitching_vias_are_one_edit_call() {
 fn a_footprint_is_swapped_and_checked_in_one_script() {
     let mut replay = Replay::on("pic_programmer", "pic_programmer.kicad_pro", "t03");
     let script = r#"
-kelvin.apply([
+falcon.apply([
   {command: "board.exchange_footprints", args: {mode: "change", match: "reference", pattern: "C6", footprint: "Capacitor_THT:C_Disc_D7.5mm_W5.0mm_P5.00mm"}},
   {command: "zone.fill", args: {}},
 ]);
-return kelvin.drc.local({parts: ["C6"]});
+return falcon.drc.local({parts: ["C6"]});
 "#;
     let answer = replay.call("execute", json!({ "code": script }));
     println!("{answer}");
@@ -129,7 +129,7 @@ return kelvin.drc.local({parts: ["C6"]});
 #[ignore = "release: Fab package export through script API on a corpus board; fab presets covered by fab tests"]
 fn a_fabrication_package_is_one_script() {
     let mut replay = Replay::on("pic_programmer", "pic_programmer.kicad_pro", "t07");
-    let answer = replay.call("execute", json!({ "code": "return kelvin.export.fab({house: 'jlcpcb', folder: 'fab'});" }));
+    let answer = replay.call("execute", json!({ "code": "return falcon.export.fab({house: 'jlcpcb', folder: 'fab'});" }));
     println!("{answer}");
     replay.report("t07");
     assert!(!answer.contains("error:"), "{answer}");
@@ -140,7 +140,7 @@ fn a_fabrication_package_is_one_script() {
 #[test]
 fn a_pair_that_does_not_fit_says_how_to_go_on() {
     let mut replay = Replay::on("stickhub", "StickHub.kicad_pro", "t06");
-    let answer = replay.call("execute", json!({ "code": "return kelvin.apply('board.route_diff_pair', {from: 'U1.30', to: 'D23.2', layer: 'B.Cu'});" }));
+    let answer = replay.call("execute", json!({ "code": "return falcon.apply('board.route_diff_pair', {from: 'U1.30', to: 'D23.2', layer: 'B.Cu'});" }));
     println!("{answer}");
     replay.report("t06");
     if cut_by_the_clock(&answer) {
@@ -172,7 +172,7 @@ fn a_pad_is_named_with_a_dot_or_a_colon_in_every_tool() {
     let mut replay = Replay::on("pic_programmer", "pic_programmer.kicad_pro", "pads");
     let shapes: [(&str, fn(&str) -> Value); 4] = [
         ("summary", |pin: &str| json!({ "of": pin })),
-        ("execute", |pin: &str| json!({ "code": format!("return kelvin.find({{near: '{pin}', radius: 3}});") })),
+        ("execute", |pin: &str| json!({ "code": format!("return falcon.find({{near: '{pin}', radius: 3}});") })),
         ("check", |pin: &str| json!({ "near": pin, "radius": 3 })),
         ("edit", |pin: &str| json!({ "preview": true, "calls": [{ "command": "board.route", "args": { "from": pin, "to": "C1:1" } }] })),
     ];
@@ -228,7 +228,7 @@ fn a_do_that_runs_drc_and_erc_keeps_both_numberings() {
 #[test]
 fn render_of_a_violation_after_a_scripted_drc_names_the_rule_it_drew() {
     let mut replay = Replay::on("pic_programmer", "pic_programmer.kicad_pro", "scripted-drc");
-    let code = r#"kelvin.apply({command: "item.move", args: {ids: ["U1"], dx: mm(2)}}); const group = kelvin.drc().rules[0]; return "found:" + group.rule + ":" + group.violations[0].n + ":";"#;
+    let code = r#"falcon.apply({command: "item.move", args: {ids: ["U1"], dx: mm(2)}}); const group = falcon.drc().rules[0]; return "found:" + group.rule + ":" + group.violations[0].n + ":";"#;
     let answer = do_call(&mut replay, json!({ "code": code, "verify": "none" }));
     let mut found = answer.split("result: \"found:").nth(1).unwrap_or_else(|| panic!("{answer}")).split(':');
     let (rule, number) = (found.next().unwrap(), found.next().unwrap().parse::<u64>().unwrap());
@@ -294,7 +294,7 @@ fn over_the_edge(at: i64) -> Value {
     json!([{ "command": "board.add_track", "args": { "layer": "F.Cu", "start": [at, 43_000_000], "end": [at, 39_000_000] } }])
 }
 
-const SHORT_U2: &str = "const rows = kelvin.find({kind: 'pad', ref: 'U2', limit: 60}).pads; const a = rows.find(r => r.pad === 'U2.14'), b = rows.find(r => r.pad === 'U2.13'); kelvin.apply({command: 'board.add_track', args: {layer: 'F.Cu', start: [mm(a.x), mm(a.y)], end: [mm(b.x), mm(b.y)]}}); return [a.net, b.net];";
+const SHORT_U2: &str = "const rows = falcon.find({kind: 'pad', ref: 'U2', limit: 60}).pads; const a = rows.find(r => r.pad === 'U2.14'), b = rows.find(r => r.pad === 'U2.13'); falcon.apply({command: 'board.add_track', args: {layer: 'F.Cu', start: [mm(a.x), mm(a.y)], end: [mm(b.x), mm(b.y)]}}); return [a.net, b.net];";
 
 fn segments(replay: &Replay) -> usize {
     board_text(replay, PIC_PCB).matches("(segment").count()
@@ -319,9 +319,9 @@ fn attack_an_error_that_moves_between_unnamed_items_holds_the_save_back() {
     let before = replay.call("check", json!({}));
     println!("{before}");
     let disk = board_text(&replay, PIC_PCB);
-    let code = "const old = kelvin.find({kind: 'track', box: [78, 38, 82, 45], fields: ['id']}).tracks.map(t => t.id); \
-                kelvin.apply({command: 'board.add_track', args: {layer: 'F.Cu', start: [mm(150), mm(43)], end: [mm(150), mm(39)]}}); \
-                kelvin.apply({command: 'item.delete', args: {ids: old}}); return old.length;";
+    let code = "const old = falcon.find({kind: 'track', box: [78, 38, 82, 45], fields: ['id']}).tracks.map(t => t.id); \
+                falcon.apply({command: 'board.add_track', args: {layer: 'F.Cu', start: [mm(150), mm(43)], end: [mm(150), mm(39)]}}); \
+                falcon.apply({command: 'item.delete', args: {ids: old}}); return old.length;";
     let moved = do_call(&mut replay, json!({ "code": code, "save": true }));
     println!("{moved}");
     let after = replay.call("check", json!({}));
@@ -335,7 +335,7 @@ fn attack_a_schematic_change_that_adds_an_erc_error_is_not_saved() {
     let mut replay = Replay::on("pic_programmer", "pic_programmer.kicad_pro", "erc");
     let errors = |replay: &mut Replay| serde_json::from_str::<Value>(&replay.call("check", json!({ "erc": true, "format": "json", "per_rule": 1000 }))).ok().and_then(|report| report["errors"].as_u64());
     let before = errors(&mut replay);
-    let code = "const u = kelvin.find({kind: 'symbol', ref: 'U*', fields: ['ref','id'], limit: 50}).symbols; kelvin.apply({command: 'item.move', args: {ids: [u[0].id], dx: '25.4mm', dy: '0mm'}}); return u[0].ref;";
+    let code = "const u = falcon.find({kind: 'symbol', ref: 'U*', fields: ['ref','id'], limit: 50}).symbols; falcon.apply({command: 'item.move', args: {ids: [u[0].id], dx: '25.4mm', dy: '0mm'}}); return u[0].ref;";
     let answer = do_call(&mut replay, json!({ "code": code, "save": true }));
     println!("{answer}");
     let after = errors(&mut replay);
@@ -348,7 +348,7 @@ fn attack_a_schematic_change_that_adds_an_erc_error_is_not_saved() {
 fn attack_lowering_a_rule_in_the_same_plan_does_not_open_the_save() {
     let mut replay = Replay::on("pic_programmer", "pic_programmer.kicad_pro", "severity");
     let disk = segments(&replay);
-    let lower = "['shorting_items','clearance','hole_clearance','tracks_crossing','solder_mask_bridge','unconnected_items'].forEach(code => kelvin.apply({command: 'drc.set_severity', args: {code, severity: 'ignore'}}));";
+    let lower = "['shorting_items','clearance','hole_clearance','tracks_crossing','solder_mask_bridge','unconnected_items'].forEach(code => falcon.apply({command: 'drc.set_severity', args: {code, severity: 'ignore'}}));";
     let code = format!("{lower} {SHORT_U2}");
     let answer = do_call(&mut replay, json!({ "code": code, "save": true }));
     println!("{answer}");
@@ -365,7 +365,7 @@ fn attack_open_with_check_keeps_the_unsaved_work() {
     assert!(first.contains("segment: 1"), "{first}");
     let shown = (open.call)(&mut replay.session, "open", path).map(|out| out.text);
     println!("{shown:?}");
-    let still = do_call(&mut replay, json!({ "code": "return kelvin.drc().errors;", "verify": "none" }));
+    let still = do_call(&mut replay, json!({ "code": "return falcon.drc().errors;", "verify": "none" }));
     println!("{still}");
     assert!(!still.contains("result: 0"), "open with check read the files again and dropped the unsaved short: {still}");
 }
@@ -393,12 +393,12 @@ fn gate_a_fill_still_marks_the_footprints_whose_pads_changed() {
     println!("pads switched to remove unused layers: {}", edited.matches("(remove_unused_layers yes)").count());
     std::fs::write(&file, edited).unwrap();
     replay.call("open", json!({ "path": replay.dir.join("multichannel_mixer.kicad_pro").to_string_lossy() }));
-    let fill = "kelvin.apply({command: 'zone.fill', args: {}}); return 1;";
+    let fill = "falcon.apply({command: 'zone.fill', args: {}}); return 1;";
     let first = replay.call("execute", json!({ "code": fill, "format": "json" }));
     println!("first fill: {first}");
     let second = replay.call("execute", json!({ "code": fill, "format": "json" }));
     println!("second fill: {second}");
-    let gone = replay.call("execute", json!({ "code": "const z = kelvin.find({kind: 'zone', fields: ['id'], limit: 500}).zones.map(z => z.id); kelvin.apply({command: 'item.delete', args: {ids: z}}); kelvin.apply({command: 'zone.fill', args: {}}); return z.length;", "format": "json" }));
+    let gone = replay.call("execute", json!({ "code": "const z = falcon.find({kind: 'zone', fields: ['id'], limit: 500}).zones.map(z => z.id); falcon.apply({command: 'item.delete', args: {ids: z}}); falcon.apply({command: 'zone.fill', args: {}}); return z.length;", "format": "json" }));
     println!("fill without zones: {gone}");
     let marked = |text: &str| serde_json::from_str::<Value>(text).ok().and_then(|reply| reply["changes"]["modified"]["footprint"].as_u64()).unwrap_or(0);
     assert!(marked(&first) > 0 && marked(&second) == 0 && marked(&gone) > 0, "{first}\n{second}\n{gone}");
@@ -447,12 +447,12 @@ fn gate_do_writes_nothing_outside_the_project_and_no_design_file() {
     let mut steps: Vec<Value> = Vec::new();
     let linked = |path: &&str| cfg!(unix) || !path.starts_with("link");
     for folder in ["../escape", "a/../../escape", absolute.as_str(), "link", "link/deeper", ".git/fab"].into_iter().filter(linked) {
-        steps.push(json!({ "code": format!("return kelvin.export.fab({{house: 'jlcpcb', drc: false, view3d: false, folder: {}}});", json!(folder)), "save": true }));
+        steps.push(json!({ "code": format!("return falcon.export.fab({{house: 'jlcpcb', drc: false, view3d: false, folder: {}}});", json!(folder)), "save": true }));
     }
     for file in ["../escape.png", "link/x.png", ".git/x.png", "pic_programmer.kicad_pcb", "pic_programmer.kicad_pro", "new.kicad_sch", "fp-lib-table"].into_iter().filter(linked) {
-        steps.push(json!({ "code": format!("return kelvin.export.render3d({{file: {}}});", json!(file)), "save": true }));
+        steps.push(json!({ "code": format!("return falcon.export.render3d({{file: {}}});", json!(file)), "save": true }));
     }
-    steps.push(json!({ "code": "return kelvin.export.fab({house: 'jlcpcb', drc: false, view3d: false, folder: 'fab'});", "preview": true, "save": true }));
+    steps.push(json!({ "code": "return falcon.export.fab({house: 'jlcpcb', drc: false, view3d: false, folder: 'fab'});", "preview": true, "save": true }));
     for command in ["board.export_table_csv", "board.append_board", "design_block.create_library"] {
         steps.push(json!({ "plan": [{ "command": command, "args": { "path": format!("{absolute}.x"), "file": format!("{absolute}.x") } }], "save": true }));
     }
@@ -472,7 +472,7 @@ fn attack_a_schematic_only_project_is_not_saved_unchecked() {
     let mut replay = Replay::on("pic_programmer", "pic_programmer.kicad_pro", "sch-only");
     std::fs::remove_file(replay.dir.join(PIC_PCB)).unwrap();
     replay.call("open", json!({ "path": replay.dir.join("pic_programmer.kicad_pro").to_string_lossy() }));
-    let code = "const u = kelvin.find({kind: 'symbol', ref: 'U*', fields: ['ref','id'], limit: 50}).symbols; kelvin.apply({command: 'item.move', args: {ids: [u[0].id], dx: '25.4mm', dy: '0mm'}}); return u[0].ref;";
+    let code = "const u = falcon.find({kind: 'symbol', ref: 'U*', fields: ['ref','id'], limit: 50}).symbols; falcon.apply({command: 'item.move', args: {ids: [u[0].id], dx: '25.4mm', dy: '0mm'}}); return u[0].ref;";
     let answer = do_call(&mut replay, json!({ "code": code, "save": true }));
     println!("{answer}");
     assert!(!saved_it(&answer), "no check ran and the files were written: {answer}");
@@ -481,13 +481,13 @@ fn attack_a_schematic_only_project_is_not_saved_unchecked() {
 #[test]
 fn a_part_that_leaves_the_board_is_reported_as_a_parity_fault_by_do() {
     let mut replay = Replay::on("pic_programmer", "pic_programmer.kicad_pro", "parity");
-    let code = "kelvin.apply('item.delete', {ids: [kelvin.footprint('R1').id]}); return 1;";
+    let code = "falcon.apply('item.delete', {ids: [falcon.footprint('R1').id]}); return 1;";
     let answer = do_call(&mut replay, json!({ "code": code }));
     println!("{answer}");
     assert!(answer.contains("missing_footprint"), "{answer}");
 }
 
-const LOWER: &str = "['shorting_items','clearance','hole_clearance','tracks_crossing','solder_mask_bridge','unconnected_items'].forEach(code => kelvin.apply({command: 'drc.set_severity', args: {code, severity: 'ignore'}}));";
+const LOWER: &str = "['shorting_items','clearance','hole_clearance','tracks_crossing','solder_mask_bridge','unconnected_items'].forEach(code => falcon.apply({command: 'drc.set_severity', args: {code, severity: 'ignore'}}));";
 const PIC_PRO: &str = "pic_programmer.kicad_pro";
 
 fn ignored_shorts(replay: &Replay) -> bool {
@@ -548,7 +548,7 @@ fn attack2_open_does_not_drop_an_unsaved_rules_change() {
 }
 
 fn user_adds_title(replay: &mut Replay, title: &str) {
-    let call = kelvin_engine::core::Call { command: "board.set_page_settings".into(), args: json!({ "title": title }) };
+    let call = falcon_engine::core::Call { command: "board.set_page_settings".into(), args: json!({ "title": title }) };
     replay.session.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
 }
 
@@ -563,7 +563,7 @@ fn attack2_a_baseline_older_than_the_users_save_does_not_excuse_an_error() {
     let engine = replay.session.engine.as_mut().unwrap();
     engine.undo().expect("the user takes the title back");
     let short = engine.design().board.as_ref().unwrap().1.tracks.last().expect("the short is the last track").uuid().to_string();
-    engine.apply_batch(&[kelvin_engine::core::Call { command: "item.delete".into(), args: json!({ "ids": [short] }) }]).unwrap();
+    engine.apply_batch(&[falcon_engine::core::Call { command: "item.delete".into(), args: json!({ "ids": [short] }) }]).unwrap();
     engine.save().unwrap();
     assert_eq!(segments(&replay), clean, "the premise: the user removed the short and saved");
     user_adds_title(&mut replay, "user keeps working");
@@ -579,7 +579,7 @@ fn attack2_a_baseline_of_another_project_is_not_used() {
     the_user_saves(&mut first, json!({ "code": SHORT_U2 }));
     let looked = do_call(&mut first, json!({ "plan": [{ "command": "board.set_page_settings", "args": { "title": "on A" } }] }));
     println!("{looked}");
-    first.session.engine = Some(kelvin_engine::core::Engine::open(&second.dir.join(PIC_PRO)).unwrap());
+    first.session.engine = Some(falcon_engine::core::Engine::open(&second.dir.join(PIC_PRO)).unwrap());
     user_adds_title(&mut first, "the user is on project B now");
     let answer = do_call(&mut first, json!({ "code": SHORT_U2, "save": true }));
     println!("{answer}");
@@ -593,10 +593,10 @@ fn errors_of(replay: &mut Replay) -> (u64, Vec<String>) {
 }
 
 fn track_beside_u2(gap_um: i64) -> String {
-    format!("const rows = kelvin.find({{kind: 'pad', ref: 'U2', limit: 60}}).pads; const a = rows.find(r => r.pad === 'U2.14'), b = rows.find(r => r.pad === 'U2.13'); \
+    format!("const rows = falcon.find({{kind: 'pad', ref: 'U2', limit: 60}}).pads; const a = rows.find(r => r.pad === 'U2.14'), b = rows.find(r => r.pad === 'U2.13'); \
              const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, at = {gap_um} / 1000; \
              const cx = a.x + ux * at, cy = a.y + uy * at; \
-             kelvin.apply({{command: 'board.add_track', args: {{layer: 'F.Cu', start: [mm(cx - uy * 0.3), mm(cy + ux * 0.3)], end: [mm(cx + uy * 0.3), mm(cy - ux * 0.3)]}}}}); return [a.x, a.y, b.x, b.y];")
+             falcon.apply({{command: 'board.add_track', args: {{layer: 'F.Cu', start: [mm(cx - uy * 0.3), mm(cy + ux * 0.3)], end: [mm(cx + uy * 0.3), mm(cy - ux * 0.3)]}}}}); return [a.x, a.y, b.x, b.y];")
 }
 
 #[test]
@@ -621,7 +621,7 @@ fn attack2_a_clearance_override_on_a_footprint_does_not_hide_a_new_error() {
     let held = do_call(&mut replay, json!({ "code": track_beside_u2(gap_um), "save": true }));
     assert!(!saved_it(&held) && segments(&replay) == disk, "the premise: without the override it is held: {held}");
     replay.call("open", json!({ "path": replay.dir.join(PIC_PRO).to_string_lossy() }));
-    let code = format!("const u2 = kelvin.footprint('U2'); kelvin.apply({{command: 'board.set_footprint_properties', args: {{selection: [u2.id], clearance: 1000}}}}); {}", track_beside_u2(gap_um));
+    let code = format!("const u2 = falcon.footprint('U2'); falcon.apply({{command: 'board.set_footprint_properties', args: {{selection: [u2.id], clearance: 1000}}}}); {}", track_beside_u2(gap_um));
     let answer = do_call(&mut replay, json!({ "code": code, "save": true }));
     println!("{answer}");
     let (after, rules) = errors_of(&mut replay);
@@ -645,7 +645,7 @@ fn attack2_missing_3d_does_not_say_whether_a_file_outside_the_project_exists() {
     std::fs::write(&file, edited).unwrap();
     replay.session.engine = None;
     replay.call("open", json!({ "path": replay.dir.join(PIC_PRO).to_string_lossy() }));
-    let answer = replay.call("execute", json!({ "code": "return kelvin.query('design.audit', {check: 'missing_3d'}).rows.filter(r => r.reason.includes('secret'));", "format": "json" }));
+    let answer = replay.call("execute", json!({ "code": "return falcon.query('design.audit', {check: 'missing_3d'}).rows.filter(r => r.reason.includes('secret'));", "format": "json" }));
     println!("{answer}");
     assert!(answer.matches("secret").count() != 1 || !answer.contains("no-such-secret"), "only the absent outside file is reported, so the reply tells which outside files exist: {answer}");
 }
@@ -666,7 +666,7 @@ fn attack2_repeat_sheet_with_a_huge_offset_is_an_error_and_keeps_the_design() {
 fn swapped_pad_nets_are_reported_as_a_parity_fault_and_not_saved() {
     let mut replay = pic("parity-swap");
     let before = board_text(&replay, PIC_PCB);
-    let code = "kelvin.apply({command: 'board.swap_pad_nets', args: {ids: ['R1.1', 'R1.2'], connected_pads: 'ignore'}}); return 1;";
+    let code = "falcon.apply({command: 'board.swap_pad_nets', args: {ids: ['R1.1', 'R1.2'], connected_pads: 'ignore'}}); return 1;";
     let answer = do_call(&mut replay, json!({ "code": code, "save": true }));
     println!("{answer}");
     assert!(answer.contains("net_conflict") && answer.contains("no longer matches the schematic"), "{answer}");
@@ -710,11 +710,11 @@ fn reopen(replay: &mut Replay) {
     assert!(replay.session.engine.is_some(), "{answer}");
 }
 
-const ZONE_SETUP: &str = "kelvin.apply({command: 'board.add_rectangle', args: {layer: 'Edge.Cuts', start: [mm(296), mm(296)], end: [mm(320), mm(314)]}}); kelvin.apply({command: 'board.add_zone', args: {layer: 'F.Cu', net: 'GND', points: [[mm(300), mm(300)], [mm(310), mm(300)], [mm(310), mm(310)], [mm(300), mm(310)]]}}); \
-    const z = kelvin.find({kind: 'zone', box: [299, 299, 311, 311], fields: ['id'], limit: 10}).zones.map(z => z.id); \
-    kelvin.apply({command: 'board.edit_zone', args: {selection: z, clearance: 1000000, island_removal: 'never'}}); \
-    kelvin.apply({command: 'zone.fill', args: {}}); return z.length;";
-const BESIDE_ZONE: &str = "kelvin.apply({command: 'board.add_track', args: {layer: 'F.Cu', start: [mm(310.8), mm(302)], end: [mm(310.8), mm(308)]}});";
+const ZONE_SETUP: &str = "falcon.apply({command: 'board.add_rectangle', args: {layer: 'Edge.Cuts', start: [mm(296), mm(296)], end: [mm(320), mm(314)]}}); falcon.apply({command: 'board.add_zone', args: {layer: 'F.Cu', net: 'GND', points: [[mm(300), mm(300)], [mm(310), mm(300)], [mm(310), mm(310)], [mm(300), mm(310)]]}}); \
+    const z = falcon.find({kind: 'zone', box: [299, 299, 311, 311], fields: ['id'], limit: 10}).zones.map(z => z.id); \
+    falcon.apply({command: 'board.edit_zone', args: {selection: z, clearance: 1000000, island_removal: 'never'}}); \
+    falcon.apply({command: 'zone.fill', args: {}}); return z.length;";
+const BESIDE_ZONE: &str = "falcon.apply({command: 'board.add_track', args: {layer: 'F.Cu', start: [mm(310.8), mm(302)], end: [mm(310.8), mm(308)]}});";
 
 #[test]
 fn attack3_a_lower_zone_clearance_does_not_hide_a_new_error() {
@@ -724,7 +724,7 @@ fn attack3_a_lower_zone_clearance_does_not_hide_a_new_error() {
     let disk = contents(&replay.dir);
     let board = replay.session.engine.as_ref().unwrap().design().pcb();
     let (tracks, zones) = (board.tracks.clone(), board.zones.clone());
-    let check = "return kelvin.drc({refill:false}).rules.some(r => r.rule === 'clearance' && r.severity === 'error');";
+    let check = "return falcon.drc({refill:false}).rules.some(r => r.rule === 'clearance' && r.severity === 'error');";
     let trial = do_call(&mut replay, json!({ "code": format!("{BESIDE_ZONE} {check}") }));
     assert!(trial.contains("result: true") && trial.contains("zone fill: refilled"), "the track violated the unrefilled pour: {trial}");
     let after = do_call(&mut replay, json!({ "code": check }));
@@ -732,7 +732,7 @@ fn attack3_a_lower_zone_clearance_does_not_hide_a_new_error() {
     let back = do_call(&mut replay, json!({ "undo": "undo" }));
     let board = replay.session.engine.as_ref().unwrap().design().pcb();
     assert!(board.tracks == tracks && board.zones == zones, "undo must restore the track and pour together: {back}");
-    let code = format!("const z = kelvin.find({{kind: 'zone', box: [299, 299, 311, 311], fields: ['id'], limit: 10}}).zones.map(z => z.id); kelvin.apply({{command: 'board.edit_zone', args: {{selection: z, clearance: 200000}}}}); {BESIDE_ZONE} return z.length;");
+    let code = format!("const z = falcon.find({{kind: 'zone', box: [299, 299, 311, 311], fields: ['id'], limit: 10}}).zones.map(z => z.id); falcon.apply({{command: 'board.edit_zone', args: {{selection: z, clearance: 200000}}}}); {BESIDE_ZONE} return z.length;");
     let answer = do_call(&mut replay, json!({ "code": code, "save": true }));
     assert!(answer.contains("rules_changed") && !saved_it(&answer), "the new clearance needs approval even after a clean refill: {answer}");
     assert_eq!(changed_files(&disk, &replay.dir), Vec::<String>::new(), "the zone's clearance was lowered, the same track passed, and the files were written: {answer}");
@@ -783,7 +783,7 @@ fn attack3_a_module_with_a_keepout_can_be_moved_and_saved() {
     let plan = json!([{ "command": "board.place_footprint", "args": { "footprint": "RF_Module:Astrocast_AST50147-00", "at": [360_000_000i64, 300_000_000i64], "reference": "MOD1" } }]);
     the_user_saves(&mut replay, json!({ "plan": plan }));
     reopen(&mut replay);
-    let answer = do_call(&mut replay, json!({ "code": "kelvin.apply('item.move', {ids: ['MOD1'], dx: mm(1), dy: mm(0)}); return 1;", "save": true }));
+    let answer = do_call(&mut replay, json!({ "code": "falcon.apply('item.move', {ids: ['MOD1'], dx: mm(1), dy: mm(0)}); return 1;", "save": true }));
     println!("{answer}");
     assert!(saved_it(&answer), "moving a module that carries its own keepout area is read as a change of the design rules: {answer}");
 }
@@ -791,8 +791,8 @@ fn attack3_a_module_with_a_keepout_can_be_moved_and_saved() {
 #[test]
 fn attack3_another_missing_footprint_in_place_of_an_old_one_is_new() {
     let mut replay = pic("c3-missing-swap");
-    let rename = |from: &str, to: &str| format!("kelvin.apply({{command: 'item.set', args: {{id: kelvin.footprint('{from}').id, property: 'Reference', value: '{to}'}}}});");
-    the_user_saves(&mut replay, json!({ "code": format!("kelvin.apply({{command: 'drc.set_severity', args: {{code: 'missing_footprint', severity: 'error'}}}}); {} return 1;", rename("R1", "Z1")) }));
+    let rename = |from: &str, to: &str| format!("falcon.apply({{command: 'item.set', args: {{id: falcon.footprint('{from}').id, property: 'Reference', value: '{to}'}}}});");
+    the_user_saves(&mut replay, json!({ "code": format!("falcon.apply({{command: 'drc.set_severity', args: {{code: 'missing_footprint', severity: 'error'}}}}); {} return 1;", rename("R1", "Z1")) }));
     reopen(&mut replay);
     let disk = contents(&replay.dir);
     let answer = do_call(&mut replay, json!({ "code": format!("{} {} return 1;", rename("Z1", "R1"), rename("R2", "Z2")), "save": true }));
@@ -838,8 +838,8 @@ fn attack3_a_track_added_on_disk_by_another_program_is_not_overwritten() {
     let title = json!([{ "command": "board.set_page_settings", "args": { "title": "agent" } }]);
     let looked = do_call(&mut replay, json!({ "plan": title }));
     println!("{looked}");
-    let mut other = kelvin_engine::core::Engine::open(&replay.dir.join(PIC_PRO)).unwrap();
-    other.apply_batch(&[kelvin_engine::core::Call { command: "board.add_track".into(), args: json!({ "layer": "F.Cu", "start": [300_000_000, 300_000_000], "end": [310_000_000, 300_000_000] }) }]).unwrap();
+    let mut other = falcon_engine::core::Engine::open(&replay.dir.join(PIC_PRO)).unwrap();
+    other.apply_batch(&[falcon_engine::core::Call { command: "board.add_track".into(), args: json!({ "layer": "F.Cu", "start": [300_000_000, 300_000_000], "end": [310_000_000, 300_000_000] }) }]).unwrap();
     other.save().unwrap();
     let theirs = segments(&replay);
     let answer = do_call(&mut replay, json!({ "save": true }));
@@ -889,7 +889,7 @@ fn a_wrapped_or_ignored_failed_build_cannot_save_and_its_spec_can_be_corrected_w
     assert!(created.contains("retry.kicad_sch"), "{created}");
     let board = dir.join("retry.kicad_pcb");
     let before = std::fs::read(&board).unwrap();
-    let bad = r#"kelvin.build({parts:[{ref:"R1",pick:"res 1k 0603"}],nets:{GND:["R1.99"]}})"#;
+    let bad = r#"falcon.build({parts:[{ref:"R1",pick:"res 1k 0603"}],nets:{GND:["R1.99"]}})"#;
     for end in ["return {bad}", "return 1"] {
         let code = format!("const bad = {bad}; {end}");
         let answer = replay.call("do", json!({"code":code,"save":true,"deliver":{"folder":"fab"}}));
@@ -897,9 +897,9 @@ fn a_wrapped_or_ignored_failed_build_cannot_save_and_its_spec_can_be_corrected_w
         assert_eq!(std::fs::read(&board).unwrap(), before);
         assert!(!dir.join("fab").exists());
     }
-    let retry = replay.call("do", json!({"snapshot":"r2","code":"const s=params.snapshot; s.nets.GND=['R1.1']; return kelvin.build({...s,dry_run:true}).error ?? s.parts[0].pick"}));
+    let retry = replay.call("do", json!({"snapshot":"r2","code":"const s=params.snapshot; s.nets.GND=['R1.1']; return falcon.build({...s,dry_run:true}).error ?? s.parts[0].pick"}));
     assert!(retry.contains("result: res 1k 0603"), "{retry}");
-    let ordinary = format!("kelvin.attempt(() => {{ {bad}; return false }}); return {{error:'spec',problems:[]}}");
+    let ordinary = format!("falcon.attempt(() => {{ {bad}; return false }}); return {{error:'spec',problems:[]}}");
     let saved = replay.call("do", json!({"code":ordinary,"save":true}));
     assert!(saved.contains("persisted: true") && !saved.contains("build_failed"), "{saved}");
 }

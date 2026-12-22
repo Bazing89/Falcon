@@ -2,7 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use kelvin_api::plugin::{PluginActionScope, PluginManager};
+use falcon_api::plugin::{PluginActionScope, PluginManager};
 
 fn schema_file() -> PathBuf {
     let path = PathBuf::from(std::env::var("KELVIN_REF").expect("KELVIN_REF is set (see .cargo/config.toml)")).join("kicad/api/schemas/api.v1.schema.json");
@@ -11,7 +11,7 @@ fn schema_file() -> PathBuf {
 }
 
 fn scratch(name: &str) -> PathBuf {
-    let directory = std::env::temp_dir().join(format!("kelvin-python-{name}-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("falcon-python-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&directory);
     fs::create_dir_all(&directory).expect("the scratch folder is created");
     directory
@@ -187,19 +187,19 @@ fn an_action_of_a_plugin_that_is_not_ready_does_not_start() {
 
 #[test]
 fn no_environment_job_starts_while_the_network_is_forbidden() {
-    kelvin_engine::offline::forbid_network();
+    falcon_engine::offline::forbid_network();
     let root = scratch("offline");
     let python = interpreter(&root, "python");
     let schema = schema_file();
     let mut manager = PluginManager::new(&schema, &python, &root.join("environments")).expect("the schema loads");
-    let identifier = format!("org.{}.p{}", kelvin_engine::offline::SELF_TEST_HOST, std::process::id());
+    let identifier = format!("org.{}.p{}", falcon_engine::offline::SELF_TEST_HOST, std::process::id());
     plugin(&root, "net", &identifier, Some("requests\n"));
     manager.reload_plugins(&[root.join("plugins")]);
     let messages = manager.run_jobs();
     assert_eq!(log(&python), Vec::<String>::new(), "no process starts");
-    assert_eq!(messages, [format!("Plugin '{identifier}': its Python environment is not made, {}", kelvin_engine::offline::REFUSAL)]);
+    assert_eq!(messages, [format!("Plugin '{identifier}': its Python environment is not made, {}", falcon_engine::offline::REFUSAL)]);
     assert!(!manager.is_ready(&identifier));
-    let refused = fs::read_to_string(std::env::temp_dir().join(kelvin_engine::offline::LOG_NAME)).expect("the refusal is recorded");
+    let refused = fs::read_to_string(std::env::temp_dir().join(falcon_engine::offline::LOG_NAME)).expect("the refusal is recorded");
     assert!(refused.lines().any(|line| line.starts_with(&format!("pip {identifier} |"))), "{refused}");
     let _ = fs::remove_dir_all(&root);
 }

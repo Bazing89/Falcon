@@ -312,7 +312,7 @@ fn lib_symbol_export_svg(commit: &mut Commit, args: &Args) -> Result<(), Command
     } else {
         None
     };
-    let staged = std::env::temp_dir().join(format!("kelvin-symbol-svg-{}.kicad_sym", std::process::id()));
+    let staged = std::env::temp_dir().join(format!("falcon-symbol-svg-{}.kicad_sym", std::process::id()));
     std::fs::write(&staged, merged_file(&staged, vec![flattened])?).map_err(|error| CommandError::Refused(format!("{}: {error}", staged.display())))?;
     let mut job = crate::jobs::SymExportSvg::default();
     job.library_path = staged.to_string_lossy().into_owned();

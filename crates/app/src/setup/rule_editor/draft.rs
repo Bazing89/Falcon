@@ -1,17 +1,17 @@
 // Port of KiCad 10.0.8 pcbnew/drc/rule_editor/panel_drc_rule_editor.cpp (TransferDataToWindow, TransferDataFromWindow, ValidateInputs) and the overlay panels of pcbnew/drc/rule_editor/ (drc_re_*_overlay_panel.cpp, drc_re_custom_rule_panel.cpp): the values of one rule while the user edits them.
 
-use kelvin_engine::libeval::units::{EdaDataType, EdaUnits, PCB_IU_SCALE, double_value_from_string_units};
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::drc::rule_editor::check_board_rules_text;
-use kelvin_engine::pcb::drc::rule_editor::condition::{
+use falcon_engine::libeval::units::{EdaDataType, EdaUnits, PCB_IU_SCALE, double_value_from_string_units};
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::drc::rule_editor::check_board_rules_text;
+use falcon_engine::pcb::drc::rule_editor::condition::{
     BoolOperator, ConditionRow, ConditionType, ObjectTarget, build_condition, constraint_needs_two_objects, parse_condition,
 };
-use kelvin_engine::pcb::drc::rule_editor::constraint_data::{ConstraintData, ConstraintKind, ViaStyleType};
-use kelvin_engine::pcb::drc::rule_editor::enums::{ConstraintName, RuleGenerationContext};
-use kelvin_engine::pcb::drc::rule_editor::layer_choice::LayerSelector;
-use kelvin_engine::pcb::drc::rule_editor::utils::format_error_message;
-use kelvin_engine::pcb::drc::rule_editor::validators::{NumericCtrlState, validate_numeric_text};
-use kelvin_engine::properties::units::string_from_value;
+use falcon_engine::pcb::drc::rule_editor::constraint_data::{ConstraintData, ConstraintKind, ViaStyleType};
+use falcon_engine::pcb::drc::rule_editor::enums::{ConstraintName, RuleGenerationContext};
+use falcon_engine::pcb::drc::rule_editor::layer_choice::LayerSelector;
+use falcon_engine::pcb::drc::rule_editor::utils::format_error_message;
+use falcon_engine::pcb::drc::rule_editor::validators::{NumericCtrlState, validate_numeric_text};
+use falcon_engine::properties::units::string_from_value;
 use rune::TextEdit;
 
 pub const CUSTOM_RULE_PLACEHOLDER: &str = "   (constraint clearance (min 0.2mm))";
@@ -343,7 +343,7 @@ fn apply_fields(fields: &Fields, kind: &mut ConstraintKind, units: EdaUnits) {
     match (fields, kind) {
         (Fields::Numeric { value, integer: true }, ConstraintKind::NumericInput(numeric)) => {
             let typed = value.text.trim_matches(char::is_whitespace);
-            numeric.numeric_input_value = kelvin_engine::pcb::drc::rule_editor::validators::wx_to_long(typed).unwrap_or(0) as f64;
+            numeric.numeric_input_value = falcon_engine::pcb::drc::rule_editor::validators::wx_to_long(typed).unwrap_or(0) as f64;
         }
         (Fields::Numeric { value, integer: false }, ConstraintKind::NumericInput(numeric)) => {
             numeric.numeric_input_value = Value { edit: value.clone() }.mm(units);

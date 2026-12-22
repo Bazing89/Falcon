@@ -2,14 +2,14 @@
 
 use std::collections::BTreeSet;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::sch::hierarchy::Schematic;
-use kelvin_engine::sch::bounding_box::{DrawingSettings, symbol_body_bbox, symbol_field_bbox, symbol_pin_bbox};
-use kelvin_engine::sch::connectivity::design::Design as TextResolver;
-use kelvin_engine::sch::lib_symbol::LibItem;
-use kelvin_engine::sch::screen::{SchItem, Screen};
-use kelvin_engine::sch::symbol::Symbol;
+use falcon_engine::geom::V2;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::sch::hierarchy::Schematic;
+use falcon_engine::sch::bounding_box::{DrawingSettings, symbol_body_bbox, symbol_field_bbox, symbol_pin_bbox};
+use falcon_engine::sch::connectivity::design::Design as TextResolver;
+use falcon_engine::sch::lib_symbol::LibItem;
+use falcon_engine::sch::screen::{SchItem, Screen};
+use falcon_engine::sch::symbol::Symbol;
 use rune::{Color, El, LineCap, Shape, canvas, el, text};
 use crate::theme::{space, text as ty};
 
@@ -68,7 +68,7 @@ fn symbol_boxes(schematic: &Schematic, screen: &Screen, resolver: &TextResolver,
     let max_error = DrawingSettings::default().max_error;
     let sheet_screen = schematic.hierarchy[sheet].screen;
     let ends = |rect: Box2I| (rect.origin(), rect.end());
-    let reference = symbol.fields.iter().find(|field| field.id == kelvin_engine::sch::field::FieldId::Reference).map(|field| resolver.symbol_field_text(sheet_screen, symbol, field, sheet));
+    let reference = symbol.fields.iter().find(|field| field.id == falcon_engine::sch::field::FieldId::Reference).map(|field| resolver.symbol_field_text(sheet_screen, symbol, field, sheet));
     let mut boxes = vec![(ends(symbol_body_bbox(symbol, lib, true, max_error)), reference)];
     if let Some(lib) = lib {
         let shown = |item: &&LibItem| matches!(item, LibItem::Pin(pin) if pin.visible && (pin.unit == 0 || symbol.unit == 0 || pin.unit == symbol.unit) && (pin.body_style == 0 || symbol.body_style == 0 || pin.body_style == symbol.body_style));
@@ -81,7 +81,7 @@ fn symbol_boxes(schematic: &Schematic, screen: &Screen, resolver: &TextResolver,
     boxes
 }
 
-fn painted_items(s: &State, host: &board::Host<'_>) -> Vec<kelvin_render::pcb::ItemId> {
+fn painted_items(s: &State, host: &board::Host<'_>) -> Vec<falcon_render::pcb::ItemId> {
     let scene = &s.canvases[host.canvas].scene;
     let viewport = s.canvases[host.canvas].viewport();
     let (lo, hi) = (world(s, [0.0, 0.0]), world(s, [viewport[0] as f32, viewport[1] as f32]));
@@ -96,7 +96,7 @@ pub fn hulls(s: &State) -> Vec<(Vec<V2>, Color)> {
         .into_iter()
         .filter_map(|f| {
             let fp = &host.board.footprints[f];
-            let hull = kelvin_engine::pcb::footprint_hull::bounding_hull(host.board, fp)?;
+            let hull = falcon_engine::pcb::footprint_hull::bounding_hull(host.board, fp)?;
             Some((hull.coutline(0).cpoints().to_vec(), if s.selected.contains(&fp.uuid) { SELECTED } else { CYAN }))
         })
         .collect()
@@ -117,7 +117,7 @@ fn board_boxes(s: &State) -> Vec<((V2, V2), Color, Option<String>)> {
         .collect();
     for f in footprints {
         let fp = &host.board.footprints[f];
-        let parts = (0..fp.pads.len()).map(|p| kelvin_render::pcb::ItemId::FpPad(f, p)).chain((0..fp.drawings.len()).map(|d| kelvin_render::pcb::ItemId::FpDrawing(f, d)));
+        let parts = (0..fp.pads.len()).map(|p| falcon_render::pcb::ItemId::FpPad(f, p)).chain((0..fp.drawings.len()).map(|d| falcon_render::pcb::ItemId::FpDrawing(f, d)));
         if let Some(rect) = parts.filter_map(|part| super::super::sheets::box_of(scene, host.pcb.handles(part))).reduce(super::super::sheets::join) {
             let label = (!fp.reference().is_empty()).then(|| fp.reference().to_owned());
             out.push((rect, if s.selected.contains(&fp.uuid) { SELECTED } else { FOOTPRINT }, label));

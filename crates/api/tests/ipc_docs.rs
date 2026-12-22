@@ -2,20 +2,20 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use kelvin_api::kiapi::board::commands as bc;
-use kelvin_api::kiapi::common::commands as cmd;
-use kelvin_api::kiapi::common::types as ct;
-use kelvin_api::kiapi::common::{ApiResponse, ApiStatusCode};
-use kelvin_api::server::{request_bytes, response_message, ApiServer};
-use kelvin_engine::core::Engine;
-use kelvin_engine::geom::V2;
+use falcon_api::kiapi::board::commands as bc;
+use falcon_api::kiapi::common::commands as cmd;
+use falcon_api::kiapi::common::types as ct;
+use falcon_api::kiapi::common::{ApiResponse, ApiStatusCode};
+use falcon_api::server::{request_bytes, response_message, ApiServer};
+use falcon_engine::core::Engine;
+use falcon_engine::geom::V2;
 use prost::Message;
 
 const BOARD: &str = "pic_programmer.kicad_pcb";
 
 fn open_copy(name: &str) -> (ApiServer, PathBuf) {
     let source = PathBuf::from(std::env::var("KELVIN_REF").expect("KELVIN_REF is set (see .cargo/config.toml)")).join("kicad/demos/pic_programmer");
-    let directory = std::env::temp_dir().join(format!("kelvin-ipc-docs-{name}-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("falcon-ipc-docs-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&directory);
     fs::create_dir_all(&directory).expect("the scratch folder is created");
     for file in [BOARD, "pic_programmer.kicad_pro"] {
@@ -62,13 +62,13 @@ fn contract_the_two_requests_that_kicad_leaves_unhandled_answer_as_unhandled_and
 }
 
 #[test]
-fn contract_a_kelvin_command_applies_inside_an_open_commit_and_a_drop_keeps_it() {
+fn contract_a_falcon_command_applies_inside_an_open_commit_and_a_drop_keeps_it() {
     let (mut server, directory) = open_copy("command-commit");
     let target = V2::new(1_234_567, -7_654_321);
     assert_ne!(grid_origin(&server), target);
     let begin = send(&mut server, &cmd::BeginCommit { header: header() });
     let id = response_message::<cmd::BeginCommitResponse>(&begin).expect("a begin response").id;
-    let command = bc::KelvinCommand { header: header(), name: "board.set_origin".to_string(), arguments: r#"{"type":"grid","point":[1234567,-7654321]}"#.to_string() };
+    let command = bc::FalconCommand { header: header(), name: "board.set_origin".to_string(), arguments: r#"{"type":"grid","point":[1234567,-7654321]}"#.to_string() };
     assert_eq!(status(&send(&mut server, &command)).0, ApiStatusCode::AsOk as i32);
     assert_eq!(grid_origin(&server), target);
     let end = cmd::EndCommit { header: header(), id, action: cmd::CommitAction::CmaDrop as i32, message: String::new() };
@@ -78,9 +78,9 @@ fn contract_a_kelvin_command_applies_inside_an_open_commit_and_a_drop_keeps_it()
 }
 
 #[test]
-fn contract_kelvin_query_refuses_an_engine_query_outside_the_pcbnew_set() {
+fn contract_falcon_query_refuses_an_engine_query_outside_the_pcbnew_set() {
     let (mut server, directory) = open_copy("query-set");
-    let query = bc::KelvinQuery { header: header(), name: "board.footprint_field_table".to_string(), arguments: "{}".to_string() };
+    let query = bc::FalconQuery { header: header(), name: "board.footprint_field_table".to_string(), arguments: "{}".to_string() };
     assert_eq!(status(&send(&mut server, &query)), (ApiStatusCode::AsBadRequest as i32, "unknown query board.footprint_field_table".to_string()));
     let _ = fs::remove_dir_all(&directory);
 }
@@ -147,8 +147,8 @@ fn contract_each_dispatch_arm_has_a_row_with_its_document_type_in_the_guide() {
         handled.extend(arms.map(|(name, _)| (name.replacen(".commands.", ".", 1), document)));
     }
     let mut listed: BTreeMap<String, &str> = table(&guide, "<!-- ipc-requests:start -->", "<!-- ipc-requests:end -->").map(|cells| (cells[0].to_string(), cells[2])).collect();
-    let kelvin = table(&guide, "## Kelvin messages", "### When a change lands").map(|cells| (format!("board.{}", cells[0]), "pcb"));
-    listed.extend(kelvin);
+    let falcon = table(&guide, "## Falcon messages", "### When a change lands").map(|cells| (format!("board.{}", cells[0]), "pcb"));
+    listed.extend(falcon);
     let names: BTreeSet<&String> = handled.iter().map(|(name, _)| name).collect();
     assert_eq!(listed.keys().collect::<BTreeSet<_>>(), names);
     for (name, document) in &handled {

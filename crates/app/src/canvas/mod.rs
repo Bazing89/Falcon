@@ -5,8 +5,8 @@ pub mod picture;
 mod timer;
 mod wheel;
 
-use kelvin_engine::geom::V2;
-use kelvin_render::{Camera, Renderer, Scene, Stager, fit_margin_px};
+use falcon_engine::geom::V2;
+use falcon_render::{Camera, Renderer, Scene, Stager, fit_margin_px};
 use rune::compose::DeviceKey;
 use rune::{Curve, Drag, El, GesturePhase, MagnifyEvent, Phase, PointerButton, Tx, WheelEvent};
 
@@ -31,7 +31,7 @@ pub struct Timing {
     pub encode_cpu_ms: f32,
     pub upload_cpu_ms: f32,
     pub readings: u64,
-    pub clipped: Option<kelvin_render::Overflow>,
+    pub clipped: Option<falcon_render::Overflow>,
 }
 
 #[derive(Clone, Copy, Debug)]

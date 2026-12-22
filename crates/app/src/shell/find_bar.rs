@@ -3,9 +3,9 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use kelvin_engine::core::{Call, Stamp};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::geom::V2;
+use falcon_engine::core::{Call, Stamp};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::geom::V2;
 use rune::{Cursor, El, Key, TextEdit, edit_access, el, icon, row, text, text_input};
 use rune_kit::glyphs;
 use serde_json::{Value, json};
@@ -112,14 +112,14 @@ fn schematic(s: &State) -> bool {
 fn preload(s: &State) -> Option<String> {
     let [id] = s.selected.iter().copied().collect::<Vec<_>>()[..] else { return None };
     let (_, board) = s.engine.as_ref()?.design().board.as_ref()?;
-    let first_line = |text: &str| kelvin_engine::font::strings::unescape_string(text.lines().next().unwrap_or_default());
+    let first_line = |text: &str| falcon_engine::font::strings::unescape_string(text.lines().next().unwrap_or_default());
     if let Some(footprint) = board.footprints.iter().find(|footprint| footprint.uuid == id) {
-        return Some(kelvin_engine::font::strings::unescape_string(footprint.value()));
+        return Some(falcon_engine::font::strings::unescape_string(footprint.value()));
     }
     let field = board.footprints.iter().flat_map(|footprint| &footprint.fields).find(|field| field.text.uuid == id).map(|field| &field.text);
     let text = field.or_else(|| {
         board.drawings.iter().find_map(|drawing| match drawing {
-            kelvin_engine::pcb::item::Drawing::Text(text) if text.uuid == id => Some(&**text),
+            falcon_engine::pcb::item::Drawing::Text(text) if text.uuid == id => Some(&**text),
             _ => None,
         })
     });
@@ -249,7 +249,7 @@ fn start_beside_the_frame(s: &mut State, signature: String, args: Value, forward
     let mut aside = engine.aside();
     let (send, results) = std::sync::mpsc::channel();
     let waker = s.waker.clone();
-    kelvin_engine::threads::run_on_thread_or_here("kelvin-find", move || {
+    falcon_engine::threads::run_on_thread_or_here("falcon-find", move || {
         let hits = aside.apply_batch(&[Call { command: "board.find".into(), args }]).ok().and_then(|applied| applied.output.first().and_then(|output| output["hits"].as_array().cloned())).unwrap_or_default();
         let _ = send.send(hits);
         if let Some(waker) = waker {

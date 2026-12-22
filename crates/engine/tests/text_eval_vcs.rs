@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use kelvin_engine::text_eval::ExpressionEvaluator;
+use falcon_engine::text_eval::ExpressionEvaluator;
 
 const TEST_AUTHOR_NAME: &str = "Test Author";
 const TEST_AUTHOR_EMAIL: &str = "test@kicad.example";
@@ -15,7 +15,7 @@ struct Fixture {
 
 impl Fixture {
     fn new(name: &str) -> Fixture {
-        let dir = std::env::temp_dir().join(format!("kelvin_vcs_test_{}_{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("falcon_vcs_test_{}_{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let git = |args: &[&str]| assert!(Command::new("git").arg("-C").arg(&dir).args(args).output().unwrap().status.success());
@@ -184,7 +184,7 @@ fn vcs_mixed_expressions(fixture: &Fixture) {
 }
 
 fn vcs_context_path_override(fixture: &Fixture) {
-    let scratch = std::env::temp_dir().join(format!("kelvin_vcs_cli_{}", std::process::id()));
+    let scratch = std::env::temp_dir().join(format!("falcon_vcs_cli_{}", std::process::id()));
     std::fs::create_dir_all(&scratch).unwrap();
     let mut evaluator = ExpressionEvaluator::new();
     evaluator.set_vcs_context(&scratch);

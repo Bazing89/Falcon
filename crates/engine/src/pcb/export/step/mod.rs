@@ -102,7 +102,7 @@ fn format_name(format: Export3dFormat) -> &'static str {
     }
 }
 
-const GENERATOR: &str = "KiCad 10.0.8-kelvin";
+const GENERATOR: &str = "KiCad 10.0.8-falcon";
 
 fn write_format(format: Export3dFormat, bodies: &[model::Body], pad_points: &[model::PadPoint], origin: crate::geom::V2, name: &mesh_formats::OutputName<'_>) -> Result<Vec<u8>, String> {
     match format {
@@ -115,6 +115,6 @@ fn write_format(format: Export3dFormat, bodies: &[model::Body], pad_points: &[mo
         Export3dFormat::U3d => Ok(u3d::write_u3d(bodies, origin).bytes),
         Export3dFormat::Pdf => Ok(pdf3d::write_pdf(bodies, origin, name.file_name)),
         Export3dFormat::Stpz => Ok(step_writer::gzip(&step_writer::write_step(bodies, origin, &step_writer::StepNames { file_name: name.file_name, product_name: name.stem }, GENERATOR))),
-        _ => Err(format!("{} is not ported to Kelvin's 3D export", default_extension(format))),
+        _ => Err(format!("{} is not ported to Falcon's 3D export", default_extension(format))),
     }
 }

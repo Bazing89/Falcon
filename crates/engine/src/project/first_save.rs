@@ -9,9 +9,9 @@ use super::backup::{self, AutoBackup, BackupFormat, BackupLocation};
 use super::platform::LocalTime;
 use crate::vcs::{HistoryConfig, LocalHistory, local_history_dir};
 
-const MARK: &str = "-before-kelvin-";
-const HISTORY_TAG: &str = "Save_before-kelvin_1";
-const HISTORY_TITLE: &str = "Before Kelvin's first save";
+const MARK: &str = "-before-falcon-";
+const HISTORY_TAG: &str = "Save_before-falcon_1";
+const HISTORY_TITLE: &str = "Before Falcon's first save";
 const LOCK_PATIENCE: Duration = Duration::from_secs(10);
 
 #[derive(Debug)]
@@ -49,7 +49,7 @@ impl FirstSave {
         }
         let finished = Arc::new(AtomicBool::new(false));
         let flag = finished.clone();
-        let running = std::thread::Builder::new().name("kelvin-first-save-backup".into()).spawn(move || {
+        let running = std::thread::Builder::new().name("falcon-first-save-backup".into()).spawn(move || {
             let outcome = take(&project);
             flag.store(true, Ordering::Release);
             done();
@@ -201,7 +201,7 @@ mod tests {
         assert_eq!(existing_copy(&project, BackupLocation::ProjectDir), None);
         let written = backup_before_first_save(&project, &settings(true, BackupFormat::Zip), at(2)).unwrap().expect("the first save backs up");
         assert_eq!(existing_copy(&project, BackupLocation::ProjectDir).as_ref(), Some(&written));
-        assert_eq!(written, directory.join("amp-backups").join("amp-before-kelvin-2026-12-04_010202.zip"));
+        assert_eq!(written, directory.join("amp-backups").join("amp-before-falcon-2026-12-04_010202.zip"));
         std::fs::write(directory.join("amp.kicad_pcb"), "(kicad_pcb changed)").unwrap();
         assert_eq!(backup_before_first_save(&project, &settings(true, BackupFormat::Zip), at(3)).unwrap(), None, "one backup for each project");
 
@@ -222,7 +222,7 @@ mod tests {
         assert_eq!(backup_before_first_save(&project, &incremental, at(2)).unwrap(), None, "one backup for each project");
         let history = LocalHistory::new(&directory);
         assert!(history.recovery_offer().is_none(), "the backup is a saved state, not unsaved work");
-        let tagged = std::process::Command::new("git").arg("-C").arg(directory.join(".history")).args(["show", "Save_before-kelvin_1:amp.kicad_pcb"]).output().unwrap();
+        let tagged = std::process::Command::new("git").arg("-C").arg(directory.join(".history")).args(["show", "Save_before-falcon_1:amp.kicad_pcb"]).output().unwrap();
         assert_eq!(String::from_utf8_lossy(&tagged.stdout), "(kicad_pcb as the user left it)");
         let _ = std::fs::remove_dir_all(&directory);
     }

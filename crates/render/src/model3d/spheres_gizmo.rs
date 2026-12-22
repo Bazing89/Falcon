@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 3d-viewer/3d_rendering/opengl/3d_spheres_gizmo.cpp. The spheres are those of gluSphere in the
 // SGI GLU with GLU_SMOOTH normals, GLU_OUTSIDE and no texture coordinates: a fan at each pole and quad strips between.
 
-use kelvin_engine::pcb::model3d::viewer::board_adapter::RANGE_SCALE_3D;
+use falcon_engine::pcb::model3d::viewer::board_adapter::RANGE_SCALE_3D;
 
 use super::glm::{self, Mat4, Vec3};
 use super::grid::LineSegment;

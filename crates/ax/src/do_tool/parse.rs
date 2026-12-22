@@ -146,7 +146,7 @@ fn parse_request(args: &Value, create: bool) -> Result<Request, String> {
         return Err("Nothing ran. To repair the current draft, omit undo and send the edit. To undo a previous edit, send do {undo:\"undo\"} alone after checking which step it will reverse.".into());
     }
     if named.len() > 1 || (!create && named.is_empty() && !save && args["deliver"].is_null() && !given.get("checkpoint").is_some_and(|name| !name.is_null())) {
-        return Err(format!("do takes one of code, plan, setup, plugin or undo{}; got {}. {}", if save { "" } else { ", or save alone" }, if named.is_empty() { "none".to_owned() } else { named.join(" and ") }, if exporting { "job.run exports ride with code or setup only with save: true." } else { "Example: do {code: \"return kelvin.find({kind: 'part', ref: 'R1'})\"}" }));
+        return Err(format!("do takes one of code, plan, setup, plugin or undo{}; got {}. {}", if save { "" } else { ", or save alone" }, if named.is_empty() { "none".to_owned() } else { named.join(" and ") }, if exporting { "job.run exports ride with code or setup only with save: true." } else { "Example: do {code: \"return falcon.find({kind: 'part', ref: 'R1'})\"}" }));
     }
     let action = match named.first().copied() {
         None => None,

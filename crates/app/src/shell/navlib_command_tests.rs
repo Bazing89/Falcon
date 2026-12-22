@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use kelvin_render::model3d::camera::ProjectionType;
+use falcon_render::model3d::camera::ProjectionType;
 
 use super::keymap::Action;
 use super::{State, View, open};

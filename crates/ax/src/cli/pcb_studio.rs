@@ -1,14 +1,14 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use kelvin_engine::jobs::{Job, PcbRender, RenderBackground};
-use kelvin_engine::pcb::export::jobs::{full_output_path, get_board};
-use kelvin_engine::pcb::export::{Reporter, Severity};
-use kelvin_engine::pcb::model3d::viewer::board_adapter::FOLLOW_PCB;
-use kelvin_render::model3d::pbr::scene::model_arrays;
-use kelvin_render::model3d::pbr::{instances, place_key, Backdrop, ModelArrays, Preset, StudioHeadless, StudioScene, View};
-use kelvin_render::model3d::encode_png;
-use kelvin_render::model3d::turntable::turntable_camera;
+use falcon_engine::jobs::{Job, PcbRender, RenderBackground};
+use falcon_engine::pcb::export::jobs::{full_output_path, get_board};
+use falcon_engine::pcb::export::{Reporter, Severity};
+use falcon_engine::pcb::model3d::viewer::board_adapter::FOLLOW_PCB;
+use falcon_render::model3d::pbr::scene::model_arrays;
+use falcon_render::model3d::pbr::{instances, place_key, Backdrop, ModelArrays, Preset, StudioHeadless, StudioScene, View};
+use falcon_render::model3d::encode_png;
+use falcon_render::model3d::turntable::turntable_camera;
 
 use super::common::ERR_ARGS;
 use super::pcb_render::{with_scene, MissingModels};
@@ -153,7 +153,7 @@ fn render(job: &PcbRender, preset: Preset, missing: MissingModels, turntable: Op
                 times.push(spent);
             }
             let path = if turntable.is_some() { frame_path(&out_path, frame + 1) } else { out_path.clone() };
-            if kelvin_engine::atomic_file::write(&path, &encode_png(&rgba, size)).is_err() {
+            if falcon_engine::atomic_file::write(&path, &encode_png(&rgba, size)).is_err() {
                 return (lines, Err(path));
             }
             paths.push(path);
@@ -206,7 +206,7 @@ pub fn encode_mp4(first_frame_base: &Path) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::take_preset;
-    use kelvin_render::model3d::pbr::Preset;
+    use falcon_render::model3d::pbr::Preset;
 
     fn args(words: &[&str]) -> Vec<String> {
         words.iter().map(|word| (*word).to_owned()).collect()
@@ -214,14 +214,14 @@ mod tests {
 
     #[test]
     fn studio_takes_an_optional_preset() {
-        let mut argv = args(&["kelvin", "pcb", "render", "--studio", "board.kicad_pcb"]);
+        let mut argv = args(&["falcon", "pcb", "render", "--studio", "board.kicad_pcb"]);
         assert_eq!(take_preset(&mut argv), Ok(Preset::Porcelain));
-        assert_eq!(argv, args(&["kelvin", "pcb", "render", "board.kicad_pcb"]));
-        let mut argv = args(&["kelvin", "pcb", "render", "board.kicad_pcb", "--studio"]);
+        assert_eq!(argv, args(&["falcon", "pcb", "render", "board.kicad_pcb"]));
+        let mut argv = args(&["falcon", "pcb", "render", "board.kicad_pcb", "--studio"]);
         assert_eq!(take_preset(&mut argv), Ok(Preset::Porcelain));
-        let mut argv = args(&["kelvin", "pcb", "render", "--studio", "dark", "-o", "x.png", "b.kicad_pcb"]);
+        let mut argv = args(&["falcon", "pcb", "render", "--studio", "dark", "-o", "x.png", "b.kicad_pcb"]);
         assert_eq!(take_preset(&mut argv), Ok(Preset::DarkLab));
-        assert_eq!(argv, args(&["kelvin", "pcb", "render", "-o", "x.png", "b.kicad_pcb"]));
-        assert!(take_preset(&mut args(&["kelvin", "pcb", "render", "--studio", "neon", "b.kicad_pcb"])).is_err());
+        assert_eq!(argv, args(&["falcon", "pcb", "render", "-o", "x.png", "b.kicad_pcb"]));
+        assert!(take_preset(&mut args(&["falcon", "pcb", "render", "--studio", "neon", "b.kicad_pcb"])).is_err());
     }
 }

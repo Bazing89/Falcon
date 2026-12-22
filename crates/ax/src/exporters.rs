@@ -1,19 +1,19 @@
 use std::path::Path;
 
-use kelvin_engine::jobs::Job;
-use kelvin_engine::pcb::export::place_file_exporter::PlaceFileExporter;
-use kelvin_engine::pcb::export::{DateTime, Reporter};
-use kelvin_engine::pcb::footprint_bbox::BoardVisibility;
-use kelvin_engine::pcb::plot::gerber_jobfile::GerberJobfileWriter;
-use kelvin_engine::pcb::plot::jobs::{convert_layer_arg, get_board};
+use falcon_engine::jobs::Job;
+use falcon_engine::pcb::export::place_file_exporter::PlaceFileExporter;
+use falcon_engine::pcb::export::{DateTime, Reporter};
+use falcon_engine::pcb::footprint_bbox::BoardVisibility;
+use falcon_engine::pcb::plot::gerber_jobfile::GerberJobfileWriter;
+use falcon_engine::pcb::plot::jobs::{convert_layer_arg, get_board};
 use serde_json::json;
 
 use crate::cli::Outcome;
 
-pub const PLACE_USAGE: &str = "usage: kelvin pcb place [--units mm|in] [--only-smd] [--exclude-th] [--exclude-dnp] [--exclude-bom] [--top] [--bottom] [--csv] \
+pub const PLACE_USAGE: &str = "usage: falcon pcb place [--units mm|in] [--only-smd] [--exclude-th] [--exclude-dnp] [--exclude-bom] [--top] [--bottom] [--csv] \
                            [--aux-origin] [--negate-bottom-x] [--variant NAME] [--report] [-o|--output FILE] BOARD\nIncludes both sides unless --top or --bottom selects one.";
-pub const JOBFILE_USAGE: &str = "usage: kelvin pcb jobfile [--gerber LAYER=FILE]... --output FILE BOARD";
-pub const VRML_USAGE: &str = "usage: kelvin pcb vrml --scale FACTOR --origin X,Y [export vrml options] BOARD";
+pub const JOBFILE_USAGE: &str = "usage: falcon pcb jobfile [--gerber LAYER=FILE]... --output FILE BOARD";
+pub const VRML_USAGE: &str = "usage: falcon pcb vrml --scale FACTOR --origin X,Y [export vrml options] BOARD";
 
 fn failure(message: String) -> Outcome {
     Outcome { code: 1, stderr: format!("{message}\n"), ..Outcome::default() }
@@ -69,7 +69,7 @@ fn write_placement(output: &Path, text: &str) -> Result<(), String> {
     if design {
         return Err(format!("{}: -o writes a placement file, and this is a KiCad design file", output.display()));
     }
-    kelvin_engine::atomic_file::write(output, text.as_bytes()).map_err(|error| format!("{}: {error}", output.display()))
+    falcon_engine::atomic_file::write(output, text.as_bytes()).map_err(|error| format!("{}: {error}", output.display()))
 }
 
 pub fn run_jobfile(args: &[String]) -> Outcome {
@@ -117,8 +117,8 @@ pub fn run_vrml(args: &[String]) -> Outcome {
         Some(Job::ExportPcb3d(mut vrml)) => {
             vrml.vrml_scale = Some(scale);
             vrml.has_user_origin = true;
-            vrml.origin_x = kelvin_engine::jobs::MillimetresInFile(x * 1e6);
-            vrml.origin_y = kelvin_engine::jobs::MillimetresInFile(y * 1e6);
+            vrml.origin_x = falcon_engine::jobs::MillimetresInFile(x * 1e6);
+            vrml.origin_y = falcon_engine::jobs::MillimetresInFile(y * 1e6);
             crate::cli::finish(outcome, &Job::ExportPcb3d(vrml))
         }
         _ => outcome,

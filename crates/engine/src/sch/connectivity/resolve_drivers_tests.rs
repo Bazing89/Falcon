@@ -1,5 +1,5 @@
 // Port of KiCad 10.0.8 qa/tests/eeschema/test_resolve_drivers.cpp.
-// Forced by Kelvin's graph: the subgraph is built by the connection graph from a loaded schematic, so each case writes the items of the C++ fixture into one small schematic and reads the driver of the subgraph that holds them. The C++ cases configure each label connection from its text before ResolveDrivers; the graph does so only after the first pass, so each case does it and resolves again.
+// Forced by Falcon's graph: the subgraph is built by the connection graph from a loaded schematic, so each case writes the items of the C++ fixture into one small schematic and reads the driver of the subgraph that holds them. The C++ cases configure each label connection from its text before ResolveDrivers; the graph does so only after the first pass, so each case does it and resolves again.
 
 use std::collections::BTreeMap;
 use std::fs;

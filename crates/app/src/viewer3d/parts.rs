@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use kelvin_engine::pcb::model3d::cache::ModelCache;
-use kelvin_engine::project::{user_settings_dir, Project};
+use falcon_engine::pcb::model3d::cache::ModelCache;
+use falcon_engine::project::{user_settings_dir, Project};
 use serde_json::{Value, json};
 
 use crate::dialogs::session_only;
@@ -27,13 +27,13 @@ impl Parts {
 }
 
 pub fn load(dir: &Path) -> Parts {
-    let settings = crate::kelvin_json::read(dir);
+    let settings = crate::falcon_json::read(dir);
     let flag = |pointer: &str| settings.pointer(pointer).and_then(Value::as_bool).unwrap_or(false);
     Parts { fill_missing: flag("/missing_models/fill"), hide_synthesized: flag("/missing_models/hide_synthesized") }
 }
 
 pub fn save(dir: &Path, parts: Parts) -> Result<(), String> {
-    crate::kelvin_json::update(dir, |settings| {
+    crate::falcon_json::update(dir, |settings| {
         settings["missing_models"] = json!({ "fill": parts.fill_missing, "hide_synthesized": parts.hide_synthesized });
     })
 }
@@ -97,7 +97,7 @@ mod tests {
         save(&dir, chosen).expect("saved");
         assert_eq!(load(&dir), chosen);
         assert!(!chosen.synthesized());
-        assert_eq!(crate::kelvin_json::read(&dir)["appearance"]["theme"], "dark");
+        assert_eq!(crate::falcon_json::read(&dir)["appearance"]["theme"], "dark");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

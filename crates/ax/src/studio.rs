@@ -1,15 +1,15 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use kelvin_engine::pcb::export::{Reporter, Severity};
-use kelvin_engine::pcb::plot::jobs::get_board;
-use kelvin_engine::project::Project;
-use kelvin_render::export::{self, Input, Options, Pcb3dSummary, Summary};
+use falcon_engine::pcb::export::{Reporter, Severity};
+use falcon_engine::pcb::plot::jobs::get_board;
+use falcon_engine::project::Project;
+use falcon_render::export::{self, Input, Options, Pcb3dSummary, Summary};
 
 use crate::cli::Outcome;
 
-pub const GLB_USAGE: &str = "usage: kelvin pcb export glb --studio [-o FILE] [-f] [--no-components] [--no-synth] [--paste | --no-paste] [--include-dnp] [--px-per-mm N] BOARD";
-pub const PCB3D_USAGE: &str = "usage: kelvin pcb export pcb3d [-o FILE] [-f] [--no-synth] [--include-dnp] BOARD";
+pub const GLB_USAGE: &str = "usage: falcon pcb export glb --studio [-o FILE] [-f] [--no-components] [--no-synth] [--paste | --no-paste] [--include-dnp] [--px-per-mm N] BOARD";
+pub const PCB3D_USAGE: &str = "usage: falcon pcb export pcb3d [-o FILE] [-f] [--no-synth] [--include-dnp] BOARD";
 const LISTED_MISSING: usize = 20;
 
 fn failure(message: String) -> Outcome {

@@ -11,7 +11,7 @@ use super::super::error::{AxError, Fault};
 use super::super::names::Names;
 use super::Finding;
 
-pub const AUTHOR: &str = "Kelvin review";
+pub const AUTHOR: &str = "Falcon review";
 const SCH_IU_PER_MM: f64 = 10_000.0;
 const PCB_IU_PER_MM: f64 = 1_000_000.0;
 
@@ -59,7 +59,7 @@ fn refused(error: impl std::fmt::Display) -> AxError {
 
 pub fn pin(engine: &Engine, names: &Names, findings: &[Finding]) -> Result<Pinned, AxError> {
     if find_vcs_command("vcs.pin_add").is_none() {
-        return Err(AxError::new(Fault::BadArgument, Some("pin"), "this Kelvin build keeps no review pins", "run the review without `pin`"));
+        return Err(AxError::new(Fault::BadArgument, Some("pin"), "this Falcon build keeps no review pins", "run the review without `pin`"));
     }
     let design = engine.design();
     let board_file = design.board.as_ref().map(|(path, _)| relative(&design.dir, path)).unwrap_or_default();

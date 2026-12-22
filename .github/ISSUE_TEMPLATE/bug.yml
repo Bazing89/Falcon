@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a crash, incorrect result or unexpected behavior in Kelvin.
+description: Report a crash, incorrect result or unexpected behavior in Falcon.
 labels: [bug]
 body:
   - type: markdown
@@ -10,7 +10,7 @@ body:
   - type: input
     id: environment
     attributes:
-      label: Kelvin version and operating system
+      label: Falcon version and operating system
       description: Include the download date or commit if you know it.
       placeholder: "0.2.0, December 17 build, macOS 27 on Apple silicon"
     validations:

@@ -1,15 +1,15 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::fab::house::House;
-use kelvin_engine::fab::panel::{Added, Checked, Compared, Panel, Plan, Rails, Separation, Source, Spec, Weight, build, compare_drc, plan};
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::project::project_file::ProjectFile;
-use kelvin_render::library::board_preview;
-use kelvin_render::pcb::Palette;
-use kelvin_render::render_rgba;
+use falcon_engine::core::Engine;
+use falcon_engine::fab::house::House;
+use falcon_engine::fab::panel::{Added, Checked, Compared, Panel, Plan, Rails, Separation, Source, Spec, Weight, build, compare_drc, plan};
+use falcon_engine::geom::V2;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::project::project_file::ProjectFile;
+use falcon_render::library::board_preview;
+use falcon_render::pcb::Palette;
+use falcon_render::render_rgba;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -63,11 +63,11 @@ pub(crate) struct PanelArgs {
 }
 
 fn bad(op: &str, message: impl Into<String>) -> Failure {
-    let hint = crate::reference::signature_of(op).unwrap_or_else(|| "kelvin.d.ts declares the panel options".to_string());
+    let hint = crate::reference::signature_of(op).unwrap_or_else(|| "falcon.d.ts declares the panel options".to_string());
     Failure::new("bad arguments", op, message, hint)
 }
 
-fn refused(op: &str, error: kelvin_engine::fab::FabError) -> Failure {
+fn refused(op: &str, error: falcon_engine::fab::FabError) -> Failure {
     Failure::new("the panel cannot be made", op, error.to_string(), "fix what the panel build named, then plan it again")
 }
 
@@ -125,7 +125,7 @@ fn other(engine: &Engine, reach: &Reach, op: &str, named: &str) -> Result<Other,
     };
     let unreadable = |cause: String| Failure::new("cannot read the second board", op, format!("{}: {cause}", path.display()), "choose a .kicad_pcb file");
     let text = std::fs::read_to_string(&path).map_err(|error| unreadable(error.to_string()))?;
-    let board = kelvin_engine::pcb::parse_board(&text).map_err(|error| unreadable(error.to_string()))?;
+    let board = falcon_engine::pcb::parse_board(&text).map_err(|error| unreadable(error.to_string()))?;
     let project = std::fs::read_to_string(path.with_extension("kicad_pro")).ok().and_then(|text| ProjectFile::parse(&text).ok());
     let rules = rules_beside(op, &path)?;
     Ok(Other { path, board, project, rules })
@@ -182,7 +182,7 @@ fn rect(found: &Box2I) -> Value {
 }
 
 fn geometry(planned: &Plan, spec: &Spec) -> Value {
-    let rings = |set: &kelvin_engine::geom::shape_poly_set::ShapePolySet| -> Vec<Value> {
+    let rings = |set: &falcon_engine::geom::shape_poly_set::ShapePolySet| -> Vec<Value> {
         set.cpolygons().iter().flatten().map(|chain| Value::Array(chain.cpoints().iter().map(|&at| point(at)).collect())).collect()
     };
     let boards: Vec<Value> = planned.placements.iter().map(|placement| json!({ "source": placement.source, "rings": rings(&placement.outline), "box": rect(&placement.bbox) })).collect();
@@ -214,7 +214,7 @@ fn geometry(planned: &Plan, spec: &Spec) -> Value {
 }
 
 pub(crate) fn planned(engine: &Engine, reach: &Reach, args: PanelArgs) -> Result<Value, Failure> {
-    const OP: &str = "kelvin.panel.plan";
+    const OP: &str = "falcon.panel.plan";
     let job = Job::of(engine, reach, OP, &args)?;
     let found = plan(&job.sources(engine), &job.spec).map_err(|error| refused(OP, error))?;
     Ok(geometry(&found, &job.spec))
@@ -233,9 +233,9 @@ fn target(engine: &Engine, op: &str, job: &Job, args: &PanelArgs) -> Result<Path
         return Err(bad(op, "the panel is written beside the boards it holds, under its own name"));
     }
     if path.exists() {
-        let ours = std::fs::read_to_string(&path).ok().and_then(|text| kelvin_engine::pcb::parse_board(&text).ok()).is_some_and(|board| board.properties.contains_key("KELVIN_PANEL"));
+        let ours = std::fs::read_to_string(&path).ok().and_then(|text| falcon_engine::pcb::parse_board(&text).ok()).is_some_and(|board| board.properties.contains_key("FALCON_PANEL"));
         if !ours {
-            return Err(Failure::new("the file exists", op, format!("{} is not a panel Kelvin wrote", path.display()), "choose another name"));
+            return Err(Failure::new("the file exists", op, format!("{} is not a panel Falcon wrote", path.display()), "choose another name"));
         }
     }
     Ok(path)
@@ -253,7 +253,7 @@ fn checked(job: &Job, engine: &Engine, path: &Path, panel: &Panel) -> Compared {
 
 fn picture(path: &Path) -> Option<Vec<u8>> {
     std::panic::catch_unwind(|| {
-        let preview = board_preview(path, Palette::Kelvin, PICTURE)?;
+        let preview = board_preview(path, Palette::Falcon, PICTURE)?;
         let image = Image { size: PICTURE, rgba: render_rgba(&preview.scene, &preview.camera, PICTURE) };
         crate::picture::stack(&image, &[]).ok()
     })
@@ -262,7 +262,7 @@ fn picture(path: &Path) -> Option<Vec<u8>> {
 }
 
 pub(crate) fn write(engine: &mut Engine, reach: &Reach, written: &mut Outputs, args: PanelArgs) -> Result<Value, Failure> {
-    const OP: &str = "kelvin.panel.write";
+    const OP: &str = "falcon.panel.write";
     let job = Job::of(engine, reach, OP, &args)?;
     let path = target(engine, OP, &job, &args)?;
     let sources = job.sources(engine);
@@ -276,7 +276,7 @@ pub(crate) fn write(engine: &mut Engine, reach: &Reach, written: &mut Outputs, a
     drop(sources);
     let name = |path: &Path| path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
     panel.project.set("meta.filename", json!(name(&path.with_extension("kicad_pro"))));
-    panel.board = kelvin_engine::pcb::parse_board(&kelvin_engine::pcb::write_board(&panel.board)).map_err(|error| Failure::new("the panel cannot be made", OP, format!("it does not read back: {error}"), "this is a fault in Kelvin and nothing was written; report it with the panel options"))?;
+    panel.board = falcon_engine::pcb::parse_board(&falcon_engine::pcb::write_board(&panel.board)).map_err(|error| Failure::new("the panel cannot be made", OP, format!("it does not read back: {error}"), "this is a fault in Falcon and nothing was written; report it with the panel options"))?;
     panel.board.file_name = path.display().to_string();
     let mut files = vec![path.clone(), path.with_extension("kicad_pro")];
     if panel.rules.is_some() {
@@ -290,7 +290,7 @@ pub(crate) fn write(engine: &mut Engine, reach: &Reach, written: &mut Outputs, a
             outputs::replaceable(engine, OP, file, &writes)?;
         }
     }
-    written.write_text(OP, &path, &kelvin_engine::pcb::write_board(&panel.board))?;
+    written.write_text(OP, &path, &falcon_engine::pcb::write_board(&panel.board))?;
     written.write_text(OP, &path.with_extension("kicad_pro"), &panel.project.write())?;
     if let Some(rules) = &panel.rules {
         written.write(OP, &path.with_extension("kicad_dru"), rules.as_bytes())?;

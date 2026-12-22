@@ -1,4 +1,4 @@
-use kelvin_engine::ax::{AxError, Fault, Hint, toon};
+use falcon_engine::ax::{AxError, Fault, Hint, toon};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -145,10 +145,10 @@ impl Out {
                 match hint.tool {
                     "find" | "query" | "opens" => code(script_of(hint)?),
                     "check" if arg("review").is_some() => None,
-                    "check" if ["box", "near", "parts"].iter().any(|name| arg(name).is_some()) => code(format!("return kelvin.drc.local({})", js(&Value::Object(given())))),
-                    "check" if arg("erc") == Some(&Value::Bool(true)) => code("return kelvin.erc()".to_owned()),
-                    "check" => code("return kelvin.drc()".to_owned()),
-                    "summary" => code(format!("return kelvin.summary({})", arg("of").map(js).unwrap_or_default())),
+                    "check" if ["box", "near", "parts"].iter().any(|name| arg(name).is_some()) => code(format!("return falcon.drc.local({})", js(&Value::Object(given())))),
+                    "check" if arg("erc") == Some(&Value::Bool(true)) => code("return falcon.erc()".to_owned()),
+                    "check" => code("return falcon.drc()".to_owned()),
+                    "summary" => code(format!("return falcon.summary({})", arg("of").map(js).unwrap_or_default())),
                     "edit" => {
                         let mut args = one("plan", arg("calls")?.clone());
                         if arg("preview") == Some(&Value::Bool(true)) {
@@ -169,9 +169,9 @@ impl Out {
 fn script_of(hint: &Hint) -> Option<String> {
     let arg = |name: &str| hint.args.iter().find(|(key, _)| *key == name).map(|(_, value)| value);
     match hint.tool {
-        "find" => Some(format!("return kelvin.find({})", js(&Value::Object(hint.args.iter().map(|(name, value)| ((*name).to_owned(), value.clone())).collect())))),
-        "query" => Some(format!("return kelvin.query({}, {})", js(arg("name")?), arg("args").map_or_else(|| "{}".to_owned(), js))),
-        "opens" => Some("return kelvin.board.opens()".to_owned()),
+        "find" => Some(format!("return falcon.find({})", js(&Value::Object(hint.args.iter().map(|(name, value)| ((*name).to_owned(), value.clone())).collect())))),
+        "query" => Some(format!("return falcon.query({}, {})", js(arg("name")?), arg("args").map_or_else(|| "{}".to_owned(), js))),
+        "opens" => Some("return falcon.board.opens()".to_owned()),
         _ => None,
     }
 }
@@ -209,7 +209,7 @@ fn bare(text: &str) -> bool {
 }
 
 fn shell_call(hint: &Hint) -> String {
-    let mut words = vec!["kelvin ax".to_owned()];
+    let mut words = vec!["falcon ax".to_owned()];
     match (hint.tool, hint.args.as_slice()) {
         ("summary", [("of", value)]) => words.extend(["inspect".to_owned(), shell_word(value)]),
         ("check", [("review", Value::Bool(true)), rest @ ..]) => {
@@ -320,11 +320,11 @@ mod tests {
         let text = mcp.text(&Body { net: "GND", pads: 4 }, &hints());
         assert_eq!(
             text,
-            "net: GND\npads: 4\nnext[4]{call,why}:\n  \"execute {code: \\\"return kelvin.find({kind: 'track', net: '/USB Debug, PD/D_P'})\\\"}\",its tracks\n  \"check {parts: [U1, R2]}\",DRC around it\n  \"summary {of: U1}\",one part\n  \"check {erc: true}\",ERC"
+            "net: GND\npads: 4\nnext[4]{call,why}:\n  \"execute {code: \\\"return falcon.find({kind: 'track', net: '/USB Debug, PD/D_P'})\\\"}\",its tracks\n  \"check {parts: [U1, R2]}\",DRC around it\n  \"summary {of: U1}\",one part\n  \"check {erc: true}\",ERC"
         );
         let shell = Out { format: Format::Toon, syntax: Syntax::Shell };
         let calls: Vec<String> = hints().iter().map(|hint| shell.call(hint)).collect();
-        assert_eq!(calls, ["kelvin ax find --kind track --net '/USB Debug, PD/D_P'", "kelvin ax check --parts U1,R2", "kelvin ax inspect U1", "kelvin ax check --erc"]);
+        assert_eq!(calls, ["falcon ax find --kind track --net '/USB Debug, PD/D_P'", "falcon ax check --parts U1,R2", "falcon ax inspect U1", "falcon ax check --erc"]);
         let json = Out { format: Format::Json, syntax: Syntax::Mcp };
         assert_eq!(
             json.text(&Body { net: "GND", pads: 4 }, &hints()[1..2]),

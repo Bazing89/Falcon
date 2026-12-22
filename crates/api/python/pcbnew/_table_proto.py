@@ -5,7 +5,7 @@ from kipy.proto.board import board_types_pb2
 def _build():
     pool = descriptor_pool.Default()
     file = descriptor_pb2.FileDescriptorProto()
-    file.name = "kelvin/table.proto"
+    file.name = "falcon/table.proto"
     file.package = "kiapi.board.types"
     file.syntax = "proto3"
     file.dependency.extend(["board/board_types.proto", "common/types/base_types.proto"])

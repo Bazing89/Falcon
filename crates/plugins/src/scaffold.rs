@@ -6,22 +6,22 @@ use crate::{operation_types, reference};
 
 const JS_ENTRY: &str = r#"/// <reference path="./params.d.ts" />
 const changed = [];
-for (const part of kelvin.footprints(params.refs)) {
+for (const part of falcon.footprints(params.refs)) {
   // One row per field: {id, name, text, layer, shown, width, height, thickness, x, y}, lengths in nm.
-  const { fields } = kelvin.query("board.footprint_field_table", { footprint: part.id });
+  const { fields } = falcon.query("board.footprint_field_table", { footprint: part.id });
   const value = fields.find((field) => field.name === "Value");
   if (value?.shown) {
-    kelvin.apply("item.set", { id: value.id, property: "Visible", value: false });
+    falcon.apply("item.set", { id: value.id, property: "Visible", value: false });
     changed.push(part.reference);
   }
 }
 return { changed: changed.length };
 "#;
 
-const PYTHON_ENTRY: &str = r#"def run(kelvin, params):
-    parts = kelvin.footprints(params["refs"])
+const PYTHON_ENTRY: &str = r#"def run(falcon, params):
+    parts = falcon.footprints(params["refs"])
     for part in parts:
-        print(part["reference"], kelvin.to_mm(part["x"]), kelvin.to_mm(part["y"]))
+        print(part["reference"], falcon.to_mm(part["x"]), falcon.to_mm(part["y"]))
     return {"parts": len(parts)}
 "#;
 
@@ -55,7 +55,7 @@ description = "References such as R1,C*, or @selection"
 
 pub const PARAMS_FILE: &str = "params.d.ts";
 
-const PARAMS_HEADER: &str = "// Types of `params`, generated from kelvin-plugin.toml.";
+const PARAMS_HEADER: &str = "// Types of `params`, generated from falcon-plugin.toml.";
 
 pub fn params_types(manifest: &Manifest) -> String {
     let mut fields = String::new();
@@ -80,7 +80,7 @@ pub fn params_types(manifest: &Manifest) -> String {
         fields.push_str(&format!("  {}: {kind};\n", param.name));
     }
     format!(
-        "{PARAMS_HEADER}\n// After a change to [[params]], write it again: kelvin plugin api --params PLUGIN_FOLDER > PLUGIN_FOLDER/{PARAMS_FILE}\n\n/// <reference path=\"./kelvin.d.ts\" />\n\ninterface KelvinParams {{\n{fields}}}\n"
+        "{PARAMS_HEADER}\n// After a change to [[params]], write it again: falcon plugin api --params PLUGIN_FOLDER > PLUGIN_FOLDER/{PARAMS_FILE}\n\n/// <reference path=\"./falcon.d.ts\" />\n\ninterface FalconParams {{\n{fields}}}\n"
     )
 }
 
@@ -121,16 +121,16 @@ pub fn scaffold(root: &Path, id: &str, name: Option<&str>, description: &str, ru
         let path = dir.join(file);
         std::fs::write(&path, text).map_err(|error| Failure::new("cannot write the plugin", path.display().to_string(), error.to_string(), "free space, or pick a folder in a writable place"))
     };
-    if let Some(taken) = [entry.as_str(), "kelvin.d.ts", operation_types::FILE_NAME, PARAMS_FILE].iter().map(|file| dir.join(file)).find(|path| path.exists()) {
-        return Err(Failure::new("the folder is in use", taken.display().to_string(), "scaffold does not overwrite files", "pick another id, or write kelvin-plugin.toml beside the file"));
+    if let Some(taken) = [entry.as_str(), "falcon.d.ts", operation_types::FILE_NAME, PARAMS_FILE].iter().map(|file| dir.join(file)).find(|path| path.exists()) {
+        return Err(Failure::new("the folder is in use", taken.display().to_string(), "scaffold does not overwrite files", "pick another id, or write falcon-plugin.toml beside the file"));
     }
     std::fs::create_dir_all(&dir).map_err(|error| Failure::new("cannot make the plugin folder", dir.display().to_string(), error.to_string(), "pick another id in a writable folder"))?;
     write(FILE_NAME, &text)?;
     write(&entry, source)?;
     let mut files = vec![FILE_NAME, entry_name];
     if runtime == Runtime::Js {
-        write("kelvin.d.ts", reference::TYPES)?;
-        files.push("kelvin.d.ts");
+        write("falcon.d.ts", reference::TYPES)?;
+        files.push("falcon.d.ts");
         write(operation_types::FILE_NAME, &operation_types::declarations())?;
         files.push(operation_types::FILE_NAME);
         write(PARAMS_FILE, &params_types(&parsed))?;

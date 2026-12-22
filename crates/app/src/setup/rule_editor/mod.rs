@@ -11,16 +11,16 @@ mod view;
 
 use std::collections::{BTreeMap, HashSet};
 
-use kelvin_engine::core::{Author, Call, Transaction};
-use kelvin_engine::libeval::units::EdaUnits;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::drc::rule_editor::constraint_data::ConstraintData;
-use kelvin_engine::pcb::drc::rule_editor::enums::{ConstraintName, Mode};
-use kelvin_engine::pcb::drc::rule_editor::rule_loader::DrcRuleLoader;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::drc::rule_editor::dialog_rules::rules_to_save;
-use kelvin_engine::pcb::drc::rule_editor::rule_saver::DrcRuleSaver;
-use kelvin_engine::pcb::drc::rule_editor::rule_tree::{RuleTree, Target, TreeRow, is_read_only};
+use falcon_engine::core::{Author, Call, Transaction};
+use falcon_engine::libeval::units::EdaUnits;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::drc::rule_editor::constraint_data::ConstraintData;
+use falcon_engine::pcb::drc::rule_editor::enums::{ConstraintName, Mode};
+use falcon_engine::pcb::drc::rule_editor::rule_loader::DrcRuleLoader;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::drc::rule_editor::dialog_rules::rules_to_save;
+use falcon_engine::pcb::drc::rule_editor::rule_saver::DrcRuleSaver;
+use falcon_engine::pcb::drc::rule_editor::rule_tree::{RuleTree, Target, TreeRow, is_read_only};
 use rune::{ImageCache, TextEdit};
 use rune_kit::Kit;
 use serde_json::json;
@@ -98,13 +98,13 @@ fn board(s: &State) -> Option<&Board> {
     s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).map(|(_, board)| &**board)
 }
 
-fn board_choices(engine: &kelvin_engine::core::Engine) -> Choices {
+fn board_choices(engine: &falcon_engine::core::Engine) -> Choices {
     let Some((_, board)) = engine.design().board.as_ref() else { return Choices::default() };
     let project = engine.project.as_ref().map(|project| &project.file);
-    let settings = kelvin_engine::pcb::net_settings::NetSettings::load(project, &board.legacy);
+    let settings = falcon_engine::pcb::net_settings::NetSettings::load(project, &board.legacy);
     let mut nets: Vec<String> = (1..board.net_count() as i32).map(|code| board.net_name(code).to_owned()).filter(|name| !name.is_empty()).collect();
     nets.sort_by(|a, b| a.to_lowercase().cmp(&b.to_lowercase()));
-    let mut netclasses = vec![kelvin_engine::pcb::netclass::DEFAULT.to_owned()];
+    let mut netclasses = vec![falcon_engine::pcb::netclass::DEFAULT.to_owned()];
     netclasses.extend(settings.net_classes.keys().cloned());
     let mut areas: Vec<String> = board.zones.iter().filter(|zone| zone.is_rule_area && !zone.name.is_empty()).map(|zone| zone.name.clone()).collect();
     areas.sort();
@@ -153,7 +153,7 @@ impl State {
             }
         };
         let text = rules["text"].as_str().unwrap_or_default();
-        let tree = RuleTree::load(DrcRuleLoader::new().load_with(text, Mode::Kelvin), Mode::Kelvin);
+        let tree = RuleTree::load(DrcRuleLoader::new().load_with(text, Mode::Falcon), Mode::Falcon);
         let units = match self.doc.cursor.units {
             Units::Mm => EdaUnits::Mm,
             Units::Mil => EdaUnits::Mils,

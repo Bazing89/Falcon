@@ -25,12 +25,12 @@ const BOARD: &str = r#"(kicad_pcb
 )
 "#;
 
-fn kelvin(dir: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_kelvin")).current_dir(dir).args(args).env_remove("KELVIN_LEVEL").output().expect("kelvin starts")
+fn falcon(dir: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_falcon")).current_dir(dir).args(args).env_remove("FALCON_LEVEL").output().expect("falcon starts")
 }
 
 fn project(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelvin-fab-check-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-fab-check-{name}-{}", std::process::id()));
     std::fs::remove_dir_all(&dir).ok();
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("t.kicad_pcb"), BOARD).unwrap();
@@ -46,7 +46,7 @@ fn exported(name: &str) -> PathBuf {
 
 fn export_files(dir: &Path) {
     for command in [["pcb", "export", "gerbers", "-o", "fab/", "t.kicad_pcb"], ["pcb", "export", "drill", "-o", "fab/", "t.kicad_pcb"]] {
-        let made = kelvin(dir, &command);
+        let made = falcon(dir, &command);
         assert!(made.status.success(), "{command:?}: {}{}", String::from_utf8_lossy(&made.stdout), String::from_utf8_lossy(&made.stderr));
     }
 }
@@ -84,7 +84,7 @@ fn bare_board_allows_only_a_complete_omission_of_stencils_and_keeps_job_and_copp
     std::fs::write(dir.join("t.kicad_pcb"), board).unwrap();
     export_files(&dir);
     let check = |code, checks: &[&str]| {
-        let result = kelvin(&dir, &["fab", "check", ".", "fab", "--bare-board", "--json"]);
+        let result = falcon(&dir, &["fab", "check", ".", "fab", "--bare-board", "--json"]);
         assert_eq!(result.status.code(), Some(code), "{}", text(&result.stderr));
         let report: Value = serde_json::from_slice(&result.stdout).unwrap();
         assert_eq!(report["bare_board"], true);
@@ -98,7 +98,7 @@ fn bare_board_allows_only_a_complete_omission_of_stencils_and_keeps_job_and_copp
     check(5, &["job_files_differ"]);
     std::fs::remove_file(gerber(&dir, ".gbrjob")).unwrap();
     check(0, &[]);
-    let strict = kelvin(&dir, &["fab", "check", ".", "fab", "--json"]);
+    let strict = falcon(&dir, &["fab", "check", ".", "fab", "--json"]);
     assert_eq!(strict.status.code(), Some(5));
     let strict: Value = serde_json::from_slice(&strict.stdout).unwrap();
     assert_eq!(strict["problems"].as_array().unwrap().len(), 2, "{strict}");
@@ -111,11 +111,11 @@ fn bare_board_allows_only_a_complete_omission_of_stencils_and_keeps_job_and_copp
 fn contract_a_clean_package_passes_and_the_check_writes_nothing() {
     let dir = exported("clean");
     let before = snapshot(&dir);
-    let checked = kelvin(&dir, &["fab", "check", ".", "fab"]);
+    let checked = falcon(&dir, &["fab", "check", ".", "fab"]);
     let (shown, error) = (text(&checked.stdout), text(&checked.stderr));
     assert_eq!(checked.status.code(), Some(0), "{shown}{error}");
     assert!(shown.starts_with("fab check PASS") && error.is_empty(), "{shown}{error}");
-    let json: Value = serde_json::from_str(&text(&kelvin(&dir, &["fab", "check", ".", "fab", "--json"]).stdout)).expect("--json prints one JSON object");
+    let json: Value = serde_json::from_str(&text(&falcon(&dir, &["fab", "check", ".", "fab", "--json"]).stdout)).expect("--json prints one JSON object");
     assert_eq!((&json["ok"], &json["problems"]), (&Value::Bool(true), &serde_json::json!([])), "{json:#}");
     assert_eq!(snapshot(&dir), before, "a check wrote into the project");
     std::fs::remove_dir_all(dir).unwrap();
@@ -129,13 +129,13 @@ fn contract_defects_fail_with_exit_5_and_name_the_offending_files() {
     std::fs::write(&copper, std::fs::read_to_string(&copper).unwrap().replace("M02*", "")).unwrap();
     std::fs::remove_file(gerber(&dir, "B_Cu")).unwrap();
     let before = snapshot(&dir);
-    let checked = kelvin(&dir, &["fab", "check", ".", "fab"]);
+    let checked = falcon(&dir, &["fab", "check", ".", "fab"]);
     let shown = text(&checked.stdout);
     assert_eq!(checked.status.code(), Some(5), "{shown}{}", text(&checked.stderr));
     assert!(shown.starts_with("fab check FAIL"), "{shown}");
     assert!(shown.contains("copper_layer_missing") && shown.contains("file_truncated"), "{shown}");
     assert!(shown.lines().any(|line| line.starts_with("- file_truncated") && line.contains(&copper_name)), "the truncated file is named: {shown}");
-    let json: Value = serde_json::from_str(&text(&kelvin(&dir, &["fab", "check", ".", "fab", "--json"]).stdout)).unwrap();
+    let json: Value = serde_json::from_str(&text(&falcon(&dir, &["fab", "check", ".", "fab", "--json"]).stdout)).unwrap();
     let checks: Vec<&str> = json["problems"].as_array().unwrap().iter().filter_map(|problem| problem["check"].as_str()).collect();
     assert_eq!((json["ok"].clone(), checks), (Value::Bool(false), vec!["copper_layer_missing", "file_truncated", "job_files_differ"]), "{json:#}");
     assert_eq!(snapshot(&dir), before, "a failing check wrote into the project");
@@ -157,7 +157,7 @@ fn contract_project_and_folder_are_found_from_a_folder_a_file_or_the_parent() {
         (&parent, vec!["fab", "check", name.as_str(), nested.as_str()]),
         (&parent, vec!["fab", "check", name.as_str(), "fab"]),
     ] {
-        let checked = kelvin(from, &args);
+        let checked = falcon(from, &args);
         assert_eq!(checked.status.code(), Some(0), "{args:?}: {}{}", text(&checked.stdout), text(&checked.stderr));
     }
     std::fs::remove_dir_all(dir).unwrap();
@@ -172,7 +172,7 @@ fn contract_a_folder_outside_the_project_or_with_shell_and_script_characters_is_
     let absolute = outside.join("fab").to_string_lossy().into_owned();
     let hostile = "fab\"); process.exit(9); (\"";
     for folder in ["../outside", absolute.as_str(), hostile, "fab/../../x", "$(touch pwned)", "`touch pwned`"] {
-        let checked = kelvin(&dir, &["fab", "check", ".", folder]);
+        let checked = falcon(&dir, &["fab", "check", ".", folder]);
         assert_eq!(checked.status.code(), Some(3), "{folder}: {}{}", text(&checked.stdout), text(&checked.stderr));
         assert!(checked.stdout.is_empty() && !text(&checked.stderr).is_empty(), "{folder}: {}", text(&checked.stderr));
     }
@@ -188,11 +188,11 @@ fn contract_a_folder_outside_the_project_is_refused_with_a_next_step_that_works(
     let outside = exported("next-step-outside");
     let absolute = outside.join("fab").to_string_lossy().into_owned();
     for folder in ["../elsewhere", absolute.as_str(), "fab/../../x"] {
-        let checked = kelvin(&dir, &["fab", "check", ".", folder]);
+        let checked = falcon(&dir, &["fab", "check", ".", folder]);
         let shown = text(&checked.stderr);
         assert_eq!(checked.status.code(), Some(3), "{folder}: {shown}");
         assert!(checked.stdout.is_empty(), "{folder}");
-        assert!(shown.contains("FOLDER must be inside the project folder") && shown.contains("kelvin fab check . vendor-gerbers"), "{folder}: {shown}");
+        assert!(shown.contains("FOLDER must be inside the project folder") && shown.contains("falcon fab check . vendor-gerbers"), "{folder}: {shown}");
         assert!(!shown.contains("bad output path") && !shown.contains(&outside.to_string_lossy().into_owned()), "{folder}: {shown}");
     }
     let target = dir.join("vendor-gerbers");
@@ -201,7 +201,7 @@ fn contract_a_folder_outside_the_project_is_refused_with_a_next_step_that_works(
         let path = entry.unwrap().path();
         std::fs::copy(&path, target.join(path.file_name().unwrap())).unwrap();
     }
-    let followed = kelvin(&dir, &["fab", "check", ".", "vendor-gerbers"]);
+    let followed = falcon(&dir, &["fab", "check", ".", "vendor-gerbers"]);
     assert_eq!(followed.status.code(), Some(0), "{}{}", text(&followed.stdout), text(&followed.stderr));
     std::fs::remove_dir_all(dir).unwrap();
     std::fs::remove_dir_all(outside).unwrap();
@@ -212,13 +212,13 @@ fn contract_a_loose_folder_names_what_stays_unverified_and_the_files_that_are_no
     let dir = exported("loose-unverified");
     std::fs::write(dir.join("fab/README.txt"), "hello").unwrap();
     let before = snapshot(&dir);
-    let checked = kelvin(&dir, &["fab", "check", ".", "fab"]);
+    let checked = falcon(&dir, &["fab", "check", ".", "fab"]);
     let shown = text(&checked.stdout);
     assert_eq!(checked.status.code(), Some(0), "{shown}{}", text(&checked.stderr));
     assert!(shown.starts_with("fab check PASS, not fully verified"), "{shown}");
     assert!(shown.contains("unverified board_preflight: loose files") && shown.contains("fix: deliver the saved design to a new folder"), "{shown}");
     assert!(shown.contains("not parsed, not defects: README.txt"), "{shown}");
-    let json: Value = serde_json::from_slice(&kelvin(&dir, &["fab", "check", ".", "fab", "--json"]).stdout).unwrap();
+    let json: Value = serde_json::from_slice(&falcon(&dir, &["fab", "check", ".", "fab", "--json"]).stdout).unwrap();
     assert_eq!((&json["ok"], &json["board_preflight"], &json["problems"]), (&Value::Bool(true), &Value::from("unchecked"), &serde_json::json!([])), "{json:#}");
     assert_eq!(json["unverified"][0]["what"], "board_preflight", "{json:#}");
     assert_eq!(json["not_checked_files"], serde_json::json!(["README.txt"]), "{json:#}");
@@ -230,13 +230,13 @@ fn contract_a_loose_folder_names_what_stays_unverified_and_the_files_that_are_no
 fn contract_a_bad_command_line_is_a_usage_error_and_help_needs_no_project() {
     let dir = project("usage");
     for args in [vec!["fab", "check"], vec!["fab", "check", "."], vec!["fab", "check", ".", "fab", "extra"], vec!["fab", "check", ".", "fab", "--write"]] {
-        let checked = kelvin(&dir, &args);
+        let checked = falcon(&dir, &args);
         assert_eq!(checked.status.code(), Some(1), "{args:?}");
-        assert!(text(&checked.stderr).contains("Usage: kelvin fab check PROJECT FOLDER"), "{args:?}: {}", text(&checked.stderr));
+        assert!(text(&checked.stderr).contains("Usage: falcon fab check PROJECT FOLDER"), "{args:?}: {}", text(&checked.stderr));
     }
-    let missing = kelvin(&dir, &["fab", "check", "nowhere", "fab"]);
+    let missing = falcon(&dir, &["fab", "check", "nowhere", "fab"]);
     assert_eq!(missing.status.code(), Some(3));
-    let help = kelvin(&dir, &["fab", "check", "--help"]);
+    let help = falcon(&dir, &["fab", "check", "--help"]);
     assert!(help.status.success() && text(&help.stdout).contains("Nothing is written"), "{}", text(&help.stdout));
     std::fs::remove_dir_all(dir).unwrap();
 }
@@ -244,10 +244,10 @@ fn contract_a_bad_command_line_is_a_usage_error_and_help_needs_no_project() {
 #[test]
 fn a_matching_zip_cannot_clear_a_failed_export_preflight() {
     let dir = project("preflight");
-    let made = kelvin(&dir, &["pcb", "fab", "t.kicad_pcb", "--preset", "jlcpcb", "--no-drc", "--no-refill", "-o", "pkg"]);
+    let made = falcon(&dir, &["pcb", "fab", "t.kicad_pcb", "--preset", "jlcpcb", "--no-drc", "--no-refill", "-o", "pkg"]);
     assert_eq!(made.status.code(), Some(5), "{}{}", text(&made.stdout), text(&made.stderr));
     let before = snapshot(&dir);
-    let result = kelvin(&dir, &["fab", "check", ".", "pkg", "--json"]);
+    let result = falcon(&dir, &["fab", "check", ".", "pkg", "--json"]);
     let report: Value = serde_json::from_slice(&result.stdout).expect("a report");
     assert_eq!(report["zip_check"], "passed");
     assert_eq!(report["folder_check"], "passed");
@@ -275,7 +275,7 @@ fn a_moved_hole_or_swapped_drill_tools_fail_even_when_counts_and_diameters_match
         original.replace(pad, "X112.54Y-110.0"),
     ] {
         std::fs::write(&path, changed).unwrap();
-        let output = kelvin(&dir, &["fab", "check", ".", "fab", "--json"]);
+        let output = falcon(&dir, &["fab", "check", ".", "fab", "--json"]);
         let reply: Value = serde_json::from_slice(&output.stdout).unwrap();
         assert_eq!(output.status.code(), Some(5), "{reply}");
         assert_eq!(reply["problems"][0]["check"], "drill_geometry_differs");
@@ -283,7 +283,7 @@ fn a_moved_hole_or_swapped_drill_tools_fail_even_when_counts_and_diameters_match
         assert!(reply["problems"][0]["detail"].as_str().unwrap().contains("107.46"), "{reply}");
     }
     std::fs::write(path, original.replace(pad, "X107.461Y-110.0")).unwrap();
-    let rounded = kelvin(&dir, &["fab", "check", ".", "fab"]);
+    let rounded = falcon(&dir, &["fab", "check", ".", "fab"]);
     assert!(rounded.status.success(), "{}", text(&rounded.stdout));
     std::fs::remove_dir_all(dir).unwrap();
 }
@@ -296,7 +296,7 @@ fn swapped_copper_job_paths_name_both_the_expected_and_actual_layer() {
     let swapped = original.replace("t-F_Cu.gtl", "swap").replace("t-B_Cu.gbl", "t-F_Cu.gtl").replace("swap", "t-B_Cu.gbl");
     std::fs::write(path, swapped).unwrap();
     let before = snapshot(&dir);
-    let output = kelvin(&dir, &["fab", "check", ".", "fab", "--json"]);
+    let output = falcon(&dir, &["fab", "check", ".", "fab", "--json"]);
     assert_eq!(output.status.code(), Some(5), "{}", text(&output.stdout));
     let reply: Value = serde_json::from_slice(&output.stdout).unwrap();
     let problem = &reply["problems"][0];
@@ -315,7 +315,7 @@ fn a_stale_job_file_cannot_pass_with_an_otherwise_complete_layer_set() {
     let original = std::fs::read_to_string(&path).unwrap();
     for wrong in ["old.gtl", "t-B_Cu.gbl", "../t.kicad_pro"] {
         std::fs::write(&path, original.replace("t-F_Cu.gtl", wrong)).unwrap();
-        let output = kelvin(&dir, &["fab", "check", ".", "fab", "--json"]);
+        let output = falcon(&dir, &["fab", "check", ".", "fab", "--json"]);
         let reply: Value = serde_json::from_slice(&output.stdout).unwrap();
         assert_eq!(output.status.code(), Some(5), "{reply}");
         assert_eq!(reply["problems"][0]["check"], "job_files_differ");
@@ -336,7 +336,7 @@ fn a_slot_with_one_wrong_endpoint_fails_but_reversing_the_cut_is_equivalent() {
     let reversed = "X107.46Y-110.3G85X107.46Y-109.7";
     assert!(original.contains(forward));
     std::fs::write(&path, original.replace(forward, reversed)).unwrap();
-    let check = || kelvin(&dir, &["fab", "check", ".", "fab"]);
+    let check = || falcon(&dir, &["fab", "check", ".", "fab"]);
     let good = check();
     assert!(good.status.success(), "{}", text(&good.stdout));
     std::fs::write(path, original.replace("Y-110.3", "Y-110.4")).unwrap();
@@ -352,7 +352,7 @@ fn fab_check_detects_a_missing_side_even_when_the_extents_and_end_marker_survive
     let edge = gerber(&dir, "Edge_Cuts");
     let data = std::fs::read_to_string(&edge).unwrap();
     std::fs::write(&edge, data.replacen("D01*", "D02*", 1)).unwrap();
-    let result = kelvin(&dir, &["fab", "check", ".", "fab", "--json"]);
+    let result = falcon(&dir, &["fab", "check", ".", "fab", "--json"]);
     let report: Value = serde_json::from_slice(&result.stdout).unwrap();
     assert_eq!(result.status.code(), Some(5), "{report}");
     let problems = report["problems"].as_array().unwrap();

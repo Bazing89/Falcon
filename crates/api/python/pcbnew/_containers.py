@@ -146,9 +146,9 @@ class PCB_TARGET(BOARD_ITEM):
             self._board._mark_changed(self)
 
     def _wire(self):
-        from ._kelvin import KelvinTarget
+        from ._falcon import FalconTarget
 
-        message = KelvinTarget()
+        message = FalconTarget()
         message.id.value = self._proto.id.value
         message.shape, message.size, message.width, message.layer, message.locked = self._proto.shape, self._proto.size, self._proto.width, self._proto.layer, self._proto.locked
         message.position.x_nm, message.position.y_nm = self._proto.position.x, self._proto.position.y

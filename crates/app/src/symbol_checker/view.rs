@@ -1,6 +1,6 @@
-// Port of KiCad 10.0.8 common/html_message_box.cpp (HTML_MESSAGE_BOX: the text of the messages and the Close button) in Kelvin's look.
+// Port of KiCad 10.0.8 common/html_message_box.cpp (HTML_MESSAGE_BOX: the text of the messages and the Close button) in Falcon's look.
 
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::kiid::Kiid;
 use rune::{Cursor, El, col, el, row, text};
 
 use super::{NO_ISSUES, SymbolChecker};

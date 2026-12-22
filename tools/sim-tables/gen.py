@@ -6,7 +6,7 @@ eeschema/sim/sim_model_ngspice_data_*.cpp, and writes:
   crates/engine/src/sim/types.rs          the TYPE and DEVICE_T enums and their info tables
   crates/engine/src/sim/ngspice_data/*.rs one file per C++ data file
 
-Usage: python tools/sim-tables/gen.py <KiCad source root> <Kelvin repository root>
+Usage: python tools/sim-tables/gen.py <KiCad source root> <Falcon repository root>
 """
 
 import os

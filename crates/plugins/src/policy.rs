@@ -1,6 +1,6 @@
 use std::path::{Component, Path, PathBuf};
 
-use kelvin_engine::core::{ArgDef, COMMANDS, Diff, Effect, Engine, FileArg, PROJECT_OPS, QUERIES, ReadScope, VCS_COMMANDS, VCS_QUERIES};
+use falcon_engine::core::{ArgDef, COMMANDS, Diff, Effect, Engine, FileArg, PROJECT_OPS, QUERIES, ReadScope, VCS_COMMANDS, VCS_QUERIES};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -105,7 +105,7 @@ impl Level {
             error,
             target,
             format!("this session runs at level {}", self.name()),
-            format!("ask the user to start the server with `kelvin mcp --level {}`; a project's .kelvin/agent-level can hold it lower", needed.name()),
+            format!("ask the user to start the server with `falcon mcp --level {}`; a project's .falcon/agent-level can hold it lower", needed.name()),
         ))
     }
 }
@@ -166,8 +166,8 @@ impl Permissions {
         for change in diff.added.iter().chain(&diff.modified).chain(&diff.removed) {
             let doc = documents.iter().find(|doc| design.name(**doc) == change.document);
             let needed = match doc {
-                Some(kelvin_engine::core::DocId::Board) if change.kind != "settings" => Permission::BoardWrite,
-                Some(kelvin_engine::core::DocId::Screen(_)) if change.kind != "settings" => Permission::SchematicWrite,
+                Some(falcon_engine::core::DocId::Board) if change.kind != "settings" => Permission::BoardWrite,
+                Some(falcon_engine::core::DocId::Screen(_)) if change.kind != "settings" => Permission::SchematicWrite,
                 _ => Permission::ProjectWrite,
             };
             if !self.has(needed) {
@@ -187,7 +187,7 @@ impl Permissions {
                 "permission denied",
                 target,
                 format!("the plugin does not have the permission {:?}", needed.name()),
-                format!("add {:?} to permissions in kelvin-plugin.toml", needed.name()),
+                format!("add {:?} to permissions in falcon-plugin.toml", needed.name()),
             )
         })
     }
@@ -197,8 +197,8 @@ impl Permissions {
         let documents = design.documents();
         for change in diff.added.iter().chain(&diff.modified).chain(&diff.removed) {
             match documents.iter().find(|doc| design.name(**doc) == change.document) {
-                Some(kelvin_engine::core::DocId::Board) => self.require(Permission::BoardRead, target)?,
-                Some(kelvin_engine::core::DocId::Screen(_)) => self.require(Permission::SchematicRead, target)?,
+                Some(falcon_engine::core::DocId::Board) => self.require(Permission::BoardRead, target)?,
+                Some(falcon_engine::core::DocId::Screen(_)) => self.require(Permission::SchematicRead, target)?,
                 _ => {}
             }
         }
@@ -245,7 +245,7 @@ pub fn file_arguments<'a>(command: &str, args: &'a Value) -> Vec<(&'static str, 
     op.args.iter().filter(|def| def.file.is_some()).filter_map(|def| given(args, def).map(|value| (def.name, value))).collect()
 }
 
-pub use kelvin_engine::ax::script_refusal as refusal;
+pub use falcon_engine::ax::script_refusal as refusal;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Route {
@@ -259,11 +259,11 @@ pub fn route_of(command: &str) -> Route {
     if PROJECT_OPS.iter().any(|def| def.name == command) {
         return Route::Project;
     }
-    if kelvin_engine::core::find_route_step(command).is_some() {
+    if falcon_engine::core::find_route_step(command).is_some() {
         return Route::Interactive;
     }
     match operation(command) {
-        Some(op) if kelvin_engine::ax::needs_plan(op.name, op.effects, op.args) => {
+        Some(op) if falcon_engine::ax::needs_plan(op.name, op.effects, op.args) => {
             let mut needs = level_for(&op, &Value::Null);
             if op.args.iter().any(|arg| arg.required && arg.file == Some(FileArg::Reads)) {
                 needs = needs.max(Level::Project);
@@ -408,7 +408,7 @@ mod tests {
 
     #[test]
     fn every_engine_doc_says_the_route_the_policy_decides() {
-        for doc in kelvin_engine::ax::engine_docs() {
+        for doc in falcon_engine::ax::engine_docs() {
             match (route_of(&doc.name), doc.via) {
                 (Route::Step { .. } | Route::Project, "plan") => {}
                 (Route::Interactive, "full") | (Route::Script, "query" | "edit") => {}
@@ -427,7 +427,7 @@ mod tests {
 
     #[test]
     fn a_path_leaves_the_project_through_dots_or_a_link() {
-        let dir = std::env::temp_dir().join(format!("kelvin-inside-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("falcon-inside-{}", std::process::id()));
         let inner = dir.join("proj");
         let outer = dir.join("outer");
         std::fs::create_dir_all(&inner).unwrap();

@@ -36,7 +36,7 @@ def main():
         print(f"The open board is not reachable: {error}")
     sys.stderr = sys.stdout
     console = code.InteractiveConsole(namespace)
-    print(f"Python {sys.version.split()[0]} with the pcbnew package of Kelvin. The open board is `board`.")
+    print(f"Python {sys.version.split()[0]} with the pcbnew package of Falcon. The open board is `board`.")
     _prompt(False)
     completer = rlcompleter.Completer(namespace)
     for line in sys.stdin:

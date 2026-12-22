@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 eeschema/dialogs/dialog_bom_base.cpp: the generator list, the Name and Command line fields and the Messages of the Bill of Materials dialog in Kelvin's look.
+// Port of KiCad 10.0.8 eeschema/dialogs/dialog_bom_base.cpp: the generator list, the Name and Command line fields and the Messages of the Bill of Materials dialog in Falcon's look.
 
 use rune::{Cursor, El, FileDialogOptions, ScrollSpec, Tx, col, row, spacer, text};
 use rune_kit::{Button, ButtonVariant, ControlSize, TextArea, TextInput};

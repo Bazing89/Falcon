@@ -11,13 +11,13 @@ pub(super) const SCHEMA: u32 = 1;
 pub(super) struct Record {
     pub identity: Identity,
     pub input: Option<Input>,
-    pub kelvin: Value,
+    pub falcon: Value,
     pub failures_by_reason: Vec<Bucket>,
     pub elapsed_ms: Option<f64>,
     pub phases: Value,
     pub kicad: Option<Kicad>,
     pub completion: Option<f64>,
-    pub completion_kelvin: Option<f64>,
+    pub completion_falcon: Option<f64>,
     pub overclaim: Option<u64>,
     pub underclaim: Option<u64>,
     pub vias: Option<Vias>,
@@ -170,9 +170,9 @@ pub(super) struct Claim {
     pub underclaim: u64,
 }
 
-pub(super) fn measure(open_before: u64, open_after: u64, kelvin_routed: u64) -> Claim {
+pub(super) fn measure(open_before: u64, open_after: u64, falcon_routed: u64) -> Claim {
     let closed = open_before as i64 - open_after as i64;
-    let claimed = kelvin_routed as i64 - closed;
+    let claimed = falcon_routed as i64 - closed;
     let completion = if open_before == 0 { 1.0 } else { 1.0 - open_after as f64 / open_before as f64 };
     Claim { completion, overclaim: claimed.max(0) as u64, underclaim: (-claimed).max(0) as u64 }
 }

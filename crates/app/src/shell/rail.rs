@@ -226,7 +226,7 @@ pub fn view(s: &State, frame: &Frame) -> El {
         _ => None,
     };
     let viewer = viewer3d::status(s);
-    let show_keymap = s.keymap.preset != super::keymap::Preset::Kelvin;
+    let show_keymap = s.keymap.preset != super::keymap::Preset::Falcon;
     let update = crate::update_notice::notice(s);
     let last = if s.ui.view == View::Board3d { None } else { history::last_action(s) };
     let undo_caps: Vec<String> = if last.is_some() { s.keymap.caps(Action::Undo) } else { Vec::new() };
@@ -321,8 +321,8 @@ pub fn view(s: &State, frame: &Frame) -> El {
             row().key("gerber-layer-colors").h(space::RAIL_H - step::S1).px(step::S1H)
                 .items_center().radius(radius::ROW).fill(c.active).hover(c.hover).press(c.pressed)
                 .cursor(Cursor::Pointer).focusable(true)
-                .role("button").label(format!("{words}. Use Kelvin colors")).help("Use Kelvin layer colors")
-                .on_press(|s: &mut State| s.set_layer_palette(LayerPalette::Kelvin))
+                .role("button").label(format!("{words}. Use Falcon colors")).help("Use Falcon layer colors")
+                .on_press(|s: &mut State| s.set_layer_palette(LayerPalette::Falcon))
                 .gap(step::S1)
                 .child(text(words).font(ty::LABEL_STRONG).color(c.ink))
                 .child(rune::icon(&rune_kit::glyphs::CLOSE, step::S3).color(c.ink_muted)),
@@ -443,7 +443,7 @@ pub fn view(s: &State, frame: &Frame) -> El {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::core::Call;
+    use falcon_engine::core::Call;
     use serde_json::json;
 
     use super::*;

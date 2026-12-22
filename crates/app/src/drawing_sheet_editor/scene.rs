@@ -1,11 +1,11 @@
 // Port of KiCad 10.0.8 pagelayout_editor, the scene of the drawing sheet editor: the engine's drawing sheet drawn on its page, and the selection's emphasis.
 
-use kelvin_engine::drawing_sheet::{Clock, SheetContext, build_draw_items};
-use kelvin_engine::geom::V2;
-use kelvin_engine::settings::layer_ids::{LAYER_SCHEMATIC_BACKGROUND, LAYER_SCHEMATIC_DRAWINGSHEET, LAYER_SCHEMATIC_PAGE_LIMITS};
-use kelvin_render::Emphasis;
-use kelvin_render::sch::{DrawingSheetScene, DsLook, build_drawing_sheet_scene};
-use kelvin_app::canvas;
+use falcon_engine::drawing_sheet::{Clock, SheetContext, build_draw_items};
+use falcon_engine::geom::V2;
+use falcon_engine::settings::layer_ids::{LAYER_SCHEMATIC_BACKGROUND, LAYER_SCHEMATIC_DRAWINGSHEET, LAYER_SCHEMATIC_PAGE_LIMITS};
+use falcon_render::Emphasis;
+use falcon_render::sch::{DrawingSheetScene, DsLook, build_drawing_sheet_scene};
+use falcon_app::canvas;
 use rune::{Cursor, Drag, El, Tx};
 
 use crate::shell::{SHEET, State, canvases};
@@ -39,8 +39,8 @@ pub fn look(s: &State) -> DsLook {
     };
     DsLook {
         background: color(LAYER_SCHEMATIC_BACKGROUND),
-        line: if s.ui.layer_colors == LayerPalette::Kelvin { to_color4d(s.theme.c.ink) } else { color(LAYER_SCHEMATIC_DRAWINGSHEET) },
-        page_limits: if s.ui.layer_colors == LayerPalette::Kelvin { to_color4d(s.theme.c.ink_muted.alpha(0.6)) } else { color(LAYER_SCHEMATIC_PAGE_LIMITS) },
+        line: if s.ui.layer_colors == LayerPalette::Falcon { to_color4d(s.theme.c.ink) } else { color(LAYER_SCHEMATIC_DRAWINGSHEET) },
+        page_limits: if s.ui.layer_colors == LayerPalette::Falcon { to_color4d(s.theme.c.ink_muted.alpha(0.6)) } else { color(LAYER_SCHEMATIC_PAGE_LIMITS) },
         default_font: "KiCad Font".to_owned(),
     }
 }

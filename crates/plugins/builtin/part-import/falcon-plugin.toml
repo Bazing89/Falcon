@@ -1,7 +1,7 @@
 id = "part-import"
 name = "Part Import"
 version = "1.0.0"
-description = "Paste an LCSC number, its product page or a part number, or choose a datasheet PDF: the symbol, footprint, 3D model and BOM fields go into the project library kelvin-parts."
+description = "Paste an LCSC number, its product page or a part number, or choose a datasheet PDF: the symbol, footprint, 3D model and BOM fields go into the project library falcon-parts."
 runtime = "js"
 entry = "index.js"
 mounts = ["palette", "panel", "mcp"]

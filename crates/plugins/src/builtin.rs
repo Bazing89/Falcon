@@ -12,12 +12,12 @@ macro_rules! files {
 }
 
 const PLUGINS: &[(&str, Files)] = &[
-    ("via-stitch", files!("via-stitch": "kelvin-plugin.toml", "index.js", "preview.js")),
-    ("fab-bundle", files!("fab-bundle": "kelvin-plugin.toml", "index.js")),
-    ("ibom", files!("ibom": "kelvin-plugin.toml", "index.js")),
-    ("blender", files!("blender": "kelvin-plugin.toml", "index.js")),
-    ("part-import", files!("part-import": "kelvin-plugin.toml", "index.js")),
-    ("panelizer", files!("panelizer": "kelvin-plugin.toml", "index.js", "preview.js")),
+    ("via-stitch", files!("via-stitch": "falcon-plugin.toml", "index.js", "preview.js")),
+    ("fab-bundle", files!("fab-bundle": "falcon-plugin.toml", "index.js")),
+    ("ibom", files!("ibom": "falcon-plugin.toml", "index.js")),
+    ("blender", files!("blender": "falcon-plugin.toml", "index.js")),
+    ("part-import", files!("part-import": "falcon-plugin.toml", "index.js")),
+    ("panelizer", files!("panelizer": "falcon-plugin.toml", "index.js", "preview.js")),
 ];
 
 fn load(id: &str, files: Files) -> Plugin {

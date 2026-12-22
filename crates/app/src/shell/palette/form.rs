@@ -1,9 +1,9 @@
 use std::path::Path;
 
-use kelvin_engine::core::{args::schema, ArgDef, Call, CommandDef, CommandError, Diff, Engine, find_command};
-use kelvin_engine::properties::CoordType;
-use kelvin_engine::settings::color4d::{COLOR_REFS, Color4d, NBCOLORS};
-use kelvin_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
+use falcon_engine::core::{args::schema, ArgDef, Call, CommandDef, CommandError, Diff, Engine, find_command};
+use falcon_engine::properties::CoordType;
+use falcon_engine::settings::color4d::{COLOR_REFS, Color4d, NBCOLORS};
+use falcon_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
 use rune::{Color, Cursor, El, Key, TextEdit, col, edit_access, el, row, text, text_input};
 use serde_json::{Map, Value, json};
 
@@ -19,7 +19,7 @@ use super::super::model::{Units, field_angle, field_length};
 pub(crate) use super::super::model::{delay_ps, length_nm};
 use super::super::origin::OriginTransforms;
 use super::super::{PREVIEW, State, View, parts};
-use kelvin_app::canvas::CANVAS_MARK;
+use falcon_app::canvas::CANVAS_MARK;
 use crate::dialogs::{Dialog, Picker, Values};
 use crate::theme::{Colors, motion, radius, space, text as ty};
 
@@ -80,7 +80,7 @@ pub enum Outcome {
 pub struct Creating {
     pub command: &'static str,
     pub base: Value,
-    pub layer: kelvin_engine::pcb::layer::PcbLayerId,
+    pub layer: falcon_engine::pcb::layer::PcbLayerId,
     pub net: i32,
     pub flat: bool,
 }
@@ -170,7 +170,7 @@ pub struct Running {
     pub done: std::sync::mpsc::Receiver<Result<Written, String>>,
     pub files: Vec<std::path::PathBuf>,
     pub then: Option<Then>,
-    pub job: std::sync::Arc<kelvin_engine::background_jobs::BackgroundJob>,
+    pub job: std::sync::Arc<falcon_engine::background_jobs::BackgroundJob>,
 }
 
 pub type Then = Box<dyn FnOnce(&mut State, Result<Written, String>)>;
@@ -261,7 +261,7 @@ impl Field {
         self.input = Input::Many(ticked);
     }
 
-    pub(crate) fn set_layer_names(&mut self, layers: &[kelvin_engine::pcb::layer::PcbLayerId], board: &kelvin_engine::pcb::board::Board) {
+    pub(crate) fn set_layer_names(&mut self, layers: &[falcon_engine::pcb::layer::PcbLayerId], board: &falcon_engine::pcb::board::Board) {
         self.named = layers.iter().map(|&layer| (layer.name(), crate::shell::names::layer_name(board, layer))).collect();
     }
 
@@ -517,7 +517,7 @@ impl Form {
             })
             .collect();
         if command.name == "board.add_microwave_polygon" && let Some(at) = fields.iter().position(|f| f.def.name == "at") {
-            use kelvin_engine::core::ArgKind;
+            use falcon_engine::core::ArgKind;
             static XY: [ArgDef; 2] = [
                 ArgDef::new("x", ArgKind::Integer, "A length in nanometres.").default("0"),
                 ArgDef::new("y", ArgKind::Integer, "A length in nanometres.").default("0"),
@@ -581,10 +581,10 @@ impl Form {
     pub fn of_dialog(s: &State, dialog: &'static Dialog) -> Option<Form> {
         let (name, title, description) = match find_command(dialog.command) {
             Some(command) => (command.name, command.title, command.description),
-            None => match kelvin_engine::core::find_route_step(dialog.command) {
+            None => match falcon_engine::core::find_route_step(dialog.command) {
                 Some(step) => (step.name, step.title, step.description),
                 None => {
-                    let query = kelvin_engine::core::find_query(dialog.command)?;
+                    let query = falcon_engine::core::find_query(dialog.command)?;
                     (query.name, query.title, query.description)
                 }
             },
@@ -602,7 +602,7 @@ impl Form {
                 field.read_only = control.read_only;
                 field.coordinate = (control.coord != CoordType::NotACoord).then(|| (s.display_origin_transforms(), control.coord));
                 field.source = control.source.and_then(|slot| {
-                    let copper: Vec<_> = s.doc.layers.iter().filter(|layer| kelvin_engine::settings::layer_id::is_copper_layer(i32::from(layer.id.0))).collect();
+                    let copper: Vec<_> = s.doc.layers.iter().filter(|layer| falcon_engine::settings::layer_id::is_copper_layer(i32::from(layer.id.0))).collect();
                     let layer = if slot == 31 { copper.last() } else if slot + 1 < copper.len() { copper.get(slot) } else { None }?;
                     Some(Pick { value: layer.name.clone(), label: layer.name.clone(), color: Some(s.layer_color(layer.id)) })
                 });
@@ -624,7 +624,7 @@ impl Form {
                             .doc
                             .layers
                             .iter()
-                            .filter(|layer| kelvin_engine::settings::layer_id::is_copper_layer(i32::from(layer.id.0)))
+                            .filter(|layer| falcon_engine::settings::layer_id::is_copper_layer(i32::from(layer.id.0)))
                             .map(|layer| Pick { value: layer.name.clone(), label: layer.name.clone(), color: Some(s.layer_color(layer.id)) })
                             .collect();
                     }
@@ -634,7 +634,7 @@ impl Form {
                             .doc
                             .layers
                             .iter()
-                            .filter(|layer| !kelvin_engine::settings::layer_id::is_copper_layer(i32::from(layer.id.0)))
+                            .filter(|layer| !falcon_engine::settings::layer_id::is_copper_layer(i32::from(layer.id.0)))
                             .map(|layer| Pick { value: layer.name.clone(), label: layer.name.clone(), color: Some(s.layer_color(layer.id)) })
                             .collect();
                     }
@@ -713,13 +713,13 @@ impl Form {
                         field.pick_empty = none;
                         let names: Vec<String> = s
                             .symbol_library_target()
-                            .and_then(|(library, _)| s.engine.as_ref()?.design().library_view(&library).ok().map(|lib| lib.symbols.iter().map(|symbol| kelvin_engine::font::strings::unescape_string(&symbol.name)).collect()))
+                            .and_then(|(library, _)| s.engine.as_ref()?.design().library_view(&library).ok().map(|lib| lib.symbols.iter().map(|symbol| falcon_engine::font::strings::unescape_string(&symbol.name)).collect()))
                             .unwrap_or_default();
                         field.picks = names.into_iter().map(|name| Pick { label: name.clone(), value: name, color: None }).collect();
                     }
                     Picker::Font(none) => {
                         field.pick_empty = none;
-                        field.picks = kelvin_engine::font::font_choices(false).into_iter().map(|value| Pick { label: value.clone(), value, color: None }).collect();
+                        field.picks = falcon_engine::font::font_choices(false).into_iter().map(|value| Pick { label: value.clone(), value, color: None }).collect();
                     }
                 }
                 let first = if control.def.default.is_some() { field.placeholder(units) } else { String::new() };
@@ -946,7 +946,7 @@ pub fn check(s: &mut State) {
     }
     form.changed = None;
     form.effect = true;
-    if form.dialog.is_some_and(|dialog| dialog.command == "clipboard.paste" || kelvin_engine::core::find_query(dialog.command).is_some()) {
+    if form.dialog.is_some_and(|dialog| dialog.command == "clipboard.paste" || falcon_engine::core::find_query(dialog.command).is_some()) {
         form.outcome = Outcome::Preview(Diff::default());
         return;
     }
@@ -977,7 +977,7 @@ pub fn check(s: &mut State) {
                 }
                 (_, error) => {
                     let names = crate::shell::words::Names { components, design: Some(engine.design()) };
-                    eprintln!("kelvin: {} refused: {error}", failure.command);
+                    eprintln!("falcon: {} refused: {error}", failure.command);
                     Outcome::Failed(crate::dialogs::refusal_words(form.dialog.map(|dialog| dialog.command), crate::shell::words::command_error(&names, &error)))
                 }
             }
@@ -1103,8 +1103,8 @@ pub fn apply(s: &mut State) {
     }
     let then_steps = move |s: &mut State| {
         if carried.command == "field.set" && carried.args["field"] == "Footprint" {
-            if let (Some(id), Some(text)) = (carried.args["id"].as_str().and_then(kelvin_engine::kiid::Kiid::parse), carried.args["text"].as_str()) {
-                let text = kelvin_engine::font::strings::unescape_string(text);
+            if let (Some(id), Some(text)) = (carried.args["id"].as_str().and_then(falcon_engine::kiid::Kiid::parse), carried.args["text"].as_str()) {
+                let text = falcon_engine::font::strings::unescape_string(text);
                 super::super::footprint_offer::offer_for_symbol(s, id, &text);
             }
         }
@@ -1306,9 +1306,9 @@ pub(super) fn text_field(field: &Field, index: usize, edit: &TextEdit, units: Un
         });
     let edge = if field.error.is_some() { c.error } else { c.edge };
     let percent = (name == "custom_scale").then(|| {
-        use kelvin_engine::print::{MAX_SCALE, MIN_SCALE};
+        use falcon_engine::print::{MAX_SCALE, MIN_SCALE};
         let scale = field.value(units).map_or(Some(1.0), |value| value.as_f64())?.clamp(MIN_SCALE, MAX_SCALE);
-        Some(text(format!("= {}%", trim_zeros(&kelvin_engine::plot::fmt::fixed(scale * 100.0, 4)))).font(ty::FIGURE).color(c.ink))
+        Some(text(format!("= {}%", trim_zeros(&falcon_engine::plot::fmt::fixed(scale * 100.0, 4)))).font(ty::FIGURE).color(c.ink))
     }).flatten();
     let boxed = super::super::chrome::field_state(
         row().key(format!("arg-box-{}", field.def.name))
@@ -1449,7 +1449,7 @@ pub(super) fn dialog_row(form: &Form, index: usize, help: &'static str, inline: 
     let control = match &field.input {
         Input::Text(edit) if field.read_only => text(edit.text.clone()).font(ty::LABEL).color(c.read_only_ink).grow(1.0).min_w(0.0),
         Input::Text(edit) if field.has_picker() => fields::text_control(form, index, edit, c),
-        Input::Text(edit) if field.def.kind == kelvin_engine::core::ArgKind::Text => text_field(field, index, edit, form.units, c).grow(1.0).min_w(0.0),
+        Input::Text(edit) if field.def.kind == falcon_engine::core::ArgKind::Text => text_field(field, index, edit, form.units, c).grow(1.0).min_w(0.0),
         Input::Text(edit) => text_field(field, index, edit, form.units, c).w(DIALOG_INPUT_W),
         Input::Choice(chosen) if field.three_state => fields::three_state_field(field, index, *chosen, &t.kit, c),
         Input::Choice(chosen) if field.def.name == "paper" && form.dialog.is_some_and(crate::dialogs::page_settings::is_page_settings) => fields::paper_list(field, index, *chosen, c),

@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 eeschema/dialogs/panel_sym_lib_table_base.cpp and common/libraries/lib_table_grid_data_model.cpp (GetColLabelValue): the two tabs, the grid, the buttons and the path substitutions in Kelvin's look.
+// Port of KiCad 10.0.8 eeschema/dialogs/panel_sym_lib_table_base.cpp and common/libraries/lib_table_grid_data_model.cpp (GetColLabelValue): the two tabs, the grid, the buttons and the path substitutions in Falcon's look.
 
 use std::borrow::Cow;
 
@@ -56,7 +56,7 @@ fn toolbar(p: &LibraryTables, c: &Colors) -> El {
     let has_table = p.side().is_some();
     let row_ok = p.selected.is_some_and(|row| row < rows);
     let movable = row_ok && p.filter.text.trim().is_empty();
-    let is_table = row_ok && p.selected.and_then(|row| p.side()?.entries.get(row)).is_some_and(|entry| entry.cells[FORMAT].text.trim() == kelvin_engine::library::TABLE_ROW_TYPE);
+    let is_table = row_ok && p.selected.and_then(|row| p.side()?.entries.get(row)).is_some_and(|entry| entry.cells[FORMAT].text.trim() == falcon_engine::library::TABLE_ROW_TYPE);
     row().min_h(TABS_H).flex_wrap().py(8.0)
         .px(16.0)
         .gap(8.0)

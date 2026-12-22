@@ -1,4 +1,4 @@
-use kelvin_render::{Camera, CompositeTarget, Renderer};
+use falcon_render::{Camera, CompositeTarget, Renderer};
 
 type Done = Box<dyn FnOnce([u32; 2], [u32; 2], Vec<u8>) + Send>;
 
@@ -28,7 +28,7 @@ impl Capture {
         }
         let extent = wgpu::Extent3d { width, height, depth_or_array_layers: 1 };
         let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("kelvin first picture"),
+            label: Some("falcon first picture"),
             size: extent,
             mip_level_count: 1,
             sample_count: 1,
@@ -39,10 +39,10 @@ impl Capture {
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
         let row = (width * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
-        let buffer = device.create_buffer(&wgpu::BufferDescriptor { label: Some("kelvin first picture readback"), size: u64::from(row) * u64::from(height), usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ, mapped_at_creation: false });
+        let buffer = device.create_buffer(&wgpu::BufferDescriptor { label: Some("falcon first picture readback"), size: u64::from(row) * u64::from(height), usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ, mapped_at_creation: false });
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("kelvin first picture"),
+            label: Some("falcon first picture"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment { view: &view, depth_slice: None, resolve_target: None, ops: wgpu::Operations { load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT), store: wgpu::StoreOp::Store } })],
             depth_stencil_attachment: None,
             timestamp_writes: None,
@@ -58,7 +58,7 @@ impl Capture {
         );
         queue.submit([encoder.finish()]);
         let (device, done) = (device.clone(), self.done);
-        let _ = std::thread::Builder::new().name("kelvin-first-picture".into()).spawn(move || {
+        let _ = std::thread::Builder::new().name("falcon-first-picture".into()).spawn(move || {
             let slice = buffer.slice(..);
             slice.map_async(wgpu::MapMode::Read, |_| {});
             if device.poll(wgpu::PollType::Wait { submission_index: None, timeout: None }).is_err() {

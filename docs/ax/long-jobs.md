@@ -1,6 +1,6 @@
 # Long runs and unsaved work
 
-This page covers `kelvin mcp`. A server attached to the app (`--attach`) leaves both to the app.
+This page covers `falcon mcp`. A server attached to the app (`--attach`) leaves both to the app.
 
 ## Arguments of `do`
 
@@ -32,13 +32,13 @@ The server holds one design on one thread, so until the job ends every other too
 
 ## Kept script results
 
-The server keeps the last eight snapshots in the open project. A reply with a `result_id` such as `r1` lets you read the original data after edits without rerunning a script. Switching projects clears the snapshots. Kelvin keeps ordinary results over 6,000 bytes up to 1 MiB. To choose a summary and its supporting data, return `kelvin.brief(summary, details)` with up to 1 MiB of details. Return objects directly to preserve field access.
+The server keeps the last eight snapshots in the open project. A reply with a `result_id` such as `r1` lets you read the original data after edits without rerunning a script. Switching projects clears the snapshots. Falcon keeps ordinary results over 6,000 bytes up to 1 MiB. To choose a summary and its supporting data, return `falcon.brief(summary, details)` with up to 1 MiB of details. Return objects directly to preserve field access.
 
-To read a single column immediately, use `do {code:"return kelvin.footprints()",select:"/*/reference"}`. Use the returned `result_id` to select other fields later. For `kelvin.brief` the paths address the details. If a path misses, read `selection_error` and check the edit and save status. The script already ran. Correct the path using the result ID alone. When a selection has a `next_from` offset, continue with the same ID and selection.
+To read a single column immediately, use `do {code:"return falcon.footprints()",select:"/*/reference"}`. Use the returned `result_id` to select other fields later. For `falcon.brief` the paths address the details. If a path misses, read `selection_error` and check the edit and save status. The script already ran. Correct the path using the result ID alone. When a selection has a `next_from` offset, continue with the same ID and selection.
 
 Use `do {job:"r1",select:"/review/findings/*/id"}` to read every finding ID in that snapshot. To read two columns together, use `select:["/review/findings/*/id","/review/findings/*/what"]`. Each path gives one result in request order. An array keeps its row order, including null values and empty groups. This only covers rows in the snapshot. Check the original query for pagination.
 
-Paths use JSON Pointer escaping. Write `~1` for a slash and `~0` for a tilde. Kelvin extends pointers with `*` on arrays. On objects, `*` still reads the field named `*`. If a field is missing, Kelvin refuses the selection and names the first failing row for each bad path. No partial columns are returned.
+Paths use JSON Pointer escaping. Write `~1` for a slash and `~0` for a tilde. Falcon extends pointers with `*` on arrays. On objects, `*` still reads the field named `*`. If a field is missing, Falcon refuses the selection and names the first failing row for each bad path. No partial columns are returned.
 
 Read a byte page with `do {job:"r1",from:0}`. Each page carries up to 6,000 bytes. Repeat the same selection with `from` set to `next_from` until that field disappears, then join the pieces before parsing the JSON.
 
@@ -52,9 +52,9 @@ If routing stops early, inspect `stopped` and `left`. A `continue` call uses the
 
 Use `continue_id` once, in the same session, within 30 minutes. The server keeps the original scope, layers and protected items. Only `max_seconds` can change on continuation. Use the next ID if another stop leaves work untried. A process restart can restore stored copper, but it cannot restore the live continuation.
 
-For failed connections, `retry: true` on the initial routing request allows a different search order and up to three other combinations of shove and plane costs within the budget. Explicit settings stay fixed. The router can skip a retry when time is short. Read `retry.kept` and the remaining connections before deciding whether to save. A plain `kelvin.apply("board.autoroute", options)` reports the routing summary. Add `return` only when you need the complete command result.
+For failed connections, `retry: true` on the initial routing request allows a different search order and up to three other combinations of shove and plane costs within the budget. Explicit settings stay fixed. The router can skip a retry when time is short. Read `retry.kept` and the remaining connections before deciding whether to save. A plain `falcon.apply("board.autoroute", options)` reports the routing summary. Add `return` only when you need the complete command result.
 
-The script has 15 s past `limit` to report what the router did. A script's own work outside `kelvin.*` calls still has 5 s of CPU time, which a loop that never ends reaches first.
+The script has 15 s past `limit` to report what the router did. A script's own work outside `falcon.*` calls still has 5 s of CPU time, which a loop that never ends reaches first.
 
 Zone fill and DRC have no stop points yet.
 
@@ -79,7 +79,7 @@ A killed process keeps the last copy it wrote. Changes made less than 10 s after
 
 The server does not implement `tasks/*` (SEP-1686). It is experimental, no client is shown to act on it, and it assumes a server that stays usable while a task runs. This one does not: one thread owns the design.
 
-## Where Kelvin goes beyond the specification
+## Where Falcon goes beyond the specification
 
 1. The model gets the phase of a run: Claude Code shows progress notifications to people only, so a poll result is the way for the model to see them.
 2. A reply the client never received is kept and can be asked for again.

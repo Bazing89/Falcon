@@ -94,8 +94,8 @@ fn the_project_backup_group_writes_the_switch_the_format_the_location_and_the_si
 
 #[test]
 fn cancel_writes_the_old_colours_back_to_the_user_theme_file_and_removes_a_file_that_the_session_made() {
-    use kelvin_engine::settings::color4d::Color4d;
-    use kelvin_engine::settings::settings_manager::SettingsManager;
+    use falcon_engine::settings::color4d::Color4d;
+    use falcon_engine::settings::settings_manager::SettingsManager;
     let directory = crate::test_ref::scratch("theme-restore");
     let mut manager = SettingsManager::new(directory.clone());
     std::fs::create_dir_all(manager.color_settings_path()).unwrap();

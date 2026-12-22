@@ -43,7 +43,7 @@ impl Renderer {
                 None => &self.clear_pipeline,
             };
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("kelvin coverage"),
+                label: Some("falcon coverage"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view,
                     depth_slice: None,
@@ -111,7 +111,7 @@ impl Renderer {
                 continue;
             }
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("kelvin lit clear"),
+                label: Some("falcon lit clear"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view,
                     depth_slice: None,
@@ -139,7 +139,7 @@ impl Renderer {
             }
             let load = if whole { wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT) } else { wgpu::LoadOp::Load };
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("kelvin lit"),
+                label: Some("falcon lit"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view,
                     depth_slice: None,
@@ -212,20 +212,20 @@ impl Renderer {
             let caps: Vec<[u32; 2]> = counts.iter().map(|c| c.map(|n| (n + n / 8).next_multiple_of(CULL_GROUP * 16).max(CULL_GROUP * 16))).collect();
             let rooms: Vec<[u64; 2]> = caps.iter().map(|c| c.map(|n| u64::from(n) * 4)).collect();
             let list = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("kelvin cull list"),
+                label: Some("falcon cull list"),
                 size: rooms.iter().flatten().sum::<u64>().max(4),
                 usage: wgpu::BufferUsages::STORAGE,
                 mapped_at_creation: false,
             });
             let draws_size = (counts.len().max(1) as u64) * 2 * DRAW_STRIDE;
             let draws = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("kelvin cull draws"),
+                label: Some("falcon cull draws"),
                 size: draws_size,
                 usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::INDIRECT | wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::COPY_SRC,
                 mapped_at_creation: false,
             });
             let copied = self.copy_cull_draws.then(|| {
-                device.create_buffer(&wgpu::BufferDescriptor { label: Some("kelvin cull arguments"), size: draws_size, usage: wgpu::BufferUsages::INDIRECT | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false })
+                device.create_buffer(&wgpu::BufferDescriptor { label: Some("falcon cull arguments"), size: draws_size, usage: wgpu::BufferUsages::INDIRECT | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false })
             });
             let mut start_words = vec![0u32; (draws_size / 4) as usize];
             for (i, count) in counts.iter().enumerate() {
@@ -235,7 +235,7 @@ impl Renderer {
                     start_words[at + 4] = n;
                 }
             }
-            let start = device.create_buffer(&wgpu::BufferDescriptor { label: Some("kelvin cull start"), size: draws_size, usage: wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST, mapped_at_creation: true });
+            let start = device.create_buffer(&wgpu::BufferDescriptor { label: Some("falcon cull start"), size: draws_size, usage: wgpu::BufferUsages::COPY_SRC | wgpu::BufferUsages::COPY_DST, mapped_at_creation: true });
             start.slice(..).get_mapped_range_mut().expect("the cull start buffer is mapped at creation").copy_from_slice(bytemuck::cast_slice(&start_words));
             start.unmap();
             let align = u64::from(device.limits().min_storage_buffer_offset_alignment);
@@ -251,7 +251,7 @@ impl Renderer {
                 })
                 .collect();
             let near = device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("kelvin cull near"),
+                label: Some("falcon cull near"),
                 size: slot_bytes.max(align) * VIEW_SLOTS,
                 usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
@@ -267,11 +267,11 @@ impl Renderer {
                         let window = wgpu::BindingResource::Buffer(wgpu::BufferBinding { buffer: &near, offset: 0, size: wgpu::BufferSize::new((u64::from(caps[i][kind].div_ceil(CULL_GROUP)) * 4).max(4)) });
                         at += room[kind];
                         let cull = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                            label: Some("kelvin cull"),
+                            label: Some("falcon cull"),
                             layout: &self.cull_layout,
                             entries: &[wgpu::BindGroupEntry { binding: 1, resource: region.clone() }, wgpu::BindGroupEntry { binding: 2, resource: draw }, wgpu::BindGroupEntry { binding: 3, resource: window }],
                         });
-                        let listed = device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("kelvin list"), layout: &self.list_layout, entries: &[wgpu::BindGroupEntry { binding: 0, resource: region }] });
+                        let listed = device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("falcon list"), layout: &self.list_layout, entries: &[wgpu::BindGroupEntry { binding: 0, resource: region }] });
                         (cull, listed)
                     })
                 })
@@ -314,7 +314,7 @@ impl Renderer {
             queue.write_buffer(&culls.near, slot_at, bytemuck::cast_slice(&words));
         }
         encoder.copy_buffer_to_buffer(&culls.start, 0, &culls.draws, 0, culls.draws.size());
-        let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("kelvin cull"), timestamp_writes: self.compute_stamps() });
+        let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor { label: Some("falcon cull"), timestamp_writes: self.compute_stamps() });
         pass.set_bind_group(0, self.shared.as_ref(), &[offset]);
         for (i, kind, groups) in dispatches {
             pass.set_pipeline([&self.cull_pipeline, &self.cull_tri_pipeline][kind]);
@@ -330,7 +330,7 @@ impl Renderer {
 
     pub(super) fn make_board(&self, device: &wgpu::Device, format: wgpu::TextureFormat, linear: bool, size: (u32, u32)) -> Board {
         let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("kelvin board"),
+            label: Some("falcon board"),
             size: wgpu::Extent3d { width: size.0, height: size.1, depth_or_array_layers: 1 },
             mip_level_count: 1,
             sample_count: 1,
@@ -341,7 +341,7 @@ impl Renderer {
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("kelvin board"),
+            label: Some("falcon board"),
             layout: &self.board_layout,
             entries: &[
                 wgpu::BindGroupEntry {
@@ -393,7 +393,7 @@ impl Renderer {
         let view = if spare { &self.spare } else { &self.board }.as_ref().expect("board made above").view.clone();
         let load = if regions.is_some() { wgpu::LoadOp::Load } else { wgpu::LoadOp::Clear(wgpu::Color::BLACK) };
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("kelvin board"),
+            label: Some("falcon board"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view: &view,
                 depth_slice: None,
@@ -429,7 +429,7 @@ impl Renderer {
         let load = if scissor.is_some() { wgpu::LoadOp::Load } else { wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT) };
         for (slice, &index) in self.painted.iter().enumerate() {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("kelvin paint"),
+                label: Some("falcon paint"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &paint.slices[slice],
                     depth_slice: None,

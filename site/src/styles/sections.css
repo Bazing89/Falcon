@@ -135,7 +135,7 @@ header#nav:focus-within {
   white-space: nowrap;
 }
 
-.lab--kelvin {
+.lab--falcon {
   color: var(--ink);
   font-weight: 500;
 }
@@ -183,7 +183,7 @@ header#nav:focus-within {
   color: var(--ink);
 }
 
-.lab--kelvin {
+.lab--falcon {
   align-self: last baseline;
 }
 

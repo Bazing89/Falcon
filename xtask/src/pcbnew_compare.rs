@@ -3,7 +3,7 @@ use std::process::{Command, ExitCode};
 use std::time::Duration;
 use std::{env, fs};
 
-use crate::cli_jobs::kelvin_binary;
+use crate::cli_jobs::falcon_binary;
 use crate::kicad_cli;
 use crate::kipy::{kipy_python, work_root};
 use crate::oracle_run::{child_process_line, run_child};
@@ -58,7 +58,7 @@ pub fn gate(arguments: &[&str]) -> ExitCode {
     let result = (|| {
         let options = options(arguments)?;
         fs::create_dir_all(&work).map_err(|error| error.to_string())?;
-        let kelvin = kelvin_binary()?;
+        let falcon = falcon_binary()?;
         let interpreter = kipy_python(&work)?;
         let (oracle, environment) = kicad_cli::python();
         let mut command = Command::new(&interpreter);
@@ -66,9 +66,9 @@ pub fn gate(arguments: &[&str]) -> ExitCode {
         if let Some(calls) = options.calls {
             command.arg("--calls").arg(calls);
         }
-        command.arg(&kelvin).arg(&oracle).args(&options.boards).envs(environment).env("TMP", &work).env("TEMP", &work);
+        command.arg(&falcon).arg(&oracle).args(&options.boards).envs(environment).env("TMP", &work).env("TEMP", &work);
         if options.calls == Some("plugin_calls.py") {
-            let folder = env::var_os("KELVIN_PLUGIN_FIXTURES").map_or_else(|| PathBuf::from(PLUGIN_FIXTURES), PathBuf::from);
+            let folder = env::var_os("FALCON_PLUGIN_FIXTURES").map_or_else(|| PathBuf::from(PLUGIN_FIXTURES), PathBuf::from);
             let list = fs::read_to_string(PLUGIN_LIST).map_err(|error| format!("{PLUGIN_LIST}: {error}"))?;
             for line in list.lines().filter(|line| !line.starts_with('#')) {
                 let mut fields = line.split_whitespace();
@@ -78,11 +78,11 @@ pub fn gate(arguments: &[&str]) -> ExitCode {
                     return Err(format!("{} is missing: extract the zip named in {PLUGIN_LIST} (identifier {identifier}, version {version}) there", extracted.display()));
                 }
             }
-            command.env("KELVIN_PLUGIN_FIXTURES", &folder);
+            command.env("FALCON_PLUGIN_FIXTURES", &folder);
         }
         match &options.cache {
-            Some(folder) => command.env("KELVIN_PCBNEW_ORACLE_CACHE", folder),
-            None => command.env_remove("KELVIN_PCBNEW_ORACLE_CACHE"),
+            Some(folder) => command.env("FALCON_PCBNEW_ORACLE_CACHE", folder),
+            None => command.env_remove("FALCON_PCBNEW_ORACLE_CACHE"),
         };
         if let Some(path) = env::var_os("PATH") {
             command.env("PATH", path);

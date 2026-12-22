@@ -1,7 +1,7 @@
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use kelvin_engine::action::find_action;
+use falcon_engine::action::find_action;
 use rune::{AppHandle, KeyPlatform, MenuItem, Shortcut};
 
 use super::keymap::{Action, MAC_RESERVED, Preset, kicad_chord};
@@ -178,7 +178,7 @@ pub(crate) fn refresh(s: &mut State) {
         Err(error) => {
             let shown = error.to_string();
             if s.native_menu.failed.as_deref() != Some(&shown) {
-                eprintln!("kelvin: the native menu was not installed: {shown}");
+                eprintln!("falcon: the native menu was not installed: {shown}");
                 s.native_menu.failed = Some(shown);
             }
         }

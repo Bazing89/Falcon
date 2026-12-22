@@ -29,10 +29,10 @@ fn visible_windows(process: u32) -> usize {
 }
 
 #[test]
-#[ignore = "opens the packaged kelvin-app on the desktop of the user for about 30 seconds and kills it: run C:/kelvin-build/run-interactive-tests.cmd one interactive_the_packaged_app_opens_a_window; KELVIN_PACKAGE names the folder staged with --with-3dmodels"]
+#[ignore = "opens the packaged falcon-app on the desktop of the user for about 30 seconds and kills it: run C:/kelvin-build/run-interactive-tests.cmd one interactive_the_packaged_app_opens_a_window; FALCON_PACKAGE names the folder staged with --with-3dmodels"]
 fn interactive_the_packaged_app_opens_a_window() {
-    let package = PathBuf::from(std::env::var("KELVIN_PACKAGE").expect("KELVIN_PACKAGE names the staged package"));
-    let program = package.join("bin").join("kelvin-app.exe");
+    let package = PathBuf::from(std::env::var("FALCON_PACKAGE").expect("FALCON_PACKAGE names the staged package"));
+    let program = package.join("bin").join("falcon-app.exe");
     assert!(program.is_file(), "{} does not exist: run cargo xtask package first", program.display());
     let scratch = crate::test_ref::scratch("package-window");
     let demo = PathBuf::from(std::env::var("KELVIN_REF").expect("KELVIN_REF is set")).join("kicad").join("demos").join("pic_programmer");
@@ -70,6 +70,6 @@ fn interactive_the_packaged_app_opens_a_window() {
     let _ = child.wait();
     let _ = fs::remove_dir_all(&scratch);
     println!("interactive: window after {first_window:?}, still open after 15 s: {stays}, exit before the kill: {exited:?}");
-    assert!(opened, "the packaged kelvin-app opened no visible window within 60 s (exit {exited:?})");
-    assert!(stays, "the window of the packaged kelvin-app closed or the program ended within 15 s (exit {exited:?})");
+    assert!(opened, "the packaged falcon-app opened no visible window within 60 s (exit {exited:?})");
+    assert!(stays, "the window of the packaged falcon-app closed or the program ended within 15 s (exit {exited:?})");
 }

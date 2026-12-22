@@ -2,10 +2,10 @@ use std::collections::BTreeSet;
 use std::io::Read;
 use std::time::Duration;
 
-use kelvin_engine::sim::simulator::ngspice::{Ngspice, Session, SimResults};
-use kelvin_engine::sim::simulator::{SimType, magnitude_to_db};
-use kelvin_engine::sim::value::format_g;
-use kelvin_plugins::sim_summary::{Crossing, band_edges, crossings, log_failure, number_with_unit, pick};
+use falcon_engine::sim::simulator::ngspice::{Ngspice, Session, SimResults};
+use falcon_engine::sim::simulator::{SimType, magnitude_to_db};
+use falcon_engine::sim::value::format_g;
+use falcon_plugins::sim_summary::{Crossing, band_edges, crossings, log_failure, number_with_unit, pick};
 
 use super::Outcome;
 use super::common::{ERR_ARGS, ERR_INVALID_INPUT_FILE, ERR_UNKNOWN};
@@ -13,7 +13,7 @@ use crate::access::shell_allows_programs;
 
 use super::sim_json as json;
 
-const USAGE: &str = "Usage: kelvin sim netlist FILE --signal SIGNAL... [--analysis LINE] [--timeout SECONDS] [--brief] [--json] [--at VALUE]... [--cross LEVEL]...";
+const USAGE: &str = "Usage: falcon sim netlist FILE --signal SIGNAL... [--analysis LINE] [--timeout SECONDS] [--brief] [--json] [--at VALUE]... [--cross LEVEL]...";
 
 const HELP: &str = "Runs a standalone SPICE netlist with ngspice and prints measurements. No project is needed and no file is written.
 
@@ -30,7 +30,7 @@ const HELP: &str = "Runs a standalone SPICE netlist with ngspice and prints meas
   --at VALUE           Print requested readings, up to 8 per signal. Add --brief for the sweep summary too.
                        Examples: --at 1kHz --at 2kHz,
                        --at 500us or --at -1.5V. Use Hz for AC, seconds for transient, V or A for DC.
-                       Bare SPICE suffixes work (1Meg = 1 MHz, 1m = 0.001). Between samples Kelvin linearly
+                       Bare SPICE suffixes work (1Meg = 1 MHz, 1m = 0.001). Between samples Falcon linearly
                        interpolates the signal or complex gain and reports the interval. No extrapolation.
   --brief              Show min, max and final values for transient and DC sweeps. For AC, show the measured
                        peak, interpolated half-power crossings (up to four per direction) and bandwidth at
@@ -46,9 +46,9 @@ Accepted lines: R C L V I elements (V and I take DC, AC, SIN and PULSE), .ac, .t
 .include, .lib, .model, .param, subcircuits or expressions. AC results are small-signal magnitudes for the sources' AC
 values, not time-domain voltages.
 Diodes, transistors, op-amps and other parts that need a model: draw the circuit in a schematic with simulation models and
-run kelvin sch sim FILE.kicad_sch --signal 'V(/net)' --brief, or rebuild the part from R, C, L, V and I.";
+run falcon sch sim FILE.kicad_sch --signal 'V(/net)' --brief, or rebuild the part from R, C, L, V and I.";
 
-const SCHEMATIC_RUN: &str = "kelvin sch sim FILE.kicad_sch --signal 'V(/net)' --brief";
+const SCHEMATIC_RUN: &str = "falcon sch sim FILE.kicad_sch --signal 'V(/net)' --brief";
 const NEEDS_MODEL: &str = "A standalone netlist reads no device model, subcircuit or parameter";
 const RUNS_PROGRAMS: &str = "it can read files or run programs, which a standalone netlist never does. Remove it";
 const MAX_BYTES: u64 = 64 * 1024;
@@ -420,7 +420,7 @@ fn unknown_signal(word: &str, circuit: &Circuit) -> String {
 }
 
 fn render(circuit: &Circuit, analysis: &Analysis) -> String {
-    format!("kelvin netlist\n{}\n{}\n.end\n", circuit.lines.join("\n"), analysis.line())
+    format!("falcon netlist\n{}\n{}\n.end\n", circuit.lines.join("\n"), analysis.line())
 }
 
 pub(super) fn degrees((re, im): (f64, f64)) -> f64 {
@@ -854,7 +854,7 @@ pub fn run(argv: &[String]) -> Outcome {
         }
     };
     let as_json = args.json;
-    if let Err(refused) = shell_allows_programs("kelvin sim netlist") {
+    if let Err(refused) = shell_allows_programs("falcon sim netlist") {
         json::refuse(&mut out, as_json, ERR_ARGS, &refused);
         return out;
     }
@@ -879,7 +879,7 @@ pub fn run(argv: &[String]) -> Outcome {
     if as_json {
         match simulated.and_then(|results| measure_json(&results, &analysis, &signals, &at, &levels)) {
             Ok(entries) => {
-                let (text, ok) = json::reply("kelvin sim netlist", json::analysis(analysis.plot_prefix(), &analysis.line(), analysis.axis_unit()), entries, ignored.into_iter().collect());
+                let (text, ok) = json::reply("falcon sim netlist", json::analysis(analysis.plot_prefix(), &analysis.line(), analysis.axis_unit()), entries, ignored.into_iter().collect());
                 out.out(&text);
                 out.code = if ok { 0 } else { ERR_UNKNOWN };
             }

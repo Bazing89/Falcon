@@ -282,7 +282,7 @@ fn an_undo_or_a_board_read_sent_as_a_command_names_the_call_that_works() {
     assert!(redo.contains("send do {undo: \"redo\"}"), "{redo}");
 
     let texts = engine.query("board.texts", &json!({})).unwrap_err().to_string();
-    assert!(texts.ends_with("Read them with the items query, kind \"gr_text\"; in a script, kelvin.items({kind: \"gr_text\"})."), "{texts}");
+    assert!(texts.ends_with("Read them with the items query, kind \"gr_text\"; in a script, falcon.items({kind: \"gr_text\"})."), "{texts}");
     let listed = engine.query("items", &json!({ "kind": "gr_text" })).unwrap();
     assert_eq!((&listed["total"], &listed["items"][0]["kind"]), (&json!(1), &json!("gr_text")), "{listed}");
     assert!(listed["items"][0]["label"].as_str().is_some_and(|label| label.contains("5V OUT")), "{listed}");

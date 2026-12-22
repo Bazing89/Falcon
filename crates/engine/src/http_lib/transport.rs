@@ -1,5 +1,5 @@
 // Port of KiCad 10.0.8 common/http_lib/http_lib_connection.cpp (makeDefaultRetriever) over common/kicad_curl/kicad_curl_easy.cpp.
-// Forced by libcurl: a GET with the Accept and Authorization headers that follows redirects. Kelvin has no libcurl; the request is HTTP/1.1 over the standard library, with the platform TLS library for https.
+// Forced by libcurl: a GET with the Accept and Authorization headers that follows redirects. Falcon has no libcurl; the request is HTTP/1.1 over the standard library, with the platform TLS library for https.
 
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
@@ -293,7 +293,7 @@ fn fetch(url: &Url, headers: &[(String, String)], post: Option<&[u8]>, limit: u6
     };
     let mut stream: Box<dyn Connected> = stream;
     let extra: String = headers.iter().map(|(name, value)| format!("{name}: {value}\r\n")).collect();
-    let agent = if headers.iter().any(|(name, _)| name.eq_ignore_ascii_case("user-agent")) { "" } else { "User-Agent: Kelvin\r\n" };
+    let agent = if headers.iter().any(|(name, _)| name.eq_ignore_ascii_case("user-agent")) { "" } else { "User-Agent: Falcon\r\n" };
     let (method, length) = match post {
         Some(body) => ("POST", format!("Content-Length: {}\r\n", body.len())),
         None => ("GET", String::new()),
@@ -525,7 +525,7 @@ mod tests {
 
     #[test]
     fn credentials_do_not_follow_a_redirect_from_https_to_http() {
-        let identity = native_tls::Identity::from_pkcs12(include_bytes!("../../../../xtask/fixtures/http_lib/localhost.p12"), "kelvin").unwrap();
+        let identity = native_tls::Identity::from_pkcs12(include_bytes!("../../../../xtask/fixtures/http_lib/localhost.p12"), "falcon").unwrap();
         let (plain, there) = serve(OK);
         let (secure, here) = serve_over(redirect(&format!("http://127.0.0.1:{plain}/next")), Some(native_tls::TlsAcceptor::new(identity).unwrap()));
         let (status, _) = get_bytes(&format!("https://127.0.0.1:{secure}/"), &credentials()).unwrap();
@@ -596,7 +596,7 @@ mod tests {
 
     #[test]
     fn a_body_is_never_resent_to_another_server() {
-        let identity = native_tls::Identity::from_pkcs12(include_bytes!("../../../../xtask/fixtures/http_lib/localhost.p12"), "kelvin").unwrap();
+        let identity = native_tls::Identity::from_pkcs12(include_bytes!("../../../../xtask/fixtures/http_lib/localhost.p12"), "falcon").unwrap();
         for (status, secure) in [("307 Temporary Redirect", false), ("308 Permanent Redirect", false), ("307 Temporary Redirect", true)] {
             let (other, there) = serve(OK);
             let tls = secure.then(|| native_tls::TlsAcceptor::new(identity.clone()).unwrap());

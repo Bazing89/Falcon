@@ -1,9 +1,9 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_pin_properties.cpp (TransferDataToWindow and TransferDataFromWindow of a pin of the symbol editor: name, number, position, length, orientation, electrical type, graphic style, text sizes, visibility, common to all units and body styles).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
-use kelvin_engine::core::symbol_edit::orientation_name;
-use kelvin_engine::sch::{pin_shape_token, pin_type_token};
-use kelvin_engine::sch::lib_symbol::{LibItem, Pin};
+use falcon_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::symbol_edit::orientation_name;
+use falcon_engine::sch::{pin_shape_token, pin_type_token};
+use falcon_engine::sch::lib_symbol::{LibItem, Pin};
 use serde_json::{Value, json};
 
 use crate::dialogs::{Control, Dialog, Values, no_check, no_close, title_key, subject_line};

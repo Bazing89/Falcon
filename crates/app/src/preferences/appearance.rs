@@ -43,14 +43,14 @@ impl Choice {
 }
 
 pub fn load(dir: &Path) -> Appearance {
-    match crate::kelvin_json::read(dir).pointer("/appearance/theme").and_then(Value::as_str) {
+    match crate::falcon_json::read(dir).pointer("/appearance/theme").and_then(Value::as_str) {
         Some("dark") => Appearance::Cold,
         _ => Appearance::Porcelain,
     }
 }
 
 pub fn follows_system(dir: &Path) -> bool {
-    crate::kelvin_json::read(dir).pointer("/appearance/theme").and_then(Value::as_str) == Some("system")
+    crate::falcon_json::read(dir).pointer("/appearance/theme").and_then(Value::as_str) == Some("system")
 }
 
 pub fn save(dir: &Path, appearance: Appearance) -> std::io::Result<()> {
@@ -67,18 +67,18 @@ pub fn save_choice(dir: &Path, choice: Choice) -> std::io::Result<()> {
 
 fn store(dir: &Path, theme: &str) -> std::io::Result<()> {
     let theme = theme.to_owned();
-    crate::kelvin_json::update(dir, |settings| settings["appearance"] = json!({ "theme": theme })).map_err(std::io::Error::other)
+    crate::falcon_json::update(dir, |settings| settings["appearance"] = json!({ "theme": theme })).map_err(std::io::Error::other)
 }
 
 pub fn follows_system_at_start() -> bool {
-    !session_only() && kelvin_engine::project::user_settings_dir().is_some_and(|dir| follows_system(&dir))
+    !session_only() && falcon_engine::project::user_settings_dir().is_some_and(|dir| follows_system(&dir))
 }
 
 pub fn at_start() -> Appearance {
     if session_only() {
         return Appearance::default();
     }
-    kelvin_engine::project::user_settings_dir().map_or_else(Appearance::default, |dir| load(&dir))
+    falcon_engine::project::user_settings_dir().map_or_else(Appearance::default, |dir| load(&dir))
 }
 
 impl State {
@@ -176,7 +176,7 @@ impl State {
     pub fn choose_appearance(&mut self, choice: Choice) {
         self.show_appearance_choice(choice);
         if !session_only()
-            && let Some(dir) = kelvin_engine::project::user_settings_dir()
+            && let Some(dir) = falcon_engine::project::user_settings_dir()
             && let Err(error) = save_choice(&dir, choice)
         {
             self.say(Kind::Refusal { near: None }, "Appearance", format!("The choice could not be saved: {error}. Try again."));

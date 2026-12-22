@@ -1,13 +1,13 @@
 use std::collections::BTreeMap;
 
-use kelvin_engine::ax::Doc;
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::ax::Doc;
+use falcon_engine::core::{ArgDef, ArgKind};
 use serde::Serialize;
 use serde_json::{Value, json};
 
 use crate::policy::{self, Operation};
 
-pub const TYPES: &str = include_str!("../kelvin.d.ts");
+pub const TYPES: &str = include_str!("../falcon.d.ts");
 const GROUPS_SHOWN: usize = 24;
 const CALLS: &str = " Calls: ";
 
@@ -73,31 +73,31 @@ pub fn groups() -> Value {
         "commands": commands,
         "queries": queries,
         "groups": format!("{}, and {} smaller groups", shown.join(", "), sizes.len().saturating_sub(GROUPS_SHOWN)),
-        "hint": "kelvin.commands(\"words\") lists the commands and queries whose name or text holds every word; kelvin.help(name) gives the arguments",
+        "hint": "falcon.commands(\"words\") lists the commands and queries whose name or text holds every word; falcon.help(name) gives the arguments",
     })
 }
 
 pub(crate) fn spec_fields(name: &str) -> Option<String> {
-    (name == "kelvin.parts.create").then(kelvin_engine::parts::spec_help)
+    (name == "falcon.parts.create").then(falcon_engine::parts::spec_help)
 }
 
 pub(crate) fn usage_hint(name: &str) -> String {
-    let Some(op) = policy::operation(name) else { return format!("kelvin.help({name:?}) lists the arguments") };
+    let Some(op) = policy::operation(name) else { return format!("falcon.help({name:?}) lists the arguments") };
     let mut fields = Vec::new();
     let mut bytes = 0;
     for def in op.args.iter().filter(|a| a.required).chain(op.args.iter().filter(|a| !a.required)) {
-        let arg = kelvin_engine::ax::argument_doc(name, def);
+        let arg = falcon_engine::ax::argument_doc(name, def);
         let field = format!("{}{}: {}", arg.name, if def.required { "" } else { "?" }, arg.kind);
         bytes += field.len() + 2;
         if bytes > 480 {
-            fields.push(format!("… see kelvin.help({name:?})"));
+            fields.push(format!("… see falcon.help({name:?})"));
             break;
         }
         fields.push(field);
     }
     let method = if op.command { "apply" } else { "query" };
-    let mut hint = format!("kelvin.{method}({name:?}, {{{}}})", fields.join(", "));
-    if let Some(guide) = kelvin_engine::ax::operation_guide(name)
+    let mut hint = format!("falcon.{method}({name:?}, {{{}}})", fields.join(", "));
+    if let Some(guide) = falcon_engine::ax::operation_guide(name)
         && let Some(example) = guide.example.or(guide.call.as_deref())
         && example.len() <= 180 && example != hint
     {
@@ -110,55 +110,55 @@ pub fn usage(name: &str) -> Option<String> {
     policy::operation(name).map(|op| signature(op.name, op.args))
 }
 
-pub(crate) fn kelvin_name(op: &str) -> &'static str {
+pub(crate) fn falcon_name(op: &str) -> &'static str {
     match op {
-        "query" => "kelvin.query",
-        "apply" => "kelvin.apply",
-        "try_labels" => "kelvin.tryLabels",
-        "try_copper" => "kelvin.tryCopper",
-        "items" => "kelvin.items",
-        "parts" => "kelvin.footprints",
-        "pads" => "kelvin.pads",
-        "properties" => "kelvin.properties",
-        "report" => "kelvin.drc",
-        "summary" => "kelvin.summary",
-        "find" => "kelvin.find",
-        "item" => "kelvin.item",
-        "near" => "kelvin.near",
-        "measure" => "kelvin.measure",
-        "measure_neck" => "kelvin.measure.neck",
-        "measure_coverage" => "kelvin.measure.coverage",
-        "drc_local" => "kelvin.drc.local",
-        "lib_find" => "kelvin.lib.find",
-        "lib_symbol" => "kelvin.lib.symbol",
-        "lib_footprint" => "kelvin.lib.footprint",
-        "lib_pick" => "kelvin.lib.pick",
-        "lib_libraries" => "kelvin.lib.libraries",
-        "rules" => "kelvin.rules",
-        "review" => "kelvin.review",
-        "stitch_plan" => "kelvin.board.stitchPlan",
-        "pours" => "kelvin.board.pours",
-        "export_fab" => "kelvin.export.fab",
-        "fab_check" => "kelvin.fab.check",
-        "export_ibom" => "kelvin.export.ibom",
-        "export_model" => "kelvin.export.model",
-        "export_layers" => "kelvin.export.layers",
-        "export_render3d" => "kelvin.export.render3d",
-        "panel_plan" => "kelvin.panel.plan",
-        "panel_write" => "kelvin.panel.write",
-        "datasheet" => "kelvin.parts.specFromDatasheet",
-        "datasheet_read" => "kelvin.datasheet",
-        "part_import" => "kelvin.parts.import",
-        "part_create" => "kelvin.parts.create",
-        "blender_open" => "kelvin.blender.open",
-        "sim_run" => "kelvin.sim.run",
-        "zones_at" => "kelvin.board.zonesAt",
-        "mark" | "release" | "rewind" => "kelvin.attempt",
-        "commands" => "kelvin.commands",
-        "help" => "kelvin.help",
-        "outline" => "kelvin.board.outline",
-        "selection" => "kelvin.selection",
-        "plugins" => "kelvin.plugins",
+        "query" => "falcon.query",
+        "apply" => "falcon.apply",
+        "try_labels" => "falcon.tryLabels",
+        "try_copper" => "falcon.tryCopper",
+        "items" => "falcon.items",
+        "parts" => "falcon.footprints",
+        "pads" => "falcon.pads",
+        "properties" => "falcon.properties",
+        "report" => "falcon.drc",
+        "summary" => "falcon.summary",
+        "find" => "falcon.find",
+        "item" => "falcon.item",
+        "near" => "falcon.near",
+        "measure" => "falcon.measure",
+        "measure_neck" => "falcon.measure.neck",
+        "measure_coverage" => "falcon.measure.coverage",
+        "drc_local" => "falcon.drc.local",
+        "lib_find" => "falcon.lib.find",
+        "lib_symbol" => "falcon.lib.symbol",
+        "lib_footprint" => "falcon.lib.footprint",
+        "lib_pick" => "falcon.lib.pick",
+        "lib_libraries" => "falcon.lib.libraries",
+        "rules" => "falcon.rules",
+        "review" => "falcon.review",
+        "stitch_plan" => "falcon.board.stitchPlan",
+        "pours" => "falcon.board.pours",
+        "export_fab" => "falcon.export.fab",
+        "fab_check" => "falcon.fab.check",
+        "export_ibom" => "falcon.export.ibom",
+        "export_model" => "falcon.export.model",
+        "export_layers" => "falcon.export.layers",
+        "export_render3d" => "falcon.export.render3d",
+        "panel_plan" => "falcon.panel.plan",
+        "panel_write" => "falcon.panel.write",
+        "datasheet" => "falcon.parts.specFromDatasheet",
+        "datasheet_read" => "falcon.datasheet",
+        "part_import" => "falcon.parts.import",
+        "part_create" => "falcon.parts.create",
+        "blender_open" => "falcon.blender.open",
+        "sim_run" => "falcon.sim.run",
+        "zones_at" => "falcon.board.zonesAt",
+        "mark" | "release" | "rewind" => "falcon.attempt",
+        "commands" => "falcon.commands",
+        "help" => "falcon.help",
+        "outline" => "falcon.board.outline",
+        "selection" => "falcon.selection",
+        "plugins" => "falcon.plugins",
         _ => "",
     }
 }
@@ -201,9 +201,9 @@ pub(crate) fn sdk_entry<'d>(docs: &'d [Doc], name: &str) -> Option<&'d Doc> {
     if let Some(wanted) = name.strip_prefix("type:") {
         return docs.iter().find(|doc| doc.name.starts_with(char::is_uppercase) && doc.name.eq_ignore_ascii_case(wanted.trim()));
     }
-    let wanted = name.strip_prefix("kelvin.").unwrap_or(name);
+    let wanted = name.strip_prefix("falcon.").unwrap_or(name);
     docs.iter().find(|doc| doc.name == name).or_else(|| {
-        docs.iter().find(|doc| doc.name.strip_prefix("kelvin.").is_some_and(|own| own.eq_ignore_ascii_case(wanted)))
+        docs.iter().find(|doc| doc.name.strip_prefix("falcon.").is_some_and(|own| own.eq_ignore_ascii_case(wanted)))
     })
 }
 
@@ -282,7 +282,7 @@ fn list_members(docs: &mut [Doc]) {
     let lists: Vec<(usize, String)> = docs
         .iter()
         .enumerate()
-        .filter(|(_, space)| space.name.starts_with("kelvin.") && doc_signature(space).is_none())
+        .filter(|(_, space)| space.name.starts_with("falcon.") && doc_signature(space).is_none())
         .filter_map(|(at, space)| {
             let prefix = format!("{}.", space.name);
             let members: Vec<String> = docs.iter().filter(|doc| doc.name.starts_with(&prefix)).map(|doc| format!("{}: {}", doc.name, first_sentence(&doc.about))).collect();
@@ -310,7 +310,7 @@ fn name_returning_calls(docs: &mut [Doc], declared: &[(String, &str)]) {
         let mut calls: Vec<String> = Vec::new();
         for (owner, line) in declared {
             let call = format!("{owner}()");
-            if owner.starts_with("kelvin.") && !calls.contains(&call) && return_type(line).is_some_and(|kind| holders.iter().any(|held| mentions(kind, held))) {
+            if owner.starts_with("falcon.") && !calls.contains(&call) && return_type(line).is_some_and(|kind| holders.iter().any(|held| mentions(kind, held))) {
                 calls.push(call);
             }
         }
@@ -461,8 +461,8 @@ mod tests {
     #[test]
     fn the_docs_name_every_member_of_the_prelude_and_no_other() {
         let prelude = include_str!("prelude.js");
-        let object = &prelude[prelude.find("const kelvin = Object.freeze({").unwrap()..prelude.find("Object.defineProperties").unwrap()];
-        let mut wanted = vec!["kelvin.drc.local".to_string(), "kelvin.measure.coverage".to_string(), "kelvin.measure.neck".to_string()];
+        let object = &prelude[prelude.find("const falcon = Object.freeze({").unwrap()..prelude.find("Object.defineProperties").unwrap()];
+        let mut wanted = vec!["falcon.drc.local".to_string(), "falcon.measure.coverage".to_string(), "falcon.measure.neck".to_string()];
         let mut group = None;
         for line in object.lines().skip(1) {
             let indent = line.len() - line.trim_start().len();
@@ -470,7 +470,7 @@ mod tests {
             if name == "...units" {
                 let units = prelude.split_once("const units = {").unwrap().1.split_once("};").unwrap().0;
                 for key in units.lines().filter_map(|line| line.trim().split_once(':').map(|(key, _)| key)) {
-                    wanted.push(format!("kelvin.{key}"));
+                    wanted.push(format!("falcon.{key}"));
                 }
                 group = None;
             } else if name.starts_with('}') {
@@ -478,33 +478,33 @@ mod tests {
                     group = None;
                 }
             } else if let (6, Some(group)) = (indent, group) {
-                wanted.push(format!("kelvin.{group}.{name}"));
+                wanted.push(format!("falcon.{group}.{name}"));
             } else if indent == 4 {
-                wanted.push(format!("kelvin.{name}"));
+                wanted.push(format!("falcon.{name}"));
                 group = rest.trim_end().ends_with("({").then_some(name);
                 if name == "blender" {
-                    wanted.push("kelvin.blender.open".to_string());
+                    wanted.push("falcon.blender.open".to_string());
                 }
             }
         }
-        wanted.retain(|name| name != "kelvin.board" && name != "kelvin.shape" && name != "kelvin.lib");
+        wanted.retain(|name| name != "falcon.board" && name != "falcon.shape" && name != "falcon.lib");
         wanted.sort();
         let docs = docs();
-        let mut named: Vec<String> = docs.iter().map(|doc| doc.name.clone()).filter(|name| name.starts_with("kelvin.")).collect();
+        let mut named: Vec<String> = docs.iter().map(|doc| doc.name.clone()).filter(|name| name.starts_with("falcon.")).collect();
         named.sort();
         assert_eq!(named, wanted);
         let about = |name: &str| docs.iter().find(|doc| doc.name == name).unwrap_or_else(|| panic!("no doc {name}")).about.clone();
-        assert!(about("kelvin.export.fab").contains("fab(options: { house: string"), "{}", about("kelvin.export.fab"));
-        assert!(about("kelvin.export").starts_with("File outputs") && about("kelvin.export").contains("a link must not lead out of it"));
-        assert!(about("kelvin.export.fab").starts_with("Gerbers"));
-        assert!(about("kelvin.parts").contains("undo does not remove them"));
-        assert!(docs.iter().filter(|doc| doc.name.starts_with("kelvin.")).all(|doc| !doc.about.starts_with("kelvin.")), "a text that starts with its own name is cut to that name in a list");
-        assert!(about("kelvin.panel.write").contains("write(options: KelvinPanelOptions)"));
-        assert!(about("kelvin.drc").contains("Runs the whole DRC") && about("kelvin.drc").contains("(options?: { parity?: boolean; all_track_errors?: boolean;"));
-        assert!(about("kelvin.commands").contains("Without words") && about("kelvin.commands").contains("holds all words"));
+        assert!(about("falcon.export.fab").contains("fab(options: { house: string"), "{}", about("falcon.export.fab"));
+        assert!(about("falcon.export").starts_with("File outputs") && about("falcon.export").contains("a link must not lead out of it"));
+        assert!(about("falcon.export.fab").starts_with("Gerbers"));
+        assert!(about("falcon.parts").contains("undo does not remove them"));
+        assert!(docs.iter().filter(|doc| doc.name.starts_with("falcon.")).all(|doc| !doc.about.starts_with("falcon.")), "a text that starts with its own name is cut to that name in a list");
+        assert!(about("falcon.panel.write").contains("write(options: FalconPanelOptions)"));
+        assert!(about("falcon.drc").contains("Runs the whole DRC") && about("falcon.drc").contains("(options?: { parity?: boolean; all_track_errors?: boolean;"));
+        assert!(about("falcon.commands").contains("Without words") && about("falcon.commands").contains("holds all words"));
         assert!(about("Footprint").contains("reference: string;"));
-        assert!(about("KelvinPanelOptions").contains("rows?: number"));
-        assert!(!docs.iter().any(|doc| doc.name == "KelvinExport" || doc.name == "KelvinParts" || doc.name.contains("._")));
+        assert!(about("FalconPanelOptions").contains("rows?: number"));
+        assert!(!docs.iter().any(|doc| doc.name == "FalconExport" || doc.name == "FalconParts" || doc.name.contains("._")));
         for global in ["params", "mm", "mil", "toMm", "toMil", "Place", "Row", "Net"] {
             about(global);
         }
@@ -514,18 +514,18 @@ mod tests {
     fn a_namespace_row_names_its_calls_and_gains_no_signature() {
         let docs = docs();
         for (space, members) in [
-            ("kelvin.blender", &["open"][..]),
-            ("kelvin.export", &["fab", "ibom", "model", "layers", "render3d"]),
-            ("kelvin.panel", &["plan", "write"]),
-            ("kelvin.parts", &["search", "import", "specFromDatasheet", "create"]),
-            ("kelvin.sim", &["run"]),
+            ("falcon.blender", &["open"][..]),
+            ("falcon.export", &["fab", "ibom", "model", "layers", "render3d"]),
+            ("falcon.panel", &["plan", "write"]),
+            ("falcon.parts", &["search", "import", "specFromDatasheet", "create"]),
+            ("falcon.sim", &["run"]),
         ] {
             let about = &sdk_entry(&docs, space).unwrap().about;
             let listed: Vec<&str> = about.split(&format!(" {space}.")).skip(1).filter_map(|rest| rest.split_once(": ").map(|(name, _)| name)).filter(|name| name.chars().all(char::is_alphanumeric)).collect();
             assert_eq!(listed, members, "{about}");
             assert_eq!(signature_of(space), None, "{space}");
         }
-        assert!(sdk_entry(&docs, "kelvin.blender").unwrap().about.contains("kelvin.blender.open: Writes a studio lighting and camera script beside a model"));
+        assert!(sdk_entry(&docs, "falcon.blender").unwrap().about.contains("falcon.blender.open: Writes a studio lighting and camera script beside a model"));
         assert!(docs.iter().all(|doc| !doc.about.trim().is_empty()));
     }
 
@@ -533,33 +533,33 @@ mod tests {
     fn a_type_row_names_the_calls_that_return_it() {
         let docs = docs();
         for (name, calls) in [
-            ("Footprint", "kelvin.footprints(), kelvin.footprint()"),
-            ("SchSymbol", "kelvin.symbols()"),
-            ("Item", "kelvin.items()"),
-            ("Net", "kelvin.nets()"),
-            ("Row", "kelvin.find(), kelvin.near()"),
-            ("Report", "kelvin.inspect(), kelvin.drc(), kelvin.erc()"),
-            ("Violation", "kelvin.inspect(), kelvin.drc(), kelvin.erc()"),
-            ("Diff", "kelvin.apply(), kelvin.tryCopper(), kelvin.tryLabels()"),
-            ("Polygon", "kelvin.board.outline()"),
+            ("Footprint", "falcon.footprints(), falcon.footprint()"),
+            ("SchSymbol", "falcon.symbols()"),
+            ("Item", "falcon.items()"),
+            ("Net", "falcon.nets()"),
+            ("Row", "falcon.find(), falcon.near()"),
+            ("Report", "falcon.inspect(), falcon.drc(), falcon.erc()"),
+            ("Violation", "falcon.inspect(), falcon.drc(), falcon.erc()"),
+            ("Diff", "falcon.apply(), falcon.tryCopper(), falcon.tryLabels()"),
+            ("Polygon", "falcon.board.outline()"),
         ] {
             let about = &sdk_entry(&docs, &format!("type:{name}")).unwrap().about;
             assert!(about.starts_with(&format!("Returned by {calls}. ")), "{name}: {about}");
         }
-        assert!(!sdk_entry(&docs, "type:KelvinPanelOptions").unwrap().about.contains("Returned by"));
+        assert!(!sdk_entry(&docs, "type:FalconPanelOptions").unwrap().about.contains("Returned by"));
     }
 
     #[test]
     fn every_call_a_recipe_names_exists() {
         let recipes = include_str!("../../engine/src/ax/recipes.tsv");
         let docs = docs();
-        let engine = kelvin_engine::ax::engine_docs();
+        let engine = falcon_engine::ax::engine_docs();
         let script: Vec<&str> = docs.iter().map(|doc| doc.name.as_str()).collect();
         let runs = |name: &str, via: &[&str]| engine.iter().any(|doc| doc.name == name && via.contains(&doc.via));
         let name_at = |text: &str| text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '.' || c == '_')).next().unwrap_or_default().trim_end_matches('.').to_owned();
         for line in recipes.lines() {
             let calls = line.split('\t').nth(2).unwrap_or_default();
-            assert!(["do {", "render {", "kelvin sch sim "].iter().any(|start| calls.contains(start)), "no runnable call in {line:?}");
+            assert!(["do {", "render {", "falcon sch sim "].iter().any(|start| calls.contains(start)), "no runnable call in {line:?}");
             for (at, _) in calls.match_indices(" {") {
                 let word = calls[..at].rsplit([' ', '.']).next().unwrap_or_default();
                 let tool = calls[..at].rsplit(' ').next().unwrap_or_default();
@@ -567,22 +567,22 @@ mod tests {
                     panic!("{tool:?} is not a tool to call in {line:?}");
                 }
             }
-            for (at, _) in calls.match_indices("kelvin.") {
+            for (at, _) in calls.match_indices("falcon.") {
                 let name = name_at(&calls[at..]);
                 assert!(script.contains(&name.as_str()), "recipe names {name:?} in {line:?}");
             }
-            for (mark, via) in [("kelvin.apply('", &["edit"][..]), ("kelvin.query('", &["query"][..]), ("command:\"", &["edit", "plan"][..])] {
+            for (mark, via) in [("falcon.apply('", &["edit"][..]), ("falcon.query('", &["query"][..]), ("command:\"", &["edit", "plan"][..])] {
                 for (at, _) in calls.match_indices(mark) {
                     let name = name_at(&calls[at + mark.len()..]);
                     assert!(runs(&name, via), "{mark}{name} does not run in {line:?}");
                 }
             }
-            for (facade, op) in [("kelvin.sim.run", "sim.run"), ("kelvin.parts.search", "part.search"), ("kelvin.parts.import", "part.import")] {
+            for (facade, op) in [("falcon.sim.run", "sim.run"), ("falcon.parts.search", "part.search"), ("falcon.parts.import", "part.import")] {
                 let needs_all = crate::policy::level_for(&crate::policy::operation(op).expect(op), &serde_json::Value::Null) == crate::policy::Level::All;
                 assert!(!(needs_all && calls.contains(facade) && !line.contains("level all")), "{facade} needs level all: {line:?}");
             }
         }
-        assert!(docs.iter().any(|doc| doc.name == "kelvin.lib.find" && doc.about.contains("function find(")), "the lib.find typed block");
-        assert!(docs.iter().any(|doc| doc.name == "kelvin.rules" && doc.about.contains("function rules()")), "the rules typed block");
+        assert!(docs.iter().any(|doc| doc.name == "falcon.lib.find" && doc.about.contains("function find(")), "the lib.find typed block");
+        assert!(docs.iter().any(|doc| doc.name == "falcon.rules" && doc.about.contains("function rules()")), "the rules typed block");
     }
 }

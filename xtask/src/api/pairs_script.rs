@@ -2,17 +2,17 @@ use std::collections::BTreeMap;
 use std::fmt::Debug;
 use std::sync::{Arc, Mutex};
 
-use kelvin_api::kiapi::board::commands as bc;
-use kelvin_api::kiapi::board::types as bt;
-use kelvin_api::kiapi::common::commands as cmd;
-use kelvin_api::kiapi::common::project as cp;
-use kelvin_api::kiapi::common::types as ct;
-use kelvin_api::kiapi::common::{ApiResponse, ApiStatusCode};
-use kelvin_api::nng::RequestClient;
-use kelvin_api::server::ApiServer;
-use kelvin_api::utils::unpack_any;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::shape::ShapeType;
+use falcon_api::kiapi::board::commands as bc;
+use falcon_api::kiapi::board::types as bt;
+use falcon_api::kiapi::common::commands as cmd;
+use falcon_api::kiapi::common::project as cp;
+use falcon_api::kiapi::common::types as ct;
+use falcon_api::kiapi::common::{ApiResponse, ApiStatusCode};
+use falcon_api::nng::RequestClient;
+use falcon_api::server::ApiServer;
+use falcon_api::utils::unpack_any;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::shape::ShapeType;
 use prost::Message;
 use serde_json::{json, Value};
 
@@ -30,7 +30,7 @@ pub(super) fn ask<M: prost::Name, R: prost::Name + Default>(client: &mut Request
 
 fn agree<T: PartialEq + Debug>(tally: &mut Tally, board: &str, label: &str, message: Result<T, String>, query: Result<T, String>) {
     let passed = matches!((&message, &query), (Ok(message), Ok(query)) if message == query);
-    tally.check(board, label, passed, || format!("message {message:?} | KelvinQuery {query:?}"));
+    tally.check(board, label, passed, || format!("message {message:?} | FalconQuery {query:?}"));
 }
 
 struct Pairs<'a> {
@@ -49,8 +49,8 @@ impl Pairs<'_> {
     }
 
     fn query(&mut self, name: &str, arguments: Value) -> Result<Value, String> {
-        let query = bc::KelvinQuery { header: self.header(), name: name.to_string(), arguments: arguments.to_string() };
-        let response: bc::KelvinQueryResponse = self.ask(&query)?;
+        let query = bc::FalconQuery { header: self.header(), name: name.to_string(), arguments: arguments.to_string() };
+        let response: bc::FalconQueryResponse = self.ask(&query)?;
         serde_json::from_str(&response.result).map_err(|error| error.to_string())
     }
 }
@@ -182,7 +182,7 @@ fn bounding_boxes(tally: &mut Tally, pairs: &mut Pairs, shared: &Arc<Mutex<Optio
     });
     let get = cmd::GetItems { header: pairs.header(), types: vec![ct::KiCadObjectType::KotPcbShape as i32] };
     let shapes = pairs.ask::<_, cmd::GetItemsResponse>(&get);
-    let centres = pairs.ask::<_, bc::KelvinArcCentersResponse>(&bc::KelvinGetArcCenters { header: pairs.header() });
+    let centres = pairs.ask::<_, bc::FalconArcCentersResponse>(&bc::FalconGetArcCenters { header: pairs.header() });
     let (Ok(shapes), Ok(centres)) = (shapes, centres) else {
         tally.check(board, "pair setup shapes and arc centres", false, || "a request failed".to_string());
         return;

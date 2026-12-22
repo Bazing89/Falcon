@@ -11,7 +11,7 @@ use crate::shell::open;
 fn fixture() -> Result<(State, bool), String> {
     let run = std::env::current_dir().map_err(|e| e.to_string())?;
     let root = run.canonicalize().map_err(|e| e.to_string())?;
-    if !rune::is_headless() || std::env::var_os(kelvin_ax::attach::TOKEN_VAR).is_some() || !std::env::temp_dir().canonicalize().is_ok_and(|temp| temp == root.join("client")) {
+    if !rune::is_headless() || std::env::var_os(falcon_ax::attach::TOKEN_VAR).is_some() || !std::env::temp_dir().canonicalize().is_ok_and(|temp| temp == root.join("client")) {
         return Err("the benchmark host needs a private client folder and a fresh attach token".into());
     }
     let job: Value = serde_json::from_slice(&std::fs::read(run.join("job.json")).map_err(|e| format!("read benchmark job: {e}"))?).map_err(|e| e.to_string())?;
@@ -45,7 +45,7 @@ fn allowed(state: &State, tool: &str) -> Result<(), String> {
             let writes = about_to_write(engine);
             for path in writes.documents.into_iter().map(|(_, path)| path).chain(writes.rules).chain(writes.project) {
                 let relative = path.strip_prefix(&engine.design().dir).ok().and_then(Path::to_str).ok_or("save outside benchmark project")?;
-                kelvin_plugins::inside(engine, "save", relative).map_err(|error| error.to_string())?;
+                falcon_plugins::inside(engine, "save", relative).map_err(|error| error.to_string())?;
             }
             Ok(())
         }
@@ -54,9 +54,9 @@ fn allowed(state: &State, tool: &str) -> Result<(), String> {
 }
 
 pub(crate) fn serve() -> Result<(), String> {
-    kelvin_engine::offline::forbid_network();
-    kelvin_engine::project::protect_user_settings();
-    kelvin_engine::cache::turn_off();
+    falcon_engine::offline::forbid_network();
+    falcon_engine::project::protect_user_settings();
+    falcon_engine::cache::turn_off();
     let (stop, stopped) = mpsc::channel();
     std::thread::spawn(move || {
         let _ = io::stdin().read_line(&mut String::new());

@@ -31,7 +31,7 @@ def snapshot(path):
 def refused(board, path, expected, **kwargs):
     before = snapshot(path)
     try:
-        pcbnew.KelvinCheckedSave(board, **kwargs)
+        pcbnew.FalconCheckedSave(board, **kwargs)
     except ApiError as error:
         assert snapshot(path) == before, "a refused save changed a design file"
         assert expected in str(error), str(error)[:500]
@@ -46,23 +46,23 @@ def main():
         board.GetTitleBlock().SetRevision("PROOF17")
         for wrong, exc in [({"expected_rules": "rules"}, ValueError), ({"expected_rules": []}, ValueError), ({"refill": "false"}, TypeError)]:
             try:
-                pcbnew.KelvinCheckedSave(board, **wrong)
+                pcbnew.FalconCheckedSave(board, **wrong)
             except exc:
                 assert snapshot(path) == before
             else:
                 raise AssertionError("wildcard or empty approval was accepted")
-        os.environ["KELVIN_PREVIEW"] = str(path.parent / "preview")
+        os.environ["FALCON_PREVIEW"] = str(path.parent / "preview")
         try:
-            pcbnew.KelvinCheckedSave(board)
+            pcbnew.FalconCheckedSave(board)
         except PermissionError:
             assert snapshot(path) == before
         else:
             raise AssertionError("preview wrote to the open design")
         finally:
-            del os.environ["KELVIN_PREVIEW"]
+            del os.environ["FALCON_PREVIEW"]
         board.SetFileName(str(path.with_name("other.kicad_pcb")))
         try:
-            pcbnew.KelvinCheckedSave(board)
+            pcbnew.FalconCheckedSave(board)
         except ValueError:
             assert snapshot(path) == before
         else:
@@ -71,7 +71,7 @@ def main():
         board._flush()
         with board._session.commit():
             refused(board, path, "EndCommit")
-        assert pcbnew.KelvinCheckedSave(board)
+        assert pcbnew.FalconCheckedSave(board)
         assert "PROOF17" in path.read_text(encoding="utf-8")
         assert str(path) in _files.report()["files_written"]
         print("title saved after EndCommit and reported")
@@ -101,7 +101,7 @@ def main():
         refused(board, path, "rule_mismatch", expected_rules=stale)
         gate = refused(board, path, "may_be_stale", expected_rules=changes)
         assert gate["verify"]["drc"]["coverage"]["zones"] == "may_be_stale"
-        assert pcbnew.KelvinCheckedSave(board, expected_rules=changes, refill=True)
+        assert pcbnew.FalconCheckedSave(board, expected_rules=changes, refill=True)
         assert "PROOF17" in project.read_text(encoding="utf-8")
         print("exact rule approval saved staged variables")
         refused(board, path, "rule_mismatch", expected_rules=changes)

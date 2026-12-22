@@ -2,17 +2,17 @@
 
 use std::path::Path;
 
-use kelvin_engine::core::setup::LAST_PLOT_PATH;
-use kelvin_engine::core::{ArgDef, ArgKind, Call, Engine};
-use kelvin_engine::jobs::{ExportPcbDxf, ExportPcbGerbers, ExportPcbPdf, ExportPcbPs, ExportPcbSvg, Job};
-use kelvin_engine::pcb::footprint_bbox::BoardVisibility;
-use kelvin_engine::pcb::layer::{Lset, PcbLayerId};
-use kelvin_engine::pcb::plot::jobs::{run_print_pdf, run_with_text_mode};
-use kelvin_engine::pcb::plot::layers::{seq_stackup_for_plotting, ui_order};
-use kelvin_engine::pcb::plot::pcbplot::{build_plot_file_name, gerber_protel_extension};
-use kelvin_engine::pcb::plot::{FULL_DRILL_SHAPE, SMALL_DRILL_SHAPE};
-use kelvin_engine::plot::PlotTextMode;
-use kelvin_engine::print::board::items_hidden_by_visibility;
+use falcon_engine::core::setup::LAST_PLOT_PATH;
+use falcon_engine::core::{ArgDef, ArgKind, Call, Engine};
+use falcon_engine::jobs::{ExportPcbDxf, ExportPcbGerbers, ExportPcbPdf, ExportPcbPs, ExportPcbSvg, Job};
+use falcon_engine::pcb::footprint_bbox::BoardVisibility;
+use falcon_engine::pcb::layer::{Lset, PcbLayerId};
+use falcon_engine::pcb::plot::jobs::{run_print_pdf, run_with_text_mode};
+use falcon_engine::pcb::plot::layers::{seq_stackup_for_plotting, ui_order};
+use falcon_engine::pcb::plot::pcbplot::{build_plot_file_name, gerber_protel_extension};
+use falcon_engine::pcb::plot::{FULL_DRILL_SHAPE, SMALL_DRILL_SHAPE};
+use falcon_engine::plot::PlotTextMode;
+use falcon_engine::print::board::items_hidden_by_visibility;
 use rune::{El, col, row, text};
 use serde_json::{Map, Value, json};
 
@@ -170,11 +170,11 @@ pub(super) fn shown(values: &Value, name: &str) -> bool {
     }
 }
 
-fn board_of(engine: &Engine) -> Option<(&Path, &kelvin_engine::pcb::board::Board)> {
+fn board_of(engine: &Engine) -> Option<(&Path, &falcon_engine::pcb::board::Board)> {
     engine.design().board.as_ref().map(|(path, board)| (path.as_path(), &**board))
 }
 
-fn plot_layers(board: &kelvin_engine::pcb::board::Board) -> Vec<PcbLayerId> {
+fn plot_layers(board: &falcon_engine::pcb::board::Board) -> Vec<PcbLayerId> {
     ui_order(board.enabled_layers)
 }
 
@@ -393,7 +393,7 @@ pub(super) fn run(engine: &Engine, args: &Value, directory: &Path) -> Result<Tas
         (Some(true), Some(local)) => items_hidden_by_visibility(&BoardVisibility::from_local_settings(local)),
         _ => Vec::new(),
     };
-    let error = |error: kelvin_engine::jobs::JobError| error.to_string();
+    let error = |error: falcon_engine::jobs::JobError| error.to_string();
     let job = match format {
         "pdf" => {
             let mut job = ExportPcbPdf::default();
@@ -528,7 +528,7 @@ pub mod scenes {
         use super::super::confirm::{self, Dialog, Reply};
 
         s.set_view(super::super::View::Board);
-        let dialog = Dialog::new("Produce PCB with Kelvin", "Choose the layers and output folder in Kelvin, then send the production files to your manufacturer.", |s, answer| {
+        let dialog = Dialog::new("Produce PCB with Falcon", "Choose the layers and output folder in Falcon, then send the production files to your manufacturer.", |s, answer| {
             if answer.reply == Reply::Ok {
                 s.plot_board();
             }
@@ -542,7 +542,7 @@ pub mod scenes {
     }
 
     pub fn mask(s: &mut State) {
-        let call = kelvin_engine::core::Call { command: "mask_paste.set".into(), args: serde_json::json!({ "solder_mask_min_width": 100_000 }) };
+        let call = falcon_engine::core::Call { command: "mask_paste.set".into(), args: serde_json::json!({ "solder_mask_min_width": 100_000 }) };
         s.engine_apply(call).expect("scene plot-board-mask: mask_paste.set");
         open(s);
     }

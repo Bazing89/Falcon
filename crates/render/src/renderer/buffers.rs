@@ -81,7 +81,7 @@ pub(super) fn is_lean(kind: u32) -> bool {
 
 impl Lists {
     pub(super) fn new(device: &wgpu::Device, layout: &wgpu::BindGroupLayout, limit: u64, empty: &wgpu::Buffer) -> Lists {
-        let rest = Grown::empty(empty, "kelvin rest list", 64 * 4, limit);
+        let rest = Grown::empty(empty, "falcon rest list", 64 * 4, limit);
         let bind = list_bind(device, layout, &rest);
         Lists { of: Vec::new(), rest, counts: [0; 2], bind }
     }
@@ -103,7 +103,7 @@ impl Lists {
 }
 
 pub(super) fn list_bind(device: &wgpu::Device, layout: &wgpu::BindGroupLayout, list: &Grown) -> wgpu::BindGroup {
-    device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("kelvin list"), layout, entries: &[wgpu::BindGroupEntry { binding: 0, resource: list.buffer.as_entire_binding() }] })
+    device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("falcon list"), layout, entries: &[wgpu::BindGroupEntry { binding: 0, resource: list.buffer.as_entire_binding() }] })
 }
 
 impl Coverage {
@@ -178,5 +178,5 @@ pub(super) fn storage_buffer(device: &wgpu::Device, label: &'static str, bytes: 
 
 pub(super) fn layer_bind(device: &wgpu::Device, layout: &wgpu::BindGroupLayout, buffers: [&Grown; 4]) -> wgpu::BindGroup {
     let entries: Vec<wgpu::BindGroupEntry> = buffers.into_iter().zip(0..).map(|(b, binding)| wgpu::BindGroupEntry { binding, resource: b.buffer.as_entire_binding() }).collect();
-    device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("kelvin layer"), layout, entries: &entries })
+    device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("falcon layer"), layout, entries: &entries })
 }

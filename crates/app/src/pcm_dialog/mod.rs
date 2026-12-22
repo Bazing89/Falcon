@@ -12,10 +12,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 use std::sync::mpsc::Receiver;
 
-use kelvin_engine::project::archiver::Report;
-use kelvin_engine::project::pcm::{PackageState, search_rank};
-use kelvin_engine::project::pcm_data::{Package, PackageType, PluginCategory};
-use kelvin_engine::bitmap2component::image::SourceImage;
+use falcon_engine::project::archiver::Report;
+use falcon_engine::project::pcm::{PackageState, search_rank};
+use falcon_engine::project::pcm_data::{Package, PackageType, PluginCategory};
+use falcon_engine::bitmap2component::image::SourceImage;
 use rune::{FileDialogOptions, Pixels, TextEdit, Tx};
 use rune_kit::Kit;
 
@@ -274,7 +274,7 @@ impl State {
 
     pub fn open_pcm_with(&mut self, setup: Setup) {
         let (manager, _) = setup.manager();
-        let last = kelvin_engine::project::history::ManagerSettings::load().settings.values.pcm_last_selected_repo_id;
+        let last = falcon_engine::project::history::ManagerSettings::load().settings.values.pcm_last_selected_repo_id;
         let repositories = manager.repositories.clone();
         let selected_repository = repositories.iter().position(|(id, ..)| *id == last).unwrap_or(0);
         let mut pcm = Pcm {
@@ -351,7 +351,7 @@ impl State {
             pcm.selected_repository = index;
             pcm.selected = None;
             let id = pcm.repositories[index].0.clone();
-            let mut settings = kelvin_engine::project::history::ManagerSettings::load();
+            let mut settings = falcon_engine::project::history::ManagerSettings::load();
             settings.settings.values.pcm_last_selected_repo_id = id;
             settings.save();
             self.pcm_load(false);
@@ -402,7 +402,7 @@ impl State {
         let compatible = row.package.versions.iter().find(|v| v.version == version).is_some_and(|v| v.compatible);
         let confirmed = confirmed || pcm.version_confirm.as_deref() == Some(version.as_str());
         if kind != Kind::Uninstall && !compatible && !confirmed {
-            pcm.status = Some(("This package version is incompatible with your Kelvin version or platform. Press Install again to install it anyway.".to_owned(), true));
+            pcm.status = Some(("This package version is incompatible with your Falcon version or platform. Press Install again to install it anyway.".to_owned(), true));
             pcm.version_confirm = Some(version);
             return;
         }
@@ -530,7 +530,7 @@ impl State {
             return;
         };
         let hash = version.download_sha256.clone();
-        let last = kelvin_engine::project::history::ManagerSettings::load().settings.values.pcm_last_download_dir;
+        let last = falcon_engine::project::history::ManagerSettings::load().settings.values.pcm_last_download_dir;
         let directory = (!last.is_empty()).then(|| PathBuf::from(last));
         let options = FileDialogOptions { title: "Save Package".into(), directory, file_name: Some(format!("{}_v{}.zip", row.package.identifier, version.version)), ..FileDialogOptions::default() }.filter("ZIP files", &["zip"]);
         tx.save_file(options, move |s: &mut State, result, _| match result {
@@ -547,7 +547,7 @@ impl State {
             Err(message) => (message, true),
         });
         if let Some(parent) = path.parent() {
-            let mut settings = kelvin_engine::project::history::ManagerSettings::load();
+            let mut settings = falcon_engine::project::history::ManagerSettings::load();
             settings.settings.values.pcm_last_download_dir = parent.to_string_lossy().into_owned();
             settings.save();
         }

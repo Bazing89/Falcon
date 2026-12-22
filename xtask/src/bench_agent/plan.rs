@@ -14,7 +14,7 @@ use super::suite::{Expansion, Plan, Runner};
 use crate::bench_ax::{DEFAULT_BUDGET_USD, MODEL, write_json};
 
 const NIGHTLY_BUDGET_USD: f64 = 20.0;
-const NIGHTLY_ARM: &str = "kelvin";
+const NIGHTLY_ARM: &str = "falcon";
 const NIGHTLY_FAMILIES: [Family; 4] = [Family::Design, Family::Route, Family::Review, Family::Change];
 const SEEDS_POLICY: &str = "fresh each night: seeds are drawn from the operating system when the night starts, written into plan.lock.json in the suite root and into this file; a resumed night reuses the seeds in its lock file, and a new night in a new root draws new seeds";
 
@@ -56,7 +56,7 @@ pub(crate) struct NightResult {
     #[serde(default)]
     pub date: String,
     #[serde(default)]
-    pub kelvin_commit: String,
+    pub falcon_commit: String,
     #[serde(default)]
     pub model: String,
     #[serde(default)]
@@ -108,7 +108,7 @@ pub(crate) fn streak_after(previous: Option<String>, count: usize, signature: Op
     }
 }
 
-pub(crate) fn nightly_plan(kelvin: Option<PathBuf>, model: Option<String>, budget_usd: f64, root: &Path) -> Plan {
+pub(crate) fn nightly_plan(falcon: Option<PathBuf>, model: Option<String>, budget_usd: f64, root: &Path) -> Plan {
     Plan {
         arms: vec![NIGHTLY_ARM.to_string()],
         families: NIGHTLY_FAMILIES.iter().map(|family| family.name().to_string()).collect(),
@@ -120,7 +120,7 @@ pub(crate) fn nightly_plan(kelvin: Option<PathBuf>, model: Option<String>, budge
         timeout_s: 1800,
         concurrency: 1,
         baseline: None,
-        kelvin,
+        falcon,
         variant: Some("generated".to_string()),
         sealed: None,
         change_from: Some(root.to_path_buf()),
@@ -172,7 +172,7 @@ fn build_result(date: &str, model: &str, budget_usd: f64, exit_code: i32, expans
     }
     NightResult {
         date: date.to_string(),
-        kelvin_commit: commit_of(),
+        falcon_commit: commit_of(),
         model: model.to_string(),
         arm: NIGHTLY_ARM.to_string(),
         variant: "generated".to_string(),
@@ -278,11 +278,11 @@ fn dry(plan: &Plan, root: &Path) -> Result<(), String> {
     let order = Order { family, variant, seed: first.seed, source: source.as_deref(), arm: spec, repeat: first.repeat };
     let model = plan.model.clone().unwrap_or_else(|| MODEL.to_string());
     println!("first run:");
-    run::run(&order, root, plan.kelvin.as_deref(), &model, plan.max_run_usd, Duration::from_secs(plan.timeout_s), true)
+    run::run(&order, root, plan.falcon.as_deref(), &model, plan.max_run_usd, Duration::from_secs(plan.timeout_s), true)
 }
 
 fn execute_at(args: &[&str], repo: &Path, runner: &Runner) -> Result<ExitCode, String> {
-    let mut kelvin: Option<PathBuf> = None;
+    let mut falcon: Option<PathBuf> = None;
     let mut model: Option<String> = None;
     let mut root: Option<PathBuf> = None;
     let mut runs_dir: Option<PathBuf> = None;
@@ -293,7 +293,7 @@ fn execute_at(args: &[&str], repo: &Path, runner: &Runner) -> Result<ExitCode, S
     while let Some(word) = words.next() {
         let mut value = || words.next().copied().ok_or_else(|| format!("{word} needs a value"));
         match *word {
-            "--kelvin" => kelvin = Some(PathBuf::from(value()?)),
+            "--falcon" => falcon = Some(PathBuf::from(value()?)),
             "--model" => model = Some(value()?.to_string()),
             "--root" => root = Some(PathBuf::from(value()?)),
             "--runs" => runs_dir = Some(PathBuf::from(value()?)),
@@ -312,7 +312,7 @@ fn execute_at(args: &[&str], repo: &Path, runner: &Runner) -> Result<ExitCode, S
         return Err("--budget must be positive (or 0 to run nothing)".into());
     }
     let root = root.unwrap_or_else(|| super::suite::default_root().join("nightly"));
-    let plan = nightly_plan(kelvin, model, budget, &root);
+    let plan = nightly_plan(falcon, model, budget, &root);
     if is_dry {
         dry(&plan, &root)?;
         return Ok(ExitCode::SUCCESS);
@@ -337,7 +337,7 @@ mod tests {
 
     #[test]
     fn the_nightly_stops_after_three_equal_failures() {
-        let base = std::env::temp_dir().join(format!("kelvin-nightly-a9c-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("falcon-nightly-a9c-{}", std::process::id()));
         let root = base.join("root");
         let runs = base.join("runs");
         let regression = base.join("agent-regression.md");
@@ -350,7 +350,7 @@ mod tests {
             let calls = Arc::clone(&calls);
             move |expansion: &Expansion, _root: &Path, _ctx: &super::super::suite::Ctx| -> Result<Value, String> {
                 calls.fetch_add(1, Ordering::Relaxed);
-                Err(format!("broken build in root/kelvin/design-generated-{} (pid {}): the kelvin server did not start", expansion.seed, expansion.seed))
+                Err(format!("broken build in root/falcon/design-generated-{} (pid {}): the falcon server did not start", expansion.seed, expansion.seed))
             }
         };
         let code = run_with_runner(&plan, &root, &runs, &regression, "2026-12-10", &runner).unwrap();
@@ -360,7 +360,7 @@ mod tests {
         assert!(log.contains("stop: 3 runs in a row failed the same way"), "{log}");
         assert!(log.contains("stopped after equal failures"), "{log}");
         let result: NightResult = serde_json::from_str(&fs::read_to_string(runs.join("2026-12-10.json")).unwrap()).unwrap();
-        assert_eq!(result.arm, "kelvin");
+        assert_eq!(result.arm, "falcon");
         assert_eq!(result.model, MODEL);
         assert!(result.seeds_policy.contains("fresh each night"));
         assert_eq!(result.families.len(), 4);
@@ -371,7 +371,7 @@ mod tests {
 
     #[test]
     fn three_graded_failures_do_not_stop_the_night() {
-        let base = std::env::temp_dir().join(format!("kelvin-nightly-graded-a9c-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("falcon-nightly-graded-a9c-{}", std::process::id()));
         let root = base.join("root");
         let runs = base.join("runs");
         let regression = base.join("agent-regression.md");
@@ -391,7 +391,7 @@ mod tests {
                 let record = serde_json::json!({
                     "arm": expansion.arm, "family": expansion.family, "variant": expansion.variant, "seed": expansion.seed, "repeat": expansion.repeat,
                     "cost_usd": 0.5, "stop": "success",
-                    "mcp_servers": [{ "name": "kelvin", "status": "connected" }],
+                    "mcp_servers": [{ "name": "falcon", "status": "connected" }],
                     "grade": { "pass": false, "clean_strict": false, "finished": true },
                     "tokens": { "total": 100 }, "tool_calls": { "total": 3 }, "shell_calls": 1, "errors": 1, "wall_s": 1.0,
                 });
@@ -404,7 +404,7 @@ mod tests {
         assert_eq!(code, 0);
         let log = fs::read_to_string(root.join("suite.log")).unwrap();
         assert!(!log.contains("runs in a row failed the same way"), "{log}");
-        let served = |status: &str| failure_signature(&serde_json::json!({"stop": "success", "grade": {"pass": false}, "mcp_servers": [{"name": "kelvin", "status": status}]}));
+        let served = |status: &str| failure_signature(&serde_json::json!({"stop": "success", "grade": {"pass": false}, "mcp_servers": [{"name": "falcon", "status": status}]}));
         assert!(served("failed").is_some() && served("pending").is_none());
         let result: NightResult = serde_json::from_str(&fs::read_to_string(runs.join("2026-12-10.json")).unwrap()).unwrap();
         assert_eq!(result.families.iter().map(|family| family.runs.len()).sum::<usize>(), 12);
@@ -416,9 +416,9 @@ mod tests {
         fn night(date: &str, passed: usize, total: usize, cost: f64) -> NightResult {
             NightResult {
                 date: date.to_string(),
-                kelvin_commit: "abc".to_string(),
+                falcon_commit: "abc".to_string(),
                 model: "m".to_string(),
-                arm: "kelvin".to_string(),
+                arm: "falcon".to_string(),
                 variant: "generated".to_string(),
                 budget_usd: 20.0,
                 spent_usd: cost,
@@ -436,7 +436,7 @@ mod tests {
         assert_eq!(entries.len(), 1, "{entries:?}");
         assert!(entries[0].contains("## 2026-12-10 design"), "{}", entries[0]);
         assert!(entries[0].contains("pass rate 70.0% against a median of 90.0%"), "{}", entries[0]);
-        let base = std::env::temp_dir().join(format!("kelvin-regression-a9c-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("falcon-regression-a9c-{}", std::process::id()));
         if base.exists() {
             fs::remove_dir_all(&base).unwrap();
         }

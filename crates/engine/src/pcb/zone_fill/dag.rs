@@ -75,7 +75,7 @@ pub(super) fn run_dag(successors: &[Vec<usize>], in_degree: &[AtomicUsize], seed
         }
     };
     std::thread::scope(|scope| {
-        let started = (0..threads).take_while(|_| std::thread::Builder::new().name("kelvin-zone-fill".into()).spawn_scoped(scope, drain).is_ok()).count();
+        let started = (0..threads).take_while(|_| std::thread::Builder::new().name("falcon-zone-fill".into()).spawn_scoped(scope, drain).is_ok()).count();
         if started == 0 {
             drain();
         }

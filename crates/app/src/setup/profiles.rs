@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use kelvin_engine::libeval::units::{EdaDataType, EdaUnits, format_g};
+use falcon_engine::libeval::units::{EdaDataType, EdaUnits, format_g};
 use rune::{Color, Cursor, El, TextEdit, col, row, spacer, text};
 use rune_kit::{Checkbox, IconButton, IconButtonVariant, Kit, Select};
 use serde_json::{Value, json};

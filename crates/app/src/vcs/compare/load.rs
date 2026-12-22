@@ -1,15 +1,15 @@
 use std::path::PathBuf;
 
-use kelvin_engine::core::{VcsProject, vcs_call};
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::vcs::diff::{Diff, DocKind, Pair, layer_name, resolve_pair};
-use kelvin_render::Scene;
-use kelvin_render::diff::{BoardViews, DiffColors, Overlay, bring_forward, buried_layers, inputs, sheet_views, view_options};
-use kelvin_render::pcb::{BoardScene, ViewOptions};
-use kelvin_render::sch::SheetScene;
-use kelvin_app::canvas::{GpuParts, Prepared};
+use falcon_engine::core::{VcsProject, vcs_call};
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::vcs::diff::{Diff, DocKind, Pair, layer_name, resolve_pair};
+use falcon_render::Scene;
+use falcon_render::diff::{BoardViews, DiffColors, Overlay, bring_forward, buried_layers, inputs, sheet_views, view_options};
+use falcon_render::pcb::{BoardScene, ViewOptions};
+use falcon_render::sch::SheetScene;
+use falcon_app::canvas::{GpuParts, Prepared};
 use serde_json::json;
 
 const COMMITS: u32 = 40;
@@ -108,7 +108,7 @@ fn pair(request: &Request) -> Result<Pair, String> {
 fn board(request: &Request, pair: &Pair) -> Result<(Diff, Vec<Page>, Option<Box<Detail>>), String> {
     let before = pair.before.board().map_err(|error| error.to_string())?;
     let after = pair.after.board().map_err(|error| error.to_string())?;
-    let diff = kelvin_engine::vcs::diff::diff_boards(&before, &after);
+    let diff = falcon_engine::vcs::diff::diff_boards(&before, &after);
     let (old, new) = std::thread::scope(|scope| {
         let old = scope.spawn(|| inputs(&before));
         let new = inputs(&after);
@@ -130,7 +130,7 @@ fn board(request: &Request, pair: &Pair) -> Result<(Diff, Vec<Page>, Option<Box<
 fn schematic(request: &Request, pair: &Pair) -> Result<(Diff, Vec<Page>, Option<Box<Detail>>), String> {
     let before = pair.before.schematic().map_err(|error| error.to_string())?;
     let after = pair.after.schematic().map_err(|error| error.to_string())?;
-    let diff = kelvin_engine::vcs::diff::diff_schematics(&before, &after).map_err(|error| error.to_string())?;
+    let diff = falcon_engine::vcs::diff::diff_schematics(&before, &after).map_err(|error| error.to_string())?;
     let pages = sheet_views(&before, &after, &diff, request.colors, &request.sheet_palette)
         .into_iter()
         .map(|view| {

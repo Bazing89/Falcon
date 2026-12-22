@@ -1,11 +1,11 @@
 // Port of KiCad 10.0.8 eeschema/schematic.cpp (SCHEMATIC::ResolveCrossReference).
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::annotate::symbol_ref;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::sch::sheet::Sheet;
-use kelvin_engine::sch::symbol::Symbol;
-use kelvin_engine::sch::LibSymbol;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::annotate::symbol_ref;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::sch::sheet::Sheet;
+use falcon_engine::sch::symbol::Symbol;
+use falcon_engine::sch::LibSymbol;
 
 use super::context::SheetContext;
 

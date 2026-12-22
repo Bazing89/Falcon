@@ -11,23 +11,23 @@ use views::{Side, render_3d, render_library};
 pub use save::SavedPicture;
 use save::{Delivered, MarkArg, MarkDraw, MarkKind, SaveSpec, deliver, marks_bbox, resolve_save, targets, to_draw, validate_marks};
 
-use kelvin_engine::ax::{AxError, CheckArgs, CheckJob, Checked, Fault, Hint, Report, ReviewArgs, Violation, sch_mm};
-use kelvin_engine::core::Engine;
-use kelvin_engine::font::{Glyph, Metrics, TextAttributes, get_font};
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::connectivity::ConnectivityData;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::item_bbox::{drawing_bbox, track_bbox};
-use kelvin_engine::pcb::layer::{F_CU, PcbLayerId};
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::project::drawing_sheet::DrawingSheet;
-use kelvin_engine::project::read_drawing_sheet;
-use kelvin_render::pcb::{BoardScene, Inputs, ItemId, Palette, ViewOptions, flash_reads_connectivity};
-use kelvin_render::sch::{Connectivity, SchRenderSettings, SchematicSettings, SheetContext, SheetScene, build_sheet_scene, sheet_nets};
-use kelvin_render::{Camera, Emphasis, Handle, Headless, LayerId, LayerStyle, Scene, Shape};
+use falcon_engine::ax::{AxError, CheckArgs, CheckJob, Checked, Fault, Hint, Report, ReviewArgs, Violation, sch_mm};
+use falcon_engine::core::Engine;
+use falcon_engine::font::{Glyph, Metrics, TextAttributes, get_font};
+use falcon_engine::geom::V2;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::connectivity::ConnectivityData;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::item_bbox::{drawing_bbox, track_bbox};
+use falcon_engine::pcb::layer::{F_CU, PcbLayerId};
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::project::drawing_sheet::DrawingSheet;
+use falcon_engine::project::read_drawing_sheet;
+use falcon_render::pcb::{BoardScene, Inputs, ItemId, Palette, ViewOptions, flash_reads_connectivity};
+use falcon_render::sch::{Connectivity, SchRenderSettings, SchematicSettings, SheetContext, SheetScene, build_sheet_scene, sheet_nets};
+use falcon_render::{Camera, Emphasis, Handle, Headless, LayerId, LayerStyle, Scene, Shape};
 
 use serde::{Deserialize, Serialize};
 
@@ -48,7 +48,7 @@ pub struct Views {
     gpu: Option<Headless>,
     board: Option<BoardView>,
     sheet: Option<SheetView>,
-    pub(super) search: kelvin_engine::ax::SearchIndex,
+    pub(super) search: falcon_engine::ax::SearchIndex,
 }
 
 struct BoardView {
@@ -235,7 +235,7 @@ pub fn start(engine: &Engine, views: &mut Views, mut args: RenderArgs) -> Result
             return Err(AxError::argument("finding", "`finding` draws one board review finding", "leave focus, violation and view out, or pass view: board"));
         }
         let review = engine.ax().review(&ReviewArgs { checks: None, per_rule: None, pin: None, area: None, from: None })?;
-        let found = review.all.iter().find(|finding| finding.id == id).ok_or_else(|| AxError::argument("finding", format!("no finding {id}"), "kelvin.review() lists the finding ids"))?;
+        let found = review.all.iter().find(|finding| finding.id == id).ok_or_else(|| AxError::argument("finding", format!("no finding {id}"), "falcon.review() lists the finding ids"))?;
         if args.layers.is_empty() && args.side.is_none() && let Some((_, board)) = engine.design().board.as_ref() {
             let ax = engine.ax();
             let mut sides = found.refs.iter().map(|name| ax.names().part(name).ok().map(|i| board.footprints[i as usize].layer));
@@ -572,7 +572,7 @@ impl BoardDraw {
 
 fn gpu(held: &mut Option<Headless>) -> Result<&mut Headless, AxError> {
     if held.is_none() {
-        let made = Headless::new().map_err(|failure| AxError::new(Fault::Refused, None, format!("no GPU device for rendering: {failure}"), "run kelvin where Metal, Vulkan or DirectX 12 is available"))?;
+        let made = Headless::new().map_err(|failure| AxError::new(Fault::Refused, None, format!("no GPU device for rendering: {failure}"), "run falcon where Metal, Vulkan or DirectX 12 is available"))?;
         *held = Some(made);
     }
     Ok(held.as_mut().expect("the device was just made"))
@@ -585,13 +585,13 @@ fn unknown(name: &str, symbol: bool) -> AxError {
     AxError::new(Fault::NotFound, Some(name), "no part, pad or net has this name", "find lists the parts and the nets").then(Hint::new("find", "the parts").arg("kind", "part")).then(Hint::new("find", "the nets").arg("kind", "net"))
 }
 
-fn content_box(board: &Board, names: &kelvin_engine::ax::Names) -> Option<Box2I> {
+fn content_box(board: &Board, names: &falcon_engine::ax::Names) -> Option<Box2I> {
     let boxes = names.whole_boxes(board).iter().copied().chain(board.tracks.iter().map(|track| track_bbox(board, track))).chain(board.drawings.iter().filter_map(|drawing| drawing_bbox(board, None, drawing)));
     boxes.reduce(|mut hull, bbox| *hull.merge(&bbox))
 }
 
-fn scene_item(item: kelvin_engine::pcb::expr::item::ItemId) -> Option<ItemId> {
-    use kelvin_engine::pcb::expr::item::ItemId as Engine;
+fn scene_item(item: falcon_engine::pcb::expr::item::ItemId) -> Option<ItemId> {
+    use falcon_engine::pcb::expr::item::ItemId as Engine;
     Some(match item {
         Engine::Footprint(f) => ItemId::Footprint(f as usize),
         Engine::Pad { footprint, pad } => ItemId::FpPad(footprint as usize, pad as usize),

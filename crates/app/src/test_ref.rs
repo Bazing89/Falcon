@@ -7,7 +7,7 @@ static COPIES: LazyLock<Mutex<HashMap<String, PathBuf>>> = LazyLock::new(Mutex::
 #[cfg(test)]
 pub fn scratch(name: &str) -> PathBuf {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    let folder = std::env::temp_dir().join(format!("kelvin-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    let folder = std::env::temp_dir().join(format!("falcon-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     folder
@@ -93,7 +93,7 @@ pub fn pic_schematic() -> crate::shell::State {
 
 #[cfg(test)]
 pub fn bom_generators() {
-    let script = kelvin_engine::sch::bom_plugins::stock_plugins_path().map(|folder| folder.join("bom_csv_grouped_by_value.py"));
+    let script = falcon_engine::sch::bom_plugins::stock_plugins_path().map(|folder| folder.join("bom_csv_grouped_by_value.py"));
     assert!(script.as_ref().is_some_and(|script| script.is_file()), "the stock data lacks KiCad's BOM generator scripts: {script:?}");
 }
 
@@ -140,7 +140,7 @@ pub(crate) fn demo_copies() -> PathBuf {
 }
 
 fn copies_of_this_process() -> PathBuf {
-    std::env::temp_dir().join(format!("kelvin-reference-{}", std::process::id()))
+    std::env::temp_dir().join(format!("falcon-reference-{}", std::process::id()))
 }
 
 extern "C" fn remove_copies() {
@@ -151,7 +151,7 @@ extern "C" fn remove_copies() {
         let middle = format!("-{}-", std::process::id());
         for entry in std::fs::read_dir(std::env::temp_dir()).into_iter().flatten().flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if name.starts_with("kelvin") && (name.ends_with(&suffix) || name.contains(&middle)) {
+            if name.starts_with("falcon") && (name.ends_with(&suffix) || name.contains(&middle)) {
                 let _ = std::fs::remove_dir_all(entry.path());
             }
         }

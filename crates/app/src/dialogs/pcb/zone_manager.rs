@@ -1,9 +1,9 @@
 // Port of KiCad 10.0.8 pcbnew/zone_manager/dialog_zone_manager.cpp (the overview of the copper zones with their priorities, Auto-Assign and the zone fill) and pcbnew/zone_manager/model_zones_overview.cpp (the order of the rows).
 
-use kelvin_engine::core::{ArgDef, ArgKind, Call};
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::layer::{Lset, PcbLayerId};
-use kelvin_engine::pcb::zone::{TeardropType, Zone};
+use falcon_engine::core::{ArgDef, ArgKind, Call};
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::layer::{Lset, PcbLayerId};
+use falcon_engine::pcb::zone::{TeardropType, Zone};
 use serde_json::{Value, json};
 
 use rune::Color;
@@ -107,8 +107,8 @@ fn visible(s: &State, form: &Form) -> Vec<usize> {
 
 pub fn draw_preview(s: &mut State) {
     let Some(form) = s.palette.form.as_ref().filter(|form| form.dialog.is_some_and(|dialog| std::ptr::eq(dialog, &ZONE_MANAGER))) else { return };
-    let Some(chosen) = form.cursor.and_then(|cursor| zone_id(form, cursor)).and_then(|id| kelvin_engine::kiid::Kiid::parse(&id)) else { return };
-    let Some(shown) = board(s).and_then(|board| kelvin_render::library::zone_preview(board, &manager_zones(board), chosen, s.ui.layer_colors.board(s.theme.c.appearance), PREVIEW_SIZE)) else { return };
+    let Some(chosen) = form.cursor.and_then(|cursor| zone_id(form, cursor)).and_then(|id| falcon_engine::kiid::Kiid::parse(&id)) else { return };
+    let Some(shown) = board(s).and_then(|board| falcon_render::library::zone_preview(board, &manager_zones(board), chosen, s.ui.layer_colors.board(s.theme.c.appearance), PREVIEW_SIZE)) else { return };
     let canvas = &mut s.canvases[crate::shell::PREVIEW];
     canvas.scene = shown.scene;
     canvas.jump_to((shown.camera.center, shown.camera.pixels_per_nm));
@@ -192,7 +192,7 @@ pub fn facts(s: &State, uuid: &str) -> Option<Facts> {
     let layers = s.doc.layers.iter().filter(|layer| zone.layers.contains(PcbLayerId(i32::from(layer.id.0)))).map(|layer| (layer.name.clone(), s.layer_color(layer.id))).collect();
     let outline = zone.outline.first();
     let points = outline.map_or(&[][..], |chain| chain.points.as_slice());
-    let shoelace = |points: &[kelvin_engine::geom::V2]| (0..points.len()).map(|i| points[i].x as f64 * points[(i + 1) % points.len()].y as f64 - points[(i + 1) % points.len()].x as f64 * points[i].y as f64).sum::<f64>().abs() / 2.0;
+    let shoelace = |points: &[falcon_engine::geom::V2]| (0..points.len()).map(|i| points[i].x as f64 * points[(i + 1) % points.len()].y as f64 - points[(i + 1) % points.len()].x as f64 * points[i].y as f64).sum::<f64>().abs() / 2.0;
     let holes: f64 = zone.outline.iter().skip(1).map(|chain| shoelace(&chain.points)).sum();
     let (min_x, max_x) = points.iter().fold((i32::MAX, i32::MIN), |(lo, hi), p| (lo.min(p.x), hi.max(p.x)));
     let (min_y, max_y) = points.iter().fold((i32::MAX, i32::MIN), |(lo, hi), p| (lo.min(p.y), hi.max(p.y)));
@@ -233,7 +233,7 @@ pub enum Move {
 pub fn select(s: &mut State, field: usize) {
     let Some(form) = s.palette.form.as_mut() else { return };
     form.cursor = Some(field);
-    let Some(id) = form.fields.get(field).and_then(|field| field.source.as_ref()).and_then(|source| kelvin_engine::kiid::Kiid::parse(&source.value)) else { return };
+    let Some(id) = form.fields.get(field).and_then(|field| field.source.as_ref()).and_then(|source| falcon_engine::kiid::Kiid::parse(&source.value)) else { return };
     s.set_selection(std::iter::once(id).collect());
     draw_preview(s);
 }
@@ -289,7 +289,7 @@ pub fn cancelled(s: &mut State) {
 
 fn properties(s: &mut State) {
     let Some(form) = s.palette.form.as_ref() else { return };
-    let Some(zone) = form.cursor.and_then(|cursor| form.fields.get(cursor)).and_then(|field| field.source.as_ref()).and_then(|source| kelvin_engine::kiid::Kiid::parse(&source.value)) else {
+    let Some(zone) = form.cursor.and_then(|cursor| form.fields.get(cursor)).and_then(|field| field.source.as_ref()).and_then(|source| falcon_engine::kiid::Kiid::parse(&source.value)) else {
         s.say(Kind::Refusal { near: None }, "Zone Manager", "Select a zone in the list first.");
         return;
     };
@@ -308,7 +308,7 @@ fn properties(s: &mut State) {
 mod tests {
     use std::path::Path;
 
-    use kelvin_engine::core::Call;
+    use falcon_engine::core::Call;
     use serde_json::json;
 
     use super::*;

@@ -20,7 +20,7 @@ export function buildEverything(): HTMLElement {
     sources.append(place(el('li', i === 0 ? 'is-native' : '', name), { x: X0 + 48, y: first + i * PITCH, fs: T.small, vc: true }));
   });
 
-  const target = place(el('p', 'imp-target', 'Kelvin'), { x: 1300, y: CENTRE, fs: T.lead, align: 'c', vc: true });
+  const target = place(el('p', 'imp-target', 'Falcon'), { x: 1300, y: CENTRE, fs: T.lead, align: 'c', vc: true });
   target.setAttribute('aria-hidden', 'true');
 
   stage.append(heading, sub, sources, target);

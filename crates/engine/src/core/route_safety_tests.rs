@@ -586,7 +586,7 @@ fn only_pads_footprints_tracks_and_vias_of_a_selection_are_routable() {
 }
 
 #[test]
-#[ignore = "the whole matrix: cargo test --profile perf -p kelvin-engine --lib -- --ignored the_safety_matrix --nocapture"]
+#[ignore = "the whole matrix: cargo test --profile perf -p falcon-engine --lib -- --ignored the_safety_matrix --nocapture"]
 fn the_safety_matrix_of_the_default_autoroute() {
     let mut broken = Vec::new();
     for relative in BOARDS {

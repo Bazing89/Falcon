@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/panel_setup_buses.cpp.
 
 use crate::shell::chrome::Cut;
-use kelvin_engine::core::setup::check_bus_aliases;
+use falcon_engine::core::setup::check_bus_aliases;
 use rune::{Color, El, Icon, TextEdit, col, row, text};
 use rune_kit::{IconButton, IconButtonVariant, Kit};
 use serde_json::{Value, json};

@@ -1,10 +1,10 @@
 use std::path::PathBuf;
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::core::setup::read_page;
-use kelvin_engine::project::project_file::ProjectFile;
-use kelvin_engine::sch::erc::settings::DEFAULT_PIN_MAP;
-use kelvin_engine::libeval::units::EdaUnits;
+use falcon_engine::core::Engine;
+use falcon_engine::core::setup::read_page;
+use falcon_engine::project::project_file::ProjectFile;
+use falcon_engine::sch::erc::settings::DEFAULT_PIN_MAP;
+use falcon_engine::libeval::units::EdaUnits;
 use rune::TextEdit;
 use serde_json::{Value, json};
 
@@ -159,17 +159,17 @@ fn the_embedded_files_page_sends_the_embed_fonts_flag_of_the_file_kind_only_when
 #[test]
 fn disabling_a_layer_that_holds_items_lists_them_in_a_warning_and_ok_deletes_them_and_cancel_keeps_them() {
     use crate::shell::confirm::{self, Reply};
-    use kelvin_engine::pcb::layer::PcbLayerId;
+    use falcon_engine::pcb::layer::PcbLayerId;
     let (directory, mut s) = crate::shell::plot_board_tests::board_copy("setup-removed-layer");
     let items_on = |s: &crate::shell::State, layer: PcbLayerId| {
         let board = s.engine.as_ref().unwrap().design().pcb();
         board.drawings.iter().filter(|drawing| drawing.layer_set().contains(layer)).count() + board.zones.iter().filter(|zone| zone.layers.contains(layer)).count()
     };
     for (start, end) in [([1_000_000, 1_000_000], [9_000_000, 1_000_000]), ([1_000_000, 2_000_000], [9_000_000, 2_000_000])] {
-        s.engine_apply(kelvin_engine::core::Call { command: "board.add_line".into(), args: json!({ "layer": "Dwgs.User", "start": start, "end": end }) }).expect("the line is added");
+        s.engine_apply(falcon_engine::core::Call { command: "board.add_line".into(), args: json!({ "layer": "Dwgs.User", "start": start, "end": end }) }).expect("the line is added");
     }
-    s.engine_apply(kelvin_engine::core::Call { command: "board.add_text".into(), args: json!({ "layer": "Dwgs.User", "at": [5_000_000, 5_000_000], "text": "note" }) }).expect("the text is added");
-    let layer = kelvin_engine::pcb::layer::DWGS_USER;
+    s.engine_apply(falcon_engine::core::Call { command: "board.add_text".into(), args: json!({ "layer": "Dwgs.User", "at": [5_000_000, 5_000_000], "text": "note" }) }).expect("the text is added");
+    let layer = falcon_engine::pcb::layer::DWGS_USER;
     let before = items_on(&s, layer);
     assert_eq!(before, 3);
 

@@ -78,7 +78,7 @@ fn constraints_set_cases() {
 
 
 #[test]
-fn the_millimetre_names_of_kelvin_rules_write_the_same_minima_and_refuse_a_conflict() {
+fn the_millimetre_names_of_falcon_rules_write_the_same_minima_and_refuse_a_conflict() {
     let (mut engine, _, _) = open_copy("pic_programmer", "rules-mm");
     let read = |engine: &Engine| engine.query("setup", &json!({ "page": "constraints" })).unwrap();
     apply(&mut engine, "constraints.set", json!({
@@ -104,8 +104,8 @@ fn the_millimetre_names_of_kelvin_rules_write_the_same_minima_and_refuse_a_confl
 #[test]
 fn text_variables_replace_the_map() {
     let (mut engine, pro, before) = open_copy("pic_programmer", "textvars");
-    apply(&mut engine, "text_variables.set", json!({ "variables": { "REV": "B", "AUTHOR": "Kelvin" } }));
-    let expected = before.replace("\"text_variables\": {}", "\"text_variables\": {\n    \"AUTHOR\": \"Kelvin\",\n    \"REV\": \"B\"\n  }");
+    apply(&mut engine, "text_variables.set", json!({ "variables": { "REV": "B", "AUTHOR": "Falcon" } }));
+    let expected = before.replace("\"text_variables\": {}", "\"text_variables\": {\n    \"AUTHOR\": \"Falcon\",\n    \"REV\": \"B\"\n  }");
     assert_eq!(saved(&mut engine, &pro), expected);
     let error = engine.apply_batch(&[Call { command: "text_variables.set".into(), args: json!({ "variables": { "": "x" } }) }]).unwrap_err();
     assert_eq!(error.error.to_string(), "Variable name cannot be empty.");
@@ -951,7 +951,7 @@ fn setup_page_round_trips_what_the_setter_wrote() {
     apply(&mut engine, "viewports_2d.set", json!({ "viewports": first["viewports_2d"].clone() }));
     apply(&mut engine, "viewports_3d.set", json!({ "viewports": first["viewports_3d"].clone() }));
     assert_eq!(engine.query("setup", &json!({ "page": "viewports" })).unwrap(), first);
-    let block = json!({ "title": "Filter", "date": "2026-12-09", "revision": "C", "company": "Kelvin", "comment1": "one", "comment2": "two", "comment3": "three", "comment4": "four", "comment5": "five", "comment6": "six", "comment7": "seven", "comment8": "eight", "comment9": "nine" });
+    let block = json!({ "title": "Filter", "date": "2026-12-09", "revision": "C", "company": "Falcon", "comment1": "one", "comment2": "two", "comment3": "three", "comment4": "four", "comment5": "five", "comment6": "six", "comment7": "seven", "comment8": "eight", "comment9": "nine" });
     apply(&mut engine, "board.set_title_block", block.clone());
     let first = engine.query("setup", &json!({ "page": "title_block" })).unwrap();
     assert_eq!(first, block);

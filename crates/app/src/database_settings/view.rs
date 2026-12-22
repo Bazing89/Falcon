@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 eeschema/dialogs/dialog_database_lib_settings_base.cpp: the Connection, Libraries and Caching groups in Kelvin's look.
+// Port of KiCad 10.0.8 eeschema/dialogs/dialog_database_lib_settings_base.cpp: the Connection, Libraries and Caching groups in Falcon's look.
 
 use rune::{El, TextEdit, col, row, text};
 use rune_kit::{SegmentedControl, TextInput};

@@ -3,9 +3,9 @@
 use crate::shell::explain::{ErrorKind, Explained, describe, details, explain};
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::jobs::jobset::{DestinationType, Jobset, JobsetJob};
-use kelvin_engine::jobs::{Job, REGISTERED_TYPES};
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::jobs::jobset::{DestinationType, Jobset, JobsetJob};
+use falcon_engine::jobs::{Job, REGISTERED_TYPES};
+use falcon_engine::kiid::Kiid;
 use rune::{Cursor, El, ScrollSpec, TextEdit, col, el, icon, row, spacer, text, text_input};
 use serde_json::{Number, Value};
 use rune_kit::{Checkbox, Switch, glyphs};
@@ -67,7 +67,7 @@ pub fn open(s: &mut State, path: &Path) {
 
 fn ask_unsaved(s: &mut State, path: &Path, create: bool) -> bool {
     let Some(editor) = s.manager.editor.as_ref().filter(|editor| editor.dirty()) else { return false };
-    if create && kelvin_engine::same_file_on_disk(&editor.path, path) {
+    if create && falcon_engine::same_file_on_disk(&editor.path, path) {
         s.manager.pane = Pane::Jobset;
         s.say(crate::shell::feedback::Kind::Refusal { near: None }, "Unsaved changes", "Save your changes or choose a different name for the new jobset.");
     } else {
@@ -84,7 +84,7 @@ pub fn create(s: &mut State, path: &Path) {
 
 fn create_empty(s: &mut State, path: &Path) {
     let jobset = Jobset::new(Vec::new(), Vec::new());
-    match kelvin_engine::atomic_file::replace_entry(path, jobset.to_text().as_bytes()) {
+    match falcon_engine::atomic_file::replace_entry(path, jobset.to_text().as_bytes()) {
         Ok(()) => show_jobset(s, path, jobset),
         Err(error) => s.say_error(explain(ErrorKind::CannotWrite, &error.to_string(), Some(path))),
     }
@@ -144,7 +144,7 @@ fn edit_jobset(s: &mut State, change: impl FnOnce(&mut Editor)) {
 pub fn save(s: &mut State) -> bool {
     let Some(editor) = s.manager.editor.as_mut() else { return false };
     let text = editor.jobset.to_text();
-    match kelvin_engine::atomic_file::write(&editor.path, text.as_bytes()) {
+    match falcon_engine::atomic_file::write(&editor.path, text.as_bytes()) {
         Ok(()) => {
             editor.saved = text;
             editor.dirty = false;
@@ -168,7 +168,7 @@ pub(crate) fn add(s: &mut State, job_type: &'static str) {
     });
 }
 
-pub(crate) fn store_destination(s: &mut State, index: Option<usize>, destination: kelvin_engine::jobs::jobset::JobsetDestination) {
+pub(crate) fn store_destination(s: &mut State, index: Option<usize>, destination: falcon_engine::jobs::jobset::JobsetDestination) {
     edit_jobset(s, |editor| {
         editor.adding_destination = false;
         match index.filter(|at| *at < editor.jobset.destinations.len()) {
@@ -269,7 +269,7 @@ fn commit(editor: &mut Editor, k: usize, value: Value) {
     let Value::Object(mut settings) = entry.job.to_settings() else { return };
     settings.insert(field.key.clone(), value);
     if let Err(error) = entry.job.read_params(&Value::Object(settings)) {
-        eprintln!("kelvin: {error}");
+        eprintln!("falcon: {error}");
         editor.error = Some(format!("Check the value of {} and try again.", field.label));
     }
 }
@@ -364,14 +364,14 @@ fn icon_button(key: String, glyph: &'static rune::Icon, help: &str, enabled: boo
         .child(icon(glyph, 14.0).color(if enabled { c.ink_muted } else { c.rule }))
 }
 
-fn layer_checklist(s: &State, k: usize, names: &[String], on: &[kelvin_engine::pcb::layer::PcbLayerId], label: &str, kit: &rune_kit::Kit, c: &Colors) -> El {
+fn layer_checklist(s: &State, k: usize, names: &[String], on: &[falcon_engine::pcb::layer::PcbLayerId], label: &str, kit: &rune_kit::Kit, c: &Colors) -> El {
     let (copper, technical): (Vec<&String>, Vec<&String>) = names.iter().partition(|name| name.ends_with(".Cu"));
     let column = |names: Vec<&String>| {
         col().gap(crate::theme::step::HAIR).shrink().min_w(0.0).children(
             names
                 .into_iter()
                 .map(|name| {
-                    let layer = kelvin_engine::pcb::layer::PcbLayerId::name_to_layer(name);
+                    let layer = falcon_engine::pcb::layer::PcbLayerId::name_to_layer(name);
                     let chosen = layer.is_some_and(|layer| on.contains(&layer));
                     let display = layer.map_or_else(|| name.clone(), |layer| {
                         s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).map_or_else(|| layer.standard_name(), |(_, board)| crate::shell::names::layer_name(board, layer))
@@ -501,7 +501,7 @@ pub(crate) fn select_log_job(s: &mut State, index: usize) {
     });
 }
 
-fn log_panel(s: &State, editor: &Editor, destination: &kelvin_engine::jobs::jobset::JobsetDestination, selected: usize, c: &Colors) -> Option<El> {
+fn log_panel(s: &State, editor: &Editor, destination: &falcon_engine::jobs::jobset::JobsetDestination, selected: usize, c: &Colors) -> Option<El> {
     let log = s.manager.run_logs.iter().find(|(path, kept)| *path == editor.path && kept.id == destination.id).map(|(_, kept)| kept)?;
     let jobs = editor.jobset.jobs_for_destination(destination);
     let name = if destination.description.is_empty() { destination.output_path.clone() } else { destination.description.clone() };
@@ -557,8 +557,8 @@ fn destination_row(i: usize, jobset: &Jobset, project: Option<&Path>, logged: bo
     let destination = &jobset.destinations[i];
     let count = jobset.jobs_for_destination(destination).len();
     let kind = match destination.destination_type {
-        kelvin_engine::jobs::jobset::DestinationType::Folder => "Folder",
-        kelvin_engine::jobs::jobset::DestinationType::Archive => "Archive",
+        falcon_engine::jobs::jobset::DestinationType::Folder => "Folder",
+        falcon_engine::jobs::jobset::DestinationType::Archive => "Archive",
     };
     let id = destination.id.clone();
     let name = if destination.description.is_empty() { destination.output_path.clone() } else { destination.description.clone() };
@@ -578,7 +578,7 @@ fn destination_row(i: usize, jobset: &Jobset, project: Option<&Path>, logged: bo
         .child(button(&format!("jobset-generate-{i}"), "Generate", false, &t.kit).on_press(move |s: &mut State| run(s, Some(id.clone()))))
 }
 
-fn overwrite_state(destination: &kelvin_engine::jobs::jobset::JobsetDestination, project: Option<&Path>) -> &'static str {
+fn overwrite_state(destination: &falcon_engine::jobs::jobset::JobsetDestination, project: Option<&Path>) -> &'static str {
     let path = destination.output_path.replace('\\', "/");
     let Some(directory) = project.and_then(Path::parent).filter(|_| !path.is_empty() && !path.contains("${")) else { return "Resolved when it runs." };
     let target = directory.join(path);
@@ -709,7 +709,7 @@ pub fn view(s: &State, editor: &Editor, height: f32) -> El {
 }
 
 pub fn scene(s: &mut State) {
-    use kelvin_engine::jobs::jobset::{DestinationType, JobsetDestination};
+    use falcon_engine::jobs::jobset::{DestinationType, JobsetDestination};
     let scene_dir = crate::shell::scene_dir::SceneDir::new("jobset");
     let path = scene_dir.path().join("release.kicad_jobset");
     let jobs: Vec<JobsetJob> = ["pcb_drc", "pcb_export_gerbers", "pcb_export_drill", "pcb_export_pos", "sch_export_bom"]
@@ -731,7 +731,7 @@ pub fn scene_job(s: &mut State, index: usize) {
 }
 
 pub fn scene_log(s: &mut State) {
-    use kelvin_ax::cli::jobset_run::{DestinationRunLog, JobRunLog};
+    use falcon_ax::cli::jobset_run::{DestinationRunLog, JobRunLog};
     scene(s);
     let Some(editor) = s.manager.editor.as_ref() else { return };
     let destination = editor.jobset.destinations[0].clone();

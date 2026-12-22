@@ -3,17 +3,17 @@
 // of GetItemDescription( aFull = false ) of the schematic item classes, which reads the raw text where KiCad shows
 // text with its variables resolved.
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::common::FillType;
-use kelvin_engine::sch::erc::describe::{Units, ellipsize_menu_text, pin_shape_text, pin_type_text};
-use kelvin_engine::sch::field::FieldId;
-use kelvin_engine::sch::items::LineLayer;
-use kelvin_engine::sch::label::LabelKind;
-use kelvin_engine::sch::lib_symbol::LibItem;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::sch::shape::ShapeKind;
-use kelvin_render::Scene;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::common::FillType;
+use falcon_engine::sch::erc::describe::{Units, ellipsize_menu_text, pin_shape_text, pin_type_text};
+use falcon_engine::sch::field::FieldId;
+use falcon_engine::sch::items::LineLayer;
+use falcon_engine::sch::label::LabelKind;
+use falcon_engine::sch::lib_symbol::LibItem;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::sch::shape::ShapeKind;
+use falcon_render::Scene;
 
 use super::super::model::Units as ShownUnits;
 use super::super::sheets::{Sheets, SubItem};
@@ -119,7 +119,7 @@ fn description(s: &State, item: &SchItem) -> String {
     }
 }
 
-fn pin_description(s: &State, screen: &kelvin_engine::sch::screen::Screen, item: &SchItem, id: Kiid) -> Option<String> {
+fn pin_description(s: &State, screen: &falcon_engine::sch::screen::Screen, item: &SchItem, id: Kiid) -> Option<String> {
     let SchItem::Symbol(symbol) = item else { return None };
     let pin = symbol.pins.iter().find(|pin| pin.uuid == id)?;
     let reference = s.doc.components.iter().find(|c| c.symbols.iter().any(|r| r.id == symbol.uuid)).map(|c| c.reference.clone());
@@ -217,8 +217,8 @@ fn inside_item(sheets: &Sheets, scene: &Scene, at: V2, grow: i32) -> Option<Cand
         .map(|sub| Candidate { id: sub.id, label: sub.label.clone(), handles: sub.handles.clone() })
 }
 
-fn pin_hits(sheets: &Sheets, screen: &kelvin_engine::sch::screen::Screen, scene: &Scene, hits: &[Hit], at: V2, grow: i32) -> Vec<Hit> {
-    let owners: Vec<(usize, &kelvin_engine::sch::symbol::Symbol)> = hits
+fn pin_hits(sheets: &Sheets, screen: &falcon_engine::sch::screen::Screen, scene: &Scene, hits: &[Hit], at: V2, grow: i32) -> Vec<Hit> {
+    let owners: Vec<(usize, &falcon_engine::sch::symbol::Symbol)> = hits
         .iter()
         .filter_map(|hit| match screen.items.get(hit.index) {
             Some(SchItem::Symbol(symbol)) => Some((hit.index, symbol)),

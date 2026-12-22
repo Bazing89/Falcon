@@ -1,8 +1,8 @@
-use kelvin_engine::settings::builtin_color_themes::default_theme;
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::settings::builtin_color_themes::default_theme;
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::layer_ids::*;
 
-use crate::pcb::kelvin::{oklch, oklcha};
+use crate::pcb::falcon::{oklch, oklcha};
 
 type Lch = (f64, f64, f64);
 
@@ -75,7 +75,7 @@ const PORCELAIN: Sheet = Sheet {
     selection_alpha: 0.45,
 };
 
-pub fn kelvin_sheet_theme(dark: bool) -> Vec<(i32, Color4d)> {
+pub fn falcon_sheet_theme(dark: bool) -> Vec<(i32, Color4d)> {
     let s = if dark { &COLD } else { &PORCELAIN };
     let of = |(l, c, h): Lch| oklch(l, c, h);
     let faded = |(l, c, h): Lch, alpha: f64| oklcha(l, c, h, alpha);

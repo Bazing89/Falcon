@@ -222,11 +222,11 @@ impl Client {
         let home = &machine.home;
         Some(match self {
             Client::ClaudeCode => match &machine.claude_config {
-                Some(folder) => folder.join("skills/kelvin/SKILL.md"),
-                None => home.join(".claude/skills/kelvin/SKILL.md"),
+                Some(folder) => folder.join("skills/falcon/SKILL.md"),
+                None => home.join(".claude/skills/falcon/SKILL.md"),
             },
-            Client::Codex => home.join(".agents/skills/kelvin/SKILL.md"),
-            Client::Droid => home.join(".factory/skills/kelvin/SKILL.md"),
+            Client::Codex => home.join(".agents/skills/falcon/SKILL.md"),
+            Client::Droid => home.join(".factory/skills/falcon/SKILL.md"),
             _ => return None,
         })
     }
@@ -259,7 +259,7 @@ impl Client {
             _ => {
                 let shape = self.shape();
                 install::parsed(&text, shape).ok().and_then(|config| {
-                    let entry = config.get(shape.servers)?.get("kelvin")?;
+                    let entry = config.get(shape.servers)?.get("falcon")?;
                     if install::incompatible(entry) {
                         let description = if entry["disabled"] == true { "disabled entry" } else { "non-stdio entry" };
                         return Some((description.to_owned(), Vec::new()));
@@ -292,7 +292,7 @@ impl Client {
 
 pub(super) fn codex_entry(text: &str) -> Option<(String, Vec<String>)> {
     let doc = text.parse::<toml_edit::Document>().ok()?;
-    let entry = doc.get("mcp_servers")?.get("kelvin")?;
+    let entry = doc.get("mcp_servers")?.get("falcon")?;
     if entry.get("enabled").and_then(toml_edit::Item::as_bool) == Some(false) || entry.get("url").is_some() {
         return Some(("disabled or remote entry".to_owned(), Vec::new()));
     }
@@ -318,7 +318,7 @@ mod tests {
     use super::*;
     use crate::ax::install::{connect, disconnect, install_in};
 
-    const EXE: &str = "/Applications/Kelvin.app/Contents/MacOS/kelvin";
+    const EXE: &str = "/Applications/Falcon.app/Contents/MacOS/falcon";
 
     fn home(name: &str) -> Machine {
         let dir = crate::ax::tests::scratch(&format!("clients-{name}"));
@@ -341,19 +341,19 @@ mod tests {
             let file = client.config(&machine);
             std::fs::create_dir_all(file.parent().unwrap()).unwrap();
             let old = match client {
-                Client::VsCode => "{\"servers\": { /* my entry */ \"other\": {}, \"kelvin\": {\"command\":\"kelvin\",\"args\":[\"mcp\"]}, }}",
-                Client::Codex => "# my entry\n[mcp_servers.other]\ncommand = 'other'\n[mcp_servers.kelvin]\ncommand = 'kelvin'\nargs = ['mcp']\n",
-                _ => "{\"mcpServers\": {\"kelvin\": {\"command\":\"kelvin\",\"args\":[\"mcp\"]}, \"other\": {}}}",
+                Client::VsCode => "{\"servers\": { /* my entry */ \"other\": {}, \"falcon\": {\"command\":\"falcon\",\"args\":[\"mcp\"]}, }}",
+                Client::Codex => "# my entry\n[mcp_servers.other]\ncommand = 'other'\n[mcp_servers.falcon]\ncommand = 'falcon'\nargs = ['mcp']\n",
+                _ => "{\"mcpServers\": {\"falcon\": {\"command\":\"falcon\",\"args\":[\"mcp\"]}, \"other\": {}}}",
             };
             std::fs::write(&file, old).unwrap();
-            disconnect(&machine, client, "kelvin").unwrap();
+            disconnect(&machine, client, "falcon").unwrap();
             let after = std::fs::read_to_string(&file).unwrap();
-            assert_eq!(client.entry_link(&machine, "kelvin"), Link::Absent);
+            assert_eq!(client.entry_link(&machine, "falcon"), Link::Absent);
             assert_eq!(std::fs::read_to_string(format!("{}.bak", file.display())).unwrap(), old);
             assert!(after.contains("other") && (client == Client::Cursor || after.contains("my entry")));
             let changed = old.replace("mcp\"", "user\"").replace("'mcp'", "'user'");
             std::fs::write(&file, &changed).unwrap();
-            assert!(disconnect(&machine, client, "kelvin").is_err());
+            assert!(disconnect(&machine, client, "falcon").is_err());
             assert_eq!(std::fs::read_to_string(file).unwrap(), changed);
         }
     }
@@ -386,7 +386,7 @@ mod tests {
         }
         connect(&machine, client, EXE, "skill", false).unwrap();
         let written: Value = serde_json::from_str(&read(&config)).unwrap();
-        assert_eq!(written, json!({ (servers): { "kelvin": entry } }), "a new file");
+        assert_eq!(written, json!({ (servers): { "falcon": entry } }), "a new file");
         assert_eq!(client.entry_link(&machine, EXE), Link::Connected);
 
         let before = format!("{{\n  \"theme\": \"dark\",\n  \"{servers}\": {{\n    \"other\": {{ \"command\": \"x\" }}\n  }}\n}}\n");
@@ -395,11 +395,11 @@ mod tests {
         connect(&machine, client, EXE, "skill", false).unwrap();
         let written: Value = serde_json::from_str(&read(&config)).unwrap();
         assert_eq!(written[servers]["other"], json!({ "command": "x" }), "another server stays");
-        assert_eq!(written[servers]["kelvin"], entry);
+        assert_eq!(written[servers]["falcon"], entry);
         assert_eq!(written["theme"], "dark");
         assert_eq!(read(&config.with_extension("json.bak")), before);
 
-        let theirs = format!("{{ \"{servers}\": {{ \"kelvin\": {{ \"command\": \"/theirs\", \"args\": [\"serve\"] }} }} }}");
+        let theirs = format!("{{ \"{servers}\": {{ \"falcon\": {{ \"command\": \"/theirs\", \"args\": [\"serve\"] }} }} }}");
         put(&config, &theirs);
         assert_eq!(client.entry_link(&machine, EXE), Link::Different("/theirs serve".to_owned()));
         let refused = connect(&machine, client, EXE, "skill", false).unwrap_err();
@@ -411,19 +411,19 @@ mod tests {
     }
 
     #[test]
-    fn a_kelvin_entry_of_the_wrong_type_is_a_different_entry_and_a_disabled_entry_is_not_connected() {
+    fn a_falcon_entry_of_the_wrong_type_is_a_different_entry_and_a_disabled_entry_is_not_connected() {
         for client in [Client::Cursor, Client::Droid] {
             let machine = home(&format!("{}-wrong-type", client.id()));
             let path = client.config(&machine);
             for entry in [json!({"type": "http", "url": "https://example.invalid"}), json!({"command": EXE, "args": ["mcp"], "disabled": true})] {
-                let before = json!({"mcpServers": {"kelvin": entry, "other": {"command": "keep"}}}).to_string();
+                let before = json!({"mcpServers": {"falcon": entry, "other": {"command": "keep"}}}).to_string();
                 put(&path, &before);
                 assert!(matches!(client.entry_link(&machine, EXE), Link::Different(_)));
                 assert!(connect(&machine, client, EXE, "skill", false).is_err());
                 assert_eq!(read(&path), before);
                 connect(&machine, client, EXE, "skill", true).unwrap();
                 let written: Value = serde_json::from_str(&read(&path)).unwrap();
-                assert_eq!(written, json!({"mcpServers": {"kelvin": {"command": EXE, "args": ["mcp"]}, "other": {"command": "keep"}}}));
+                assert_eq!(written, json!({"mcpServers": {"falcon": {"command": EXE, "args": ["mcp"]}, "other": {"command": "keep"}}}));
             }
         }
     }
@@ -485,9 +485,9 @@ mod tests {
         put(&Client::ClaudeCode.config(&machine), "{ \"numStartups\": 4 }");
         install_in(&machine, "claude-code", EXE, "generated", false).unwrap();
         let written: Value = serde_json::from_str(&read(&Client::ClaudeCode.config(&machine))).unwrap();
-        assert_eq!(written["mcpServers"]["kelvin"], json!({ "command": EXE, "args": ["mcp"] }));
+        assert_eq!(written["mcpServers"]["falcon"], json!({ "command": EXE, "args": ["mcp"] }));
         assert_eq!(written["numStartups"], 4);
-        assert_eq!(read(&machine.home.join(".claude/skills/kelvin/SKILL.md")), "generated");
+        assert_eq!(read(&machine.home.join(".claude/skills/falcon/SKILL.md")), "generated");
         assert_eq!(Client::ClaudeCode.see(&machine, EXE, "generated").link, Link::Connected);
     }
 
@@ -495,7 +495,7 @@ mod tests {
     fn codex_reads_its_toml_entry_and_a_skill_of_your_own_counts_as_different() {
         let machine = home("codex-toml");
         let config = Client::Codex.config(&machine);
-        put(&config, &format!("model = \"x\"\n\n[mcp_servers.kelvin]\ncommand = \"{EXE}\"\nargs = [\"mcp\"]\n\n[mcp_servers.other]\ncommand = \"y\"\n"));
+        put(&config, &format!("model = \"x\"\n\n[mcp_servers.falcon]\ncommand = \"{EXE}\"\nargs = [\"mcp\"]\n\n[mcp_servers.other]\ncommand = \"y\"\n"));
         assert_eq!(Client::Codex.entry_link(&machine, EXE), Link::Connected);
         assert!(matches!(Client::Codex.entry_link(&machine, "/elsewhere"), Link::Different(_)));
         put(&config, "model = \"x\"\n");

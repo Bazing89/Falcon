@@ -30,7 +30,7 @@ pub(super) const PLACE_FOOTPRINT: CommandDef = CommandDef {
     title: "Place a footprint",
     description: "Places a footprint from a library of the footprint library tables, as KiCad's Place Footprint does: \
                   new ids for the footprint and everything in it, no nets, on the front side, at orientation 0, at the \
-                  given position. With `near` in place of `at`, Kelvin first picks the free position nearest to a pad, a \
+                  given position. With `near` in place of `at`, Falcon first picks the free position nearest to a pad, a \
                   part or a point on a 0.25 mm grid: no courtyard overlap, pads clear of other nets, inside the board \
                   outline when the outline is closed. The footprint is named Nickname:Name; a name without a nickname takes the first \
                   library, in nickname order, that holds it. The reference stays as the library has it, such as REF**, \
@@ -43,7 +43,7 @@ pub(super) const PLACE_FOOTPRINT: CommandDef = CommandDef {
         ArgDef::new("reference", ArgKind::Text, "The reference designator, such as C12; one already on the board that ends in a digit is refused. Omit to keep the library's, such as REF**."),
         ArgDef::new("value", ArgKind::Text, "The value, such as 100nF. Omit to keep the library footprint's value."),
         ArgDef::new("nets", ArgKind::Json, "Pad nets as {\"pad number\": \"net name\"}, such as {\"1\":\"VCC\",\"2\":\"GND\"}; every net must be on the board already. Omit to leave all pads without a net."),
-        ArgDef::new("orientation", ArgKind::Number, "The orientation in degrees, counterclockwise. Omit for 0, or with near to let Kelvin turn a part that shares two nets."),
+        ArgDef::new("orientation", ArgKind::Number, "The orientation in degrees, counterclockwise. Omit for 0, or with near to let Falcon turn a part that shares two nets."),
         ArgDef::new("side", ArgKind::Text, "The side of the board. Omit for front, or with near for the side of the target part.").values(&["front", "back"]),
     ],
     kicad_actions: &["pcbnew.EditorControl.placeFootprint"],

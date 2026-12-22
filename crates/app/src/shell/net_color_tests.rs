@@ -10,7 +10,7 @@ use super::dialog_tests::project_copy;
 fn the_net_colour_picker_stores_the_colour_of_the_net_in_the_project_and_the_menu_clears_it() {
     use super::inspector::color::{Host, Picker};
     use super::layers_panel::nets::{NetPick, pick};
-    use kelvin_engine::settings::color4d::Color4d;
+    use falcon_engine::settings::color4d::Color4d;
     let (directory, mut s) = project_copy("net-color-picker");
     s.set_view(super::View::Board);
     let (name, code) = s.doc.nets.iter().find(|net| net.code > 0 && !net.name.is_empty()).map(|net| (net.name.clone(), net.code)).expect("the board lists nets");

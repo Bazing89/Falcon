@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 eeschema/dialogs/dialog_lib_edit_pin_table_base.cpp: the summary, the filters, the grid of pins and the buttons of the dialog in Kelvin's look.
+// Port of KiCad 10.0.8 eeschema/dialogs/dialog_lib_edit_pin_table_base.cpp: the summary, the filters, the grid of pins and the buttons of the dialog in Falcon's look.
 
 use std::borrow::Cow;
 

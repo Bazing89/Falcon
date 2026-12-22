@@ -10,13 +10,13 @@ pub mod sch;
 use std::collections::HashMap;
 use std::path::Path;
 
-use kelvin_engine::core::ArgDef;
-use kelvin_engine::properties::CoordType;
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::common_settings::new_common_settings;
-use kelvin_engine::settings::json_settings::JsonSettings;
-use kelvin_engine::settings::maintenance::unreadable_settings;
-use kelvin_engine::settings::params::Params;
+use falcon_engine::core::ArgDef;
+use falcon_engine::properties::CoordType;
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::common_settings::new_common_settings;
+use falcon_engine::settings::json_settings::JsonSettings;
+use falcon_engine::settings::maintenance::unreadable_settings;
+use falcon_engine::settings::params::Params;
 use serde_json::{Map, Value};
 
 use rune::El;
@@ -271,7 +271,7 @@ pub(crate) fn warn_of_unreadable_settings(s: &mut State, dir: &Path) {
     let files = unreadable_settings(dir);
     if !files.is_empty() {
         let list = files.iter().map(|file| file.display().to_string()).collect::<Vec<_>>().join("\n");
-        s.say(Kind::Info, "Settings not read", format!("Kelvin uses its defaults. Before it writes one of these files, it keeps yours beside it, ending in .unreadable.\n{list}"));
+        s.say(Kind::Info, "Settings not read", format!("Falcon uses its defaults. Before it writes one of these files, it keeps yours beside it, ending in .unreadable.\n{list}"));
     }
 }
 
@@ -360,13 +360,13 @@ pub(crate) fn overflow_menu(s: &State, key: &'static str, actions: Vec<Action>, 
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
+    use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
     use serde_json::Value;
 
     use super::{load_app_settings, write_app_settings};
 
     #[test]
-    fn the_editor_settings_file_keeps_kicads_names_and_the_keys_kelvin_does_not_know() {
+    fn the_editor_settings_file_keeps_kicads_names_and_the_keys_falcon_does_not_know() {
         let dir = crate::test_ref::scratch("app-settings");
         let file = dir.join("eeschema.json");
         std::fs::write(&file, r#"{"meta":{"version":3},"annotation":{"options":1},"kicad_only":{"kept":true}}"#).unwrap();

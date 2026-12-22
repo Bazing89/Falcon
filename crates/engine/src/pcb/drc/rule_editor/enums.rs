@@ -29,7 +29,7 @@ impl ValidationResult {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
     KiCad,
-    Kelvin,
+    Falcon,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

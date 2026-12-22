@@ -67,7 +67,7 @@ impl Shared {
         Shared {
             interpreter: interpreter.to_path_buf(),
             environments: environments.to_path_buf(),
-            offline: kelvin_engine::offline::network_is_forbidden(),
+            offline: falcon_engine::offline::network_is_forbidden(),
             python_plugins: BTreeMap::new(),
             ready: BTreeSet::new(),
             busy: BTreeSet::new(),
@@ -202,11 +202,11 @@ impl Shared {
     }
 
     fn refuse(&self, identifier: &str) {
-        kelvin_engine::offline::record_refusal(&format!("pip {identifier}"));
+        falcon_engine::offline::record_refusal(&format!("pip {identifier}"));
     }
 
     fn report_offline(&mut self, identifier: &str) {
-        self.messages.push(format!("Plugin '{identifier}': its Python environment is not made, {}", kelvin_engine::offline::REFUSAL));
+        self.messages.push(format!("Plugin '{identifier}': its Python environment is not made, {}", falcon_engine::offline::REFUSAL));
     }
 
     fn report(&mut self, job: &Job, message: &str) {

@@ -32,7 +32,7 @@ def bc_geometry(b):
 BARCODE_SCENARIOS = [
     ("fresh", []),
     ("text", ["SetText('HELLO')", "AssembleBarcode()", "SetBarcodeText('WORLD 42')", "SetPosition(pcbnew.VECTOR2I(12345678, -23456789))", "Move(pcbnew.VECTOR2I(1001, 2002))"]),
-    ("kinds", ["SetBarcodeText('KELVIN-123')", "SetBarcodeKind(pcbnew.BARCODE_T_CODE_39)", "SetBarcodeKind(pcbnew.BARCODE_T_CODE_128)", "SetBarcodeKind(pcbnew.BARCODE_T_DATA_MATRIX)", "SetBarcodeKind(pcbnew.BARCODE_T_MICRO_QR_CODE)", "SetBarcodeKind(pcbnew.BARCODE_T_QR_CODE)"]),
+    ("kinds", ["SetBarcodeText('FALCON-123')", "SetBarcodeKind(pcbnew.BARCODE_T_CODE_39)", "SetBarcodeKind(pcbnew.BARCODE_T_CODE_128)", "SetBarcodeKind(pcbnew.BARCODE_T_DATA_MATRIX)", "SetBarcodeKind(pcbnew.BARCODE_T_MICRO_QR_CODE)", "SetBarcodeKind(pcbnew.BARCODE_T_QR_CODE)"]),
     ("ecc", ["SetBarcodeText('ECC TEST')", "SetBarcodeErrorCorrection(pcbnew.BARCODE_ECC_T_M)", "SetBarcodeErrorCorrection(pcbnew.BARCODE_ECC_T_Q)", "SetBarcodeErrorCorrection(pcbnew.BARCODE_ECC_T_H)", "SetBarcodeKind(pcbnew.BARCODE_T_MICRO_QR_CODE)", "SetErrorCorrection(pcbnew.BARCODE_ECC_T_H)", "SetBarcodeErrorCorrection(pcbnew.BARCODE_ECC_T_L)"]),
     ("size", ["SetBarcodeText('SIZES')", "SetBarcodeWidth(25000001)", "SetBarcodeHeight(17777777)", "SetBarcodeKind(pcbnew.BARCODE_T_CODE_128)", "SetBarcodeWidth(30000000)", "SetBarcodeHeight(7000000)", "SetWidth(9000001)", "SetHeight(3000003)", "AssembleBarcode()", "SetTextSize(2500000)", "SetTextSize(5)", "SetTextSize(900000000)"]),
     ("showtext", ["SetBarcodeText('TEXT TOGGLE')", "SetShowText(False)", "SetShowText(True)", "SetTextSize(3000000)", "SetBarcodeKind(pcbnew.BARCODE_T_CODE_39)"]),

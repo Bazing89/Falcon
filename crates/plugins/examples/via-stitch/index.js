@@ -1,4 +1,4 @@
-const outline = kelvin.board.outline();
+const outline = falcon.board.outline();
 if (!outline.closed || outline.polygons.length === 0) throw new Error("the board has no closed outline on Edge.Cuts");
 
 const spacing = mm(params.spacing_mm);
@@ -57,7 +57,7 @@ for (const point of rings.flatMap(along)) {
 }
 
 const layersOfNet = (covering) => new Set(covering.filter((zone) => zone.net === params.net).map((zone) => zone.layer)).size;
-const coverage = kelvin.board.zonesAt(chosen);
+const coverage = falcon.board.zonesAt(chosen);
 const covered = chosen
   .map((at, i) => ({ at, nets: new Set(coverage[i].map((zone) => zone.net)), layers: layersOfNet(coverage[i]) }))
   .filter((spot) => spot.layers >= params.min_layers);
@@ -72,7 +72,7 @@ const calls = covered.map(({ at, nets }) => ({
 const addAll = () => {
   for (;;) {
     try {
-      return kelvin.apply(calls);
+      return falcon.apply(calls);
     } catch (error) {
       const index = Number(/calls\[(\d+)\]/.exec(error.target ?? "")?.[1] ?? NaN);
       if (!Number.isInteger(index) || !calls[index].args.net) throw error;
@@ -83,16 +83,16 @@ const addAll = () => {
 
 const added = addAll().diff.added.filter((change) => change.kind === "via").map((change) => change.id);
 const wrong = added.filter((id) => {
-  const via = kelvin.properties(id);
+  const via = falcon.properties(id);
   return via.NetName !== params.net || via["Automatically Update Net"] !== false;
 });
-if (wrong.length) kelvin.apply("item.delete", { ids: wrong });
+if (wrong.length) falcon.apply("item.delete", { ids: wrong });
 const kept = new Set(added.filter((id) => !wrong.includes(id)));
 
-if (params.refill) kelvin.apply("zone.fill", {});
+if (params.refill) falcon.apply("zone.fill", {});
 
 const offending = [];
-const report = kelvin.drc();
+const report = falcon.drc();
 for (const violation of report.violations) {
   if (violation.severity !== "error") continue;
   const ours = violation.items.map((item) => item.id).filter((id) => kept.has(id));
@@ -101,8 +101,8 @@ for (const violation of report.violations) {
   offending.push(ours[ours.length - 1]);
 }
 if (offending.length) {
-  kelvin.apply("item.delete", { ids: offending });
-  if (params.refill) kelvin.apply("zone.fill", {});
+  falcon.apply("item.delete", { ids: offending });
+  if (params.refill) falcon.apply("zone.fill", {});
 }
 
 if (kept.size === 0) {

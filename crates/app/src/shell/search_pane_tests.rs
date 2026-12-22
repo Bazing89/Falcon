@@ -79,7 +79,7 @@ fn control_and_shift_extend_the_selection_of_rows_and_the_rows_copy_as_tab_separ
     search_pane::click(&mut s, 0, Click::Replace);
     search_pane::click(&mut s, 3, Click::Toggle);
     assert_eq!(s.search_pane.as_ref().unwrap().selected, [0, 3]);
-    let id = |s: &State, row: usize| kelvin_engine::kiid::Kiid::parse(&s.search_pane.as_ref().unwrap().rows[row].id).unwrap();
+    let id = |s: &State, row: usize| falcon_engine::kiid::Kiid::parse(&s.search_pane.as_ref().unwrap().rows[row].id).unwrap();
     assert!(s.selected.contains(&id(&s, 0)) && s.selected.contains(&id(&s, 3)), "both footprints are selected");
     search_pane::click(&mut s, 0, Click::Toggle);
     assert_eq!(s.search_pane.as_ref().unwrap().selected, [3]);

@@ -2,14 +2,14 @@
 
 use std::collections::{HashMap, VecDeque};
 
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::shape::ErrorLoc;
-use kelvin_engine::geom::shape_poly_set::ShapePolySet;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::layer::F_CU;
-use kelvin_engine::pcb::pad::Pad;
-use kelvin_engine::pcb::padstack::PadShape;
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::geom::V2;
+use falcon_engine::geom::shape::ErrorLoc;
+use falcon_engine::geom::shape_poly_set::ShapePolySet;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::layer::F_CU;
+use falcon_engine::pcb::pad::Pad;
+use falcon_engine::pcb::padstack::PadShape;
 use rune::{Drag, El, LineCap, Mods, Phase, Shape, canvas, row, text};
 use serde_json::{Value, json};
 
@@ -153,7 +153,7 @@ pub fn open_numbering(s: &mut State) {
         return;
     }
     let Some(first) = footprint_pads(s).first().map(|pad| pad.uuid) else { return };
-    let creating = Creating { command: "footprint.renumber_pads", base: json!({ "ids": [first.to_string()] }), layer: kelvin_engine::pcb::layer::PcbLayerId(0), net: 0, flat: true };
+    let creating = Creating { command: "footprint.renumber_pads", base: json!({ "ids": [first.to_string()] }), layer: falcon_engine::pcb::layer::PcbLayerId(0), net: 0, flat: true };
     crate::dialogs::open_new(s, &RENUMBER_PADS, creating);
 }
 
@@ -300,7 +300,7 @@ pub fn overlay(s: &State, tool: &PadTool) -> Vec<El> {
         shape.fill(points.clone(), fill).stroke_with(points, true, (80_000.0 * scale).clamp(1.0, 2.0), LineCap::Round, ink)
     };
     match &tool.mode {
-        Mode::Anchor => labels.push(grid::marker(s, grid::Anchor { pos: tool.cursor, types: kelvin_engine::geom::point_types::PT_END })),
+        Mode::Anchor => labels.push(grid::marker(s, grid::Anchor { pos: tool.cursor, types: falcon_engine::geom::point_types::PT_END })),
         Mode::Place { .. } => {
             if let Some(ghost) = &tool.ghost {
                 for polygon in &ghost.outlines {
@@ -422,9 +422,9 @@ mod tests {
 
     #[test]
     fn in_the_footprint_editor_without_the_grid_the_cursor_near_a_graphic_line_snaps_onto_it() {
-        use kelvin_engine::geom::point_types::PT_ON_ELEMENT;
-        use kelvin_engine::pcb::item::Drawing;
-        use kelvin_engine::pcb::shape::ShapeType;
+        use falcon_engine::geom::point_types::PT_ON_ELEMENT;
+        use falcon_engine::pcb::item::Drawing;
+        use falcon_engine::pcb::shape::ShapeType;
         let mut s = footprint_editor_state();
         let (start, end, layer) = {
             let board = s.footprint_editor.board.as_ref().unwrap();

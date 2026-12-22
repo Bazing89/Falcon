@@ -2,9 +2,9 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use kelvin_ax::do_keys::kept_id;
-use kelvin_ax::do_tool::renamed_flag;
-use kelvin_engine::core::job::Job;
+use falcon_ax::do_keys::kept_id;
+use falcon_ax::do_tool::renamed_flag;
+use falcon_engine::core::job::Job;
 use serde_json::{Value, json};
 
 use crate::mcp::ToolOutput;
@@ -14,7 +14,7 @@ const KEPT_AFTER: Duration = Duration::from_secs(3);
 const REPLY_BYTES: usize = 16 * 1024;
 const STOP_PATIENCE: Duration = Duration::from_secs(10);
 pub(crate) const WAIT_SECONDS: u64 = 45;
-const STOP_IN_APP: &str = "this server is attached to the Kelvin app and cannot stop a call that runs there; to end the agent's session, use \"Stop the agent\" in the app (Ctrl+period, Cmd+period on a Mac)";
+const STOP_IN_APP: &str = "this server is attached to the Falcon app and cannot stop a call that runs there; to end the agent's session, use \"Stop the agent\" in the app (Ctrl+period, Cmd+period on a Mac)";
 
 pub(crate) fn wait_of(arguments: &Value) -> Duration {
     Duration::from_secs(arguments["wait"].as_u64().unwrap_or_else(|| arguments["limit"].as_u64().unwrap_or(0).max(WAIT_SECONDS)).clamp(1, 300))
@@ -374,8 +374,8 @@ mod tests {
     #[test]
     #[ignore = "release: scratch projects from route-bench contract"]
     fn the_mcp_autoroute_contract_on_scratch_boards() {
-        let (path, row, report) = match std::env::var_os("KELVIN_CONTRACT_BOARD") {
-            Some(path) => (PathBuf::from(path), std::env::var("KELVIN_CONTRACT_ROW").unwrap(), Some(std::env::var_os("KELVIN_CONTRACT_REPORT").unwrap())),
+        let (path, row, report) = match std::env::var_os("FALCON_CONTRACT_BOARD") {
+            Some(path) => (PathBuf::from(path), std::env::var("FALCON_CONTRACT_ROW").unwrap(), Some(std::env::var_os("FALCON_CONTRACT_REPORT").unwrap())),
             None => (crossed_board("mcp-route-contract", 3), "crossed".to_owned(), None),
         };
         against(&mut crate::session::Session::new(None), &crate::surface::tools(), |client| {
@@ -387,11 +387,11 @@ mod tests {
             };
             let intent = call(
                 client,
-                json!({"code":"return kelvin.query('board.autoroute_intent',{limit:50})","verify":"none","wait":90}),
+                json!({"code":"return falcon.query('board.autoroute_intent',{limit:50})","verify":"none","wait":90}),
             );
             let full = call(
                 client,
-                json!({"code":"return kelvin.query('board.autoroute_intent',{limit:200,full:true})","verify":"none","wait":90}),
+                json!({"code":"return falcon.query('board.autoroute_intent',{limit:200,full:true})","verify":"none","wait":90}),
             );
             let field = |reply: &str, key: &str| {
                 reply
@@ -400,7 +400,7 @@ mod tests {
             };
             let revision = field(&intent, "intent_rev:").expect("missing revision");
             let args = json!({"dry_run":true,"intent_rev":revision,"max_seconds":30});
-            let code = format!("kelvin.apply('board.autoroute', {args}); return 1");
+            let code = format!("falcon.apply('board.autoroute', {args}); return 1");
             let mut reply = call(client, json!({"code":code,"wait":1,"limit":600,"verify":"none"}));
             let mut running = 0;
             let mut stop = None;
@@ -417,12 +417,12 @@ mod tests {
             let run = field(&reply, "run_id:").unwrap_or_else(|| panic!("missing run_id: {reply}"));
             let total: usize = field(&reply, "failed_total:").unwrap().parse().unwrap();
             let js = format!(
-                r#"let n=0,c; do {{let p=kelvin.query('board.autoroute_failed',{{run_id:'{run}',limit:50,cursor:c}}); n+=p.failed.length;c=p.next_cursor;}} while(c);return n;"#
+                r#"let n=0,c; do {{let p=falcon.query('board.autoroute_failed',{{run_id:'{run}',limit:50,cursor:c}}); n+=p.failed.length;c=p.next_cursor;}} while(c);return n;"#
             );
             let pages = call(client, json!({"code":js,"verify":"none","wait":90}));
             let got = field(&pages, "result:").and_then(|x| x.parse::<usize>().ok());
             let mode = if row == "onair" { "discard" } else { "all" };
-            let code = format!("return kelvin.apply('board.autoroute_accept',{{run_id:'{run}',mode:'{mode}'}}).output[0]");
+            let code = format!("return falcon.apply('board.autoroute_accept',{{run_id:'{run}',mode:'{mode}'}}).output[0]");
             let accept = call(client, json!({"code":code,"verify":"none","wait":90}));
             assert_eq!(field(&accept, "held:").as_deref(), Some("false"), "{accept}");
             let data = json!({
@@ -452,7 +452,7 @@ mod tests {
     #[test]
     fn drop_copper_needs_stop_and_the_old_name_says_it_is_deprecated() {
         let fresh = || {
-            let job = Arc::new(kelvin_engine::core::job::Job::default());
+            let job = Arc::new(falcon_engine::core::job::Job::default());
             (super::Jobs::default().detach(Instant::now(), job.clone()), job)
         };
         for args in [
@@ -483,7 +483,7 @@ mod tests {
     #[test]
     fn an_attached_stop_is_refused_and_never_reported_as_done() {
         for args in [json!({ "job": "j1", "stop": true }), json!({ "job": "j1", "stop": true, "drop_copper": true }), json!({ "job": "j1", "stop": true, "discard": true })] {
-            let job = Arc::new(kelvin_engine::core::job::Job::default());
+            let job = Arc::new(falcon_engine::core::job::Job::default());
             let mut jobs = super::Jobs::new(false);
             let mut running = jobs.detach(Instant::now(), job.clone());
             let refused = match running.take_call(&jobs, json!(1), "do", &args) {
@@ -539,7 +539,7 @@ mod tests {
 
     #[test]
     fn a_cancelled_attached_call_is_never_reported_as_discarded() {
-        let job = kelvin_engine::core::job::Job::default();
+        let job = falcon_engine::core::job::Job::default();
         job.discard();
         let mut jobs = super::Jobs::new(false);
         let reply = Ok(ToolOutput { text: "cancelled by the client".to_owned(), png_base64: Vec::new() });
@@ -553,7 +553,7 @@ mod tests {
         let project = crossed_board("jobs-stop", 60);
         against(&mut crate::session::Session::new(None), &crate::surface::tools(), |client| {
             opened(client, &project);
-            let (mut running, _) = client.call("do", json!({ "code": "kelvin.apply('board.autoroute', {}); return kelvin.find({kind: 'track'}).matches", "wait": 1, "limit": 900, "verify": "none" }));
+            let (mut running, _) = client.call("do", json!({ "code": "falcon.apply('board.autoroute', {}); return falcon.find({kind: 'track'}).matches", "wait": 1, "limit": 900, "verify": "none" }));
             let reached = |reply: &str| reply.lines().find_map(|line| line.strip_prefix("phase: Routing ")?.split(' ').next()?.parse::<u32>().ok());
             loop {
                 assert!(running.starts_with("job: j1\nstate: running\n"), "{running}");
@@ -570,8 +570,8 @@ mod tests {
             }
             assert!(!failed && stopped.starts_with("job: j1\nstate: stopped\n"), "{stopped}");
             assert!(stopped.contains("stopped: stopped") && stopped.contains("connections not tried"), "{stopped}");
-            assert!(stopped.contains("kelvin.apply('board.autoroute', {continue_id: 'c_") && !stopped.contains("{nets: ["), "{stopped}");
-            let (kept, _) = client.call("do", json!({ "code": "return kelvin.find({kind: 'track'}).matches", "verify": "none" }));
+            assert!(stopped.contains("falcon.apply('board.autoroute', {continue_id: 'c_") && !stopped.contains("{nets: ["), "{stopped}");
+            let (kept, _) = client.call("do", json!({ "code": "return falcon.find({kind: 'track'}).matches", "verify": "none" }));
             assert!(!kept.contains("result: 0"), "{kept}");
         });
     }
@@ -579,13 +579,13 @@ mod tests {
     #[test]
     fn a_sim_run_plan_step_runs_and_its_reply_is_capped() {
         let mut args = json!({ "command": ".tran 1u 1m", "signals": ["V(/out)"] });
-        if kelvin_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_err() {
+        if falcon_engine::sim::simulator::ngspice::Ngspice::locate_with(None).is_err() {
             let found = ["/opt/homebrew/lib/libngspice.dylib", "/usr/local/lib/libngspice.dylib"].into_iter().find(|path| Path::new(path).is_file()).expect("ngspice is not installed for this test");
             args["ngspice"] = json!(found);
         }
         let project = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../plugins/tests/fixtures/sim-divider/sim-divider.kicad_pro");
         let mut session = crate::session::Session::new(None);
-        session.access = kelvin_ax::access::Access::new(kelvin_ax::access::Level::All);
+        session.access = falcon_ax::access::Access::new(falcon_ax::access::Level::All);
         against(&mut session, &crate::surface::tools(), |client| {
             opened(client, &project);
             let (reply, failed) = client.call("do", json!({ "plan": [{ "command": "sim.run", "args": args }] }));
@@ -604,7 +604,7 @@ mod tests {
         let before = std::fs::read(&board).unwrap();
         against(&mut crate::session::Session::new(None), &crate::surface::tools(), |client| {
             opened(client, &project);
-            let (reply, _) = client.call("do", json!({ "code": "kelvin.apply('board.autoroute', {}); return 1", "limit": 1, "verify": "none", "save": true }));
+            let (reply, _) = client.call("do", json!({ "code": "falcon.apply('board.autoroute', {}); return 1", "limit": 1, "verify": "none", "save": true }));
             assert!(reply.contains("stopped: time_limit") && reply.contains("limit: 600"), "{reply}");
             assert!(reply.contains("persisted: false") && reply.contains("route_stopped"), "{reply}");
             assert_eq!(std::fs::read(&board).unwrap(), before);

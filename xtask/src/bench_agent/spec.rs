@@ -252,7 +252,7 @@ mod tests {
 
     fn filled(family: Family, seed: u64, source: Option<&Path>, tag: &str) -> Result<(Job, PathBuf), String> {
         let made = make_job(&Request { family, variant: Variant::Generated, seed, source })?;
-        let run_dir = std::env::temp_dir().join(format!("kelvin-a9d-{tag}-{}-{seed}", std::process::id()));
+        let run_dir = std::env::temp_dir().join(format!("falcon-a9d-{tag}-{}-{seed}", std::process::id()));
         let _ = fs::remove_dir_all(&run_dir);
         fill(&made.seeding, &run_dir.join("seed"))?;
         fill(&Seeding { copy: Some(run_dir.join("seed")), write: Vec::new() }, &run_dir.join("work"))?;
@@ -508,11 +508,11 @@ mod tests {
     }
 
     #[test]
-    fn a_grader_does_not_start_kelvin() {
+    fn a_grader_does_not_start_falcon() {
         for (name, source) in [("setup.rs", include_str!("setup.rs")), ("library.rs", include_str!("library.rs")), ("sim.rs", include_str!("sim.rs")), ("fabcheck.rs", include_str!("fabcheck.rs")), ("app.rs", include_str!("app.rs"))] {
-            assert!(!source.contains("kelvin_engine"), "{name} names the kelvin engine crate");
-            assert!(!source.contains("Command::new(\"kelvin"), "{name} starts the kelvin binary by name");
-            assert!(!source.contains("Command::new(kelvin"), "{name} starts the kelvin binary by variable");
+            assert!(!source.contains("falcon_engine"), "{name} names the falcon engine crate");
+            assert!(!source.contains("Command::new(\"falcon"), "{name} starts the falcon binary by name");
+            assert!(!source.contains("Command::new(falcon"), "{name} starts the falcon binary by variable");
         }
     }
 }

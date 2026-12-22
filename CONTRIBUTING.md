@@ -1,12 +1,12 @@
-# Contributing to Kelvin
+# Contributing to Falcon
 
-If you can show us a board that opens differently in KiCad, a shortcut that gets in your way, or a step missing from the docs, you can help improve Kelvin.
+If you can show us a board that opens differently in KiCad, a shortcut that gets in your way, or a step missing from the docs, you can help improve Falcon.
 
 ## Tell us what you found
 
 [Search existing issues](https://github.com/hridaya423/kelvin/issues) first. If someone has reported the same problem, add your example there.
 
-- [Report a bug](https://github.com/hridaya423/kelvin/issues/new?template=bug.yml) with your Kelvin version, operating system and steps we can repeat.
+- [Report a bug](https://github.com/hridaya423/kelvin/issues/new?template=bug.yml) with your Falcon version, operating system and steps we can repeat.
 - [Report a slowdown](https://github.com/hridaya423/kelvin/issues/new?template=performance.yml) with the operation, hardware and timings.
 - [Request a feature](https://github.com/hridaya423/kelvin/issues/new?template=feature.yml) by describing the task and what would make it easier. For a large change, share the idea before you start coding.
 
@@ -14,16 +14,16 @@ Issues are public. Try reproducing the problem with the bundled PIC programmer d
 
 ## Make a change
 
-Fork Kelvin and branch from `main`. The [code map](docs/development.md#code-map) points to the crate that owns each part of the app. For a documentation fix, check the rendered Markdown and links. You can skip the Rust build.
+Fork Falcon and branch from `main`. The [code map](docs/development.md#code-map) points to the crate that owns each part of the app. For a documentation fix, check the rendered Markdown and links. You can skip the Rust build.
 
-For Rust changes, install stable Rust and run these commands from the repository root in a POSIX shell. Kelvin needs an explicit build directory.
+For Rust changes, install stable Rust and run these commands from the repository root in a POSIX shell. Falcon needs an explicit build directory.
 
 ```sh
-export CARGO_TARGET_DIR="$HOME/kelvin-build/target"
+export CARGO_TARGET_DIR="$HOME/falcon-build/target"
 cargo +stable check --locked --workspace --all-targets
 ```
 
-In PowerShell, set `$env:CARGO_TARGET_DIR = "$HOME\kelvin-build\target"` before running the same Cargo command. See [Build and test Kelvin](docs/development.md) for the desktop app, CLI and stock KiCad libraries.
+In PowerShell, set `$env:CARGO_TARGET_DIR = "$HOME\falcon-build\target"` before running the same Cargo command. See [Build and test Falcon](docs/development.md) for the desktop app, CLI and stock KiCad libraries.
 
 Keep the change focused. Follow the surrounding code and the [repository rules](AGENTS.md#code-rules). When porting KiCad, name the KiCad 10.0.8 source file on the first line and preserve its rounding, ordering and file formats. Check [documented deviations](docs/deviations.md) before changing compatibility behavior.
 
@@ -34,7 +34,7 @@ For a bug fix, reproduce the failure before editing and repeat the same steps af
 The Linux CI job runs these engine tests using fixtures in the repository.
 
 ```sh
-KELVIN_OFFLINE=1 cargo +stable test --locked -p kelvin-engine \
+KELVIN_OFFLINE=1 cargo +stable test --locked -p falcon-engine \
   --test barcode_load_save --test kill_mid_save --test pcb_text_vars \
   --test 'font_*' --test 'text_eval_*' --test 'weird*'
 ```

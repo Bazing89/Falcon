@@ -1,5 +1,5 @@
 const rails = { "Top/bottom": "top-bottom", "Left/right": "left-right", "All four": "frame", None: "none" };
-const plan = kelvin.panel.plan({
+const plan = falcon.panel.plan({
   rows: params.rows,
   columns: params.columns,
   separation: params.separation === "V-score" ? "v-score" : "tabs",

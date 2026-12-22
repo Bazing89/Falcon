@@ -1,26 +1,26 @@
 #!/bin/bash
 # usage, from a clean checkout of the release commit: bash tools/release/macos.sh [lane]
-# SKIP_BUILD=1 packages the programs that are already in ~/kelvin-build/target-<lane>/release.
+# SKIP_BUILD=1 packages the programs that are already in ~/falcon-build/target-<lane>/release.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 identity="Developer ID Application: Mukesh Agrawal (DV6NC6KRYL)"
 lane=${1:-install}
-root=$HOME/kelvin-build
+root=$HOME/falcon-build
 target=$root/target-$lane/release
 out=$root/release-0.2.0
 work=$out/macos
 stock=$work/stock
 ngspice=$root/ngspice-47/stage/lib
-final=$out/Kelvin-macos-arm64.dmg
-dmg=$work/Kelvin-macos-arm64.dmg
+final=$out/Falcon-macos-arm64.dmg
+dmg=$work/Falcon-macos-arm64.dmg
 export RUSTFLAGS="--remap-path-prefix=$HOME=~" CFLAGS="-ffile-prefix-map=$HOME=~" CXXFLAGS="-ffile-prefix-map=$HOME=~"
-export KELVIN_KICAD_CONFIG=$work/kicad-config KELVIN_REF=$HOME/kelvin-ref KELVIN_OFFLINE=1
+export KELVIN_KICAD_CONFIG=$work/kicad-config KELVIN_REF=$HOME/falcon-ref KELVIN_OFFLINE=1
 t() { local name=$1 s; shift; s=$(date +%s); "$@" || return; echo "== $name: $(($(date +%s) - s)) s"; }
 
 git log --oneline -1
 git status --short
 command -v uvx >/dev/null || { echo "Install uv to build the Mac disk image." >&2; exit 1; }
-[ -n "${SKIP_BUILD:-}" ] || t build "$root/lane-cargo" "$lane" build --release --locked --bin kelvin-app --bin kelvin --bin xtask
+[ -n "${SKIP_BUILD:-}" ] || t build "$root/lane-cargo" "$lane" build --release --locked --bin falcon-app --bin falcon --bin xtask
 
 [ -f "$ngspice/libngspice.dylib" ] || t ngspice bash "$here/ngspice-macos.sh"
 
@@ -31,12 +31,12 @@ ln -s "$ngspice/libngspice.dylib" "$stock/lib/libngspice.dylib"
 ln -s "$ngspice/ngspice" "$stock/lib/ngspice"
 export TMPDIR=$work/tmp
 t package env KICAD_CLI="$root/kicad-install/bin/kicad-cli" "$target/xtask" package "$work/pkg" --stock-from "$stock/share/kicad"
-app=$work/pkg/Kelvin.app
+app=$work/pkg/Falcon.app
 
 sign() { codesign --force --timestamp --options runtime --entitlements "$here/macos-entitlements.plist" --sign "$identity" "$1"; }
 sign_app() {
   local files file
-  files=$(find "$app/Contents" -type f ! -path "$app/Contents/MacOS/kelvin-app" -print0 | xargs -0 file | sed -n 's/^\(.*\): *Mach-O.*/\1/p' | sed 's/ (for architecture [^)]*)$//' | sort -u) || return 1
+  files=$(find "$app/Contents" -type f ! -path "$app/Contents/MacOS/falcon-app" -print0 | xargs -0 file | sed -n 's/^\(.*\): *Mach-O.*/\1/p' | sed 's/ (for architecture [^)]*)$//' | sort -u) || return 1
   while IFS= read -r file; do
     echo "sign ${file#"$app"/}"
     sign "$file" || return 1
@@ -46,11 +46,11 @@ sign_app() {
 t sign sign_app
 codesign --verify --deep --strict "$app"
 t package-check "$target/xtask" package-check "$work/pkg"
-lipo -archs "$app/Contents/MacOS/kelvin-app"
+lipo -archs "$app/Contents/MacOS/falcon-app"
 
 cp -R "$KELVIN_REF/kicad/demos/pic_programmer" "$work/project"
 chmod -R u+w "$work/project"
-snap() { local name=$1; shift; env -i HOME="$work/home" TMPDIR="$TMPDIR" KELVIN_REF="$KELVIN_REF" KELVIN_OFFLINE=1 "$app/Contents/MacOS/kelvin-app" "$@" --size 1440x900 --scale 1 --snap "$out/mac-$name.png" > "$work/$name.log" 2>&1 || { tail -20 "$work/$name.log"; return 1; }; }
+snap() { local name=$1; shift; env -i HOME="$work/home" TMPDIR="$TMPDIR" KELVIN_REF="$KELVIN_REF" KELVIN_OFFLINE=1 "$app/Contents/MacOS/falcon-app" "$@" --size 1440x900 --scale 1 --snap "$out/mac-$name.png" > "$work/$name.log" 2>&1 || { tail -20 "$work/$name.log"; return 1; }; }
 t snap-wizard snap wizard --scene first-run-1 --at 1
 t snap-intro snap intro --scene first-run-intro --at 6
 t snap-board snap board --at 3 "$work/project/pic_programmer.kicad_pro"
@@ -67,9 +67,9 @@ gatekeeper() {
   [[ $said == *"source=Notarized Developer ID"* ]]
 }
 
-t zip ditto -c -k --keepParent "$app" "$work/Kelvin.zip"
-t notarize-app notarize "$work/Kelvin.zip" "$work/notary-app.log"
-rm "$work/Kelvin.zip"
+t zip ditto -c -k --keepParent "$app" "$work/Falcon.zip"
+t notarize-app notarize "$work/Falcon.zip" "$work/notary-app.log"
+rm "$work/Falcon.zip"
 t staple-app xcrun stapler staple "$app"
 gatekeeper --type execute "$app"
 
@@ -85,12 +85,12 @@ hdiutil attach -quiet -nobrowse -readonly -mountpoint "$work/mnt" "$dmg"
 accepted=0
 test "$(readlink "$work/mnt/Applications")" = /Applications &&
   test -s "$work/mnt/.background.tiff" && test -s "$work/mnt/.DS_Store" &&
-  gatekeeper --type execute "$work/mnt/Kelvin.app" &&
-  ditto "$work/mnt/Kelvin.app" "$work/copied/Kelvin.app" || accepted=1
+  gatekeeper --type execute "$work/mnt/Falcon.app" &&
+  ditto "$work/mnt/Falcon.app" "$work/copied/Falcon.app" || accepted=1
 hdiutil detach -quiet "$work/mnt"
 [ "$accepted" = 0 ]
-xcrun stapler validate "$work/copied/Kelvin.app"
-codesign --verify --deep --strict "$work/copied/Kelvin.app"
+xcrun stapler validate "$work/copied/Falcon.app"
+codesign --verify --deep --strict "$work/copied/Falcon.app"
 rm -rf "$work/copied"
 mv "$dmg" "$final"
 du -sm "$app"

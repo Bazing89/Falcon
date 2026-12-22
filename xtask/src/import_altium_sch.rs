@@ -3,17 +3,17 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use kelvin_engine::import::altium::ascii_parser::AltiumAsciiParser;
-use kelvin_engine::import::altium::binary_parser::{AltiumBinaryParser, AltiumCompoundFile};
-use kelvin_engine::import::altium::parser_sch::{record, AschBus};
-use kelvin_engine::import::altium::props_utils::{read_int, Props};
-use kelvin_engine::import::altium::sch_file::load_schematic_file;
-use kelvin_engine::import::altium::sch_lib::check_file_header;
-use kelvin_engine::import::common::wx_log::WxLog;
-use kelvin_engine::sch::field::FieldId;
-use kelvin_engine::sch::hierarchy::Schematic;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::sch::{parse_schematic, write_screen, SymbolLib, GENERATOR_VERSION, SEXPR_SYMBOL_LIB_FILE_VERSION};
+use falcon_engine::import::altium::ascii_parser::AltiumAsciiParser;
+use falcon_engine::import::altium::binary_parser::{AltiumBinaryParser, AltiumCompoundFile};
+use falcon_engine::import::altium::parser_sch::{record, AschBus};
+use falcon_engine::import::altium::props_utils::{read_int, Props};
+use falcon_engine::import::altium::sch_file::load_schematic_file;
+use falcon_engine::import::altium::sch_lib::check_file_header;
+use falcon_engine::import::common::wx_log::WxLog;
+use falcon_engine::sch::field::FieldId;
+use falcon_engine::sch::hierarchy::Schematic;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::sch::{parse_schematic, write_screen, SymbolLib, GENERATOR_VERSION, SEXPR_SYMBOL_LIB_FILE_VERSION};
 
 use crate::import_cadstar_sch::export_pdf;
 use crate::import_eagle::{check_import, safe_name, ItemCounts};
@@ -109,7 +109,7 @@ fn merge_aliased_fields(schematic: &mut Schematic) -> usize {
         }
         aliased += count;
         let text = write_screen(&schematic.screens[index].screen, &schematic.save_context(index));
-        schematic.screens[index].screen = parse_schematic(&text).expect("Kelvin reads the page that it writes").into();
+        schematic.screens[index].screen = parse_schematic(&text).expect("Falcon reads the page that it writes").into();
     }
     aliased
 }

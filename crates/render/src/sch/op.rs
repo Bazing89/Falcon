@@ -1,19 +1,19 @@
 // Port of KiCad 10.0.8 eeschema/sch_painter.cpp: getOperatingPointTextSize, knockoutText and the operating point
 // texts of draw( SCH_LINE ) and draw( SCH_PIN ).
 
-use kelvin_engine::font::{self, Angle, Glyph, HAlign, Metrics, TextAttributes, VAlign};
-use kelvin_engine::geom::convert_basic_shapes_to_polygon::transform_oval_to_polygon;
-use kelvin_engine::geom::shape::ErrorLoc;
-use kelvin_engine::geom::shape_poly_set::ShapePolySet;
-use kelvin_engine::geom::{V2, V2D};
-use kelvin_engine::sch::format::mils_to_iu;
-use kelvin_engine::sch::items::Line;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::font::{self, Angle, Glyph, HAlign, Metrics, TextAttributes, VAlign};
+use falcon_engine::geom::convert_basic_shapes_to_polygon::transform_oval_to_polygon;
+use falcon_engine::geom::shape::ErrorLoc;
+use falcon_engine::geom::shape_poly_set::ShapePolySet;
+use falcon_engine::geom::{V2, V2D};
+use falcon_engine::sch::format::mils_to_iu;
+use falcon_engine::sch::items::Line;
+use falcon_engine::settings::layer_ids::*;
 
 use super::gal::Prim;
 use super::painter::Painter;
 use super::pins::pin_root;
-use kelvin_engine::sch::lib_symbol::Pin;
+use falcon_engine::sch::lib_symbol::Pin;
 
 const OP_LOD_HEIGHT: i32 = 50_000;
 const OP_LOD_WIDTH: i32 = 150_000;
@@ -73,7 +73,7 @@ impl Painter<'_> {
         self.knockout_text(out, item, LAYER_OP_VOLTAGES, text, pos, &attrs);
     }
 
-    pub fn draw_pin_operating_point(&self, out: &mut Vec<Prim>, item: usize, pin: &Pin, uuid: kelvin_engine::kiid::Kiid) {
+    pub fn draw_pin_operating_point(&self, out: &mut Vec<Prim>, item: usize, pin: &Pin, uuid: falcon_engine::kiid::Kiid) {
         let Some(text) = self.conn.operating_points.get(&uuid).filter(|t| !t.is_empty()) else { return };
         let text_size = self.operating_point_text_size();
         if pin.length <= text_size {

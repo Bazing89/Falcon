@@ -2,15 +2,15 @@ use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::Path;
 
-use kelvin_engine::fab::bundle;
-use kelvin_engine::fab::house::House;
+use falcon_engine::fab::bundle;
+use falcon_engine::fab::house::House;
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::gerber::{Bounds, ExcellonDefaults, FileFunction, GerberImage, Hole, HoleShape, JobFile, Shape, IU_PER_MM, OUTDATED_JOB_FILE, is_excellon, is_rs274, read_excellon, read_gerber, read_job_entries};
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::layer::{B_PASTE, EDGE_CUTS, F_PASTE, Lset, PcbLayerId};
-use kelvin_engine::pcb::plot::pcbplot::{build_plot_file_name, gerber_protel_extension};
-use kelvin_engine::pcb::track::BoardTrack;
+use falcon_engine::core::Engine;
+use falcon_engine::gerber::{Bounds, ExcellonDefaults, FileFunction, GerberImage, Hole, HoleShape, JobFile, Shape, IU_PER_MM, OUTDATED_JOB_FILE, is_excellon, is_rs274, read_excellon, read_gerber, read_job_entries};
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::layer::{B_PASTE, EDGE_CUTS, F_PASTE, Lset, PcbLayerId};
+use falcon_engine::pcb::plot::pcbplot::{build_plot_file_name, gerber_protel_extension};
+use falcon_engine::pcb::track::BoardTrack;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -26,7 +26,7 @@ mod pictures;
 mod profile;
 pub(super) mod receipt;
 
-const OP: &str = "kelvin.fab.check";
+const OP: &str = "falcon.fab.check";
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 const SHOWN_PICTURES: usize = 4;
 const OUTLINE_TOLERANCE_MM: f64 = 0.01;
@@ -396,10 +396,10 @@ pub(crate) fn fab_check(engine: &Engine, reach: &Reach, written: &mut Outputs, a
             && let Some(file_box) = read.image.as_ref().and_then(bbox_mm)
         {
             let board_box = [
-                kelvin_engine::ax::mm(i64::from(outline.left())),
-                kelvin_engine::ax::mm(i64::from(outline.top())),
-                kelvin_engine::ax::mm(i64::from(outline.right())),
-                kelvin_engine::ax::mm(i64::from(outline.bottom())),
+                falcon_engine::ax::mm(i64::from(outline.left())),
+                falcon_engine::ax::mm(i64::from(outline.top())),
+                falcon_engine::ax::mm(i64::from(outline.right())),
+                falcon_engine::ax::mm(i64::from(outline.bottom())),
             ];
             if outline_differs(file_box, board_box) {
                 problems.push(problem("outline_differs", format!("{} spans {file_box:?} mm, the board outline is {board_box:?} mm (more than {OUTLINE_TOLERANCE_MM} mm apart)", read.name), fix_fab.clone()));
@@ -420,7 +420,7 @@ pub(crate) fn fab_check(engine: &Engine, reach: &Reach, written: &mut Outputs, a
                 if drawings.any(|drawing| drawing.layer() == layer)
                     || board.footprints.iter().any(|fp| fp.pads.iter().any(|pad| pad.is_on_layer(layer))) {
                     let id = layer.name();
-                    problems.push(problem("layer_disabled", format!("pads or drawings use {id} but it is disabled and has no Gerber"), format!("enable {id} with kelvin.setup({{board_layers:{{enable:[{id:?}]}}}}), save, then {fix_fab}")));
+                    problems.push(problem("layer_disabled", format!("pads or drawings use {id} but it is disabled and has no Gerber"), format!("enable {id} with falcon.setup({{board_layers:{{enable:[{id:?}]}}}}), save, then {fix_fab}")));
                 }
             } else if board_has_items(board, layer) {
                 let stencil = no_paste && matches!(layer, F_PASTE | B_PASTE);
@@ -626,7 +626,7 @@ mod tests {
     mod identity;
     mod review;
 
-    use kelvin_engine::core::{Call, Engine};
+    use falcon_engine::core::{Call, Engine};
     use serde_json::json;
 
     use crate::Mode;
@@ -664,7 +664,7 @@ mod tests {
     fn packaged(name: &str) -> (Engine, std::path::PathBuf) {
         let mut engine = seeded(name);
         let dir = engine.design().dir.clone();
-        value(go(&mut engine, "return kelvin.fab({folder: 'fab', drc: false, refill: false})", Mode::Apply));
+        value(go(&mut engine, "return falcon.fab({folder: 'fab', drc: false, refill: false})", Mode::Apply));
         (engine, dir)
     }
 
@@ -698,8 +698,8 @@ mod tests {
         let file = crate::testing::scratch("fab-disabled-mask").join("t.kicad_pcb");
         std::fs::write(&file, DRILLED.replace("(segment", r#"(gr_line (start 103 106) (end 106 106) (stroke (width 0.15) (type solid)) (layer "B.SilkS") (uuid "99999999-9999-9999-9999-999999999999")) (segment"#).replace("(layers \"F.Cu\" \"B.Cu\") (net 1 \"A\")", "(layers \"F.Cu\" \"B.Cu\" \"F.Mask\") (net 1 \"A\")")).unwrap();
         let mut engine = Engine::open(&file).unwrap();
-        value(go(&mut engine, "return kelvin.fab({folder:'fab',drc:false,refill:false})", Mode::Apply));
-        let reply = value(go(&mut engine, "return kelvin.fab.check({folder:'fab',compact:true})", Mode::Apply));
+        value(go(&mut engine, "return falcon.fab({folder:'fab',drc:false,refill:false})", Mode::Apply));
+        let reply = value(go(&mut engine, "return falcon.fab.check({folder:'fab',compact:true})", Mode::Apply));
         assert_eq!(reply["ok"], false);
         assert!(reply["problems"].as_array().unwrap().iter().any(|p| p["check"] == "layer_disabled" && p.to_string().contains("F.Mask")), "{reply}");
         assert!(reply["problems"].as_array().unwrap().iter().any(|p| p["check"] == "layer_disabled" && p.to_string().contains("B.SilkS")), "{reply}");
@@ -708,7 +708,7 @@ mod tests {
     #[test]
     fn a_package_that_matches_its_board_checks_clean_with_the_counts_of_the_files() {
         let (mut engine, _dir) = packaged("fab-check-clean");
-        let reply = value(go(&mut engine, "return kelvin.fab.check({folder: 'fab', all_files: true})", Mode::Apply));
+        let reply = value(go(&mut engine, "return falcon.fab.check({folder: 'fab', all_files: true})", Mode::Apply));
         assert_eq!(reply["ok"], json!(true), "{reply:#}");
         assert_eq!(reply["problems"], json!([]), "{reply:#}");
         let files = reply["files"].as_array().expect("files");
@@ -717,7 +717,7 @@ mod tests {
         assert_eq!(copper, ["Copper,L1,Top", "Copper,L2,Bot"], "{reply:#}");
         let holes: usize = files.iter().filter(|one| one["kind"] == "excellon").map(|one| one["total"].as_u64().unwrap_or(0) as usize).sum();
         assert_eq!(holes, 3, "{reply:#}");
-        let short = value(go(&mut engine, "return kelvin.fab.check({folder: 'fab',compact:true})", Mode::Apply));
+        let short = value(go(&mut engine, "return falcon.fab.check({folder: 'fab',compact:true})", Mode::Apply));
         for layer in ["F.Cu", "B.Cu", "Edge.Cuts"] {
             assert!(short["drawn_layers"].as_array().unwrap().contains(&json!(layer)), "{short}");
         }
@@ -726,7 +726,7 @@ mod tests {
         let span = [bbox[2].as_f64().unwrap() - bbox[0].as_f64().unwrap(), bbox[3].as_f64().unwrap() - bbox[1].as_f64().unwrap()];
         assert!((span[0] - 40.0).abs() < 0.11 && (span[1] - 30.0).abs() < 0.11, "{outline:#}");
         let package = tree(&engine.design().dir.join("fab"));
-        let pictured = value(go(&mut engine, "return kelvin.fab.check({folder: 'fab', picture: true})", Mode::Apply));
+        let pictured = value(go(&mut engine, "return falcon.fab.check({folder: 'fab', picture: true})", Mode::Apply));
         assert_eq!(tree(&engine.design().dir.join("fab")), package, "the check must not write into the package");
         assert_eq!(pictured["picture_folder"], json!("fab-check"), "{pictured:#}");
         let picture = &pictured["pictures"];
@@ -779,7 +779,7 @@ mod tests {
         let edge = names.iter().find(|name| name.contains("Edge")).expect("the outline gerber").clone();
         let text = std::fs::read_to_string(fab.join(&edge)).unwrap();
         std::fs::write(fab.join(&edge), shifted(&text, 50_000)).unwrap();
-        let reply = value(go(&mut engine, "return kelvin.fab.check({folder: 'fab'})", Mode::Apply));
+        let reply = value(go(&mut engine, "return falcon.fab.check({folder: 'fab'})", Mode::Apply));
         assert_eq!(reply["ok"], json!(false), "{reply:#}");
         assert_eq!(checks(&reply), ["copper_layer_missing", "outline_differs", "job_files_differ"], "{reply:#}");
     }
@@ -787,8 +787,8 @@ mod tests {
     #[test]
     fn a_fab_house_package_is_read_from_its_gerbers_folder() {
         let mut engine = seeded("fab-check-house");
-        value(go(&mut engine, "return kelvin.fab({folder: 'fab', house: 'jlcpcb', drc: false, refill: false})", Mode::Apply));
-        let reply = value(go(&mut engine, "return kelvin.fab.check({folder: 'fab', all_files: true})", Mode::Apply));
+        value(go(&mut engine, "return falcon.fab({folder: 'fab', house: 'jlcpcb', drc: false, refill: false})", Mode::Apply));
+        let reply = value(go(&mut engine, "return falcon.fab.check({folder: 'fab', all_files: true})", Mode::Apply));
         assert_eq!(reply["problems"], json!([]), "{reply:#}");
         let drilled: u64 = reply["files"].as_array().expect("files").iter().filter_map(|one| one["total"].as_u64()).sum();
         assert_eq!(drilled, 3, "{reply:#}");
@@ -796,17 +796,17 @@ mod tests {
 
     #[test]
     fn fab_check_rejects_replaced_archives_and_stale_revisions_even_when_the_folder_matches() {
-        use kelvin_engine::pcb::export::{archive, DateTime};
+        use falcon_engine::pcb::export::{archive, DateTime};
         use std::fs;
 
         let mut engine = seeded("fab-check-archive");
-        value(go(&mut engine, "return kelvin.fab({folder:'fab',house:'jlcpcb',drc:false,refill:false})", Mode::Apply));
+        value(go(&mut engine, "return falcon.fab({folder:'fab',house:'jlcpcb',drc:false,refill:false})", Mode::Apply));
         let dir = engine.design().dir.clone();
         let zip = dir.join("fab/t-jlcpcb-gerbers.zip");
         let report = dir.join("fab/t-jlcpcb-report.json");
         let original = fs::read(&zip).unwrap();
         let manifest = fs::read(&report).unwrap();
-        let check = |engine: &mut Engine| value(go(engine, "return kelvin.fab.check({folder:'fab'})", Mode::Apply));
+        let check = |engine: &mut Engine| value(go(engine, "return falcon.fab.check({folder:'fab'})", Mode::Apply));
         let good = check(&mut engine);
         assert_eq!(good["ok"], true, "{good:#}");
         assert_eq!(good["folder_check"], "passed");
@@ -876,7 +876,7 @@ mod tests {
         let before = contents(&dir);
         let modified = engine.modified().clone();
         let settings = engine.settings_modified();
-        let reply = value(go(engine, "return kelvin.fab.check({folder: 'fab'})", Mode::Apply));
+        let reply = value(go(engine, "return falcon.fab.check({folder: 'fab'})", Mode::Apply));
         assert_eq!(contents(&dir), before, "a check wrote the user's files");
         assert_eq!((engine.modified(), engine.settings_modified()), (&modified, settings), "a check changed the unsaved state");
         reply
@@ -889,12 +889,12 @@ mod tests {
     #[test]
     fn an_edit_is_unsaved_and_its_undo_matches_the_saved_board_again() {
         let mut engine = seeded("fab-check-undo");
-        value(go(&mut engine, "return kelvin.fab({folder:'fab',house:'jlcpcb',drc:false,refill:false})", Mode::Apply));
+        value(go(&mut engine, "return falcon.fab({folder:'fab',house:'jlcpcb',drc:false,refill:false})", Mode::Apply));
         edit(&mut engine, "board.set_page_settings", json!({ "title": "edited" }));
         let edited = checked(&mut engine);
         assert_eq!(checks(&edited), ["unsaved_design", "revision_unchecked"], "{edited:#}");
         engine.undo().expect("the edit to undo");
-        assert!(engine.modified().contains(&kelvin_engine::core::DocId::Board), "undo keeps the modification bit, which the check must not trust alone");
+        assert!(engine.modified().contains(&falcon_engine::core::DocId::Board), "undo keeps the modification bit, which the check must not trust alone");
         let restored = checked(&mut engine);
         assert_eq!(restored["problems"], json!([]), "{restored:#}");
         assert_eq!(restored["zip_check"], "passed", "{restored:#}");
@@ -906,7 +906,7 @@ mod tests {
         std::fs::write(&file, DRILLED).unwrap();
         std::fs::write(file.with_extension("kicad_pro"), "{}\n").unwrap();
         let mut engine = Engine::open(&file).unwrap();
-        value(go(&mut engine, "return kelvin.fab({folder:'fab',drc:false,refill:false})", Mode::Apply));
+        value(go(&mut engine, "return falcon.fab({folder:'fab',drc:false,refill:false})", Mode::Apply));
         edit(&mut engine, "net_classes.set", json!({ "classes": [{ "name": "Default" }, { "name": "Power" }], "patterns": [] }));
         let edited = checked(&mut engine);
         assert!(checks(&edited).contains(&"unsaved_design".to_string()), "{edited:#}");
@@ -928,7 +928,7 @@ mod tests {
             std::fs::write(&file, DRILLED).unwrap();
             std::fs::write(file.with_extension("kicad_pro"), "{}\n").unwrap();
             let mut engine = Engine::open(&file).unwrap();
-            value(go(&mut engine, "return kelvin.fab({folder:'fab',drc:false,refill:false})", Mode::Apply));
+            value(go(&mut engine, "return falcon.fab({folder:'fab',drc:false,refill:false})", Mode::Apply));
             assert!(engine.modified().is_empty() && !engine.settings_modified());
             std::fs::write(file.with_extension(extension), text).unwrap();
             let reply = checked(&mut engine);
@@ -956,10 +956,10 @@ mod tests {
     fn an_empty_folder_is_not_ok() {
         let mut engine = seeded("fab-check-empty");
         std::fs::create_dir_all(engine.design().dir.join("empty")).unwrap();
-        let reply = value(go(&mut engine, "return kelvin.fab.check({folder: 'empty'})", Mode::Apply));
+        let reply = value(go(&mut engine, "return falcon.fab.check({folder: 'empty'})", Mode::Apply));
         assert_eq!(reply["ok"], json!(false), "{reply:#}");
         assert_eq!(checks(&reply), ["no_fab_files"], "{reply:#}");
-        let refused = error(go(&mut engine, "return kelvin.fab.check({folder: '../outside'})", Mode::Apply));
+        let refused = error(go(&mut engine, "return falcon.fab.check({folder: '../outside'})", Mode::Apply));
         assert!(refused.contains("inside the project"), "{refused}");
     }
 

@@ -1,11 +1,11 @@
 // Port of KiCad 10.0.8 common/drawing_sheet/ds_painter.cpp (DS_PAINTER::draw, DrawBorder, DS_RENDER_SETTINGS::GetColor)
 // and common/drawing_sheet/ds_proxy_view_item.cpp (buildDrawList, ViewDraw) as eeschema/sch_view.cpp sets them up.
 
-use kelvin_engine::drawing_sheet::{build_draw_items, DrawItem, SheetContext as DsContext};
-use kelvin_engine::font::{self, Metrics};
-use kelvin_engine::geom::V2D;
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::drawing_sheet::{build_draw_items, DrawItem, SheetContext as DsContext};
+use falcon_engine::font::{self, Metrics};
+use falcon_engine::geom::V2D;
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::layer_ids::*;
 
 use super::build::DRAWING_SHEET_ITEM;
 use super::gal::Prim;
@@ -72,7 +72,7 @@ impl Painter<'_> {
                     let font_name = if text.font_face.is_empty() { self.settings.default_font.clone() } else { text.font_face.clone() };
                     text_item.attributes.stroke_width = text_item.effective_pen_width(0).max(default_pen);
                     let face = font::get_font(&font_name, text.bold, text.italic, &[]);
-                    let glyphs = face.draw(&text_item.shown_text, text_item.draw_pos, kelvin_engine::geom::V2::ZERO, &text_item.attributes, &Metrics::DEFAULT);
+                    let glyphs = face.draw(&text_item.shown_text, text_item.draw_pos, falcon_engine::geom::V2::ZERO, &text_item.attributes, &Metrics::DEFAULT);
                     gal.line_width = f64::from(text_item.attributes.stroke_width);
                     gal.draw_glyphs(&glyphs);
                 }

@@ -6,16 +6,16 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{TryRecvError, channel};
 
 use crate::shell::feedback::Kind;
-use kelvin_engine::core::Call;
-use kelvin_engine::core::checks::{CheckSettings, DrcInput, erc_input, erc_report_file};
-use kelvin_engine::jobs::{RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
-use kelvin_engine::pcb::drc::code::DrcCode;
-use kelvin_engine::pcb::text::FieldId;
-use kelvin_engine::pcb::drc::marker_list::{DrcMarker, DrcMarkers};
-use kelvin_engine::sch::erc::marker_list::ErcMarker;
-use kelvin_render::sch::ScreenMarker;
-use kelvin_engine::sch::erc::item::ErcCode;
-use kelvin_engine::sch::erc::settings::ErcSettings;
+use falcon_engine::core::Call;
+use falcon_engine::core::checks::{CheckSettings, DrcInput, erc_input, erc_report_file};
+use falcon_engine::jobs::{RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
+use falcon_engine::pcb::drc::code::DrcCode;
+use falcon_engine::pcb::text::FieldId;
+use falcon_engine::pcb::drc::marker_list::{DrcMarker, DrcMarkers};
+use falcon_engine::sch::erc::marker_list::ErcMarker;
+use falcon_render::sch::ScreenMarker;
+use falcon_engine::sch::erc::item::ErcCode;
+use falcon_engine::sch::erc::settings::ErcSettings;
 use rune::{FileDialogOptions, PointerEvent, TextEdit, Tx};
 use serde_json::json;
 
@@ -428,7 +428,7 @@ fn document_of_sheet(s: &State, sheet: &str) -> Option<String> {
     let design = s.engine.as_ref()?.design();
     let schematic = design.schematic.as_ref()?;
     let entry = schematic.hierarchy.iter().find(|entry| entry.path.as_string() == sheet)?;
-    Some(design.name(kelvin_engine::core::DocId::Screen(entry.screen)))
+    Some(design.name(falcon_engine::core::DocId::Screen(entry.screen)))
 }
 
 fn marked_reference(s: &State, id: u32) -> Option<&str> {
@@ -623,9 +623,9 @@ impl State {
         let (send, saved) = channel();
         let waker = self.waker.clone();
         std::thread::Builder::new()
-            .name("kelvin-report".into())
+            .name("falcon-report".into())
             .spawn(move || {
-                let written = text().and_then(|text| kelvin_engine::richio::write_text(&path, text.as_bytes()).map_err(|e| format!("Cannot write {}: {e}", shown(&path))));
+                let written = text().and_then(|text| falcon_engine::richio::write_text(&path, text.as_bytes()).map_err(|e| format!("Cannot write {}: {e}", shown(&path))));
                 let _ = send.send(written.map(|()| path));
                 if let Some(waker) = waker {
                     waker();
@@ -666,8 +666,8 @@ type ReportText = Box<dyn FnOnce() -> Result<String, String> + Send>;
 pub(super) type SavedReport = Result<PathBuf, String>;
 
 impl super::Checks {
-    pub fn erc_screen(&self) -> Vec<kelvin_render::sch::ScreenMarker> {
-        use kelvin_engine::settings::layer_ids::{LAYER_ERC_ERR, LAYER_ERC_EXCLUSION, LAYER_ERC_WARN};
+    pub fn erc_screen(&self) -> Vec<falcon_render::sch::ScreenMarker> {
+        use falcon_engine::settings::layer_ids::{LAYER_ERC_ERR, LAYER_ERC_EXCLUSION, LAYER_ERC_WARN};
         let layer = |severity: i32| match severity {
             RPT_SEVERITY_EXCLUSION => LAYER_ERC_EXCLUSION,
             RPT_SEVERITY_WARNING => LAYER_ERC_WARN,

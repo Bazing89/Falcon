@@ -2,8 +2,8 @@
 // track width and via size lists, and the custom values) and pcbnew/dialogs/dialog_track_via_size.cpp (the custom track
 // width, via diameter and via drill, checked when applied).
 
-use kelvin_engine::core::CommandError;
-use kelvin_engine::router::pns_kicad_iface::SizeChoice;
+use falcon_engine::core::CommandError;
+use falcon_engine::router::pns_kicad_iface::SizeChoice;
 use rune::{Color, Cursor, El, Key, KeyEvent, TextEdit, Tx, col, edit_access, el, icon, row, spacer, text, text_input};
 use serde_json::json;
 
@@ -82,7 +82,7 @@ pub fn open(s: &mut State) {
     };
     let net = meter.and_then(|m| m.nets.first().map(|n| n.code)).or(s.net)
         .or_else(|| { let pcb = s.pcb.as_ref()?; pcb.selection_nets(pcb.board(), &s.selected).first().copied() });
-    let settings = kelvin_engine::pcb::net_settings::NetSettings::load(engine.project.as_ref().map(|p| &p.file), &board.legacy);
+    let settings = falcon_engine::pcb::net_settings::NetSettings::load(engine.project.as_ref().map(|p| &p.file), &board.legacy);
     let class = settings.effective_net_class(net.map_or("", |code| board.net_name(code)));
     let sizes = engine.route_sizes();
     let units = s.doc.cursor.units;
@@ -220,7 +220,7 @@ impl Rows<'_> {
         format!("{number} {unit}")
     }
 
-    fn entries(&self, class: &kelvin_engine::pcb::netclass::NetClass) -> Vec<Entry> {
+    fn entries(&self, class: &falcon_engine::pcb::netclass::NetClass) -> Vec<Entry> {
         let sizes = self.sizes;
         let by_index = self.by_index();
         let mut list = vec![

@@ -14,7 +14,7 @@ fn footprints(s: &State) -> usize {
 #[test]
 fn export_drawing_to_clipboard_renders_the_whole_page_within_the_limits_of_kicad() {
     use super::sheet_image::image_size;
-    use kelvin_engine::geom::V2;
+    use falcon_engine::geom::V2;
     assert_eq!(image_size(V2 { x: 297_000_000, y: 210_000_000 }), (3508, 2480), "A4 at 300 pixels per inch");
     assert_eq!(image_size(V2 { x: 1_189_000_000, y: 841_000_000 }), (5600, 3961), "A0 stops at 5,600 pixels");
     let mut s = board();

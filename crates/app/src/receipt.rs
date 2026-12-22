@@ -2,10 +2,10 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Instant;
 
-use kelvin_engine::pcb::board::SEXPR_BOARD_FILE_VERSION;
-use kelvin_engine::plot::fmt::fixed;
-use kelvin_engine::project::backup::{AutoBackup, BackupFormat, BackupLocation};
-use kelvin_engine::project::first_save::existing_copy;
+use falcon_engine::pcb::board::SEXPR_BOARD_FILE_VERSION;
+use falcon_engine::plot::fmt::fixed;
+use falcon_engine::project::backup::{AutoBackup, BackupFormat, BackupLocation};
+use falcon_engine::project::first_save::existing_copy;
 use rune::Tx;
 
 use crate::ledger::{self, Event};
@@ -139,7 +139,7 @@ pub(crate) fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
         let enabled = s.ui.common.auto_backup_enabled;
         let (send, receive) = channel();
         notice.copy = Some(receive);
-        kelvin_engine::threads::run_on_thread_or_here("kelvin-first-copy", move || {
+        falcon_engine::threads::run_on_thread_or_here("falcon-first-copy", move || {
             let copy = if enabled { existing_copy(&project, location) } else { None };
             let _ = send.send(copy);
             wake();
@@ -152,7 +152,7 @@ pub(crate) fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
         Ok(copy) => copy,
     };
     let Some(notice) = s.receipt.old_format.take() else { return false };
-    let Some(dir) = kelvin_engine::project::user_settings_dir() else { return false };
+    let Some(dir) = falcon_engine::project::user_settings_dir() else { return false };
     if !ledger::remember_old_format(&dir, &notice.project) {
         return false;
     }
@@ -173,7 +173,7 @@ fn major_of(version: i32) -> Option<&'static str> {
 
 fn old_format_toast(s: &mut State, project: &Path, major: &str, copy: Option<&Path>) {
     let name = project.file_stem().unwrap_or_default().to_string_lossy();
-    let mut detail = format!("Kelvin saves it in KiCad 10's format, which {major} cannot open.");
+    let mut detail = format!("Falcon saves it in KiCad 10's format, which {major} cannot open.");
     if let Some(copy) = copy {
         let folder = if copy.extension().is_some_and(|ext| ext == "zip") { copy.parent() } else { Some(copy) };
         if let Some(folder) = folder {
@@ -185,8 +185,8 @@ fn old_format_toast(s: &mut State, project: &Path, major: &str, copy: Option<&Pa
 }
 
 pub(crate) fn old_format_scene(s: &mut State) {
-    use kelvin_engine::project::first_save::backup_before_first_save;
-    use kelvin_engine::project::platform::LocalTime;
+    use falcon_engine::project::first_save::backup_before_first_save;
+    use falcon_engine::project::platform::LocalTime;
 
     let project = Path::new(crate::test_ref::demo_for("old-format", "ecc83/ecc83-pp.kicad_pro"));
     let opened = crate::shell::open::open(project, s.look(), None).expect("the old board opens");

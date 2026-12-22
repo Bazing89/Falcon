@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 pcbnew/footprint_wizard_frame.cpp and pcbnew/tools/footprint_editor_control.cpp (CreateFootprint): the Footprint Wizard window with its wizard choice, its pages of parameters, Previous and Next page, Reset parameters and Export footprint to editor.
 
-use kelvin_engine::core::footprint_wizard::{Param, Units, WIZARD_NAMES, WizardDef, wizard};
-use kelvin_engine::library::LibraryKind;
+use falcon_engine::core::footprint_wizard::{Param, Units, WIZARD_NAMES, WizardDef, wizard};
+use falcon_engine::library::LibraryKind;
 use rune::TextEdit;
 use serde_json::Value;
 
@@ -9,7 +9,7 @@ use crate::dialogs::{Button, Control, Dialog, Values, no_check, no_close, title_
 use crate::shell::State;
 use crate::shell::palette::form::{Form, Input, Pick};
 
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::{ArgDef, ArgKind};
 
 const SLOTS: usize = 24;
 const NAMES: [&str; SLOTS] = [

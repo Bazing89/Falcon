@@ -23,14 +23,14 @@ fn two_plugins(s: &mut State) {
 }
 
 pub fn set_image_width_60mm(s: &mut State, png: &[u8]) {
-    let header = kelvin_engine::drawing_sheet::PngHeader::read(png).expect("the reference image is a PNG");
+    let header = falcon_engine::drawing_sheet::PngHeader::read(png).expect("the reference image is a PNG");
     let scale = 60_000_000.0 * f64::from(header.ppi) / (25_400_000.0 * f64::from(header.width));
     let image = s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).and_then(|(_, board)| board.drawings.iter().rev().find_map(|drawing| match drawing {
-        kelvin_engine::pcb::item::Drawing::ReferenceImage(image) => Some(image.uuid),
+        falcon_engine::pcb::item::Drawing::ReferenceImage(image) => Some(image.uuid),
         _ => None,
     }));
     if let Some(id) = image {
-        s.engine_call(kelvin_engine::core::Call { command: "image.edit".into(), args: serde_json::json!({ "ids": [id.to_string()], "scale": scale }) });
+        s.engine_call(falcon_engine::core::Call { command: "image.edit".into(), args: serde_json::json!({ "ids": [id.to_string()], "scale": scale }) });
     }
 }
 
@@ -53,7 +53,7 @@ pub fn plugins_toolbar(s: &mut State) {
     s.set_view(View::Board);
     s.ui.pcbnew.action_plugins = serde_json::json!([]);
     two_plugins(s);
-    let file = std::env::temp_dir().join("kelvin-plugin-scene-icon.png");
+    let file = std::env::temp_dir().join("falcon-plugin-scene-icon.png");
     let picture = image::RgbaImage::from_fn(24, 24, |x, y| if (x / 6 + y / 6) % 2 == 0 { image::Rgba([232, 120, 90, 255]) } else { image::Rgba([90, 140, 232, 255]) });
     if picture.save(&file).is_ok() {
         s.plugins.set_icons(vec![("Round Tracks".to_owned(), file.clone()), ("Nudge R1".to_owned(), file)]);
@@ -97,7 +97,7 @@ pub fn reference_image_carry(s: &mut State) {
 pub fn reference_image_point_editor(s: &mut State) {
     s.set_view(View::Board);
     let (file, png) = reference_picture();
-    s.engine_call(kelvin_engine::core::Call { command: "board.add_reference_image".into(), args: serde_json::json!({ "layer": "F.Fab", "at": [93_000_000, 52_000_000], "file": file }) });
+    s.engine_call(falcon_engine::core::Call { command: "board.add_reference_image".into(), args: serde_json::json!({ "layer": "F.Fab", "at": [93_000_000, 52_000_000], "file": file }) });
     let image = s.last_added.first().copied();
     set_image_width_60mm(s, &png);
     s.set_selection(image.into_iter().collect());
@@ -110,7 +110,7 @@ pub fn paste_image_carry(s: &mut State) {
     s.ui.view = View::Board;
     let (_, png) = reference_picture();
     s.ui.pointer = Some([720.0, 420.0]);
-    s.paste_content("", Some(kelvin_engine::sch::items::base64_encode(&png)));
+    s.paste_content("", Some(falcon_engine::sch::items::base64_encode(&png)));
     tools::moved(s, [720.0, 420.0], &mut Tx::default());
     set_image_width_60mm(s, &png);
 }
@@ -123,7 +123,7 @@ fn reference_picture() -> (String, Vec<u8>) {
 
 fn select_board_outline(s: &mut State) {
     let ids = s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).map(|(_, board)| board.drawings.iter().filter_map(|drawing| match drawing {
-        kelvin_engine::pcb::item::Drawing::Shape(shape) if shape.layer == kelvin_engine::pcb::layer::EDGE_CUTS => Some(shape.uuid),
+        falcon_engine::pcb::item::Drawing::Shape(shape) if shape.layer == falcon_engine::pcb::layer::EDGE_CUTS => Some(shape.uuid),
         _ => None,
     }).collect()).unwrap_or_default();
     s.set_selection(ids);
@@ -136,7 +136,7 @@ pub fn dogbone_corners(s: &mut State) {
 
 pub fn pad_backdrill(s: &mut State) {
     s.set_view(View::Board);
-    let pad = s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).and_then(|(_, board)| board.footprints.iter().flat_map(|footprint| footprint.pads.iter()).find(|pad| pad.attribute == kelvin_engine::pcb::pad::PadAttrib::Pth && pad.padstack.drill.shape != kelvin_engine::pcb::padstack::DrillShape::Oblong).map(|pad| pad.uuid));
+    let pad = s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).and_then(|(_, board)| board.footprints.iter().flat_map(|footprint| footprint.pads.iter()).find(|pad| pad.attribute == falcon_engine::pcb::pad::PadAttrib::Pth && pad.padstack.drill.shape != falcon_engine::pcb::padstack::DrillShape::Oblong).map(|pad| pad.uuid));
     s.set_selection(pad.into_iter().collect());
     s.item_action(model::ItemAction::PadProperties);
     if let Some(form) = s.palette.form.as_mut() {
@@ -198,7 +198,7 @@ pub fn gerber_page_limits(s: &mut State) {
     if s.gerbview_checked(Action::GerbPageLimits) != Some(true) {
         s.run(Action::GerbPageLimits);
     }
-    let page = kelvin_engine::drawing_sheet::PageInfo::standard(s.gerbview.page_size, false);
+    let page = falcon_engine::drawing_sheet::PageInfo::standard(s.gerbview.page_size, false);
     let corner = V2::new((page.width_mils * 25_400.0) as i32, (page.height_mils * 25_400.0) as i32);
     let insets = s.panel_insets(View::Gerber);
     s.canvases[GERBER].fit(V2::ZERO, corner, insets);
@@ -229,8 +229,8 @@ pub fn select_connection_pins(s: &mut State) {
     let (wires, pins): (Vec<Kiid>, HashSet<Kiid>) = {
         let Some(schematic) = s.engine.as_ref().and_then(|engine| engine.design().schematic.as_ref()) else { return };
         let screen = s.sheets.as_ref().expect("sheets").screen(schematic);
-        let wires = screen.items.iter().filter_map(|item| match item { kelvin_engine::sch::screen::SchItem::Line(line) if line.layer == kelvin_engine::sch::items::LineLayer::Wire => Some(item.uuid()), _ => None }).collect();
-        let pins = screen.items.iter().filter_map(|item| match item { kelvin_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.pins.iter().map(|pin| pin.uuid)), _ => None }).flatten().collect();
+        let wires = screen.items.iter().filter_map(|item| match item { falcon_engine::sch::screen::SchItem::Line(line) if line.layer == falcon_engine::sch::items::LineLayer::Wire => Some(item.uuid()), _ => None }).collect();
+        let pins = screen.items.iter().filter_map(|item| match item { falcon_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.pins.iter().map(|pin| pin.uuid)), _ => None }).flatten().collect();
         (wires, pins)
     };
     for wire in wires {
@@ -323,7 +323,7 @@ pub fn net_row_colors(s: &mut State) {
         s.set_net_color(*code, css);
     }
     if let Some(power) = layers_panel::nets::class_names(s).iter().position(|name| name == "POWER") {
-        s.ui.layer_picker = Some(Box::new(inspector::color::Picker::new(kelvin_engine::settings::color4d::Color4d::from_string("rgb(190, 90, 220)"), kelvin_engine::settings::color4d::Color4d::UNSPECIFIED, inspector::color::Host::Class(power))));
+        s.ui.layer_picker = Some(Box::new(inspector::color::Picker::new(falcon_engine::settings::color4d::Color4d::from_string("rgb(190, 90, 220)"), falcon_engine::settings::color4d::Color4d::UNSPECIFIED, inspector::color::Host::Class(power))));
         s.apply_class_color();
     }
     s.appearance.net_color_mode = ratsnest::NetColorMode::All;
@@ -396,7 +396,7 @@ pub fn sch_table_properties(s: &mut State, help: bool) {
 }
 
 pub fn database_settings_unreachable(s: &mut State) {
-    s.open_library_tables(kelvin_engine::library::LibraryKind::Symbol);
+    s.open_library_tables(falcon_engine::library::LibraryKind::Symbol);
     crate::database_settings::scenes::unreachable(s);
 }
 
@@ -412,7 +412,7 @@ pub fn move_track_ratsnest_scene(s: &mut State) {
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
     let Some(board) = s.engine.as_ref().map(|e| e.design().pcb()) else { return };
-    let Some((track, from)) = board.tracks.iter().find_map(|track| if let kelvin_engine::pcb::track::BoardTrack::Track(t) = track { (t.net > 0 && t.mid.is_none() && (t.end - t.start).x.abs() > 2_000_000).then_some((t.uuid, t.start)) } else { None }) else { return };
+    let Some((track, from)) = board.tracks.iter().find_map(|track| if let falcon_engine::pcb::track::BoardTrack::Track(t) = track { (t.net > 0 && t.mid.is_none() && (t.end - t.start).x.abs() > 2_000_000).then_some((t.uuid, t.start)) } else { None }) else { return };
     let away = from + V2::new(-14_000_000, 10_000_000);
     s.ui.pcbnew.pcb_display_ratsnest_footprint = true;
     s.set_selection(std::iter::once(track).collect());

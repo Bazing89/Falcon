@@ -1,5 +1,5 @@
 // Port of KiCad 10.0.8 qa/tests/common/test_expand_text_vars.cpp (suite ExpandTextVarsTests).
-use kelvin_engine::font::strings::{expand_text_vars, ExpandFlags};
+use falcon_engine::font::strings::{expand_text_vars, ExpandFlags};
 
 fn resolver(token: &mut String) -> bool {
     let value = match token.as_str() {

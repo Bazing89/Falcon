@@ -18,7 +18,7 @@ const options = {
   drc: params.drc,
   output: params.output,
 };
-const report = kelvin.panel.write(options);
+const report = falcon.panel.write(options);
 const failed = report.problems.filter((problem) => problem.level === "error");
 const listed = (rows) => rows.map((row) => `${row.count} × ${row.title}`).join(", ");
 const cut = ["Board edge clearance violation", "Silkscreen clipped by board edge"];

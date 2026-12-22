@@ -342,7 +342,7 @@ mod tests {
     use super::{Cut, cut, rows_height};
     use crate::theme::text as ty;
 
-    const LONG: &str = "a-very-long-footprint-name-for-kelvin";
+    const LONG: &str = "a-very-long-footprint-name-for-falcon";
 
     struct Boxed {
         w: f32,

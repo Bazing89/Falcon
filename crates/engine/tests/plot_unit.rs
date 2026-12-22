@@ -5,15 +5,15 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::jobs::{ExportSchPlot, SchPlotFormat};
-use kelvin_engine::sch::eeschema_helpers::load_schematic;
-use kelvin_engine::sch::plot::job::run_export;
-use kelvin_engine::plot::dxf::DxfPlotter;
-use kelvin_engine::plot::pdf::PdfPlotter;
-use kelvin_engine::plot::{FillT, Plotter, RenderSettings, USE_DEFAULT_LINE_WIDTH};
-use kelvin_engine::sch::common::LineStyle;
-use kelvin_engine::settings::color4d::Color4d;
+use falcon_engine::geom::V2;
+use falcon_engine::jobs::{ExportSchPlot, SchPlotFormat};
+use falcon_engine::sch::eeschema_helpers::load_schematic;
+use falcon_engine::sch::plot::job::run_export;
+use falcon_engine::plot::dxf::DxfPlotter;
+use falcon_engine::plot::pdf::PdfPlotter;
+use falcon_engine::plot::{FillT, Plotter, RenderSettings, USE_DEFAULT_LINE_WIDTH};
+use falcon_engine::sch::common::LineStyle;
+use falcon_engine::settings::color4d::Color4d;
 
 fn with_decompressed_streams(pdf: &[u8]) -> String {
     let mut out = String::from_utf8_lossy(pdf).into_owned();
@@ -158,7 +158,7 @@ fn eeschema_test_data() -> Option<PathBuf> {
 }
 
 fn empty_output_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelvin-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("the temporary directory is writable");
     dir

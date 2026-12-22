@@ -1,9 +1,9 @@
 use rune::Tx;
 use serde_json::json;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::layer::PcbLayerId;
+use falcon_engine::core::Call;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::layer::PcbLayerId;
 
 use super::palette::form::{Form, current_document};
 use crate::dialogs::pcb::paste_special::PASTE_SPECIAL;
@@ -54,8 +54,8 @@ impl State {
                 }
             }
             Clip::SheetImage => self.copy_sheet_image(tx),
-            Clip::PasteSpecial => tx.read_clipboard(|s: &mut State, content, _| s.open_paste_special(content.text(), content.image().map(|image| kelvin_engine::sch::items::base64_encode(image.png())))),
-            Clip::Paste => tx.read_clipboard(|s: &mut State, content, _| s.paste_content(content.text(), content.image().map(|image| kelvin_engine::sch::items::base64_encode(image.png())))),
+            Clip::PasteSpecial => tx.read_clipboard(|s: &mut State, content, _| s.open_paste_special(content.text(), content.image().map(|image| falcon_engine::sch::items::base64_encode(image.png())))),
+            Clip::Paste => tx.read_clipboard(|s: &mut State, content, _| s.paste_content(content.text(), content.image().map(|image| falcon_engine::sch::items::base64_encode(image.png())))),
         }
         true
     }

@@ -8,25 +8,25 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::core::Call;
-use kelvin_engine::core::checks::{DrcInput, DrcRefused, erc_input, run_erc};
-use kelvin_engine::core::Stamp;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::jobs::{RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
-use kelvin_engine::libeval::units::EdaUnits;
-use kelvin_engine::pcb::drc::marker_list::{DrcMarker, DrcMarkers, DrcPage};
-use kelvin_engine::pcb::drc::provider::RunOptions;
-use kelvin_engine::pcb::drc::run::phase_count;
-use kelvin_engine::pcb::zone_fill::REFILL_PHASES;
-use kelvin_engine::progress_reporter::ProgressReporter;
-use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
-use kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings;
-use kelvin_engine::rc_tree::{MarkerNode, TREE_LIMIT, next_marker, prev_marker};
-use kelvin_engine::sch::erc::describe::Units as ErcUnits;
-use kelvin_engine::sch::erc::marker_list::ErcMarkers;
-use kelvin_render::sch::ScreenMarker;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::core::Call;
+use falcon_engine::core::checks::{DrcInput, DrcRefused, erc_input, run_erc};
+use falcon_engine::core::Stamp;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::jobs::{RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
+use falcon_engine::libeval::units::EdaUnits;
+use falcon_engine::pcb::drc::marker_list::{DrcMarker, DrcMarkers, DrcPage};
+use falcon_engine::pcb::drc::provider::RunOptions;
+use falcon_engine::pcb::drc::run::phase_count;
+use falcon_engine::pcb::zone_fill::REFILL_PHASES;
+use falcon_engine::progress_reporter::ProgressReporter;
+use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
+use falcon_engine::settings::pcbnew_settings::new_pcbnew_settings;
+use falcon_engine::rc_tree::{MarkerNode, TREE_LIMIT, next_marker, prev_marker};
+use falcon_engine::sch::erc::describe::Units as ErcUnits;
+use falcon_engine::sch::erc::marker_list::ErcMarkers;
+use falcon_render::sch::ScreenMarker;
 use rune::{Tx, Waker};
 
 use super::super::model::{Place, Severity, Units, Violation};
@@ -472,7 +472,7 @@ impl State {
         let show_all_errors = self.ui.eeschema.erc_show_all_errors;
         let progress = Arc::new(ProgressReporter::new(0));
         let reporter = progress.clone();
-        let result = spawn("kelvin-erc", self.waker.clone(), move || {
+        let result = spawn("falcon-erc", self.waker.clone(), move || {
             let started = Instant::now();
             let (markers, shown) = run_erc(&loaded, Some(&reporter), show_all_errors, |netlist, settings, markers| {
                 (ErcMarkers::new(netlist, settings, markers, units), markers.iter().map(|marker| ScreenMarker::new(marker, settings)).collect())
@@ -508,7 +508,7 @@ impl State {
         let phases = phase_count() + if refill { REFILL_PHASES } else { 0 };
         let progress = Arc::new(ProgressReporter::new(phases));
         let reporter = progress.clone();
-        let result = spawn("kelvin-drc", self.waker.clone(), move || {
+        let result = spawn("falcon-drc", self.waker.clone(), move || {
             let started = Instant::now();
             let filled = if refill { input.refill_zones(&reporter) } else { None };
             let markers = match input.run(options, Some(&reporter), |context, engine, violations, parity| DrcMarkers::new(context, engine, violations, parity)) {
@@ -521,14 +521,14 @@ impl State {
         self.start_check(Checker::Design, progress, result, phases.max(0) as u64);
     }
 
-    pub(in crate::shell) fn list_injected_markers(&mut self, injected: Vec<kelvin_engine::pcb::marker::PcbMarker>) {
-        use kelvin_engine::pcb::drc::report::{MarkerLayer, Violation as DrcViolation};
+    pub(in crate::shell) fn list_injected_markers(&mut self, injected: Vec<falcon_engine::pcb::marker::PcbMarker>) {
+        use falcon_engine::pcb::drc::report::{MarkerLayer, Violation as DrcViolation};
         let units = self.report_units().0;
         let Some(engine) = self.engine.as_ref() else { return };
         let violations: Vec<DrcViolation> = injected
             .into_iter()
             .map(|marker| {
-                let mut violation = DrcViolation::new(marker.code, marker.items, marker.position, MarkerLayer::Board(kelvin_engine::pcb::layer::PcbLayerId(marker.layer)));
+                let mut violation = DrcViolation::new(marker.code, marker.items, marker.position, MarkerLayer::Board(falcon_engine::pcb::layer::PcbLayerId(marker.layer)));
                 violation.message = marker.message;
                 violation
             })
@@ -892,7 +892,7 @@ impl State {
 
 pub fn seed_erc_error(s: &mut State, scene_name: &str) {
     let Some(document) = super::super::palette::form::sheet_of(s).0 else {
-        eprintln!("kelvin: scene set-up {scene_name}: no current sheet document");
+        eprintln!("falcon: scene set-up {scene_name}: no current sheet document");
         return;
     };
     s.engine_call(Call { command: "symbol.place".into(), args: serde_json::json!({ "document": document, "lib_id": "power:GND", "at": [20_000_000, 100_000_000], "annotate": false }) });
@@ -901,7 +901,7 @@ pub fn seed_erc_error(s: &mut State, scene_name: &str) {
 pub fn erc_scene_finish(s: &mut State, close_panel: bool, zoom_error: bool, scene_name: &str) {
     s.wait_for_check();
     if s.checks.erc.is_none() {
-        eprintln!("kelvin: scene set-up {scene_name}: the ERC run produced no markers");
+        eprintln!("falcon: scene set-up {scene_name}: the ERC run produced no markers");
         return;
     }
     if !close_panel && let Some(finished) = &mut s.checks.erc {

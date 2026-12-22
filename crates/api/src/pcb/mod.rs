@@ -33,9 +33,9 @@ mod variants;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
+use falcon_engine::core::Engine;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
 
 use crate::board::BoardCtx;
 use crate::editor::{reject_if_multiple_editors, Commits};
@@ -113,7 +113,7 @@ impl PcbHandler {
                 run(request, |_, request: bc::SetBoardEditorAppearanceSettings| Ok(self.handle_set_appearance(&request)))
             }
             "kiapi.common.commands.SaveDocument" => run(request, |_, request| self.handle_save_document(engine, &request)),
-            "kiapi.board.commands.KelvinCheckedSave" => run(request, |client, request: bc::KelvinCheckedSave| self.handle_checked_save(engine, connection, client, &request)),
+            "kiapi.board.commands.FalconCheckedSave" => run(request, |client, request: bc::FalconCheckedSave| self.handle_checked_save(engine, connection, client, &request)),
             "kiapi.common.commands.GetVariants" => run(request, |_, request| self.handle_get_variants(engine, &request)),
             "kiapi.common.commands.GetCurrentVariant" => run(request, |_, request| self.handle_get_current_variant(engine, &request)),
             "kiapi.common.commands.AddVariant" => run(request, |client, request| self.handle_add_variant(engine, client, &request)),
@@ -125,16 +125,16 @@ impl PcbHandler {
             "kiapi.common.commands.RunAction" => run(request, |_, request| self.handle_run_action(engine, &request)),
             "kiapi.board.commands.InteractiveMoveItems" => run(request, |client, request| self.handle_interactive_move_items(engine, connection, client, &request)),
             "kiapi.board.commands.FlipItems" => run(request, |client, request| self.handle_flip_items(engine, connection, client, &request)),
-            "kiapi.board.commands.KelvinMoveItems" => run(request, |client, request| self.handle_move_items(engine, connection, client, &request)),
-            "kiapi.board.commands.KelvinFillZones" => run(request, |client, request: bc::KelvinFillZones| self.handle_fill_zones(engine, client, &request)),
-            "kiapi.board.commands.KelvinSetItemSettings" => run(request, |_, request: bc::KelvinSetItemSettings| self.handle_set_item_settings(engine, &request)),
-            "kiapi.board.commands.KelvinExportSpecctraDsn" => run(request, |_, request: bc::KelvinExportSpecctraDsn| self.handle_export_specctra_dsn(engine, &request)),
-            "kiapi.board.commands.KelvinImportSpecctraSession" => run(request, |client, request: bc::KelvinImportSpecctraSession| self.handle_import_specctra_session(engine, client, &request)),
-            "kiapi.board.commands.KelvinMergePrimitives" => run(request, |_, request: bc::KelvinMergePrimitives| self.handle_merge_primitives(engine, &request)),
-            "kiapi.board.commands.KelvinGetArcCenters" => run(request, |_, request: bc::KelvinGetArcCenters| self.handle_get_arc_centers(engine, &request)),
-            "kiapi.board.commands.KelvinCommand" => run(request, |client, request: bc::KelvinCommand| self.handle_kelvin_command(engine, client, &request)),
-            "kiapi.board.commands.KelvinQuery" => run(request, |_, request: bc::KelvinQuery| self.handle_query(engine, &request)),
-            "kiapi.board.commands.KelvinRotateItems" => run(request, |client, request| self.handle_rotate_items(engine, connection, client, &request)),
+            "kiapi.board.commands.FalconMoveItems" => run(request, |client, request| self.handle_move_items(engine, connection, client, &request)),
+            "kiapi.board.commands.FalconFillZones" => run(request, |client, request: bc::FalconFillZones| self.handle_fill_zones(engine, client, &request)),
+            "kiapi.board.commands.FalconSetItemSettings" => run(request, |_, request: bc::FalconSetItemSettings| self.handle_set_item_settings(engine, &request)),
+            "kiapi.board.commands.FalconExportSpecctraDsn" => run(request, |_, request: bc::FalconExportSpecctraDsn| self.handle_export_specctra_dsn(engine, &request)),
+            "kiapi.board.commands.FalconImportSpecctraSession" => run(request, |client, request: bc::FalconImportSpecctraSession| self.handle_import_specctra_session(engine, client, &request)),
+            "kiapi.board.commands.FalconMergePrimitives" => run(request, |_, request: bc::FalconMergePrimitives| self.handle_merge_primitives(engine, &request)),
+            "kiapi.board.commands.FalconGetArcCenters" => run(request, |_, request: bc::FalconGetArcCenters| self.handle_get_arc_centers(engine, &request)),
+            "kiapi.board.commands.FalconCommand" => run(request, |client, request: bc::FalconCommand| self.handle_falcon_command(engine, client, &request)),
+            "kiapi.board.commands.FalconQuery" => run(request, |_, request: bc::FalconQuery| self.handle_query(engine, &request)),
+            "kiapi.board.commands.FalconRotateItems" => run(request, |client, request| self.handle_rotate_items(engine, connection, client, &request)),
             "kiapi.board.commands.GetConnectedItems" => {
                 run(request, |_, request: bc::GetConnectedItems| self.handle_get_connected_items(engine, &request))
             }

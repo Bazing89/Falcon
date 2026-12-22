@@ -1,8 +1,8 @@
-// Port of KiCad 10.0.8 pcbnew/python/scripting/pcbnew_utils_3d.cpp: the STEP model queries that the Python package pcbnew sends as KelvinQuery.
+// Port of KiCad 10.0.8 pcbnew/python/scripting/pcbnew_utils_3d.cpp: the STEP model queries that the Python package pcbnew sends as FalconQuery.
 
 use std::path::Path;
 
-use kelvin_engine::pcb::model3d::step::{load_model, Placement, SaveError, SHAPE_TOLERANCE};
+use falcon_engine::pcb::model3d::step::{load_model, Placement, SaveError, SHAPE_TOLERANCE};
 use serde_json::{json, Value};
 
 use crate::kiapi::common::ApiResponseStatus;

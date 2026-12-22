@@ -2,14 +2,14 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::{env, fs};
 
-use kelvin_engine::import::cadstar::pcb_io;
-use kelvin_engine::import::common::wx_log::WxLog;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::layer::{Lset, F_CU};
-use kelvin_engine::pcb::parse_footprint;
-use kelvin_engine::pcb::shape::{EdaShape, ShapeType};
-use kelvin_engine::pcb::track::BoardTrack;
+use falcon_engine::import::cadstar::pcb_io;
+use falcon_engine::import::common::wx_log::WxLog;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::layer::{Lset, F_CU};
+use falcon_engine::pcb::parse_footprint;
+use falcon_engine::pcb::shape::{EdaShape, ShapeType};
+use falcon_engine::pcb::track::BoardTrack;
 
 const SHOWN_DIFFERENCES: usize = 6;
 
@@ -36,14 +36,14 @@ fn multiset_differences(what: &str, kicad: &[String], ours: &[String]) -> Vec<St
     }
     let mut out = Vec::new();
     if !only_kicad.is_empty() || !remaining.is_empty() {
-        out.push(format!("{what}: {} items only from kicad, {} only from kelvin", only_kicad.len(), remaining.len()));
+        out.push(format!("{what}: {} items only from kicad, {} only from falcon", only_kicad.len(), remaining.len()));
     }
     let clip = |s: &str| if s.len() > 400 { format!("{}...", &s[..s.char_indices().nth(400).map_or(s.len(), |(i, _)| i)]) } else { s.to_string() };
     for item in only_kicad.iter().take(SHOWN_DIFFERENCES) {
         out.push(format!("  kicad:  {}", clip(item)));
     }
     for item in remaining.iter().take(SHOWN_DIFFERENCES) {
-        out.push(format!("  kelvin: {}", clip(item)));
+        out.push(format!("  falcon: {}", clip(item)));
     }
     out
 }

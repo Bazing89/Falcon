@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/panel_setup_tuning_patterns.cpp.
 
-use kelvin_engine::core::setup::TUNING_KINDS;
-use kelvin_engine::libeval::units::EdaUnits;
+use falcon_engine::core::setup::TUNING_KINDS;
+use falcon_engine::libeval::units::EdaUnits;
 use rune::{El, TextEdit, col, text};
 use rune_kit::{Checkbox, Kit, SegmentedControl};
 use serde_json::{Map, Value, json};

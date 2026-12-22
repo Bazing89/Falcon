@@ -55,7 +55,7 @@ impl Engine {
         let lineage = self.board_lineage.clone();
         let children = (!self.design.knows_board_children()).then(|| self.board_children.clone());
         std::thread::Builder::new()
-            .name("kelvin-board-lookups".into())
+            .name("falcon-board-lookups".into())
             .spawn(move || {
                 if let Some(children) = children {
                     children.prepare(revision, || design::board_child_counts(&board));

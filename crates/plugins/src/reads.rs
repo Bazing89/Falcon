@@ -1,14 +1,14 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use kelvin_engine::ax::{CheckCoverage, Parity, library_line};
-use kelvin_engine::core::{DocId, Engine};
-use kelvin_engine::core::queries::items_reads;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::expr::item::ItemId;
-use kelvin_engine::pcb::item_bbox::pad_bbox;
-use kelvin_engine::pcb::layer::PcbLayerId;
-use kelvin_engine::pcb::track::BoardTrack;
+use falcon_engine::ax::{CheckCoverage, Parity, library_line};
+use falcon_engine::core::{DocId, Engine};
+use falcon_engine::core::queries::items_reads;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::expr::item::ItemId;
+use falcon_engine::pcb::item_bbox::pad_bbox;
+use falcon_engine::pcb::layer::PcbLayerId;
+use falcon_engine::pcb::track::BoardTrack;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
@@ -17,7 +17,7 @@ use crate::facade::failed;
 use crate::policy::{Permission, Permissions};
 
 fn query(engine: &Engine, name: &str, args: Value) -> Result<Value, Failure> {
-    engine.query(name, &args).map_err(|error| Failure::new("query failed", name, error.to_string(), format!("kelvin.help({name:?}) lists the arguments")))
+    engine.query(name, &args).map_err(|error| Failure::new("query failed", name, error.to_string(), format!("falcon.help({name:?}) lists the arguments")))
 }
 
 fn take_list(value: &mut Value, key: &str) -> Vec<Value> {
@@ -147,9 +147,9 @@ pub fn wanted(refs: &Value) -> Result<Vec<String>, Failure> {
         Value::String(text) => Ok(split(text)),
         Value::Array(list) => list
             .iter()
-            .map(|value| value.as_str().map(str::to_string).ok_or_else(|| Failure::example("bad arguments", "references", format!("expected a reference, found {value}"), "every item of the list is a reference", "kelvin.footprints([\"R1\", \"C3\"])")))
+            .map(|value| value.as_str().map(str::to_string).ok_or_else(|| Failure::example("bad arguments", "references", format!("expected a reference, found {value}"), "every item of the list is a reference", "falcon.footprints([\"R1\", \"C3\"])")))
             .collect(),
-        other => Err(Failure::example("bad arguments", "references", format!("expected \"R1\", \"R*,C3\" or a list, found {other}"), "pass one reference, a comma list, or a glob", "kelvin.footprints(\"R*\")")),
+        other => Err(Failure::example("bad arguments", "references", format!("expected \"R1\", \"R*,C3\" or a list, found {other}"), "pass one reference, a comma list, or a glob", "falcon.footprints(\"R*\")")),
     }
 }
 
@@ -193,7 +193,7 @@ pub fn parts(engine: &Engine, kind: PartKind, refs: Option<&[String]>) -> Result
             }
         }
         if !hit && is_identity(pattern) {
-            let uuid = engine.ax().id_named(pattern).map_err(|error| failed(&format!("kelvin.{}s", kind.name()), error))?.to_string();
+            let uuid = engine.ax().id_named(pattern).map_err(|error| failed(&format!("falcon.{}s", kind.name()), error))?.to_string();
             for (index, part) in list.iter().enumerate() {
                 if part["id"].as_str() == Some(uuid.as_str()) {
                     chosen[index] = true;
@@ -205,7 +205,7 @@ pub fn parts(engine: &Engine, kind: PartKind, refs: Option<&[String]>) -> Result
             let prefix = pattern.trim_end_matches(|c: char| c.is_ascii_digit());
             let near: Vec<String> = list.iter().map(reference).filter(|other| other.trim_end_matches(|c: char| c.is_ascii_digit()).eq_ignore_ascii_case(prefix)).take(8).collect();
             let hint = match near.is_empty() {
-                true => format!("kelvin.{}s() lists them", kind.name()),
+                true => format!("falcon.{}s() lists them", kind.name()),
                 false => format!("similar references: {}", near.join(", ")),
             };
             return Err(Failure::new(&format!("no {} has this reference", kind.name()), pattern, format!("the design has {} {}s", list.len(), kind.name()), hint));
@@ -220,7 +220,7 @@ fn unscoped(kind: PartKind, pattern: &str) -> Result<&str, Failure> {
         PartKind::Symbol => ("sch:", "pcb:"),
     };
     if pattern.starts_with(other) {
-        return Err(Failure::new("bad arguments", pattern, format!("{other} names the other editor, and kelvin.{}s reads {own} items", kind.name()), format!("write {own}REF, or call the read of the other editor")));
+        return Err(Failure::new("bad arguments", pattern, format!("{other} names the other editor, and falcon.{}s reads {own} items", kind.name()), format!("write {own}REF, or call the read of the other editor")));
     }
     Ok(pattern.strip_prefix(own).unwrap_or(pattern))
 }
@@ -276,9 +276,9 @@ pub fn properties(engine: &Engine, id: &str) -> Result<Value, Failure> {
 
 pub fn zones_at(engine: &Engine, points: &[[i64; 2]]) -> Result<Value, Failure> {
     let Some((_, board)) = engine.design().board.as_ref() else {
-        return Err(Failure::example("no board", "kelvin.board.zonesAt", "the open design has no board", "open a design with a board first; kelvin.summary() shows what is open", "kelvin.summary()"));
+        return Err(Failure::example("no board", "falcon.board.zonesAt", "the open design has no board", "open a design with a board first; falcon.summary() shows what is open", "falcon.summary()"));
     };
-    let coordinate = |value: i64| i32::try_from(value).map_err(|_| Failure::new("bad arguments", "kelvin.board.zonesAt", format!("{value} is out of range"), "lengths are in nanometres"));
+    let coordinate = |value: i64| i32::try_from(value).map_err(|_| Failure::new("bad arguments", "falcon.board.zonesAt", format!("{value} is out of range"), "lengths are in nanometres"));
     let zones: Vec<_> = board.zones.iter().filter(|zone| !zone.is_rule_area).map(|zone| (zone, zone.layers.copper_only().seq())).collect();
     points
         .iter()
@@ -299,7 +299,7 @@ pub fn zones_at(engine: &Engine, points: &[[i64; 2]]) -> Result<Value, Failure> 
 }
 
 pub fn routing(engine: &Engine, samples: usize) -> Result<Value, Failure> {
-    let (_, board) = engine.design().board.as_ref().ok_or_else(|| Failure::new("no board", "kelvin.inspect", "no routing to inspect", "open a board first"))?;
+    let (_, board) = engine.design().board.as_ref().ok_or_else(|| Failure::new("no board", "falcon.inspect", "no routing to inspect", "open a board first"))?;
     #[derive(Default)]
     struct Net {
         length: f64,
@@ -319,7 +319,7 @@ pub fn routing(engine: &Engine, samples: usize) -> Result<Value, Failure> {
                 nets.entry(via.net).or_default().vias += 1;
             }
             BoardTrack::Track(t) => {
-                let nm = kelvin_engine::pcb::drc::describe::track_length(t);
+                let nm = falcon_engine::pcb::drc::describe::track_length(t);
                 length += nm;
                 let net = nets.entry(t.net).or_default();
                 net.length += nm;
@@ -425,7 +425,7 @@ pub fn report(engine: &Engine, check: Check, options: Value) -> Result<Value, Fa
     };
     let plain = options.is_null() || options.as_object().is_some_and(serde_json::Map::is_empty);
     let mut report = if plain {
-        engine.ax().listed_check(matches!(check, Check::Erc)).map_err(|error| Failure::new("query failed", name, error.cause, format!("kelvin.help({name:?}) lists the arguments")))?
+        engine.ax().listed_check(matches!(check, Check::Erc)).map_err(|error| Failure::new("query failed", name, error.cause, format!("falcon.help({name:?}) lists the arguments")))?
     } else {
         let mut coverage = asked_coverage(engine, check, &options);
         let mut listed = query(engine, name, options)?;
@@ -546,14 +546,14 @@ fn place(engine: &Engine, item: &mut Value) {
 }
 
 pub fn rules(engine: &Engine) -> Result<Value, Failure> {
-    use kelvin_engine::pcb::board_stackup::board_stackup;
-    use kelvin_engine::pcb::design_settings::BoardDesignSettings;
-    use kelvin_engine::pcb::drc::code::DrcCode;
-    use kelvin_engine::sch::connectivity::netclass::NetClasses;
+    use falcon_engine::pcb::board_stackup::board_stackup;
+    use falcon_engine::pcb::design_settings::BoardDesignSettings;
+    use falcon_engine::pcb::drc::code::DrcCode;
+    use falcon_engine::sch::connectivity::netclass::NetClasses;
 
     let exact = |nm: i32| f64::from(nm) / 1_000_000.0;
     let design = engine.design();
-    let board = design.board.as_ref().map(|(_, board)| &**board).ok_or_else(|| Failure::example("no board", "kelvin.rules", "the open design has no board", "open a design with a board, then ask again", "kelvin.summary()"))?;
+    let board = design.board.as_ref().map(|(_, board)| &**board).ok_or_else(|| Failure::example("no board", "falcon.rules", "the open design has no board", "open a design with a board, then ask again", "falcon.summary()"))?;
     let project = engine.project.as_ref().map(|project| &project.file);
     let settings = BoardDesignSettings::load(project, board);
     let defaults = BoardDesignSettings::load(None, board);
@@ -587,14 +587,14 @@ pub fn rules(engine: &Engine) -> Result<Value, Failure> {
         })
         .collect();
     if class_rows.is_empty() {
-        let fallback = kelvin_engine::pcb::netclass::NetClass::new(kelvin_engine::pcb::netclass::DEFAULT, true);
+        let fallback = falcon_engine::pcb::netclass::NetClass::new(falcon_engine::pcb::netclass::DEFAULT, true);
         class_rows.push(json!({
             "name": fallback.name(),
             "track_mm": exact(fallback.track_width.get()),
             "clearance_mm": exact(fallback.clearance.get()),
             "via_mm": exact(fallback.via_diameter.get()),
             "via_drill_mm": exact(fallback.via_drill.get()),
-            "nets": net_counts.get(kelvin_engine::pcb::netclass::DEFAULT).copied().unwrap_or(0),
+            "nets": net_counts.get(falcon_engine::pcb::netclass::DEFAULT).copied().unwrap_or(0),
         }));
     }
     let mut patterns: Vec<Value> = net_settings.netclass_patterns.iter().map(|pattern| json!({ "pattern": pattern.pattern, "class": pattern.netclass })).collect();
@@ -602,7 +602,7 @@ pub fn rules(engine: &Engine) -> Result<Value, Failure> {
         .items
         .iter()
         .map(|item| {
-            let layer = if item.layer == kelvin_engine::pcb::layer::UNDEFINED_LAYER { item.type_name.clone() } else { board.layer_name(item.layer) };
+            let layer = if item.layer == falcon_engine::pcb::layer::UNDEFINED_LAYER { item.type_name.clone() } else { board.layer_name(item.layer) };
             let kind = format!("{:?}", item.item_type).to_lowercase();
             let thickness: i32 = item.sublayers.iter().map(|sub| sub.thickness).sum();
             json!({ "layer": layer, "type": kind, "thickness_mm": exact(thickness) })
@@ -662,7 +662,7 @@ mod tests {
     #[test]
     fn a_script_check_says_what_it_did_not_compare() {
         let mut engine = crate::tests::engine("coverage");
-        let ran = crate::tests::go(&mut engine, "return [kelvin.drc(), kelvin.drc({all_track_errors: true})].map((report) => report.coverage)", crate::Mode::Apply);
+        let ran = crate::tests::go(&mut engine, "return [falcon.drc(), falcon.drc({all_track_errors: true})].map((report) => report.coverage)", crate::Mode::Apply);
         let said = |tracks: &str| json!({ "input": "live", "parity": "no_schematic", "tracks": tracks, "zones": "as_filled" });
         assert_eq!(crate::tests::value(ran), json!([said("first_per_track"), said("all")]));
     }
@@ -670,7 +670,7 @@ mod tests {
     #[test]
     fn a_script_check_with_refill_says_it_refilled_and_what_the_fill_covers() {
         let mut engine = crate::tests::engine("refill-coverage");
-        let ran = crate::tests::go(&mut engine, "const report = kelvin.drc({refill: true}); return [report.coverage.zones, report.zone_fill, 'zone_fill' in kelvin.drc()]", crate::Mode::Apply);
+        let ran = crate::tests::go(&mut engine, "const report = falcon.drc({refill: true}); return [report.coverage.zones, report.zone_fill, 'zone_fill' in falcon.drc()]", crate::Mode::Apply);
         let said = json!({ "refilled": true, "complete": true, "zones": 0, "filled": 0, "empty": [], "refused": [], "refill_converged": true, "footprint_zones_as_filled": 0 });
         assert_eq!(crate::tests::value(ran), json!(["refilled", said, false]));
     }
@@ -689,7 +689,7 @@ mod tests {
             (property "Reference" "R1" (at 0 0 0) (layer "F.SilkS") (uuid "66666666-6666-4666-8666-666666666666") (effects (font (size 1 1)))))"#;
         let file = crate::testing::scratch("selectors").join("t.kicad_pcb");
         std::fs::write(&file, format!("{board}{second}\n)\n")).unwrap();
-        let engine = kelvin_engine::core::Engine::open(&file).unwrap();
+        let engine = falcon_engine::core::Engine::open(&file).unwrap();
         let read = |name: &str| super::parts(&engine, super::PartKind::Footprint, Some(&[name.to_owned()]));
         let selectors = |name: &str| read(name).unwrap().iter().map(|part| part["selector"].clone()).collect::<Vec<_>>();
         let (first, other) = (json!("id:22222222-2222-2222-2222-222222222222"), json!("id:55555555-5555-4555-8555-555555555555"));
@@ -706,9 +706,9 @@ mod tests {
         for entry in std::fs::read_dir(&source).unwrap().flatten().filter(|entry| entry.path().is_file()) {
             std::fs::copy(entry.path(), dir.join(entry.file_name())).unwrap();
         }
-        let mut engine = kelvin_engine::core::Engine::open(&dir.join("pic_programmer.kicad_pro")).unwrap();
+        let mut engine = falcon_engine::core::Engine::open(&dir.join("pic_programmer.kicad_pro")).unwrap();
         let args = serde_json::json!({ "items": [{ "dielectric_id": 1, "sublayers": [{ "thickness": 1_510_049 }] }] });
-        engine.apply_batch(&[kelvin_engine::core::Call { command: "board_stackup.set".to_string(), args }]).unwrap();
+        engine.apply_batch(&[falcon_engine::core::Call { command: "board_stackup.set".to_string(), args }]).unwrap();
         let card = super::rules(&engine).unwrap();
         let core = card["stackup"].as_array().unwrap().iter().find(|row| row["type"] == "dielectric").unwrap();
         assert_eq!(core["thickness_mm"].as_f64(), Some(1.510_049));

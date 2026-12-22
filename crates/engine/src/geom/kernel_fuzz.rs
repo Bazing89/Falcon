@@ -539,7 +539,7 @@ mod tests {
 
     fn agree_on_every_generator(lowered: bool) {
         let from_env = |name: &str, default: u64| std::env::var(name).ok().and_then(|value| value.parse().ok()).unwrap_or(default);
-        let (per_kind, seeds) = (from_env("KELVIN_KERNEL_FUZZ_CASES", 400) as usize, from_env("KELVIN_KERNEL_FUZZ_SEEDS", 1));
+        let (per_kind, seeds) = (from_env("FALCON_KERNEL_FUZZ_CASES", 400) as usize, from_env("FALCON_KERNEL_FUZZ_SEEDS", 1));
         let mut total = FuzzReport::default();
         for seed in 1..=seeds {
             total.merge(fuzz_all(seed, per_kind, lowered));

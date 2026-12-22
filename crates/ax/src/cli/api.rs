@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 KICAD_API_SERVER::Start of common/api/api_server.cpp, as `kelvin api serve`: the API server of
+// Port of KiCad 10.0.8 KICAD_API_SERVER::Start of common/api/api_server.cpp, as `falcon api serve`: the API server of
 // one open project, without the GUI that hosts it in KiCad.
 
 use std::io::{self, Write};
@@ -6,16 +6,16 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use kelvin_api::nng::{default_socket_path, Callback, ConnectionClosed, RequestServer};
-use kelvin_api::server::ApiServer;
-use kelvin_engine::core::Engine;
+use falcon_api::nng::{default_socket_path, Callback, ConnectionClosed, RequestServer};
+use falcon_api::server::ApiServer;
+use falcon_engine::core::Engine;
 
 use super::common::{ERR_ARGS, ERR_INVALID_INPUT_FILE, ERR_UNKNOWN, EXIT_OK};
 
-pub const USAGE: &str = "usage: kelvin api serve <file.kicad_pro|.kicad_pcb|.kicad_sch> [--socket <path>] [--keep-nets] [--exit-after-idle <seconds> | --exit-on-eof]
+pub const USAGE: &str = "usage: falcon api serve <file.kicad_pro|.kicad_pcb|.kicad_sch> [--socket <path>] [--keep-nets] [--exit-after-idle <seconds> | --exit-on-eof]
 
 Serves the KiCad IPC API for one project. It runs until stopped. Save changes before stopping the server.
-Once it listens, stdout gets three lines: KICAD_API_SOCKET=, KICAD_API_TOKEN= and KELVIN_API_READY=1.
+Once it listens, stdout gets three lines: KICAD_API_SOCKET=, KICAD_API_TOKEN= and FALCON_API_READY=1.
   --exit-on-eof                stop and release the project lock when the parent closes stdin
   --exit-after-idle <seconds>  stop after 1 to 86400 seconds with no request and no new connection, also when a
                                client is still connected; changes that no client saved are lost";
@@ -23,7 +23,7 @@ Once it listens, stdout gets three lines: KICAD_API_SOCKET=, KICAD_API_TOKEN= an
 const MAX_IDLE_SECONDS: u64 = 86_400;
 
 fn usage_error(reason: &str) -> i32 {
-    eprintln!("kelvin api serve: {reason}\n{USAGE}");
+    eprintln!("falcon api serve: {reason}\n{USAGE}");
     ERR_ARGS
 }
 
@@ -80,12 +80,12 @@ pub fn run(args: &[String]) -> i32 {
     let mut engine = match Engine::open(&file) {
         Ok(engine) => engine,
         Err(error) => {
-            eprintln!("kelvin api serve: cannot open {}: {error}", file.display());
+            eprintln!("falcon api serve: cannot open {}: {error}", file.display());
             return ERR_INVALID_INPUT_FILE;
         }
     };
     if engine.design().board.is_none() && engine.design().schematic.is_some() {
-        eprintln!("kelvin api serve: no board is open. For schematic reads and edits use kelvin mcp. The board API needs a .kicad_pcb or its project.");
+        eprintln!("falcon api serve: no board is open. For schematic reads and edits use falcon mcp. The board API needs a .kicad_pcb or its project.");
     }
     engine.set_keep_nets_on_commit(keep_nets);
     for error in engine.load_errors() {
@@ -94,14 +94,14 @@ pub fn run(args: &[String]) -> i32 {
     let socket = match socket.map_or_else(default_socket_path, Ok) {
         Ok(socket) => socket,
         Err(error) => {
-            eprintln!("kelvin api serve: cannot choose a socket path: {error}");
+            eprintln!("falcon api serve: cannot choose a socket path: {error}");
             return ERR_UNKNOWN;
         }
     };
     let mut server = match RequestServer::bind(&socket) {
         Ok(server) => server,
         Err(error) => {
-            eprintln!("kelvin api serve: cannot listen on {}: {error}{}", socket.display(), bind_hint(&error));
+            eprintln!("falcon api serve: cannot listen on {}: {error}{}", socket.display(), bind_hint(&error));
             return ERR_UNKNOWN;
         }
     };
@@ -112,7 +112,7 @@ pub fn run(args: &[String]) -> i32 {
         let stop = server.stop_handle();
         std::thread::spawn(move || {
             if let Err(error) = io::copy(&mut io::stdin().lock(), &mut io::sink()) {
-                eprintln!("kelvin api serve: cannot read stdin: {error}");
+                eprintln!("falcon api serve: cannot read stdin: {error}");
             }
             stop.stop();
         });
@@ -121,13 +121,13 @@ pub fn run(args: &[String]) -> i32 {
     server_api.set_save_gate(super::gate::ipc);
     let api = Arc::new(Mutex::new(server_api));
     let ready = format!(
-        "KICAD_API_SOCKET={}\nKICAD_API_TOKEN={}\nKELVIN_API_READY=1\n",
+        "KICAD_API_SOCKET={}\nKICAD_API_TOKEN={}\nFALCON_API_READY=1\n",
         server.socket_url(),
         api.lock().unwrap_or_else(PoisonError::into_inner).token()
     );
     let mut stdout = io::stdout().lock();
     if let Err(error) = stdout.write_all(ready.as_bytes()).and_then(|()| stdout.flush()) {
-        eprintln!("kelvin api serve: cannot print the socket and token: {error}");
+        eprintln!("falcon api serve: cannot print the socket and token: {error}");
         return ERR_UNKNOWN;
     }
     drop(stdout);
@@ -143,16 +143,16 @@ pub fn run(args: &[String]) -> i32 {
     match server.run(callback, closed) {
         Ok(()) => {
             if let Some(seconds) = idle {
-                eprintln!("kelvin api serve: stopped after {seconds} s with no request");
+                eprintln!("falcon api serve: stopped after {seconds} s with no request");
             }
             let api = stopped_api.lock().unwrap_or_else(PoisonError::into_inner);
             if !api.engine.modified().is_empty() || api.engine.settings_modified() {
-                eprintln!("kelvin api serve: discarded changes that no client saved");
+                eprintln!("falcon api serve: discarded changes that no client saved");
             }
             EXIT_OK
         }
         Err(error) => {
-            eprintln!("kelvin api serve: the server failed: {error}");
+            eprintln!("falcon api serve: the server failed: {error}");
             ERR_UNKNOWN
         }
     }

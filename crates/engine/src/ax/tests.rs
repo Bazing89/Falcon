@@ -540,7 +540,7 @@ fn an_updated_scene_equals_a_full_one() {
 }
 
 #[test]
-#[ignore = "release: three large boards; run in release: cargo test --release -p kelvin-engine --lib -- --ignored an_updated_scene"]
+#[ignore = "release: three large boards; run in release: cargo test --release -p falcon-engine --lib -- --ignored an_updated_scene"]
 fn an_updated_scene_equals_a_full_one_on_large_boards() {
     updated_equals_full("jetson-agx-thor-baseboard", "jetson-agx-thor-baseboard", ["U1", "U2"]);
     updated_equals_full("cm5_minima", "CM5_MINIMA_3", ["U405", "R704"]);
@@ -631,7 +631,7 @@ fn a_board_part_without_the_barcode_keeps_the_physical_reach_of_the_whole_board(
     use crate::geom::{box2::Box2I, V2};
     use crate::pcb::drc::cache::{max_clearances, DrcCaches};
     use crate::pcb::drc::code::DrcCode;
-    let barcode = r#"(barcode (at 220 130 0) (layer "F.SilkS") (size 10 10) (text "kelvin") (text_height 1) (type qr) (ecc_level L) (uuid "cccccccc-0000-4000-8000-0000000000b1"))"#;
+    let barcode = r#"(barcode (at 220 130 0) (layer "F.SilkS") (size 10 10) (text "falcon") (text_height 1) (type qr) (ecc_level L) (uuid "cccccccc-0000-4000-8000-0000000000b1"))"#;
     let engine = Engine::open(&changed(&copied("pic_programmer", "pic_programmer"), "barcode-reach", barcode, "(version 1)\n")).unwrap();
     let ax = engine.ax();
     let board = ax.board().unwrap();

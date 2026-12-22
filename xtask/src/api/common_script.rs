@@ -2,15 +2,15 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::{env, fs};
 
-use kelvin_api::kiapi::board::commands as bc;
-use kelvin_api::kiapi::board::{BoardEdgeConnectorType, BoardLayerClass, BoardLayerGraphicsDefaults, BoardStackupLayerType, GraphicsDefaults};
-use kelvin_api::kiapi::common::commands as cmd;
-use kelvin_api::kiapi::common::project as cp;
-use kelvin_api::kiapi::common::types as ct;
-use kelvin_api::kiapi::common::ApiStatusCode;
-use kelvin_api::nng::RequestClient;
-use kelvin_api::server::ApiServer;
-use kelvin_engine::core::Engine;
+use falcon_api::kiapi::board::commands as bc;
+use falcon_api::kiapi::board::{BoardEdgeConnectorType, BoardLayerClass, BoardLayerGraphicsDefaults, BoardStackupLayerType, GraphicsDefaults};
+use falcon_api::kiapi::common::commands as cmd;
+use falcon_api::kiapi::common::project as cp;
+use falcon_api::kiapi::common::types as ct;
+use falcon_api::kiapi::common::ApiStatusCode;
+use falcon_api::nng::RequestClient;
+use falcon_api::server::ApiServer;
+use falcon_engine::core::Engine;
 
 use super::{error, layer_id, ok, request, Snapshot, Tally};
 
@@ -48,7 +48,7 @@ fn saved_variables(project_file: &Path) -> Option<BTreeMap<String, String>> {
     }))
 }
 
-fn unhandled(token: &str, request_name: &str) -> kelvin_api::kiapi::common::ApiResponse {
+fn unhandled(token: &str, request_name: &str) -> falcon_api::kiapi::common::ApiResponse {
     error(token, ApiStatusCode::AsUnhandled, &format!("no handler available for request of type kiapi.common.commands.{request_name}"))
 }
 
@@ -267,10 +267,10 @@ pub fn run_stackup(tally: &mut Tally, client: &mut RequestClient, name: &str, sn
     let get = bc::GetBoardStackup { board: Some(pcb_document(snapshot)) };
     let bytes = client.request(&request(token, &get)).unwrap_or_else(|e| panic!("{name}: GetBoardStackup: {e}"));
     let Ok(text) = fs::read_to_string(&snapshot.path) else { return };
-    let Ok(root) = kelvin_engine::sexpr::parse(&text) else { return };
+    let Ok(root) = falcon_engine::sexpr::parse(&text) else { return };
     let top = if root.name().is_empty() { root.children().next().unwrap_or(&root) } else { &root };
     let stackup = top.child("setup").and_then(|setup| setup.child("stackup"));
-    let decoded = prost::Message::decode(bytes.as_slice()).ok().and_then(|response: kelvin_api::kiapi::common::ApiResponse| response.message).and_then(|any| kelvin_api::utils::unpack_any::<bc::BoardStackupResponse>(&any));
+    let decoded = prost::Message::decode(bytes.as_slice()).ok().and_then(|response: falcon_api::kiapi::common::ApiResponse| response.message).and_then(|any| falcon_api::utils::unpack_any::<bc::BoardStackupResponse>(&any));
     let Some(response) = decoded.and_then(|response| response.stackup) else {
         tally.check(name, "GetBoardStackup", false, || "no stackup in the response".to_string());
         return;
@@ -290,9 +290,9 @@ pub fn run_stackup(tally: &mut Tally, client: &mut RequestClient, name: &str, sn
         let kind = layer.child("type").and_then(|child| child.atom(0)).map(|atom| atom.text().into_owned()).unwrap_or_default();
         let kind = stackup_kind(&kind);
         let thickness = layer.child("thickness").and_then(|child| child.atom(0)).and_then(|atom| atom.f64()).unwrap_or(0.0);
-        let id = if kind == BoardStackupLayerType::BsltDielectric { kelvin_engine::pcb::layer::UNDEFINED_LAYER } else { layer_id(&snapshot.board, &layer_name) };
+        let id = if kind == BoardStackupLayerType::BsltDielectric { falcon_engine::pcb::layer::UNDEFINED_LAYER } else { layer_id(&snapshot.board, &layer_name) };
         let user_name = if kind == BoardStackupLayerType::BsltDielectric { String::new() } else { snapshot.board.layer_name(id) };
-        expected.push(ExpectedLayer { kind, layer: kelvin_api::enums::layer_to_proto(id), thickness: (thickness * 1e6).round() as i64, user_name });
+        expected.push(ExpectedLayer { kind, layer: falcon_api::enums::layer_to_proto(id), thickness: (thickness * 1e6).round() as i64, user_name });
     }
     let got: Vec<(i32, i32, i64, String)> =
         response.layers.iter().map(|layer| (layer.r#type, layer.layer, layer.thickness.as_ref().map_or(0, |d| d.value_nm), layer.user_name.clone())).collect();

@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
 use std::fmt::Write;
 
-use kelvin_engine::ax::Doc;
+use falcon_engine::ax::Doc;
 
 const INDEX: &str = include_str!("pcbnew_index.tsv");
-const LOAD_BOARD: &str = "Starts kelvin api serve: set KELVIN_BINARY to the kelvin program. Inside a running plugin, GetBoard reads the open board instead.";
+const LOAD_BOARD: &str = "Starts falcon api serve: set FALCON_BINARY to the falcon program. Inside a running plugin, GetBoard reads the open board instead.";
 
 struct Callable {
     signature: &'static str,
@@ -45,7 +45,7 @@ fn effect(word: &str) -> &'static str {
     match word {
         "board" => "can edit the board, at once or at the next flush",
         "files" => "writes or removes files",
-        "kelvin" => "can start the kelvin program",
+        "falcon" => "can start the falcon program",
         "plot" => "can write plot files in the output directory of the plot options, relative to the board's folder (that folder when unset)",
         "raises" => "every call raises an error",
         _ => unreachable!("tools/ax/pcbnew_index.py writes no effect of this name: {word:?}"),
@@ -78,7 +78,7 @@ fn spaced(name: &str) -> String {
 }
 
 fn row(wanted: &str, about: String) -> Doc {
-    let about = format!("{about} Print it with kelvin plugin api --python {wanted}.");
+    let about = format!("{about} Print it with falcon plugin api --python {wanted}.");
     Doc { name: format!("pcbnew.{wanted}"), via: "python", about, args: Vec::new() }
 }
 
@@ -149,7 +149,7 @@ impl Index {
             return prefixed.then(|| {
                 Err(Unknown {
                     cause: format!("pcbnew has no {wanted}"),
-                    hint: "kelvin plugin api --python lists the functions and classes; constants are not listed".to_owned(),
+                    hint: "falcon plugin api --python lists the functions and classes; constants are not listed".to_owned(),
                     choices: self.cased(wanted).into_iter().collect(),
                 })
             });
@@ -182,7 +182,7 @@ impl Index {
     }
 
     fn everything(&self) -> String {
-        let mut text = "# The pcbnew package of Kelvin. `kelvin plugin api --python NAME` prints a function, a class or Class.method. Constants are not listed.\n".to_owned();
+        let mut text = "# The pcbnew package of Falcon. `falcon plugin api --python NAME` prints a function, a class or Class.method. Constants are not listed.\n".to_owned();
         for (name, call) in &self.functions {
             text.push_str(&entry(&format!("pcbnew.{name}"), name, call));
         }
@@ -213,14 +213,14 @@ pub(crate) fn api(wanted: Option<&str>) -> Result<String, String> {
     let Some(wanted) = wanted else { return Ok(index.everything()) };
     index
         .one(wanted.strip_prefix("pcbnew.").unwrap_or(wanted))
-        .ok_or_else(|| format!("pcbnew has no {wanted}: kelvin plugin api --python lists the functions and classes"))
+        .ok_or_else(|| format!("pcbnew has no {wanted}: falcon plugin api --python lists the functions and classes"))
 }
 
 #[cfg(test)]
 mod tests {
     use std::process::Command;
 
-    use kelvin_engine::ax::Doc;
+    use falcon_engine::ax::Doc;
     use serde_json::{Value, json};
 
     use super::super::super::{Syntax, Views, call};
@@ -242,7 +242,7 @@ mod tests {
             let found = search(&docs, json!({ "query": query })).unwrap();
             assert_eq!(names(&found), ["pcbnew.PAD.Flip"], "{query}: {found}");
             let about = found["results"][0]["about"].as_str().unwrap();
-            for said in ["PAD.Flip(centre, direction).", "Inherited from BOARD_ITEM.", "NotImplementedError: Not for an item inside a footprint", "kelvin plugin api --python PAD.Flip."] {
+            for said in ["PAD.Flip(centre, direction).", "Inherited from BOARD_ITEM.", "NotImplementedError: Not for an item inside a footprint", "falcon plugin api --python PAD.Flip."] {
                 assert!(about.contains(said), "{query}: {about}");
             }
         }
@@ -309,7 +309,7 @@ mod tests {
     #[test]
     fn contract_the_python_api_prints_the_signature_the_need_and_the_gap_of_a_call() {
         let load = api(Some("LoadBoard")).unwrap();
-        assert!(load.starts_with("pcbnew.LoadBoard(filename, *_format)\n") && load.contains("KELVIN_BINARY"), "{load}");
+        assert!(load.starts_with("pcbnew.LoadBoard(filename, *_format)\n") && load.contains("FALCON_BINARY"), "{load}");
         let gap = api(Some("PCB_TABLE.Autosize")).unwrap();
         assert!(gap.contains("NotImplementedError: Needs the text polygons of each cell, which no board query returns."), "{gap}");
         let inherited = api(Some("PAD.Flip")).unwrap();

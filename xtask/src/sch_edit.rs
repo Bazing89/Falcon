@@ -4,15 +4,15 @@ use std::process::ExitCode;
 use std::time::Duration;
 use std::{env, fs};
 
-use kelvin_engine::core::{Call, DocId, Engine, sch_item};
-use kelvin_engine::jobs::SchNetlistFormat;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::{self, GENERATOR_VERSION, SEXPR_SCHEMATIC_FILE_VERSION};
-use kelvin_engine::sch::eeschema_helpers::{load_schematic, loaded_from};
-use kelvin_engine::sch::netlist::export_loaded;
-use kelvin_engine::sch::items::LineLayer;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::sexpr;
+use falcon_engine::core::{Call, DocId, Engine, sch_item};
+use falcon_engine::jobs::SchNetlistFormat;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::{self, GENERATOR_VERSION, SEXPR_SCHEMATIC_FILE_VERSION};
+use falcon_engine::sch::eeschema_helpers::{load_schematic, loaded_from};
+use falcon_engine::sch::netlist::export_loaded;
+use falcon_engine::sch::items::LineLayer;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::sexpr;
 use serde_json::{Value, json};
 
 use crate::core::{Rng, random_calls, unique_ids};
@@ -163,7 +163,7 @@ fn run_build() -> Result<bool, String> {
     }
 
     let port = sch::netlist::export_file(&root, SchNetlistFormat::KicadSexpr, &[])?;
-    fs::write(dir.join("build.kelvin.net"), &port).map_err(|error| error.to_string())?;
+    fs::write(dir.join("build.falcon.net"), &port).map_err(|error| error.to_string())?;
     run_kicad(&dir, &["sch", "export", "netlist", "--format", "kicadsexpr", "--output", "build.kicad.net", &root_arg], "netlist.log")?;
     let kicad = fs::read_to_string(dir.join("build.kicad.net")).map_err(|error| error.to_string())?.replace("\r\n", "\n");
     match first_difference(&normalize(&port, &dir), &normalize(&kicad, &dir)) {
@@ -828,7 +828,7 @@ fn compare_with_kicad(engine: &mut Engine, dir: &Path, top_names: &[String]) -> 
     let (ours, theirs) = (normalize(&port, dir), normalize(&kicad, dir));
     let mut tie = None;
     if let Some(difference) = first_difference(&ours, &theirs) {
-        fs::write(dir.join("kelvin.net"), &port).map_err(|error| error.to_string())?;
+        fs::write(dir.join("falcon.net"), &port).map_err(|error| error.to_string())?;
         match tie_order(&ours, &theirs) {
             Some(class) => tie = Some(format!("netlist ({TIE}: {class}): {difference}")),
             None => {

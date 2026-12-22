@@ -1,26 +1,26 @@
-use kelvin_engine::core::Engine;
-use kelvin_engine::pcb::footprint::{FP_BOARD_ONLY, FP_EXCLUDE_FROM_BOM, FP_EXCLUDE_FROM_POS_FILES};
+use falcon_engine::core::Engine;
+use falcon_engine::pcb::footprint::{FP_BOARD_ONLY, FP_EXCLUDE_FROM_BOM, FP_EXCLUDE_FROM_POS_FILES};
 use serde_json::{Value, json};
 
 use super::{Mode, go, project, value};
 
 const HOLE_FOOTPRINT: &str = "MountingHole:MountingHole_2.2mm_M2";
 
-const SCHEMATIC_HOLES: &str = r#"[...kelvin.find({kind: "symbol", fields: ["ref", "lib", "id", "x", "y"], limit: 200})]
+const SCHEMATIC_HOLES: &str = r#"[...falcon.find({kind: "symbol", fields: ["ref", "lib", "id", "x", "y"], limit: 200})]
   .filter((symbol) => /^H[0-9]/.test(symbol.ref))
   .map((symbol) => {
-    const text = kelvin.query("item", {id: symbol.id}).text;
+    const text = falcon.query("item", {id: symbol.id}).text;
     return {
       ref: symbol.ref, lib: symbol.lib, x: symbol.x, y: symbol.y,
       out_of_bom: text.includes("(in_bom no)"), out_of_pos_files: text.includes("(in_pos_files no)"), on_board: text.includes("(on_board yes)"),
       footprint: (text.match(/\(property "Footprint" "([^"]*)"/) || [])[1],
-      pins: [...kelvin.find({kind: "pin", ref: symbol.ref, fields: ["pin"], limit: 5})].length,
+      pins: [...falcon.find({kind: "pin", ref: symbol.ref, fields: ["pin"], limit: 5})].length,
     };
   })"#;
 
 fn spec(parts: &str, nets: &str, board: &str, rest: &str) -> String {
     format!(
-        r##"const r = kelvin.build({{
+        r##"const r = falcon.build({{
   parts: [{parts}],
   nets: {{{nets}}},
   board: {{place: "auto", size_mm: [30, 20], {board}}},
@@ -84,11 +84,11 @@ fn a_repeat_build_with_holes_and_finish_changes_no_byte_and_adds_no_second_symbo
     assert_eq!(first["r"]["finish"]["applied"], true, "{first}");
     assert_eq!(first["r"]["finish"]["unconnected"]["total"], 0, "{first}");
     assert_eq!(symbol_refs(&first), ["H1", "H2", "H3", "H4"]);
-    let board = kelvin_engine::pcb::write_board(engine.design().pcb());
+    let board = falcon_engine::pcb::write_board(engine.design().pcb());
     let again = build(&mut engine, "holes: 4", finish);
     assert_eq!(symbol_refs(&again), ["H1", "H2", "H3", "H4"], "a repeat must not stack a second symbol on a hole: {again}");
     assert!(again["r"]["board"].get("holes").is_none(), "{again}");
-    assert_eq!(kelvin_engine::pcb::write_board(engine.design().pcb()), board);
+    assert_eq!(falcon_engine::pcb::write_board(engine.design().pcb()), board);
     assert_eq!(engine.undo_depth(), 1);
 }
 
@@ -110,8 +110,8 @@ fn a_later_build_adds_symbols_only_for_the_holes_it_asks_beyond_those_already_th
 fn board_only_holes_already_on_the_board_are_kept_as_they_are_and_only_the_missing_ones_get_symbols() {
     let (_dir, mut engine) = project("holes-legacy");
     let script = format!(
-        r#"kelvin.apply("board.place_footprint", {{footprint: "{HOLE_FOOTPRINT}", at: [110000000, 110000000], reference: "H1"}});
-kelvin.apply("board.set_footprint_properties", {{selection: ["H1"], board_only: true, exclude_from_position_files: true, exclude_from_bom: true}});
+        r#"falcon.apply("board.place_footprint", {{footprint: "{HOLE_FOOTPRINT}", at: [110000000, 110000000], reference: "H1"}});
+falcon.apply("board.set_footprint_properties", {{selection: ["H1"], board_only: true, exclude_from_position_files: true, exclude_from_bom: true}});
 return 0"#
     );
     value(go(&mut engine, &script, Mode::Apply));
@@ -170,7 +170,7 @@ fn a_dry_run_reports_the_holes_and_keeps_no_symbol_or_footprint() {
 fn eight_hole_symbols_beside_a_crowded_build_stay_on_the_a4_sheet_without_sharing_a_spot() {
     let (_dir, mut engine) = project("holes-sheet");
     let script = r##"const switches = [1, 2, 3, 4, 5, 6, 7, 8];
-const r = kelvin.build({
+const r = falcon.build({
   parts: [{ref: "U1", symbol: "RF_Module:ESP32-S3-MINI-1"},
     ...switches.map((i) => ({ref: `SW${i}`, pick: "button"})),
     ...switches.map((i) => ({ref: `C${i}`, pick: "cap 100nF 0603"}))],
@@ -181,7 +181,7 @@ const r = kelvin.build({
   },
   board: {place: "auto", size_mm: [60, 50], holes: 8},
 });
-const symbols = [...kelvin.find({kind: "symbol", fields: ["ref", "x", "y"], limit: 200})];
+const symbols = [...falcon.find({kind: "symbol", fields: ["ref", "x", "y"], limit: 200})];
 return {r, symbols};"##;
     let reply = value(go(&mut engine, script, Mode::Apply));
     assert_eq!(reply["r"]["placed"], 17, "{reply}");

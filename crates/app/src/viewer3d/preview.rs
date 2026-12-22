@@ -6,12 +6,12 @@ use std::sync::atomic::AtomicU8;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::sync::{Arc, Mutex};
 
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::model3d::cache::ModelCache;
-use kelvin_engine::pcb::model3d::viewer::board_adapter::RANGE_SCALE_3D;
-use kelvin_render::model3d::camera::TrackBall;
-use kelvin_render::model3d::spheres_gizmo::SpheresGizmo;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::model3d::cache::ModelCache;
+use falcon_engine::pcb::model3d::viewer::board_adapter::RANGE_SCALE_3D;
+use falcon_render::model3d::camera::TrackBall;
+use falcon_render::model3d::spheres_gizmo::SpheresGizmo;
 use rune::{Drag, El, Phase, Tx, WheelEvent, effect};
 
 use super::{Built, appearance, build, navigation::Navigation};
@@ -135,7 +135,7 @@ pub fn slot() -> El {
 
 fn fitted_camera(window: [i32; 2], built: &Built) -> TrackBall {
     let mut camera = TrackBall::new(2.0 * RANGE_SCALE_3D);
-    let (center, radius) = match kelvin_render::model3d::pbr::model_bounds(&built.adapter, &built.studio) {
+    let (center, radius) = match falcon_render::model3d::pbr::model_bounds(&built.adapter, &built.studio) {
         Some((min, max)) => sphere(min, max),
         None => sphere(built.adapter.board_bounding_box.min, built.adapter.board_bounding_box.max),
     };
@@ -205,7 +205,7 @@ impl State {
         let (send, result) = channel();
         let waker = self.waker.clone();
         std::thread::Builder::new()
-            .name("kelvin-footprint-3d".into())
+            .name("falcon-footprint-3d".into())
             .spawn(move || {
                 let _ = send.send(build(Arc::new(board), project, cfg, colors, chrome, &cache, parts, &AtomicU8::new(0)));
                 if let Some(waker) = waker {

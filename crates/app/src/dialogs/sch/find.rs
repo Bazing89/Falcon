@@ -4,9 +4,9 @@
 
 use std::collections::{HashMap, HashSet};
 
-use kelvin_engine::core::Call;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::settings::eeschema_settings::{EeschemaSettings, new_eeschema_settings};
+use falcon_engine::core::Call;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::settings::eeschema_settings::{EeschemaSettings, new_eeschema_settings};
 use serde_json::{Value, json};
 
 use crate::dialogs::save_app_settings;

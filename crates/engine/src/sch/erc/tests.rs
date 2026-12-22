@@ -164,7 +164,7 @@ fn erc_text_var_issue24442() {
 
 #[test]
 fn issue24657_field_position_ignored_for_erc() {
-    let source = r#"(kicad_symbol_lib (version 20241209) (generator "kelvin")
+    let source = r#"(kicad_symbol_lib (version 20241209) (generator "falcon")
   (symbol "R" (property "Reference" "R" (at 0 0 0)) (property "Value" "R" (at 0 0 0))))"#;
     let lib = parse_symbol_lib(source).expect("the library parses");
     let original = lib.symbol("R").expect("the symbol exists").clone();

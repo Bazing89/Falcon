@@ -492,10 +492,10 @@ message FlipItemsResponse
   repeated ItemFlipResult flipped_items = 3;
 }
 
-// Kelvin extension, not in KiCad: moves one or more top-level board items by an offset, as the Move
+// Falcon extension, not in KiCad: moves one or more top-level board items by an offset, as the Move
 // method of the item does in KiCad (a footprint moves its pads, fields and graphics, an arc keeps its stored centre).
-// A client of KiCad's own API does not send it.  Returns KelvinMoveItemsResponse.
-message KelvinMoveItems
+// A client of KiCad's own API does not send it.  Returns FalconMoveItemsResponse.
+message FalconMoveItems
 {
   kiapi.common.types.ItemHeader header = 1;
 
@@ -504,10 +504,10 @@ message KelvinMoveItems
   kiapi.common.types.Vector2 delta = 3;
 }
 
-// Kelvin extension, not in KiCad: turns top-level board items, as the Rotate method of the item does in KiCad
+// Falcon extension, not in KiCad: turns top-level board items, as the Rotate method of the item does in KiCad
 // (about center), or, with set_orientation, sets the orientation of footprints as FOOTPRINT::SetOrientation does
-// (angle is the new orientation).  Returns KelvinMoveItemsResponse.
-message KelvinRotateItems
+// (angle is the new orientation).  Returns FalconMoveItemsResponse.
+message FalconRotateItems
 {
   kiapi.common.types.ItemHeader header = 1;
 
@@ -520,42 +520,42 @@ message KelvinRotateItems
   bool set_orientation = 5;
 }
 
-// Kelvin extension, not in KiCad: fills only the given zones, as ZONE_FILLER::Fill( zones ) of the Python module
+// Falcon extension, not in KiCad: fills only the given zones, as ZONE_FILLER::Fill( zones ) of the Python module
 // does (the RefillZones command of the API answers UNIMPLEMENTED for a list of zones).  The other zones keep their
 // fills.  Returns Empty.
-message KelvinFillZones
+message FalconFillZones
 {
   kiapi.common.types.ItemHeader header = 1;
 
   repeated kiapi.common.types.KIID zones = 2;
 }
 
-// Kelvin extension, not in KiCad: the stored centre of every arc shape of the board, including the arcs inside
+// Falcon extension, not in KiCad: the stored centre of every arc shape of the board, including the arcs inside
 // footprints.  The ArcShape message of the API carries three points, and the centre that a client computes from
-// them can differ by a nanometre from the centre that the file stores.  Returns KelvinArcCentersResponse.
-message KelvinGetArcCenters
+// them can differ by a nanometre from the centre that the file stores.  Returns FalconArcCentersResponse.
+message FalconGetArcCenters
 {
   kiapi.common.types.ItemHeader header = 1;
 }
 
-message KelvinArcCenter
+message FalconArcCenter
 {
   kiapi.common.types.KIID id = 1;
 
   kiapi.common.types.Vector2 center = 2;
 }
 
-message KelvinArcCentersResponse
+message FalconArcCentersResponse
 {
   kiapi.common.types.ItemHeader header = 1;
 
-  repeated KelvinArcCenter arcs = 2;
+  repeated FalconArcCenter arcs = 2;
 }
 
-// Kelvin extension, not in KiCad: the polygon that PAD::MergePrimitivesAsPolygon builds for a pad on a layer,
+// Falcon extension, not in KiCad: the polygon that PAD::MergePrimitivesAsPolygon builds for a pad on a layer,
 // the anchor shape and the custom primitives merged, in the coordinates of the pad (no turn, no offset), with the
-// vertex order of KiCad's polygon engine.  Returns KelvinMergePrimitivesResponse.
-message KelvinMergePrimitives
+// vertex order of KiCad's polygon engine.  Returns FalconMergePrimitivesResponse.
+message FalconMergePrimitives
 {
   kiapi.common.types.ItemHeader header = 1;
 
@@ -567,16 +567,16 @@ message KelvinMergePrimitives
   bool error_outside = 4;
 }
 
-message KelvinMergePrimitivesResponse
+message FalconMergePrimitivesResponse
 {
   kiapi.common.types.ItemHeader header = 1;
 
   kiapi.common.types.PolySet merged = 2;
 }
 
-// Kelvin extension, not in KiCad: a PCB_TARGET, which the item messages of KiCad's API do not cover.  It travels as
+// Falcon extension, not in KiCad: a PCB_TARGET, which the item messages of KiCad's API do not cover.  It travels as
 // an item of CreateItems, UpdateItems and DeleteItems like any other board item.
-message KelvinTarget
+message FalconTarget
 {
   kiapi.common.types.KIID id = 1;
 
@@ -594,7 +594,7 @@ message KelvinTarget
   bool locked = 7;
 }
 
-message KelvinItemMoveResult
+message FalconItemMoveResult
 {
   kiapi.common.commands.ItemStatus status = 1;
 
@@ -602,19 +602,19 @@ message KelvinItemMoveResult
   google.protobuf.Any item = 2;
 }
 
-message KelvinMoveItemsResponse
+message FalconMoveItemsResponse
 {
   kiapi.common.types.ItemHeader header = 1;
 
   kiapi.common.types.ItemRequestStatus status = 2;
 
-  repeated KelvinItemMoveResult moved_items = 3;
+  repeated FalconItemMoveResult moved_items = 3;
 }
 
-// Kelvin extension, not in KiCad: one named query of the Python package pcbnew that the messages of KiCad's API
+// Falcon extension, not in KiCad: one named query of the Python package pcbnew that the messages of KiCad's API
 // do not cover (the CONNECTIVITY_DATA methods and other reads of the board model).  The name selects the query;
-// arguments and result are JSON documents whose fields the handler of that name defines.  Returns KelvinQueryResponse.
-message KelvinQuery
+// arguments and result are JSON documents whose fields the handler of that name defines.  Returns FalconQueryResponse.
+message FalconQuery
 {
   kiapi.common.types.ItemHeader header = 1;
 
@@ -623,17 +623,17 @@ message KelvinQuery
   string arguments = 3;
 }
 
-message KelvinQueryResponse
+message FalconQueryResponse
 {
   kiapi.common.types.ItemHeader header = 1;
 
   string result = 2;
 }
 
-// Kelvin extension, not in KiCad: runs one named command of the Kelvin engine that the messages of KiCad's API do
-// not cover, as the pcbnew Python module needs it (the writes that KelvinQuery cannot do).  The name selects the
+// Falcon extension, not in KiCad: runs one named command of the Falcon engine that the messages of KiCad's API do
+// not cover, as the pcbnew Python module needs it (the writes that FalconQuery cannot do).  The name selects the
 // command; arguments is the JSON object of its arguments.  Returns Empty.
-message KelvinCommand
+message FalconCommand
 {
   kiapi.common.types.ItemHeader header = 1;
 
@@ -642,24 +642,24 @@ message KelvinCommand
   string arguments = 3;
 }
 
-// Kelvin extension, not in KiCad: settings of an item that the item messages of kicad-python 0.8 do not carry.  The
+// Falcon extension, not in KiCad: settings of an item that the item messages of kicad-python 0.8 do not carry.  The
 // next CreateItems or UpdateItems that names the item applies them.  Returns Empty.
 // text_box is the border and the margins of a PCB_TEXTBOX (TextBox of the API has them since KiCad 10.0.7) and the
 // width of its border, which is the width of its stroke and has no field in the API.  dimension_units is the unit
 // that a dimension in automatic mode measures in (PCB_DIMENSION_BASE::m_units, which KiCad takes from the user
 // units of the board); DU_UNKNOWN and DU_AUTOMATIC leave the unit as it is.
-message KelvinSetItemSettings
+message FalconSetItemSettings
 {
   kiapi.common.types.ItemHeader header = 1;
 
   kiapi.common.types.KIID item = 2;
 
-  KelvinTextBoxSettings text_box = 3;
+  FalconTextBoxSettings text_box = 3;
 
   kiapi.board.types.DimensionUnit dimension_units = 4;
 }
 
-message KelvinTextBoxSettings
+message FalconTextBoxSettings
 {
   bool border_enabled = 1;
 
@@ -694,36 +694,36 @@ message InteractiveMoveItems
   repeated kiapi.common.types.KIID items = 2;
 }
 
-// Kelvin extension, not in KiCad: the Specctra DSN text that DSN::ExportBoardToSpecctraFile writes for the board of the
-// document, with `path` as the name of the pcb.  The client writes the file.  Returns KelvinSpecctraDsnResponse.
-message KelvinExportSpecctraDsn
+// Falcon extension, not in KiCad: the Specctra DSN text that DSN::ExportBoardToSpecctraFile writes for the board of the
+// document, with `path` as the name of the pcb.  The client writes the file.  Returns FalconSpecctraDsnResponse.
+message FalconExportSpecctraDsn
 {
   kiapi.common.types.ItemHeader header = 1;
 
   string path = 2;
 }
 
-message KelvinSpecctraDsnResponse
+message FalconSpecctraDsnResponse
 {
   kiapi.common.types.ItemHeader header = 1;
 
   string text = 2;
 }
 
-// Kelvin extension, not in KiCad: imports the text of a Specctra session file into the board of the document, as
+// Falcon extension, not in KiCad: imports the text of a Specctra session file into the board of the document, as
 // ImportSpecctraSession does.  Returns Empty; a session that does not parse answers an invalid request.
-message KelvinImportSpecctraSession
+message FalconImportSpecctraSession
 {
   kiapi.common.types.ItemHeader header = 1;
 
   string text = 2;
 }
 
-// Kelvin extension, not in KiCad: SaveDocument behind the checked-save gate of the host (the gate of do {save}).
+// Falcon extension, not in KiCad: SaveDocument behind the checked-save gate of the host (the gate of do {save}).
 // Returns Empty when the files are written.  A held save answers AS_BAD_REQUEST with the reasons in the error
 // message, and a server whose host installed no gate answers AS_UNIMPLEMENTED; neither writes a file.
 // SaveDocument is not gated.
-message KelvinCheckedSave
+message FalconCheckedSave
 {
   kiapi.common.types.DocumentSpecifier document = 1;
   string expected_rules = 2;

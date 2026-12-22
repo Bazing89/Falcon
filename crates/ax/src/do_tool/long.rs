@@ -34,7 +34,7 @@ fn next_call(reply: &Value, run: &Value, limit: u64, preview: bool) -> Option<St
     }
     let seconds = longer.map_or_else(String::new, |seconds| format!(", max_seconds: {seconds}"));
     let within = if timed { format!(", limit: {}", limit.max(600)) } else { String::new() };
-    Some(format!("do {{code: \"kelvin.apply('board.autoroute', {{continue_id: '{id}'{seconds}}})\"{within}}}"))
+    Some(format!("do {{code: \"falcon.apply('board.autoroute', {{continue_id: '{id}'{seconds}}})\"{within}}}"))
 }
 
 fn cut_short(reply: &Value, limit: u64, preview: bool) -> Option<Map<String, Value>> {
@@ -107,7 +107,7 @@ mod tests {
     fn a_stopped_run_is_continued_by_its_id_and_never_by_a_list_of_nets() {
         let mut reply = stopped(3, Some("c_1"));
         report(&mut reply, 120, false);
-        assert_eq!(reply["continue"], "do {code: \"kelvin.apply('board.autoroute', {continue_id: 'c_1'})\", limit: 600}");
+        assert_eq!(reply["continue"], "do {code: \"falcon.apply('board.autoroute', {continue_id: 'c_1'})\", limit: 600}");
         assert_eq!(reply["left"], "39 of 42 connections not tried");
         assert!(reply["reports"][0].get("not_tried_nets").is_none(), "{reply}");
 
@@ -122,7 +122,7 @@ mod tests {
         ]});
         report(&mut multiple, 120, false);
         assert_eq!(multiple["left"], "39 of 42 connections not tried");
-        assert_eq!(multiple["continue"], "do {code: \"kelvin.apply('board.autoroute', {continue_id: 'c_3'})\", limit: 600}");
+        assert_eq!(multiple["continue"], "do {code: \"falcon.apply('board.autoroute', {continue_id: 'c_3'})\", limit: 600}");
     }
 
     #[test]

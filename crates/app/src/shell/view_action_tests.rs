@@ -59,10 +59,10 @@ fn the_3d_viewer_zooms_in_and_out_about_its_centre_and_refresh_changes_nothing()
 #[test]
 fn the_footprint_and_symbol_editors_keep_their_grid_and_crosshair_settings_in_their_own_files() {
     use crate::dialogs::write_app_settings;
-    use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
-    use kelvin_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
-    use kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings;
-    use kelvin_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
+    use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
+    use falcon_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
+    use falcon_engine::settings::pcbnew_settings::new_pcbnew_settings;
+    use falcon_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
 
     let dir = crate::test_ref::scratch("editor-windows");
     let mut s = State::blank();

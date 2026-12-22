@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use serde_json::json;
 
 use super::super::{State, View, dock, net_navigator, open};
@@ -9,7 +9,7 @@ use crate::shell::feedback::Kind;
 
 fn copy_of(name: &str) -> Option<PathBuf> {
     let source = PathBuf::from(std::env::var_os("KELVIN_REF")?).join("kicad/demos").join(name);
-    let copy = std::env::temp_dir().join(format!("kelvin-scene-{name}"));
+    let copy = std::env::temp_dir().join(format!("falcon-scene-{name}"));
     let _ = std::fs::remove_dir_all(&copy);
     std::fs::create_dir_all(&copy).ok()?;
     for entry in std::fs::read_dir(&source).ok()?.flatten() {

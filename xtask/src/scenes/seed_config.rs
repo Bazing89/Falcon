@@ -66,7 +66,7 @@ pub fn apply_recents(
     let missing = scratch.join("gone").join("missing-board.kicad_pro");
     let settings_dir = config.join("10.0");
     std::fs::create_dir_all(&settings_dir).map_err(|error| error.to_string())?;
-    let mut settings = kelvin_engine::settings::kicad_settings::new_kicad_settings();
+    let mut settings = falcon_engine::settings::kicad_settings::new_kicad_settings();
     settings.values.base.params.system_file_history =
         vec![entry(&first), entry(&second), entry(&missing)];
     if !settings.save_to_file(Some(&settings_dir), false) {
@@ -94,7 +94,7 @@ pub fn apply_templates(reference: &Path) -> Result<Vec<(String, String)>, String
                 })
             });
         if usable {
-            let name = kelvin_engine::project::env_vars::versioned_env_var_name("TEMPLATE_DIR");
+            let name = falcon_engine::project::env_vars::versioned_env_var_name("TEMPLATE_DIR");
             return Ok(vec![(name, candidate.to_string_lossy().into_owned())]);
         }
     }

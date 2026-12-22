@@ -43,12 +43,12 @@ impl Adapter {
 }
 
 pub fn load(dir: &Path) -> Adapter {
-    Adapter::from_setting(crate::kelvin_json::read(dir).pointer("/rendering/adapter").and_then(Value::as_str).unwrap_or_default())
+    Adapter::from_setting(crate::falcon_json::read(dir).pointer("/rendering/adapter").and_then(Value::as_str).unwrap_or_default())
 }
 
 pub fn save(dir: &Path, adapter: &Adapter) -> std::io::Result<()> {
     let setting = adapter.setting().to_owned();
-    crate::kelvin_json::update(dir, |settings| settings["rendering"] = json!({ "adapter": setting })).map_err(std::io::Error::other)
+    crate::falcon_json::update(dir, |settings| settings["rendering"] = json!({ "adapter": setting })).map_err(std::io::Error::other)
 }
 
 pub fn start_up_environment(dir: &Path, is_set: impl Fn(&str) -> bool) -> Option<(&'static str, String)> {
@@ -59,7 +59,7 @@ pub fn start_up_environment(dir: &Path, is_set: impl Fn(&str) -> bool) -> Option
 }
 
 pub fn apply_at_start() {
-    let Some(dir) = kelvin_engine::project::user_settings_dir() else { return };
+    let Some(dir) = falcon_engine::project::user_settings_dir() else { return };
     if let Some((variable, value)) = start_up_environment(&dir, |name| std::env::var_os(name).is_some()) {
         unsafe { std::env::set_var(variable, value) };
     }
@@ -69,8 +69,8 @@ pub(super) fn open_state() -> (Adapter, Vec<String>) {
     if session_only() {
         return (Adapter::Automatic, Vec::new());
     }
-    let adapter = kelvin_engine::project::user_settings_dir().map_or(Adapter::Automatic, |dir| load(&dir));
-    (adapter, kelvin_render::adapter_names())
+    let adapter = falcon_engine::project::user_settings_dir().map_or(Adapter::Automatic, |dir| load(&dir));
+    (adapter, falcon_render::adapter_names())
 }
 
 impl Preferences {

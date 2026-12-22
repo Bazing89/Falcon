@@ -1,12 +1,12 @@
-use kelvin_engine::core::Engine;
-use kelvin_engine::fab::ibom::{Options, build, sheet};
+use falcon_engine::core::Engine;
+use falcon_engine::fab::ibom::{Options, build, sheet};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::error::Failure;
 use crate::outputs::{self, Outputs, Reach};
 
-const OP: &str = "kelvin.export.ibom";
+const OP: &str = "falcon.export.ibom";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -26,7 +26,7 @@ pub(crate) fn ibom(engine: &Engine, reach: &Reach, written: &mut Outputs, args: 
         return Ok(json!({ "would_write": file }));
     }
     let (_staged, on_disk) = outputs::board_on_disk(engine, OP)?;
-    let failed = |error: kelvin_engine::fab::FabError| Failure::new("the assembly export failed", OP, error.to_string(), "fix what the export named, then run it again");
+    let failed = |error: falcon_engine::fab::FabError| Failure::new("the assembly export failed", OP, error.to_string(), "fix what the export named, then run it again");
     written.provisional(OP, &target)?;
     let summary = build(&Options { board: on_disk, output: target.clone(), tracks: args.tracks }).map_err(failed)?;
     written.record(&target);

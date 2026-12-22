@@ -15,8 +15,8 @@ function AwaitAction($action) {
     $task = $extensions.GetMethod('AsTask', [Type[]]@([Windows.Foundation.IAsyncAction])).Invoke($null, @($action))
     try { $task.Wait(-1) | Out-Null } catch { throw $_.Exception.InnerException }
 }
-$printer = $env:KELVIN_PRINTER
-$output = $env:KELVIN_PRINT_OUTPUT
+$printer = $env:FALCON_PRINTER
+$output = $env:FALCON_PRINT_OUTPUT
 $settings = New-Object System.Drawing.Printing.PrinterSettings
 if ($printer) {
     $settings.PrinterName = $printer
@@ -26,7 +26,7 @@ if ($output) {
     $settings.PrintToFile = $true
     $settings.PrintFileName = $output
 }
-$file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($env:KELVIN_PRINT_FILE)) ([Windows.Storage.StorageFile])
+$file = Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($env:FALCON_PRINT_FILE)) ([Windows.Storage.StorageFile])
 $document = Await ([Windows.Data.Pdf.PdfDocument]::LoadFromFileAsync($file)) ([Windows.Data.Pdf.PdfDocument])
 $pages = @()
 for ($index = 0; $index -lt $document.PageCount; $index++) {
@@ -45,7 +45,7 @@ $script:pages = $pages
 $script:next = 0
 $print = New-Object System.Drawing.Printing.PrintDocument
 $print.PrinterSettings = $settings
-$print.DocumentName = 'Kelvin print'
+$print.DocumentName = 'Falcon print'
 $print.PrintController = New-Object System.Drawing.Printing.StandardPrintController
 $print.add_QueryPageSettings({
     param($sender, $e)

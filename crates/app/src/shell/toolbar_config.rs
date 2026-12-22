@@ -2,15 +2,15 @@
 
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::eda_3d_viewer_settings::new_eda_3d_viewer_settings;
-use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
-use kelvin_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
-use kelvin_engine::settings::gerbview_settings::new_gerbview_settings;
-use kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings;
-use kelvin_engine::settings::pl_editor_settings::new_pl_editor_settings;
-use kelvin_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
-use kelvin_engine::settings::toolbar_settings::{ToolbarConfiguration, ToolbarItem, ToolbarLoc, ToolbarSettings, toolbar_config};
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::eda_3d_viewer_settings::new_eda_3d_viewer_settings;
+use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
+use falcon_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
+use falcon_engine::settings::gerbview_settings::new_gerbview_settings;
+use falcon_engine::settings::pcbnew_settings::new_pcbnew_settings;
+use falcon_engine::settings::pl_editor_settings::new_pl_editor_settings;
+use falcon_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
+use falcon_engine::settings::toolbar_settings::{ToolbarConfiguration, ToolbarItem, ToolbarLoc, ToolbarSettings, toolbar_config};
 
 use super::keymap::{Action, Area};
 use super::{State, board_strip, sheet_strip};

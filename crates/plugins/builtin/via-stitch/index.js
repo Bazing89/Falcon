@@ -3,8 +3,8 @@ const wanted = { net: params.net, spacing: mm(params.spacing_mm) };
 if (params.offset_mm > 0) wanted.offset = mm(params.offset_mm);
 if (params.diameter_mm > 0) Object.assign(wanted, { diameter: mm(params.diameter_mm), drill: mm(params.drill_mm) });
 
-const zones = params.along === "Zones" ? kelvin.board.pours(params.net) : [null];
-const runs = zones.map((zone) => kelvin.apply("board.stitch_vias", zone ? { ...wanted, along: "zone", zone: zone.id } : wanted).output[0]);
+const zones = params.along === "Zones" ? falcon.board.pours(params.net) : [null];
+const runs = zones.map((zone) => falcon.apply("board.stitch_vias", zone ? { ...wanted, along: "zone", zone: zone.id } : wanted).output[0]);
 const total = (key) => runs.reduce((sum, run) => sum + run[key], 0);
 if (total("placed") === 0) {
   const gave = runs.some((run) => run.gave_up) ? "; the DRC still found new violations after the last round" : "";

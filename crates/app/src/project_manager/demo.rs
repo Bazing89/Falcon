@@ -9,7 +9,7 @@ fn copies() -> Option<PathBuf> {
     if crate::dialogs::session_only() {
         return Some(crate::test_ref::demo_copies());
     }
-    Some(default_user_projects_path()?.join("Kelvin demos"))
+    Some(default_user_projects_path()?.join("Falcon demos"))
 }
 
 pub(crate) fn is_copy(file: &Path) -> bool {

@@ -78,9 +78,9 @@ pub enum Row {
     ActionPlugins,
     Adapter,
     Appearance,
-    KelvinUpdates,
+    FalconUpdates,
     PointerHints,
-    KelvinModelCache,
+    FalconModelCache,
     MoveKeepsWires,
     WorkLike,
     Habit(&'static str, &'static str),
@@ -554,7 +554,7 @@ static DS_GRIDS: [Row; 11] = [
 
 static PLUGINS: [Row; 9] = [
     Row::Group("KiCad API"),
-    Row::Note("The KiCad API lets plugins and other software on this computer connect to Kelvin."),
+    Row::Note("The KiCad API lets plugins and other software on this computer connect to Falcon."),
     Row::Check("Enable KiCad API", "api.enable_server"),
     Row::ApiStatus,
     Row::Group("Python Interpreter"),
@@ -675,8 +675,8 @@ static GERBVIEW_DISPLAY: [Row; 16] = [
 
 static PACKAGES: [Row; 11] = [
     Row::Group("Updates"),
-    Row::KelvinUpdates,
-    Row::Note("Kelvin checks for updates to the app itself."),
+    Row::FalconUpdates,
+    Row::Note("Falcon checks for updates to the app itself."),
     Row::Group("Plugin and Content Manager"),
     Row::Check("Check for package updates on startup", "pcm.check_for_updates"),
     Row::Note("Package updates cover installed content from the Plugin and Content Manager."),
@@ -684,12 +684,12 @@ static PACKAGES: [Row; 11] = [
     Row::Check("Automatically add installed libraries to global library table", "pcm.lib_auto_add"),
     Row::Check("Automatically remove uninstalled libraries", "pcm.lib_auto_remove"),
     Row::Text("Library nickname prefix", "pcm.lib_prefix"),
-    Row::Note("Kelvin adds this prefix to installed library nicknames. For example, PCM_ turns MyLib into PCM_MyLib."),
+    Row::Note("Falcon adds this prefix to installed library nicknames. For example, PCM_ turns MyLib into PCM_MyLib."),
 ];
 
 static MAINTENANCE: [Row; 7] = [
     ranged_whole("3D cache file duration (0 turns the clearing off)", "system.clear_3d_cache_interval", "days", 0.0, 120.0),
-    Row::KelvinModelCache,
+    Row::FalconModelCache,
     Row::Group("Reset"),
     Row::Button("Clear \"Open Recent\" History", Maintenance::ClearFileHistory),
     Row::Button("Reset \"Don't Show Again\" Dialogs", Maintenance::ClearDontShowAgain),
@@ -806,7 +806,7 @@ static FIRST_RUN: [Row; 6] = [
     Row::Button("Bring in KiCad settings again", Maintenance::Again),
     Row::Button("Remove what was brought over", Maintenance::RemoveImport),
     Row::Button("Save my setup report…", Maintenance::SaveReport),
-    Row::Note("Kelvin sends no usage data. This page and the report stay on this computer."),
+    Row::Note("Falcon sends no usage data. This page and the report stay on this computer."),
 ];
 
 pub static PAGES: [Page; 52] = [
@@ -877,12 +877,12 @@ impl Row {
     pub fn label(&self) -> Option<&'static str> {
         match self {
             Row::Group(_) | Row::Note(_) | Row::LayerColors | Row::SchematicColors | Row::GerberColors | Row::FootprintColors | Row::SheetColors | Row::GridList | Row::LayerNames | Row::PythonStatus | Row::ApiStatus | Row::ActionPlugins | Row::Toolbars(_) | Row::DataSources | Row::FieldNames | Row::Hotkeys => None,
-            Row::WorkLike => Some("Work like KiCad / Work like Kelvin"),
+            Row::WorkLike => Some("Work like KiCad / Work like Falcon"),
             Row::Adapter => Some("Graphics adapter"),
             Row::Appearance => Some("Appearance"),
             Row::PointerHints => Some("Show hints beside the pointer"),
-            Row::KelvinUpdates => Some("Check for Kelvin updates on startup"),
-            Row::KelvinModelCache => Some("Downloaded 3D models"),
+            Row::FalconUpdates => Some("Check for Falcon updates on startup"),
+            Row::FalconModelCache => Some("Downloaded 3D models"),
             Row::MoveKeepsWires => Some(super::wires::LABEL),
             Row::TextItems => Some("Default text items for new footprints"),
             Row::Preset(label, _) | Row::Button(label, _) => Some(label),

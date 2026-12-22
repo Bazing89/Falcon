@@ -3,10 +3,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::ax::Effects;
-use kelvin_engine::core::{Author, Diff, Engine, Parked, Refill};
-use kelvin_engine::progress_reporter::ProgressReporter;
-use kelvin_engine::pcb::board::Board;
+use falcon_engine::ax::Effects;
+use falcon_engine::core::{Author, Diff, Engine, Parked, Refill};
+use falcon_engine::progress_reporter::ProgressReporter;
+use falcon_engine::pcb::board::Board;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
@@ -28,7 +28,7 @@ const NESTING: u32 = 3;
 const BLOCKING: Duration = Duration::from_secs(3600);
 const BATCH: Duration = Duration::from_millis(50);
 const NAMED_FILES: usize = 10;
-const TAKEN_BACK: &str = "Nothing kept: kelvin.build returned a failure, so every edit this script made was taken back, as a throw does. Earlier steps stay. Check any remaining file writes and run the corrected script again.";
+const TAKEN_BACK: &str = "Nothing kept: falcon.build returned a failure, so every edit this script made was taken back, as a throw does. Earlier steps stay. Check any remaining file writes and run the corrected script again.";
 
 pub struct Script {
     pub source: String,
@@ -42,7 +42,7 @@ pub struct Script {
     pub callable: Vec<Plugin>,
     pub external: bool,
     pub reads: Vec<std::path::PathBuf>,
-    pub shell_docs: Option<fn() -> Vec<kelvin_engine::ax::Doc>>,
+    pub shell_docs: Option<fn() -> Vec<falcon_engine::ax::Doc>>,
     pub refill: bool,
 }
 
@@ -166,7 +166,7 @@ impl HostState {
         if drc && options.get("refill").is_none() {
             let refill = self.refill_edits(engine)?;
             if !refill.left_stale.is_empty() {
-                return Err(Failure::new("DRC needs fresh pours", "kelvin.drc", refill.left_stale.join(", "), "Read kelvin.drc({refill:true}).zone_fill for the refill problems. Use refill:false only to inspect existing fills."));
+                return Err(Failure::new("DRC needs fresh pours", "falcon.drc", refill.left_stale.join(", "), "Read falcon.drc({refill:true}).zone_fill for the refill problems. Use refill:false only to inspect existing fills."));
             }
             self.refilled.extend(refill.filled);
         }
@@ -370,7 +370,7 @@ impl Session {
             && let Some((_, board)) = &engine.design().board
             && let Some(last) = self.state.outputs.autoroute.iter().rev().find_map(|run| run.get("board_copper"))
         {
-            let copper = kelvin_engine::core::board_copper(board);
+            let copper = falcon_engine::core::board_copper(board);
             if &copper != last {
                 self.state.outputs.final_copper = Some(copper);
             }
@@ -416,9 +416,9 @@ impl Session {
             let limit = self.state.limits.calls;
             return self.abandon(Failure::new(
                 "too many engine calls",
-                format!("kelvin.{op}"),
-                format!("the run made more than {limit} kelvin calls"),
-                "read in bulk, such as kelvin.find({kind: \"pad\", net: \"GND\"}), and pass many calls to one kelvin.apply",
+                format!("falcon.{op}"),
+                format!("the run made more than {limit} falcon calls"),
+                "read in bulk, such as falcon.find({kind: \"pad\", net: \"GND\"}), and pass many calls to one falcon.apply",
             ));
         }
         let heap = self.heap.clone();
@@ -477,14 +477,14 @@ impl Session {
             }
             Ok(Ok(Ok(value))) => frame.guest.reply(json!({ "ok": value }).to_string()),
             Ok(Ok(Err(child))) => self.frames.push(child),
-            Ok(Err(failure)) => frame.guest.reply(json!({ "err": failure.detailed("kelvin.plugin", Effects::UNTOUCHED) }).to_string()),
+            Ok(Err(failure)) => frame.guest.reply(json!({ "err": failure.detailed("falcon.plugin", Effects::UNTOUCHED) }).to_string()),
             Err(panic) => {
                 let cause = panic.downcast_ref::<String>().cloned().or_else(|| panic.downcast_ref::<&str>().map(|text| text.to_string()));
                 self.abandon(Failure::new(
                     "engine fault",
-                    format!("kelvin.{op}"),
+                    format!("falcon.{op}"),
                     cause.unwrap_or_else(|| "the engine panicked".to_string()),
-                    "the changes of this run were taken back; avoid this call and report it as a Kelvin bug",
+                    "the changes of this run were taken back; avoid this call and report it as a Falcon bug",
                 ));
             }
         }
@@ -542,7 +542,7 @@ struct Nested {
 
 fn nested(engine: &mut Engine, state: &mut HostState, args: Value, clock: &Clock, heap: Arc<Heap>) -> Result<Frame, Failure> {
     let asked = Instant::now();
-    let call: Nested = serde_json::from_value(args).map_err(|error| Failure::new("bad arguments", "kelvin.plugin", error.to_string(), "kelvin.plugin(id, {name: value})"))?;
+    let call: Nested = serde_json::from_value(args).map_err(|error| Failure::new("bad arguments", "falcon.plugin", error.to_string(), "falcon.plugin(id, {name: value})"))?;
     let Some(plugin) = state.callable.iter().find(|plugin| plugin.manifest.id == call.id).cloned() else {
         let known: Vec<&str> = state.callable.iter().map(|plugin| plugin.manifest.id.as_str()).collect();
         return Err(Failure::new("no plugin has this id", call.id, "scripts call plugins that mount mcp", format!("callable: {}", known.join(", "))));
@@ -575,14 +575,14 @@ fn nested(engine: &mut Engine, state: &mut HostState, args: Value, clock: &Clock
 
 #[cfg(test)]
 mod refill_tests {
-    use kelvin_engine::core::Engine;
-    use kelvin_engine::pcb::zone::Zone;
+    use falcon_engine::core::Engine;
+    use falcon_engine::pcb::zone::Zone;
 
     use super::{Mode, Outcome, Script, run};
     use crate::Permissions;
 
     const ZONE: &str = "eeeeeeee-0000-4000-8000-0000000000a1";
-    const INTO_POUR: &str = "kelvin.apply('item.move', {ids: ['P1'], dx: mm(-20)})";
+    const INTO_POUR: &str = "falcon.apply('item.move', {ids: ['P1'], dx: mm(-20)})";
 
     fn engine(name: &str) -> Engine {
         let file = crate::testing::scratch(name).join("t.kicad_pcb");
@@ -620,10 +620,10 @@ mod refill_tests {
     fn a_check_in_an_edit_sees_the_same_pour_as_the_committed_board() {
         let mut engine = engine("refill-inline");
         let before = pour(&engine);
-        let script = format!("{INTO_POUR}; const stale = kelvin.drc({{refill:false}}).errors; return [stale, kelvin.drc().errors, kelvin.drc().errors]");
+        let script = format!("{INTO_POUR}; const stale = falcon.drc({{refill:false}}).errors; return [stale, falcon.drc().errors, falcon.drc().errors]");
         let checked = go(&mut engine, &script, Mode::Apply);
         let report = checked.result.unwrap().unwrap();
-        let after = go(&mut engine, "return kelvin.drc().errors", Mode::Apply).result.unwrap().unwrap();
+        let after = go(&mut engine, "return falcon.drc().errors", Mode::Apply).result.unwrap().unwrap();
         assert!(report[0].as_u64().unwrap() > after.as_u64().unwrap(), "{report}");
         assert_eq!(report[1], after);
         assert_eq!(report[2], after);
@@ -636,9 +636,9 @@ mod refill_tests {
     fn an_unfilled_pour_stays_unfilled_and_a_run_that_only_reads_fills_nothing() {
         let mut engine = engine("refill-unfill");
         let before = pour(&engine);
-        go(&mut engine, "return kelvin.footprint('P1').x", Mode::Apply);
+        go(&mut engine, "return falcon.footprint('P1').x", Mode::Apply);
         assert_eq!((pour(&engine), engine.undo_depth()), (before, 0));
-        go(&mut engine, &format!("kelvin.apply('zone.unfill', {{zones: ['{ZONE}']}}); {INTO_POUR}"), Mode::Apply);
+        go(&mut engine, &format!("falcon.apply('zone.unfill', {{zones: ['{ZONE}']}}); {INTO_POUR}"), Mode::Apply);
         assert!(!pour(&engine).is_filled);
     }
 
@@ -654,7 +654,7 @@ mod refill_tests {
 
 #[cfg(test)]
 mod build_rollback_tests {
-    use kelvin_engine::core::Engine;
+    use falcon_engine::core::Engine;
     use serde_json::{Value, json};
 
     use super::{Mode, Outcome, Script, run};
@@ -662,10 +662,10 @@ mod build_rollback_tests {
 
     const SCHEMATIC: &str = "(kicad_sch (version 20260306) (generator \"eeschema\") (generator_version \"10.0\") (uuid \"eeeeeeee-0000-4000-8000-0000000000ff\") (paper \"A4\") (lib_symbols) (sheet_instances (path \"/\" (page \"1\"))) (embedded_fonts no))\n";
     const BOARD: &str = "(kicad_pcb\n\t(version 20260206)\n\t(generator \"pcbnew\")\n\t(generator_version \"10.0\")\n\t(general (thickness 1.6))\n\t(paper \"A4\")\n\t(layers (0 \"F.Cu\" signal) (2 \"B.Cu\" signal) (25 \"Edge.Cuts\" user))\n\t(net 0 \"\")\n)\n";
-    const GOOD: &str = r#"kelvin.build({parts:[{ref:"J1",symbol:"Connector_Generic:Conn_01x03",footprint:"Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"},{ref:"R2",pick:"res 1k 0603"}],nets:{BUS:["J1.3","R2.1"]},board:{place:"auto",size_mm:[25,25]}})"#;
-    const BAD: &str = r#"kelvin.build({parts:[{ref:"U9",symbol:"Nope_Kelvin_Test:Nope"}],nets:{}})"#;
-    const MOVE: &str = r#"kelvin.apply("item.move",{ids:[kelvin.footprint("J1").id],dx:mm(5)})"#;
-    const J1_X: &str = r#"kelvin.footprint("J1").x"#;
+    const GOOD: &str = r#"falcon.build({parts:[{ref:"J1",symbol:"Connector_Generic:Conn_01x03",footprint:"Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"},{ref:"R2",pick:"res 1k 0603"}],nets:{BUS:["J1.3","R2.1"]},board:{place:"auto",size_mm:[25,25]}})"#;
+    const BAD: &str = r#"falcon.build({parts:[{ref:"U9",symbol:"Nope_Falcon_Test:Nope"}],nets:{}})"#;
+    const MOVE: &str = r#"falcon.apply("item.move",{ids:[falcon.footprint("J1").id],dx:mm(5)})"#;
+    const J1_X: &str = r#"falcon.footprint("J1").x"#;
 
     fn placed(name: &str) -> Engine {
         let dir = crate::testing::scratch(name);
@@ -697,7 +697,7 @@ mod build_rollback_tests {
         assert!(outcome.diff.is_empty(), "{:?}", outcome.diff);
         assert_eq!((x(&mut engine), engine.undo_depth()), (moved, depth));
         let failure = outcome.outputs.build_failure.as_ref().expect("the failed build is still reported");
-        assert!(failure.reason.contains("Nope_Kelvin_Test"), "{}", failure.reason);
+        assert!(failure.reason.contains("Nope_Falcon_Test"), "{}", failure.reason);
         assert!(failure.spec.as_deref().is_some_and(|spec| spec.contains("U9")));
         assert!(outcome.outputs.unchanged_edit.as_deref().is_some_and(|note| note.starts_with("Nothing kept")));
         assert_eq!(outcome.logs.warnings, vec!["kept warning".to_owned()]);
@@ -731,7 +731,7 @@ mod build_rollback_tests {
     fn a_speculative_build_that_the_script_rewinds_does_not_take_back_its_other_edits() {
         let mut engine = placed("rollback-control-attempt");
         let before = x(&mut engine);
-        let script = format!("const tried = kelvin.attempt(() => !{BAD}.error); {MOVE}; return tried.ok");
+        let script = format!("const tried = falcon.attempt(() => !{BAD}.error); {MOVE}; return tried.ok");
         let outcome = go(&mut engine, &script, Mode::Apply);
         assert!(outcome.outputs.build_failure.is_none() && outcome.outputs.unchanged_edit.is_none());
         assert_eq!(outcome.result.unwrap().unwrap(), json!(false));

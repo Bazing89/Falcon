@@ -1,7 +1,7 @@
 use std::fmt;
 
-use kelvin_engine::ax::{AxError, Detail, Effects, Reason, Touch};
-use kelvin_engine::core::{Problem, ProblemKind};
+use falcon_engine::ax::{AxError, Detail, Effects, Reason, Touch};
+use falcon_engine::core::{Problem, ProblemKind};
 use serde::Serialize;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -46,10 +46,10 @@ pub(crate) fn detail_of(error: &AxError, operation: &str) -> Detail {
 
 fn lookup_of(error: &str) -> Option<&'static str> {
     match error {
-        "no such net" | "no zone of the net" => Some("kelvin.nets()"),
-        "no such pad" => Some("kelvin.pads()"),
-        "no part has this reference" => Some("kelvin.footprints()"),
-        "no plugin has this id" => Some("kelvin.plugins()"),
+        "no such net" | "no zone of the net" => Some("falcon.nets()"),
+        "no such pad" => Some("falcon.pads()"),
+        "no part has this reference" => Some("falcon.footprints()"),
+        "no plugin has this id" => Some("falcon.plugins()"),
         _ => None,
     }
 }

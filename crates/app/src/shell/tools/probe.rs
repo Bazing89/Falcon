@@ -1,9 +1,9 @@
 // Port of KiCad 10.0.8 eeschema/tools/sch_editor_control.cpp (SimProbe: a click on a wire or a pin adds the signal to the simulator; SimTune: a click on a symbol adds its tuner).
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::connectivity::{design::Design, graph::ConnectionGraph, items::{ItemType, build_items}};
-use kelvin_engine::sch::wires::{DEFAULT_BUS_WIDTH, DEFAULT_WIRE_WIDTH};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::connectivity::{design::Design, graph::ConnectionGraph, items::{ItemType, build_items}};
+use falcon_engine::sch::wires::{DEFAULT_BUS_WIDTH, DEFAULT_WIRE_WIDTH};
 use rune::{Drag, El, Phase, row, spacer, text};
 use rune_kit::{Checkbox, glyphs};
 use serde_json::json;
@@ -41,7 +41,7 @@ fn pin_card(s: &State, matches: impl Fn(V2, Kiid) -> bool, simulation: bool) -> 
     let id = design.symbol(screen, item.index).pins[item.sub].uuid;
     let at = item.start;
     let orders = schematic.screens.iter().map(|screen| (0..screen.screen.items.len()).collect()).collect();
-    let graph = ConnectionGraph::recalculate(&design, table, kelvin_engine::sch::bus_aliases::bus_alias_cache(&schematic.bus_aliases), orders);
+    let graph = ConnectionGraph::recalculate(&design, table, falcon_engine::sch::bus_aliases::bus_alias_cache(&schematic.bus_aliases), orders);
     let net = graph.conns.name(graph.connection(index, sheet)?, false);
     let endpoint = |index, sheet| {
         let item = graph.item(index);
@@ -91,7 +91,7 @@ pub(super) fn card(s: &State) -> Option<El> {
     let [x, y] = super::hint::place(s, point, [w, 96.0], viewport);
     let c = &s.theme.c;
     let highlighted = !pin.net.is_empty() && s.sheets.as_ref()?.highlighted == pin.net;
-    let name = if pin.net.is_empty() { "Unconnected".to_owned() } else { kelvin_engine::sch::common::unescape_string(&pin.net) };
+    let name = if pin.net.is_empty() { "Unconnected".to_owned() } else { falcon_engine::sch::common::unescape_string(&pin.net) };
     let net = pin.net.clone();
     let toggle = Checkbox::new(highlighted).label("Highlight net").disabled(net.is_empty()).on_toggle(move |s: &mut State| {
         if highlighted { sch_highlight::clear(s) } else { sch_highlight::set_connection(s, net.clone()) }
@@ -166,7 +166,7 @@ mod tests {
     #[test]
     fn a_probe_click_on_a_sheet_below_the_root_adds_the_net_of_that_sheet() {
         let source = std::path::Path::new(crate::test_ref::demo("simulation/subsheets"));
-        kelvin_engine::sim::simulator::ngspice::Ngspice::locate().expect("the probe tests need libngspice: KELVIN_NGSPICE names it");
+        falcon_engine::sim::simulator::ngspice::Ngspice::locate().expect("the probe tests need libngspice: KELVIN_NGSPICE names it");
         let directory = crate::test_ref::scratch("probe-sheet");
         for entry in std::fs::read_dir(source).unwrap().filter_map(Result::ok).filter(|e| e.path().is_file()) {
             std::fs::copy(entry.path(), directory.join(entry.file_name())).unwrap();
@@ -181,7 +181,7 @@ mod tests {
         start(&mut s, Active::Probe);
         assert!(matches!(s.tools.active, Some(Active::Probe)));
         let before = s.simulator.as_ref().unwrap().chosen.len();
-        let at = super::super::screen(&s, kelvin_engine::geom::V2::new(1_593_850, 876_300));
+        let at = super::super::screen(&s, falcon_engine::geom::V2::new(1_593_850, 876_300));
         let highlighted = |s: &State| s.sheets.as_ref().unwrap().highlighted.clone();
         assert!(highlighted(&s).is_empty());
         moved(&mut s, at);
@@ -189,7 +189,7 @@ mod tests {
         assert!(!net.is_empty(), "the pointer over a wire highlights its net");
         moved(&mut s, at);
         assert_eq!(highlighted(&s), net, "a motion over the same net keeps the highlight");
-        let away = super::super::screen(&s, kelvin_engine::geom::V2::new(100_000, 100_000));
+        let away = super::super::screen(&s, falcon_engine::geom::V2::new(100_000, 100_000));
         moved(&mut s, away);
         assert!(highlighted(&s).is_empty(), "a motion away from every wire clears it");
         moved(&mut s, at);
@@ -199,7 +199,7 @@ mod tests {
         click(&mut s, at);
         assert!(s.simulator.as_ref().unwrap().chosen.len() > before, "the click on a wire of the sheet adds its net");
         start(&mut s, Active::Tune);
-        let at = super::super::screen(&s, kelvin_engine::geom::V2::new(1_612_900, 952_500));
+        let at = super::super::screen(&s, falcon_engine::geom::V2::new(1_612_900, 952_500));
         tune_click(&mut s, at);
         assert!(s.simulator.as_ref().unwrap().tuners.iter().any(|tuner| tuner.reference == "C2"), "the click on a symbol of the sheet adds its tuner");
         let _ = std::fs::remove_dir_all(&directory);

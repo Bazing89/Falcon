@@ -1,11 +1,11 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::fab::choice;
-use kelvin_engine::jobs::jobset::Jobset;
-use kelvin_engine::pcb::design_settings::BoardDesignSettings;
-use kelvin_engine::project::backup::{AutoBackup, BackupFormat, BackupLocation};
-use kelvin_engine::project::template::{Category, ProjectTemplate, ensure_default_project_template};
+use falcon_engine::core::Engine;
+use falcon_engine::fab::choice;
+use falcon_engine::jobs::jobset::Jobset;
+use falcon_engine::pcb::design_settings::BoardDesignSettings;
+use falcon_engine::project::backup::{AutoBackup, BackupFormat, BackupLocation};
+use falcon_engine::project::template::{Category, ProjectTemplate, ensure_default_project_template};
 
 use super::{Ask, Pane, jobset, open, open_directory};
 use crate::shell::keymap::{Action, Scope};
@@ -125,11 +125,11 @@ fn kicad_control_archiveproject_needs_an_open_project_and_unarchiveproject_does_
     assert_eq!(s.manager.ask, Some(Ask::Archive));
 
     let zip = scratch.0.join("board.zip");
-    let made = kelvin_engine::core::project_op("project.archive", &serde_json::json!({ "project": project, "output": zip }));
+    let made = falcon_engine::core::project_op("project.archive", &serde_json::json!({ "project": project, "output": zip }));
     assert!(made.is_ok() && zip.is_file(), "{made:?}");
     let target = scratch.0.join("restored");
     std::fs::create_dir_all(&target).unwrap();
-    let restored = kelvin_engine::core::project_op("project.unarchive", &serde_json::json!({ "archive": zip, "dest": target }));
+    let restored = falcon_engine::core::project_op("project.unarchive", &serde_json::json!({ "archive": zip, "dest": target }));
     assert!(restored.is_ok(), "{restored:?}");
     assert!(target.join("board.kicad_pro").is_file() && target.join("board.kicad_pcb").is_file());
 }

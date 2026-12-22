@@ -110,7 +110,7 @@ export function buildPalette(): HTMLElement {
       duration: 320,
       easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
     });
-    window.dispatchEvent(new CustomEvent('kelvin:fire', { detail: { slab: 'palette', group: 1 + (index % 8) } }));
+    window.dispatchEvent(new CustomEvent('falcon:fire', { detail: { slab: 'palette', group: 1 + (index % 8) } }));
   };
 
   const render = (glide = false) => {

@@ -1,4 +1,4 @@
-use kelvin_engine::action::find_action;
+use falcon_engine::action::find_action;
 use rune::{Chord, KeyPlatform};
 
 use super::{Keymap, kicad_chord};
@@ -33,14 +33,14 @@ pub(in crate::shell) fn lacks_kicad_key(keymap: &Keymap, id: &str, platform: Key
 mod tests {
     use std::collections::HashSet;
 
-    use kelvin_engine::action::table::ACTIONS;
+    use falcon_engine::action::table::ACTIONS;
 
     use super::super::{Preset, ROWS};
     use super::*;
 
     #[test]
     fn the_rows_that_differ_from_kicad_are_exactly_the_documented_ones() {
-        let keymap = Keymap::with_hotkeys(Preset::Kelvin, None);
+        let keymap = Keymap::with_hotkeys(Preset::Falcon, None);
         let mac = KeyPlatform::Mac;
         let row_ids: HashSet<&str> = ROWS.iter().map(|row| row.1).filter(|id| !id.is_empty()).collect();
         let sim_ids: HashSet<&str> = crate::simulator::keys::SIMULATOR_KEYS.iter().map(|(id, _, _)| *id).collect();

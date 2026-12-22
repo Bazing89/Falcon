@@ -111,8 +111,8 @@ fn side(s: &State, height: f32) -> El {
         .child(tools)
 }
 
-fn kind_icon(kind: kelvin_engine::project::tree::FileKind, open: bool) -> &'static Icon {
-    use kelvin_engine::project::tree::FileKind as K;
+fn kind_icon(kind: falcon_engine::project::tree::FileKind, open: bool) -> &'static Icon {
+    use falcon_engine::project::tree::FileKind as K;
     match kind {
         K::Directory if open => &glyphs::FOLDER_OPEN,
         K::Directory => &glyphs::FOLDER,
@@ -144,7 +144,7 @@ fn mark_look(mark: Mark, c: &Colors) -> (&'static str, &'static str, rune::Color
 fn file_row(s: &State, files: &Files, i: usize) -> El {
     let c = &s.theme.c;
     let r = &files.rows[i];
-    let dir = r.item.kind == kelvin_engine::project::tree::FileKind::Directory;
+    let dir = r.item.kind == falcon_engine::project::tree::FileKind::Directory;
     let chevron = if dir { icon(if r.open { &glyphs::CHEVRON_DOWN } else { &glyphs::CARET_RIGHT }, 12.0).color(c.ink_muted) } else { el().size(12.0, 12.0) };
     let strong = r.item.root_file && !dir;
     let path = r.item.path.clone();
@@ -289,11 +289,11 @@ fn prompt_card(s: &State, p: &Prompt) -> El {
             let folder_line = folder.as_ref().filter(|line| !line.is_empty()).map_or_else(String::new, |line| format!("\nLast seen in {line}"));
             (
             "Project not found".into(),
-            format!("Kelvin cannot find {name}. It was moved or deleted.{folder_line}"),
+            format!("Falcon cannot find {name}. It was moved or deleted.{folder_line}"),
             vec![
                 button("prompt-forget", "Remove from recent", false, &s.theme.kit).on_press(|s: &mut State| {
                     if let Some(Prompt::Missing { file }) = s.manager.prompt.take() {
-                        let _ = kelvin_engine::core::project_op("project.forget", &serde_json::json!({ "project": file }));
+                        let _ = falcon_engine::core::project_op("project.forget", &serde_json::json!({ "project": file }));
                         s.manager.load_recent();
                     }
                 }),
@@ -348,7 +348,7 @@ fn prompt_card(s: &State, p: &Prompt) -> El {
             let files = files.clone();
             (
                 "Choose a text editor".into(),
-                "Kelvin found no default editor for this file. Choose a program to open it with. Kelvin remembers your choice.".into(),
+                "Falcon found no default editor for this file. Choose a program to open it with. Falcon remembers your choice.".into(),
                 vec![
                     button("prompt-cancel", "Cancel", false, &s.theme.kit).on_press(|s: &mut State| s.manager.prompt = None),
                     button("prompt-ok", "Choose editor\u{2026}", true, &s.theme.kit).on_press(move |s: &mut State| {

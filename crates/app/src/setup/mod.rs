@@ -35,10 +35,10 @@ mod tests;
 mod text_variables;
 mod tuning;
 
-use kelvin_engine::core::setup::read_page;
-use kelvin_engine::core::{Author, Call, Transaction};
-use kelvin_engine::libeval::units::EdaUnits;
-use kelvin_engine::project::project_file::ProjectFile;
+use falcon_engine::core::setup::read_page;
+use falcon_engine::core::{Author, Call, Transaction};
+use falcon_engine::libeval::units::EdaUnits;
+use falcon_engine::project::project_file::ProjectFile;
 use rune::{Color, Cursor, El, col, el, row, spacer, text};
 use rune_kit::Kit;
 use serde_json::{Value, json};
@@ -233,7 +233,7 @@ fn layout(kind: Kind) -> Vec<Layout> {
     }
 }
 
-fn page_value(engine: &kelvin_engine::core::Engine, kind: Kind, query: &str) -> Value {
+fn page_value(engine: &falcon_engine::core::Engine, kind: Kind, query: &str) -> Value {
     match query {
         "embedded_files" => embedded::value(engine, kind),
         _ => engine.query("setup", &json!({ "page": query })).expect("the setup query reads every page"),
@@ -410,7 +410,7 @@ impl State {
             .iter()
             .find(|call| call.command == "board_layers.set")
             .zip(self.engine.as_ref())
-            .map(|(call, engine)| kelvin_engine::core::setup::items_on_removed_layers(engine.design().pcb(), &call.args["layers"], d.units))
+            .map(|(call, engine)| falcon_engine::core::setup::items_on_removed_layers(engine.design().pcb(), &call.args["layers"], d.units))
             .unwrap_or_default();
         if !removed.is_empty() {
             if !std::mem::take(&mut d.delete_removed) {

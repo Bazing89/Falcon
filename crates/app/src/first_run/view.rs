@@ -1,8 +1,8 @@
-use kelvin_app::canvas;
-use kelvin_ax::ax::Link;
-use kelvin_engine::project::carry_over::{Failed, Ledger, Missing, Part, Problem};
-use kelvin_engine::project::platform::LocalTime;
-use kelvin_engine::text_eval::date;
+use falcon_app::canvas;
+use falcon_ax::ax::Link;
+use falcon_engine::project::carry_over::{Failed, Ledger, Missing, Part, Problem};
+use falcon_engine::project::platform::LocalTime;
+use falcon_engine::text_eval::date;
 use rune::{Cursor, Drag, El, ScrollSpec, Tx, col, el, icon, row, spacer, text};
 use rune_kit::glyphs;
 
@@ -90,7 +90,7 @@ fn agent_lines(open: &FirstRun, c: &Colors) -> El {
     let found: Vec<_> = open.agents.found().collect();
     let list = col().mt(step::S3).pt(step::S2H).gap(ROW_GAP).border_sides([stroke::HAIRLINE, 0.0, 0.0, 0.0], c.rule);
     if found.is_empty() {
-        return list.child(text("None found yet. Kelvin is ready when you install one.").font(ty::LABEL).color(c.ink_muted).wrap());
+        return list.child(text("None found yet. Falcon is ready when you install one.").font(ty::LABEL).color(c.ink_muted).wrap());
     }
     let list = list.children(found.into_iter().map(|agent| {
         let kept = matches!(agent.seen.link, Link::Different(_)).then(|| text("keeps its own entry").font(ty::LABEL).color(c.ink_muted));
@@ -100,17 +100,17 @@ fn agent_lines(open: &FirstRun, c: &Colors) -> El {
             .child(text(agent.seen.client.name()).font(ty::LABEL_STRONG).color(c.ink).w(AGENT_NAME_W))
             .child(col().grow(1.0).min_w(0.0).child(crate::shell::chrome::cut(text(agent.config.clone()).font(ty::MONO).color(c.ink_muted), &agent.config, crate::shell::chrome::Cut::Middle)).children(kept))
     }));
-    let missing_exe = open.agents.exe.is_none().then(|| text("Kelvin's command was not found, so nothing is added to them.").font(ty::LABEL).color(c.warning).wrap());
+    let missing_exe = open.agents.exe.is_none().then(|| text("Falcon's command was not found, so nothing is added to them.").font(ty::LABEL).color(c.warning).wrap());
     list.children(missing_exe)
 }
 
 fn ai_step(open: &FirstRun, c: &Colors) -> El {
     let here = if cfg!(target_os = "macos") { "this Mac" } else { "this computer" };
-    let with = choice(c, "first-run-ai-on", "Use AI agents", &format!("When you open a board, Kelvin adds itself to the agents on {here} listed below, so they can read your designs and propose edits."), open.ai)
+    let with = choice(c, "first-run-ai-on", "Use AI agents", &format!("When you open a board, Falcon adds itself to the agents on {here} listed below, so they can read your designs and propose edits."), open.ai)
         .child(agent_lines(open, c))
         .on_press(|s: &mut State| s.first_run_ai(true));
     let without = choice(c, "first-run-ai-off", "No AI", "Agent tabs and MCP are disabled. You can turn them on later in Preferences.", !open.ai).on_press(|s: &mut State| s.first_run_ai(false));
-    col().gap(step::S2H).role("radiogroup").label("AI in Kelvin").child(with).child(without)
+    col().gap(step::S2H).role("radiogroup").label("AI in Falcon").child(with).child(without)
 }
 
 fn tray(c: &Colors, board: &Board) -> El {
@@ -119,7 +119,7 @@ fn tray(c: &Colors, board: &Board) -> El {
         Plate::Drawing => tray,
         Plate::Shown(thumb) => tray.child(el().size(thumb.size[0], thumb.size[1]).pixels(&thumb.pixels).key(format!("first-run-thumb-{}", board.name)).transition(motion::enter_only(motion::SLOW)).role("img").label(format!("{}, top side", board.name))),
         Plate::Missing => tray.child(text("No picture").font(ty::MICRO).color(c.ink_muted)),
-        Plate::Denied => tray.child(text("Kelvin cannot read this folder.").font(ty::MICRO).color(c.ink_muted).wrap().px(step::S1H)),
+        Plate::Denied => tray.child(text("Falcon cannot read this folder.").font(ty::MICRO).color(c.ink_muted).wrap().px(step::S1H)),
     }
 }
 
@@ -206,13 +206,13 @@ fn gate_column(s: &State, open: &FirstRun, blocked: &Blocked) -> El {
         Blocked::NoKicad => {
             let lead = match &open.installed {
                 Some(path) => format!("KiCad is installed at {} but has not been run yet, so there are no settings to bring over.", path.display()),
-                None => "Kelvin opens KiCad projects as they are. No KiCad settings were found on this computer, so it starts with its own.".to_owned(),
+                None => "Falcon opens KiCad projects as they are. No KiCad settings were found on this computer, so it starts with its own.".to_owned(),
             };
             ("Open a board to begin.".to_owned(), lead, demos(open, c))
         }
         Blocked::TooNew => {
             let name = open.too_new.first().map_or("KiCad 11.0", |name| name.as_str());
-            (format!("{name} was found."), "Kelvin reads settings up to KiCad 10.0. It starts with its own.".to_owned(), demos(open, c))
+            (format!("{name} was found."), "Falcon reads settings up to KiCad 10.0. It starts with its own.".to_owned(), demos(open, c))
         }
         Blocked::Unreadable => {
             let (path, cause) = match open.unreadable.first() {
@@ -340,11 +340,11 @@ fn report_footer(s: &State, open: &FirstRun) -> El {
 fn step_column(s: &State, open: &FirstRun, shown: Step, which: Step) -> El {
     let c = &s.theme.c;
     let (title, lead, body) = match which {
-        Step::Kicad if open.again => ("Bring in your KiCad settings again.", "Kelvin keeps a copy of what it replaces, so you can undo this.".to_owned(), rows::view(s, open)),
-        Step::Kicad => ("We found your KiCad.", "All of this comes with you. Kelvin only reads your KiCad folder and never changes it.".to_owned(), rows::view(s, open)),
-        Step::Ai => ("Use AI in Kelvin?", "Agents can read your design, run the checks and propose edits. Kelvin works the same without them.".to_owned(), ai_step(open, c)),
+        Step::Kicad if open.again => ("Bring in your KiCad settings again.", "Falcon keeps a copy of what it replaces, so you can undo this.".to_owned(), rows::view(s, open)),
+        Step::Kicad => ("We found your KiCad.", "All of this comes with you. Falcon only reads your KiCad folder and never changes it.".to_owned(), rows::view(s, open)),
+        Step::Ai => ("Use AI in Falcon?", "Agents can read your design, run the checks and propose edits. Falcon works the same without them.".to_owned(), ai_step(open, c)),
         Step::Boards => {
-            let lead = if !open.has_recent_board { "Kelvin found no recent board." } else { "Your last boards from KiCad. Pick one." };
+            let lead = if !open.has_recent_board { "Falcon found no recent board." } else { "Your last boards from KiCad. Pick one." };
             ("Open a board.", lead.to_owned(), boards_step(open, c))
         }
         Step::Failed => ("Some of it did not come over.", "The rest is in place. Your KiCad folder is unchanged.".to_owned(), failed_step(open, c)),
@@ -447,7 +447,7 @@ fn panel(s: &State, open: &FirstRun) -> El {
         .border_sides([0.0, stroke::HAIRLINE, 0.0, 0.0], c.rule)
         .transition(motion::drawer_aside())
         .role("region")
-        .label("Set up Kelvin")
+        .label("Set up Falcon")
         .child(el().pin(Some(0.0), Some(0.0), Some(0.0), None).h(PAD_TOP).window_drag())
         .child(masthead(c, open.report.is_none().then_some(open.step)))
         .children(open.report.as_ref().map(|ledger| el().key("first-run-report-area").grow(1.0).min_h(0.0).mt(CONTENT_TOP).child(report_column(s, ledger))))

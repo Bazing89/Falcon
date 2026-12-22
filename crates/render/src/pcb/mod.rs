@@ -2,7 +2,7 @@
 // flip), with the board scene that holds each item's primitives.
 
 pub mod color;
-pub mod kelvin;
+pub mod falcon;
 pub mod layers;
 mod page;
 pub mod paint;
@@ -17,12 +17,12 @@ use std::sync::Arc;
 
 use rayon::prelude::*;
 
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::kiid::Kiid;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::layer::Lset;
-use kelvin_engine::settings::color4d::Color4d;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::layer::Lset;
+use falcon_engine::settings::color4d::Color4d;
 
 pub use color::{HighContrastMode, ItemClass, Opacities, Paint, Palette, RenderSettings};
 pub use layers::Visibility;
@@ -48,7 +48,7 @@ pub struct ViewOptions {
     pub hi_contrast_factor: f64,
     pub theme: Option<std::sync::Arc<HashMap<i32, Color4d>>>,
     pub net_color_index: std::sync::Arc<HashMap<i32, u16>>,
-    pub drawing_sheet: Option<std::sync::Arc<kelvin_engine::project::drawing_sheet::DrawingSheet>>,
+    pub drawing_sheet: Option<std::sync::Arc<falcon_engine::project::drawing_sheet::DrawingSheet>>,
     pub file_name: String,
     pub selected_footprints: std::sync::Arc<HashSet<Kiid>>,
     pub forced_transparency: std::sync::Arc<Vec<u8>>,
@@ -61,10 +61,10 @@ impl Default for ViewOptions {
         ViewOptions {
             display: DisplayOptions::default(),
             visibility: Visibility::all(),
-            active_layer: kelvin_engine::settings::layer_ids::F_CU,
+            active_layer: falcon_engine::settings::layer_ids::F_CU,
             high_contrast: HighContrastMode::Normal,
             flipped: false,
-            palette: Palette::Kelvin,
+            palette: Palette::Falcon,
             opacity: Opacities::default(),
             hi_contrast_factor: 1.0 - 0.8,
             theme: None,
@@ -338,10 +338,10 @@ impl BoardScene {
         bs.scene.lod_scale = view_scale(pixels_per_nm) as f32;
         bs.scene.faint_alpha = bs.settings.faint_text_alpha as f32;
         let items = board_items(board);
-        kelvin_engine::trace::mark("scene: items listed");
+        falcon_engine::trace::mark("scene: items listed");
         let mut runs = bs.paint_runs(board, inputs, &items);
-        if kelvin_engine::trace::enabled() {
-            kelvin_engine::trace::mark(&format!(
+        if falcon_engine::trace::enabled() {
+            falcon_engine::trace::mark(&format!(
                 "scene: painted ({} of {} shapes hidden at this scale; earcut: {} calls, {} points, {:.0} ms of thread time)",
                 crate::encode::PRIMS_HIDDEN.load(std::sync::atomic::Ordering::Relaxed),
                 crate::encode::PRIMS_ALL.load(std::sync::atomic::Ordering::Relaxed),
@@ -351,9 +351,9 @@ impl BoardScene {
             ));
         }
         bs.commit_all(&items, &mut runs);
-        kelvin_engine::trace::mark("scene: committed");
+        falcon_engine::trace::mark("scene: committed");
         bs.restyle();
-        kelvin_engine::trace::mark("scene: restyled");
+        falcon_engine::trace::mark("scene: restyled");
         bs
     }
 
@@ -494,7 +494,7 @@ impl BoardScene {
             return id;
         }
         let id = self.scene.add_layer(LayerStyle { color: [1.0; 3], opacity: 1.0, visible: false });
-        self.scene.layers[id.0 as usize].backdrop = view_layer == kelvin_engine::settings::layer_ids::LAYER_BOARD_OUTLINE_AREA;
+        self.scene.layers[id.0 as usize].backdrop = view_layer == falcon_engine::settings::layer_ids::LAYER_BOARD_OUTLINE_AREA;
         self.layers.insert((view_layer, paint), id);
         self.restyle_layer(id, view_layer, paint);
         id
@@ -562,12 +562,12 @@ impl BoardScene {
         let (zones, rest) = rayon::join(
             || {
                 let done = paint(&zones);
-                kelvin_engine::trace::mark("scene: zones painted");
+                falcon_engine::trace::mark("scene: zones painted");
                 done
             },
             || {
                 let done = paint(&rest);
-                kelvin_engine::trace::mark("scene: rest painted");
+                falcon_engine::trace::mark("scene: rest painted");
                 done
             },
         );
@@ -607,7 +607,7 @@ impl BoardScene {
         let count = joined.iter().filter(|&&joins| !joins).count();
         let scale = view_scale(self.pixels_per_nm);
         let mut bounds = None;
-        if kelvin_engine::trace::enabled() {
+        if falcon_engine::trace::enabled() {
             crate::encode::PRIMS_ALL.fetch_add(count as u64, std::sync::atomic::Ordering::Relaxed);
             crate::encode::PRIMS_HIDDEN.fetch_add(prims.iter().filter(|prim| prim.lod >= scale).count() as u64, std::sync::atomic::Ordering::Relaxed);
         }
@@ -646,7 +646,7 @@ impl BoardScene {
                 owners.extend(std::iter::repeat_n(Owner::of(item), count as usize));
                 next += count;
             }
-            kelvin_engine::trace::mark("commit_all: entries built");
+            falcon_engine::trace::mark("commit_all: entries built");
             (all, owners)
         };
         let ((), (all, owners)) = rayon::join(|| self.insert_runs(runs), entries);
@@ -679,7 +679,7 @@ impl BoardScene {
                 inserts.push(Insert { layer, image, lod: prim.lod, fade: prim.fade, tint });
             }
         }
-        kelvin_engine::trace::mark("insert_runs: inserts listed");
+        falcon_engine::trace::mark("insert_runs: inserts listed");
         let parts: Vec<&Encoded> = runs.iter().map(|run| &run.encoded).collect();
         self.scene.insert_all(&parts, &inserts);
     }

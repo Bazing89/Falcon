@@ -49,5 +49,5 @@ PYCODE"""
         finally:
             if sentinel.poll() is None:
                 sentinel.terminate()
-    if "kelvin" in entries and calls(entries["kelvin"], [])[0] != {"open", "do", "render", "search"}:
-        raise RuntimeError("Unexpected Kelvin tools")
+    if "falcon" in entries and calls(entries["falcon"], [])[0] != {"open", "do", "render", "search"}:
+        raise RuntimeError("Unexpected Falcon tools")

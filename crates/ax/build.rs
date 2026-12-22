@@ -8,10 +8,10 @@ fn git(args: &[&str]) -> Option<String> {
 fn main() {
     drop_the_pdb_of_debug_builds();
     println!("cargo:rerun-if-changed=../../build/drop_pdb.rs");
-    println!("cargo:rerun-if-env-changed=KELVIN_COMMIT_HASH");
-    let hash = std::env::var("KELVIN_COMMIT_HASH").ok().or_else(|| git(&["rev-parse", "HEAD"]));
+    println!("cargo:rerun-if-env-changed=FALCON_COMMIT_HASH");
+    let hash = std::env::var("FALCON_COMMIT_HASH").ok().or_else(|| git(&["rev-parse", "HEAD"]));
     if let Some(hash) = hash.filter(|hash| !hash.is_empty()) {
-        println!("cargo:rustc-env=KELVIN_COMMIT_HASH={hash}");
+        println!("cargo:rustc-env=FALCON_COMMIT_HASH={hash}");
     }
     for path in [git(&["rev-parse", "--git-path", "HEAD"]), git(&["symbolic-ref", "-q", "HEAD"]).and_then(|head| git(&["rev-parse", "--git-path", &head]))]
         .into_iter()

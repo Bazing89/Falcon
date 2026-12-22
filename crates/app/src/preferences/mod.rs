@@ -33,22 +33,22 @@ mod theme_file_tests;
 pub mod scenes;
 mod view;
 
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::layer_ids::*;
-use kelvin_engine::settings::common_settings::{CommonSettings, new_common_settings};
-use kelvin_engine::settings::eda_3d_viewer_settings::{Eda3dViewerSettings, new_eda_3d_viewer_settings};
-use kelvin_engine::settings::eeschema_settings::{EeschemaSettings, new_eeschema_settings};
-use kelvin_engine::settings::footprint_editor_settings::{FootprintEditorSettings, new_footprint_editor_settings};
-use kelvin_engine::settings::gerbview_settings::{GerbviewSettings, new_gerbview_settings};
-use kelvin_engine::settings::json_settings::JsonSettings;
-use kelvin_engine::settings::pl_editor_settings::{PlEditorSettings, new_pl_editor_settings};
-use kelvin_engine::settings::kicad_settings::{KicadSettings, new_kicad_settings};
-use kelvin_engine::settings::params::Params;
-use kelvin_engine::settings::pcbnew_settings::{PcbnewSettings, new_pcbnew_settings};
-use kelvin_engine::settings::symbol_editor_settings::{SymbolEditorSettings, new_symbol_editor_settings};
-use kelvin_render::library::{color_preview, color_preview_sheet, symbol_preview};
-use kelvin_render::pcb::ViewOptions;
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::layer_ids::*;
+use falcon_engine::settings::common_settings::{CommonSettings, new_common_settings};
+use falcon_engine::settings::eda_3d_viewer_settings::{Eda3dViewerSettings, new_eda_3d_viewer_settings};
+use falcon_engine::settings::eeschema_settings::{EeschemaSettings, new_eeschema_settings};
+use falcon_engine::settings::footprint_editor_settings::{FootprintEditorSettings, new_footprint_editor_settings};
+use falcon_engine::settings::gerbview_settings::{GerbviewSettings, new_gerbview_settings};
+use falcon_engine::settings::json_settings::JsonSettings;
+use falcon_engine::settings::pl_editor_settings::{PlEditorSettings, new_pl_editor_settings};
+use falcon_engine::settings::kicad_settings::{KicadSettings, new_kicad_settings};
+use falcon_engine::settings::params::Params;
+use falcon_engine::settings::pcbnew_settings::{PcbnewSettings, new_pcbnew_settings};
+use falcon_engine::settings::symbol_editor_settings::{SymbolEditorSettings, new_symbol_editor_settings};
+use falcon_render::library::{color_preview, color_preview_sheet, symbol_preview};
+use falcon_render::pcb::ViewOptions;
 use rune::TextEdit;
 use rune_kit::Kit;
 use serde_json::Value;
@@ -108,7 +108,7 @@ pub struct Preferences {
     pub plugin_disabled: Vec<String>,
     pub plugin_python: Vec<String>,
     pub grid_form: Option<grid_list::GridForm>,
-    pub layer_name_edits: Vec<(kelvin_engine::pcb::layer::PcbLayerId, TextEdit)>,
+    pub layer_name_edits: Vec<(falcon_engine::pcb::layer::PcbLayerId, TextEdit)>,
     pub layer_name_error: Option<String>,
     pub touched: [bool; 9],
     pub fast_grid_keys: [Vec<String>; 2],
@@ -187,7 +187,7 @@ impl State {
             .collect();
         let sheet: std::collections::HashMap<i32, Color4d> = sheet_colors(self.ui.layer_colors, &self.theme.c, self.ui.user_theme.as_deref()).into_iter().collect();
         let schematic = crate::shell::layers_panel::colors::valid_schematic_layers()
-            .map(|layer| (layer, kelvin_engine::settings::layer_id::layer_name(layer), sheet.get(&layer).cloned().unwrap_or(Color4d::UNSPECIFIED)))
+            .map(|layer| (layer, falcon_engine::settings::layer_id::layer_name(layer), sheet.get(&layer).cloned().unwrap_or(Color4d::UNSPECIFIED)))
             .collect();
         let gerber = self.preferences.as_ref().map_or(&self.gerbview.settings, |p| &p.gerbview.values);
         let classic = gerber.base.params.appearance_color_theme == "_builtin_classic";
@@ -226,7 +226,7 @@ impl State {
         let shown = if file == File::Eeschema {
             let colors = sheet_colors(self.ui.layer_colors, &self.theme.c, self.ui.user_theme.as_deref());
             let (appearance, overriding) = (&self.ui.eeschema, self.override_item_colors());
-            let drawing_sheet = kelvin_engine::project::read_drawing_sheet(None).ok();
+            let drawing_sheet = falcon_engine::project::read_drawing_sheet(None).ok();
             drawing_sheet.and_then(|drawing_sheet| {
                 color_preview_sheet(drawing_sheet, COLOR_PREVIEW_SIZE, |render| {
                     render.apply_appearance(appearance);
@@ -278,7 +278,7 @@ impl State {
         let name = match palette {
             LayerPalette::KiCadClassic => "_builtin_classic".to_owned(),
             LayerPalette::User => self.ui.user_theme_file.clone(),
-            LayerPalette::Kelvin | LayerPalette::KiCad => "_builtin_default".to_owned(),
+            LayerPalette::Falcon | LayerPalette::KiCad => "_builtin_default".to_owned(),
         };
         self.theme_chosen(&name);
     }
@@ -339,7 +339,7 @@ fn board_layer_name(layer: i32) -> &'static str {
     use crate::shell::layers_panel::objects::OBJECT_SETTINGS;
     match OBJECT_SETTINGS.iter().flatten().find(|object| object.id == layer) {
         Some(object) => object.label,
-        None => Box::leak(kelvin_engine::settings::layer_id::layer_name(layer).into_boxed_str()),
+        None => Box::leak(falcon_engine::settings::layer_id::layer_name(layer).into_boxed_str()),
     }
 }
 
@@ -428,7 +428,7 @@ impl Preferences {
         self.grid_list(file).iter().map(|grid| grid_list::label_of(grid, file, self.units_of(file))).collect()
     }
 
-    fn grid_list(&self, file: File) -> Vec<kelvin_engine::settings::grid_settings::Grid> {
+    fn grid_list(&self, file: File) -> Vec<falcon_engine::settings::grid_settings::Grid> {
         let grids = match file {
             File::Pcbnew => &self.pcbnew.values.base.window.inner.grid.grids,
             File::Eeschema => &self.eeschema.values.base.window.inner.grid.grids,
@@ -482,7 +482,7 @@ impl Preferences {
                         }
                         Row::Text(_, path @ ("git.authorName" | "git.authorEmail")) => {
                             let stored = self.json(page.file, path).and_then(Value::as_str).unwrap_or_default();
-                            let (name, email) = kelvin_engine::vcs::default_git_author();
+                            let (name, email) = falcon_engine::vcs::default_git_author();
                             let default = if *path == "git.authorName" { name } else { email };
                             TextEdit::new(if self.number_of(page.file, "git.useDefaultAuthor") != 0 || stored.is_empty() { default } else { stored.to_owned() })
                         }
@@ -626,8 +626,8 @@ impl State {
             hints_on: self.ui.hints_on,
             can_remove_import: !session_only() && user_settings_dir().is_some_and(|dir| dir.join("carry-over.json").is_file()),
             updates_before: updates,
-            stock_models: kelvin_engine::pcb::model3d::stock::cache_dir().map_or(0, |dir| kelvin_engine::pcb::model3d::stock::cache_size(&dir)),
-            stock_absent: kelvin_engine::pcb::model3d::stock::cache_dir().map_or(0, |dir| kelvin_engine::pcb::model3d::stock::read_manifest(&dir).absent.len()),
+            stock_models: falcon_engine::pcb::model3d::stock::cache_dir().map_or(0, |dir| falcon_engine::pcb::model3d::stock::cache_size(&dir)),
+            stock_absent: falcon_engine::pcb::model3d::stock::cache_dir().map_or(0, |dir| falcon_engine::pcb::model3d::stock::read_manifest(&dir).absent.len()),
             appearance_before: self.appearance_choice(),
             appearance: self.appearance_choice(),
             move_keeps_wires: self.ui.move_keeps_wires,
@@ -766,7 +766,7 @@ impl State {
                 preferences.sketch_changed = true;
             }
             Row::PointerHints => preferences.hints_on = !preferences.hints_on,
-            Row::KelvinUpdates => preferences.updates = !preferences.updates,
+            Row::FalconUpdates => preferences.updates = !preferences.updates,
             Row::Habit(_, key) => {
                 let on = !preferences.flag(item, file);
                 preferences.habits.set_value(*key, on);

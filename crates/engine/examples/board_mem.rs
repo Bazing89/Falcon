@@ -3,17 +3,17 @@ use std::mem::{size_of, take};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 use std::time::Instant;
 
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::connectivity::build_connectivity;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::pad::Pad;
-use kelvin_engine::pcb::padstack::{CopperLayerProps, Padstack};
-use kelvin_engine::pcb::polyline::LineChain;
-use kelvin_engine::pcb::shape::Shape;
-use kelvin_engine::pcb::text::{EdaText, Field, Text};
-use kelvin_engine::pcb::track::{BoardTrack, Track, Via};
-use kelvin_engine::pcb::zone::{Zone, ZoneFill};
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::connectivity::build_connectivity;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::pad::Pad;
+use falcon_engine::pcb::padstack::{CopperLayerProps, Padstack};
+use falcon_engine::pcb::polyline::LineChain;
+use falcon_engine::pcb::shape::Shape;
+use falcon_engine::pcb::text::{EdaText, Field, Text};
+use falcon_engine::pcb::track::{BoardTrack, Track, Via};
+use falcon_engine::pcb::zone::{Zone, ZoneFill};
 
 struct Counting;
 
@@ -94,12 +94,12 @@ fn main() {
             ("ZoneFill", size_of::<ZoneFill>()),
             ("LineChain", size_of::<LineChain>()),
             ("String", size_of::<String>()),
-            ("Dimension", size_of::<kelvin_engine::pcb::dimension::Dimension>()),
-            ("Target", size_of::<kelvin_engine::pcb::target::Target>()),
-            ("TextBox", size_of::<kelvin_engine::pcb::textbox::TextBox>()),
-            ("ReferenceImage", size_of::<kelvin_engine::pcb::image::ReferenceImage>()),
-            ("Table", size_of::<kelvin_engine::pcb::table::Table>()),
-            ("Barcode", size_of::<kelvin_engine::pcb::barcode::Barcode>()),
+            ("Dimension", size_of::<falcon_engine::pcb::dimension::Dimension>()),
+            ("Target", size_of::<falcon_engine::pcb::target::Target>()),
+            ("TextBox", size_of::<falcon_engine::pcb::textbox::TextBox>()),
+            ("ReferenceImage", size_of::<falcon_engine::pcb::image::ReferenceImage>()),
+            ("Table", size_of::<falcon_engine::pcb::table::Table>()),
+            ("Barcode", size_of::<falcon_engine::pcb::barcode::Barcode>()),
         ] {
             println!("| {name} | {size} |");
         }
@@ -110,15 +110,15 @@ fn main() {
             println!("{stage}: live {}, peak since last {}", mb(live()), mb(PEAK.load(Relaxed)));
             PEAK.store(live(), Relaxed);
         };
-        let mut reporter = kelvin_engine::pcb::export::Reporter::default();
-        let (mut board, file) = kelvin_engine::pcb::export::jobs::get_board(&args[1], &mut reporter).expect("a board");
+        let mut reporter = falcon_engine::pcb::export::Reporter::default();
+        let (mut board, file) = falcon_engine::pcb::export::jobs::get_board(&args[1], &mut reporter).expect("a board");
         stage("board");
         let connectivity = build_connectivity(&mut board);
         stage("connectivity");
-        let options = kelvin_engine::pcb::export::ipc2581::Ipc2581Options {
-            units: kelvin_engine::jobs::Ipc2581Units::Mm,
+        let options = falcon_engine::pcb::export::ipc2581::Ipc2581Options {
+            units: falcon_engine::jobs::Ipc2581Units::Mm,
             precision: 6,
-            version: kelvin_engine::jobs::Ipc2581Version::C,
+            version: falcon_engine::jobs::Ipc2581Version::C,
             oem_ref: String::new(),
             mpn: String::new(),
             mfg: String::new(),
@@ -126,8 +126,8 @@ fn main() {
             distpn: String::new(),
             bom_rev: String::new(),
         };
-        let now = kelvin_engine::pcb::export::DateTime::now();
-        let (xml, _) = kelvin_engine::pcb::export::ipc2581::write_ipc2581(&board, &connectivity, &file.name(), &options, &now);
+        let now = falcon_engine::pcb::export::DateTime::now();
+        let (xml, _) = falcon_engine::pcb::export::ipc2581::write_ipc2581(&board, &connectivity, &file.name(), &options, &now);
         drop(connectivity);
         drop(board);
         stage("tree, board dropped");
@@ -138,7 +138,7 @@ fn main() {
     }
     if args.first().map(String::as_str) == Some("drc") {
         let started = Instant::now();
-        let mut drc = kelvin_engine::pcb::drc::job::DrcBoard::load(std::path::Path::new(&args[1])).expect("a board");
+        let mut drc = falcon_engine::pcb::drc::job::DrcBoard::load(std::path::Path::new(&args[1])).expect("a board");
         drc.connectivity = build_connectivity(&mut drc.board);
         drc.rebuild_connectivity();
         println!("loaded {:.2} s, live {}", started.elapsed().as_secs_f64(), mb(live()));
@@ -157,8 +157,8 @@ fn main() {
             });
             let expr = drc.expr_board();
             let engine = drc.engine(&expr);
-            let options = kelvin_engine::pcb::drc::provider::RunOptions { units: kelvin_engine::libeval::units::EdaUnits::Mm, report_all_track_errors: false, test_footprints: false };
-            let violations = kelvin_engine::pcb::drc::run::run_tests(&engine, &expr, &drc.state, options, None);
+            let options = falcon_engine::pcb::drc::provider::RunOptions { units: falcon_engine::libeval::units::EdaUnits::Mm, report_all_track_errors: false, test_footprints: false };
+            let violations = falcon_engine::pcb::drc::run::run_tests(&engine, &expr, &drc.state, options, None);
             done.store(true, Relaxed);
             println!("violations {}", violations.len());
             sampler.join().expect("the sampler ends")
@@ -181,7 +181,7 @@ fn main() {
         COUNTING.store(false, Relaxed);
         for _ in 0..runs {
             let started = Instant::now();
-            let board = kelvin_engine::pcb::parse_board(&text).expect("a board");
+            let board = falcon_engine::pcb::parse_board(&text).expect("a board");
             let parse = started.elapsed().as_secs_f64();
             let started = Instant::now();
             drop(board);
@@ -193,9 +193,9 @@ fn main() {
         let text = std::fs::read_to_string(&args[1]).expect("readable board");
         for _ in 0..3 {
             let started = Instant::now();
-            let mut lexer = kelvin_engine::pcb::lexer::Lexer::new(&text);
+            let mut lexer = falcon_engine::pcb::lexer::Lexer::new(&text);
             let mut tokens = 0usize;
-            while lexer.next_tok().expect("a token") != kelvin_engine::pcb::lexer::Tok::Eof {
+            while lexer.next_tok().expect("a token") != falcon_engine::pcb::lexer::Tok::Eof {
                 tokens += 1;
             }
             println!("lex {:.3} s, {tokens} tokens", started.elapsed().as_secs_f64());
@@ -223,7 +223,7 @@ fn main() {
         drop(bytes);
         let after_text = live() - base;
         let started = Instant::now();
-        let mut board = kelvin_engine::pcb::parse_board(&text).expect("a board");
+        let mut board = falcon_engine::pcb::parse_board(&text).expect("a board");
         let parse = started.elapsed().as_secs_f64();
         let allocations = COUNT.load(Relaxed);
         let parse_peak = PEAK.load(Relaxed) - base;
@@ -350,7 +350,7 @@ fn timed<T>(runs: usize, mut work: impl FnMut() -> T) -> String {
 
 fn clone_times(path: &str) {
     let text = std::fs::read_to_string(path).expect("readable board");
-    let mut board = kelvin_engine::pcb::parse_board(&text).expect("a board");
+    let mut board = falcon_engine::pcb::parse_board(&text).expect("a board");
     drop(text);
     let connectivity = build_connectivity(&mut board);
     let board = std::sync::Arc::new(board);
@@ -394,7 +394,7 @@ fn clone_times(path: &str) {
 }
 
 fn undo_memory(project: &str, edits: usize) {
-    let mut engine = kelvin_engine::core::Engine::open(std::path::Path::new(project)).expect("the project opens");
+    let mut engine = falcon_engine::core::Engine::open(std::path::Path::new(project)).expect("the project opens");
     let footprint = {
         let board = engine.design().pcb();
         board.footprints.iter().find(|fp| fp.reference() == "U21").unwrap_or(&board.footprints[0]).uuid.to_string()
@@ -402,7 +402,7 @@ fn undo_memory(project: &str, edits: usize) {
     let opened = live();
     for edit in 0..edits {
         let dx = if edit % 2 == 0 { 1_270_000 } else { -635_000 };
-        let call = kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint], "dx": dx, "dy": 0 }) };
+        let call = falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint], "dx": dx, "dy": 0 }) };
         engine.apply_batch(&[call]).expect("the move applies");
     }
     let edited = live();

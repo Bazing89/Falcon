@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;
 
-use kelvin_engine::core::{DocId, Engine};
-use kelvin_engine::pcb;
+use falcon_engine::core::{DocId, Engine};
+use falcon_engine::pcb;
 use serde_json::Value;
 
 use crate::pcb::{CURRENT_VERSION, KICAD, OracleError, mask_new_uuids, same_but_pointer_order, upgraded_with, uuids};
@@ -41,7 +41,7 @@ struct Checked {
 
 pub fn run(filter: Option<&str>) -> ExitCode {
     let oracle_root = PathBuf::from(env::var("KELVIN_ORACLE").expect("KELVIN_ORACLE is set in .cargo/config.toml")).join("upgrade/pcb-io");
-    let work_root = env::temp_dir().join(format!("kelvin-pcb-open-save-{}", std::process::id()));
+    let work_root = env::temp_dir().join(format!("falcon-pcb-open-save-{}", std::process::id()));
     let mut tally = Tally::default();
     for path in super::corpus(&["kicad_pcb"]) {
         let relative = path.strip_prefix(crate::fs_util::kicad_ref()).unwrap_or(&path).to_path_buf();
@@ -95,7 +95,7 @@ pub fn run(filter: Option<&str>) -> ExitCode {
 
 fn report(tally: &Tally) -> ExitCode {
     let total = tally.same.iter().sum::<usize>() + tally.different.iter().map(Vec::len).sum::<usize>();
-    println!("boards older than KiCad 10 opened and saved: {total} (KiCad 10 boards skipped: {}, rejected by kicad-cli and Kelvin: {})", tally.skipped, tally.rejected);
+    println!("boards older than KiCad 10 opened and saved: {total} (KiCad 10 boards skipped: {}, rejected by kicad-cli and Falcon: {})", tally.skipped, tally.rejected);
     for (kind, name) in ["boards with their own project file", "boards without a project file"].iter().enumerate() {
         println!("{name}: the saved board equals kicad-cli pcb upgrade (bytes, line ends included): {}, different: {}", tally.same[kind], tally.different[kind].len());
     }
@@ -184,8 +184,8 @@ fn compare_projects(work: &Path, oracle: [Option<Vec<u8>>; 2]) -> Vec<(usize, Re
             (None, None) => continue,
             (Some(want), Some(got)) if want == got => Ok(()),
             (Some(want), Some(got)) => Err(first_difference(want, got)),
-            (Some(_), None) => Err("KiCad writes the file, Kelvin does not".to_string()),
-            (None, Some(_)) => Err("Kelvin writes the file, KiCad does not".to_string()),
+            (Some(_), None) => Err("KiCad writes the file, Falcon does not".to_string()),
+            (None, Some(_)) => Err("Falcon writes the file, KiCad does not".to_string()),
         };
         compared.push((kind, verdict));
     }

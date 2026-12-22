@@ -68,15 +68,15 @@ fn a_fill_that_a_via_has_made_stale_is_checked_as_filled_and_says_so() {
 
 #[test]
 fn the_saved_check_sees_a_footprint_library_that_changed_beside_unchanged_design_files() {
-    let footprint = "(footprint \"kelvinstale:R\" (layer \"F.Cu\") (uuid \"ffffffff-0000-4000-8000-000000000041\") (at 105 100) (property \"Reference\" \"R1\" (at 0 0 0) (layer \"F.SilkS\") (uuid \"ffffffff-0000-4000-8000-000000000042\")))";
+    let footprint = "(footprint \"falconstale:R\" (layer \"F.Cu\") (uuid \"ffffffff-0000-4000-8000-000000000041\") (at 105 100) (property \"Reference\" \"R1\" (at 0 0 0) (layer \"F.SilkS\") (uuid \"ffffffff-0000-4000-8000-000000000042\")))";
     let board = small("stale-library", footprint);
     let folder = board.parent().unwrap();
-    std::fs::write(folder.join("fp-lib-table"), "(fp_lib_table\n\t(version 7)\n\t(lib (name \"kelvinstale\") (type \"KiCad\") (uri \"${KIPRJMOD}/stale.pretty\") (options \"\") (descr \"\"))\n)\n").unwrap();
+    std::fs::write(folder.join("fp-lib-table"), "(fp_lib_table\n\t(version 7)\n\t(lib (name \"falconstale\") (type \"KiCad\") (uri \"${KIPRJMOD}/stale.pretty\") (options \"\") (descr \"\"))\n)\n").unwrap();
     std::fs::create_dir(folder.join("stale.pretty")).unwrap();
     let engine = Engine::open(&board).unwrap();
     let library = |report: &Report| report.rules.iter().filter(|group| group.rule == "lib_footprint_issues").flat_map(|group| group.violations.iter().map(|spot| spot.detail.clone())).collect::<Vec<_>>();
     let before = library(&checked(&engine, identities(false, true)));
-    assert!(before.len() == 1 && before[0].contains("Footprint 'R' not found in library 'kelvinstale'"), "{before:?}");
+    assert!(before.len() == 1 && before[0].contains("Footprint 'R' not found in library 'falconstale'"), "{before:?}");
     std::fs::remove_dir(folder.join("stale.pretty")).unwrap();
     let after = library(&checked(&engine, identities(false, true)));
     assert_ne!(after, before, "the saved check answered from before the library went");
@@ -84,7 +84,7 @@ fn the_saved_check_sees_a_footprint_library_that_changed_beside_unchanged_design
 
 #[test]
 fn a_design_warning_is_listed_before_more_numerous_library_warnings() {
-    let part = |last: u8, x: u8| format!("(footprint \"kelvinnone:R\" (layer \"F.Cu\") (uuid \"ffffffff-0000-4000-8000-0000000000{last}\") (at {x} 120))");
+    let part = |last: u8, x: u8| format!("(footprint \"falconnone:R\" (layer \"F.Cu\") (uuid \"ffffffff-0000-4000-8000-0000000000{last}\") (at {x} 120))");
     let engine = Engine::open(&small("order", &[track("100", 1, 51), part(52, 100), part(53, 120)].join("\n"))).unwrap();
     let report = checked(&engine, CheckArgs::default());
     let at = |rule: &str| report.rules.iter().position(|group| group.rule == rule).unwrap_or_else(|| panic!("no {rule}"));

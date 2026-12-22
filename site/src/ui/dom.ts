@@ -9,7 +9,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-const TERMS = /(kelvin mcp(?: --attach)?|kelvin(?= command| CLI)|kicad-cli|docs\/deviations\.md|progress\.md|\bdrc\b|\br1\b)|i9-13900K|push-and-shove|re-save|GPL-3\.0-or-later/g;
+const TERMS = /(falcon mcp(?: --attach)?|falcon(?= command| CLI)|kicad-cli|docs\/deviations\.md|progress\.md|\bdrc\b|\br1\b)|i9-13900K|push-and-shove|re-save|GPL-3\.0-or-later/g;
 
 export function rich<T extends HTMLElement>(node: T, text: string): T {
   let at = 0;

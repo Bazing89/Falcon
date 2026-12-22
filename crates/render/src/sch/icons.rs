@@ -1,10 +1,10 @@
 // Port of KiCad 10.0.8 eeschema/sch_painter.cpp (drawLocalPowerIcon, drawAltPinModesIcon) and eeschema/sch_symbol.cpp
 // (BuildLocalPowerIconShape).
 
-use kelvin_engine::geom::eda_angle::{EdaAngle, ANGLE_0, ANGLE_180, ANGLE_270, ANGLE_90};
-use kelvin_engine::geom::trigo::rotate_point_around;
-use kelvin_engine::geom::{V2, V2D};
-use kelvin_engine::settings::color4d::Color4d;
+use falcon_engine::geom::eda_angle::{EdaAngle, ANGLE_0, ANGLE_180, ANGLE_270, ANGLE_90};
+use falcon_engine::geom::trigo::rotate_point_around;
+use falcon_engine::geom::{V2, V2D};
+use falcon_engine::settings::color4d::Color4d;
 
 use super::gal::Prim;
 use super::painter::Painter;

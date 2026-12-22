@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 common/api/api_server.cpp (KICAD_API_SERVER::handleApiEvent) and common/api/api_handler.cpp
 // (API_HANDLER::Handle, with registerHandler and tryUnpack of include/api/api_handler.h).
 
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::kiid::Kiid;
 use prost::Message;
 
 use crate::common::CommonHandler;
@@ -50,7 +50,7 @@ pub fn failure_bytes(token: &str, error: ApiResponseStatus) -> Vec<u8> {
 }
 
 pub fn busy_response(token: &str) -> Vec<u8> {
-    failure_bytes(token, status(ApiStatusCode::AsBusy, "Kelvin is busy and did not answer in 30 s; try again"))
+    failure_bytes(token, status(ApiStatusCode::AsBusy, "Falcon is busy and did not answer in 30 s; try again"))
 }
 
 pub fn run<Req, Resp>(request: &ApiRequest, handler: impl FnOnce(&str, Req) -> Result<Resp, ApiResponseStatus>) -> ApiResult
@@ -172,7 +172,7 @@ impl ApiServer {
                 let text = payload
                     .downcast_ref::<&str>()
                     .map_or_else(|| payload.downcast_ref::<String>().cloned().unwrap_or_else(|| "unknown".to_string()), |text| text.to_string());
-                eprintln!("kelvin: the API handler panicked: {text}");
+                eprintln!("falcon: the API handler panicked: {text}");
                 failure_bytes(&self.token, bad_request(format!("internal error in the API server: {text}; the request had no effect")))
             }
         }

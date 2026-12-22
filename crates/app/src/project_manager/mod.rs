@@ -22,13 +22,13 @@ pub(crate) mod wordmark;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 
-use kelvin_engine::core::project_op;
-use kelvin_engine::project::backup::{self, AutoBackup, BackupOutcome};
-use kelvin_engine::project::history::ManagerSettings;
-use kelvin_engine::project::lockfile::{Lockfile, project_lock_files};
-use kelvin_engine::project::platform::{LocalTime, default_user_projects_path};
-use kelvin_engine::vcs::{HistoryConfig, LocalHistory};
-use kelvin_engine::project::template::{ProjectTemplate, TemplateFolders};
+use falcon_engine::core::project_op;
+use falcon_engine::project::backup::{self, AutoBackup, BackupOutcome};
+use falcon_engine::project::history::ManagerSettings;
+use falcon_engine::project::lockfile::{Lockfile, project_lock_files};
+use falcon_engine::project::platform::{LocalTime, default_user_projects_path};
+use falcon_engine::vcs::{HistoryConfig, LocalHistory};
+use falcon_engine::project::template::{ProjectTemplate, TemplateFolders};
 use rune::{FileDialogOptions, TextEdit, Tx};
 use serde_json::json;
 
@@ -114,7 +114,7 @@ pub struct Manager {
     Tab pub files: Option<Files>,
     Window pub prompt: Option<Prompt>,
     Window jobs: Option<jobs::Run>,
-    Window pub run_logs: Vec<(PathBuf, kelvin_ax::cli::jobset_run::DestinationRunLog)>,
+    Window pub run_logs: Vec<(PathBuf, falcon_ax::cli::jobset_run::DestinationRunLog)>,
     Tab pub editor: Option<Box<jobset::Editor>>,
     Window pub scene_dir: Option<crate::shell::scene_dir::SceneDir>,
     Window pub welcome: welcome::Welcome,
@@ -344,7 +344,7 @@ fn back_up(project: &Path, settings: &AutoBackup, failures: &mpsc::Sender<String
         Ok(BackupOutcome::Written { unread, .. }) if !unread.is_empty() => unread.join("\n"),
         Ok(_) => return,
     };
-    eprintln!("kelvin: backup of {}: {failure}", project.display());
+    eprintln!("falcon: backup of {}: {failure}", project.display());
     let _ = failures.send(failure);
 }
 
@@ -439,7 +439,7 @@ pub fn ask_template_folder(s: &mut State) {
     s.manager.ask = Some(Ask::TemplateFolder);
 }
 
-fn report(s: &mut State, title: &str, result: Result<serde_json::Value, kelvin_engine::core::CommandError>, done: impl FnOnce(&serde_json::Value) -> String) {
+fn report(s: &mut State, title: &str, result: Result<serde_json::Value, falcon_engine::core::CommandError>, done: impl FnOnce(&serde_json::Value) -> String) {
     match result {
         Ok(value) => {
             let errors: Vec<String> = value["report"].as_array().into_iter().flatten().filter(|r| r["severity"] == "error").filter_map(|r| r["message"].as_str().map(str::to_string)).collect();
@@ -490,7 +490,7 @@ pub fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
             });
         }
         Ask::OpenProject | Ask::OpenDemo => {
-            let directory = open_directory(ask, project.as_deref(), kelvin_engine::project::env_vars::stock_data_dir());
+            let directory = open_directory(ask, project.as_deref(), falcon_engine::project::env_vars::stock_data_dir());
             let title = if ask == Ask::OpenDemo { "Open Demo Project" } else { "Open Existing Project" };
             let options = FileDialogOptions { title: title.into(), directory, ..Default::default() }.filter("KiCad Project Files", &["kicad_pro", "pro"]);
             tx.open_file(options, |s: &mut State, result, _| {

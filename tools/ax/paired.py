@@ -16,7 +16,7 @@ import paired_client
 import paired_guard
 
 FAMILIES = ["design", "design", "route", "review", "setup", "library", "sim", "fabcheck"]
-ARMS = ["kelvin", "kicad-skill"]
+ARMS = ["falcon", "kicad-skill"]
 MODEL = "claude-sonnet-5-5"
 NOTICE = "Your tool guide is installed as a project skill."
 
@@ -119,7 +119,7 @@ def sample(xtask, dest, family, seen, used):
 def trial(plan, root, case, arm, directory, dry):
     spec = root / "specs" / case["id"]
     args = ["run", case["family"], "--sealed", spec, "--arm", arm, "--seed", str(case["seed"]),
-            "--kelvin", plan["kelvin"], "--root", directory, "--model", MODEL, "--timeout", "1800"]
+            "--falcon", plan["falcon"], "--root", directory, "--model", MODEL, "--timeout", "1800"]
     if dry:
         args.append("--dry")
     tools = json.loads(invoke(plan["xtask"], "tool-paths"))
@@ -150,7 +150,7 @@ def trial(plan, root, case, arm, directory, dry):
     skills = folder / "client/.claude/skills"
     require(len(list(skills.glob("*/SKILL.md"))) == 1, "Expected one guide")
     servers = read(folder / "mcp.json")["mcpServers"]
-    require(set(servers) == ({"kelvin"} if arm == "kelvin" else set()), "Unexpected MCP configuration")
+    require(set(servers) == ({"falcon"} if arm == "falcon" else set()), "Unexpected MCP configuration")
     if dry:
         require("Grep,Skill" in output and "--strict-mcp-config" in output, "Expected the guided tool set")
         require(tree(folder / "work") == tree(folder / "seed"), "Changed workspace")
@@ -162,15 +162,15 @@ def schedule(plan):
     for case in plan["cases"]:
         when = case.get("reference")
         if when == "before":
-            yield case, "kelvin", True
+            yield case, "falcon", True
         for arm in case["order"]:
             yield case, arm, False
         if when == "after":
-            yield case, "kelvin", True
+            yield case, "falcon", True
 
 
 def build_for(plan, reference):
-    return dict(plan, kelvin=plan["reference"]) if reference else plan
+    return dict(plan, falcon=plan["reference"]) if reference else plan
 
 
 def preflight(plan, root):
@@ -187,7 +187,7 @@ def preflight(plan, root):
 
 def pins(plan, root):
     tools = json.loads(invoke(plan["xtask"], "tool-paths"))
-    return {**{k: digest(Path(plan[k])) for k in ("xtask", "kelvin", "reference") if k in plan},
+    return {**{k: digest(Path(plan[k])) for k in ("xtask", "falcon", "reference") if k in plan},
             "runner": {name: digest(HERE / name) for name in
                        ("paired.py", "paired_client.py", "paired.sb", "paired_guard.py", "trial_tools.py")},
             "python": digest(Path(sys.executable)), "specs": tree(root / "specs"),
@@ -256,7 +256,7 @@ def prepare(root, args):
         else:
             seed = sample(args.xtask, dest, family, seen, used)
         cases.append(dict(id=name, seed=seed, family=family, order=ARMS[::-1] if first else ARMS))
-    plan = dict(xtask=str(args.xtask.resolve()), kelvin=str(args.kelvin.resolve()), cases=cases,
+    plan = dict(xtask=str(args.xtask.resolve()), falcon=str(args.falcon.resolve()), cases=cases,
                 model=MODEL, isolation="macOS sandbox, MCP tools only", usd_per_job=6, timeout_seconds=1800, excluded_records=records,
                 excluded_sealed=reserved)
     if pool:
@@ -285,8 +285,8 @@ def result(root, case, arm, *, reference=False):
             "Unexpected result identity")
     require(r["arm"] == arm and r["model"] == MODEL and r["model_requested"] == MODEL, "Unexpected model or arm")
     if "paired.sb" in read(root / "plan.lock.json")["pins"]["runner"]:
-        expected = {"trial", "kelvin"} if arm == "kelvin" else {"trial"}
-        require(r["tools_offered"] == (9 if arm == "kelvin" else 5) and
+        expected = {"trial", "falcon"} if arm == "falcon" else {"trial"}
+        require(r["tools_offered"] == (9 if arm == "falcon" else 5) and
                 {s["name"] for s in r["mcp_servers"] if s["status"] == "connected"} == expected,
                 "Unexpected worker tools or disconnected server. Do not compare.")
     stop = "timeout" if str(r["exit"]).startswith("stopped at the time limit") else r["stop"]
@@ -304,7 +304,7 @@ def result(root, case, arm, *, reference=False):
 
 def report(plan, root):
     totals = {arm: [] for arm in ARMS}
-    wins = {"kelvin": 0, "kicad-skill": 0, "both": 0, "neither": 0}
+    wins = {"falcon": 0, "kicad-skill": 0, "both": 0, "neither": 0}
     for case in plan["cases"]:
         pair = {arm: result(root, case, arm) for arm in ARMS}
         print(case["id"], case["family"], json.dumps(pair))
@@ -330,9 +330,9 @@ def main():
     prep = commands.add_parser("prepare")
     prep.add_argument("--pairs", type=int, choices=[4, 8, 16, 28], default=8,
                       help="Four distinct families, one or two eight-pair mixes, or four pairs per family.")
-    prep.add_argument("--reference", type=Path, help="Also run an earlier Kelvin on two random cases per family.")
+    prep.add_argument("--reference", type=Path, help="Also run an earlier Falcon on two random cases per family.")
     prep.add_argument("--pool", type=Path, help="Independently written sealed cases, grouped by family.")
-    for flag in ("xtask", "kelvin", "exclude"):
+    for flag in ("xtask", "falcon", "exclude"):
         prep.add_argument("--" + flag, type=Path, required=True)
     commands.add_parser("report")
     commands.add_parser("verify")

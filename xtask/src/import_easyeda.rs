@@ -43,7 +43,7 @@ pub fn run(args: &[&str]) -> ExitCode {
 type ItemCounts = [usize; 7];
 
 fn source_counts(file: &Path) -> Result<ItemCounts, String> {
-    use kelvin_engine::import::easyeda::{sch, structs};
+    use falcon_engine::import::easyeda::{sch, structs};
     let bytes = fs::read(file).map_err(|error| error.to_string())?;
     let found = sch::find_sch_file_in_stream(&file.to_string_lossy(), &bytes).map_err(|error| error.0)?;
     let found = found.ok_or("no schematic")?;
@@ -75,8 +75,8 @@ fn source_counts(file: &Path) -> Result<ItemCounts, String> {
     Ok(counts)
 }
 
-fn screen_counts(screen: &kelvin_engine::sch::Screen) -> ItemCounts {
-    use kelvin_engine::sch::screen::SchItem;
+fn screen_counts(screen: &falcon_engine::sch::Screen) -> ItemCounts {
+    use falcon_engine::sch::screen::SchItem;
     let mut counts = [0; 7];
     for item in &screen.items {
         let slot = match item {
@@ -102,8 +102,8 @@ pub(crate) fn first_line_difference(ours: &str, theirs: &str) -> Option<(usize, 
 }
 
 fn sch_compare(filter: Option<&str>) -> ExitCode {
-    use kelvin_engine::import::easyeda::sch;
-    use kelvin_engine::sch::{SymbolLib, GENERATOR_VERSION, SEXPR_SYMBOL_LIB_FILE_VERSION};
+    use falcon_engine::import::easyeda::sch;
+    use falcon_engine::sch::{SymbolLib, GENERATOR_VERSION, SEXPR_SYMBOL_LIB_FILE_VERSION};
     let out_dir = crate::fs_util::oracle_dir("import-easyeda").join("sch");
     let (mut passed, mut refused, mut failed) = (0, 0, 0);
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/import/easyeda");

@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 eeschema/dialogs/dialog_symbol_fields_table_base.cpp, the Export tab: the format controls, the output file and the preview of the dialog in Kelvin's look.
+// Port of KiCad 10.0.8 eeschema/dialogs/dialog_symbol_fields_table_base.cpp, the Export tab: the format controls, the output file and the preview of the dialog in Falcon's look.
 
 use std::borrow::Cow;
 

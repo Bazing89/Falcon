@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 
 use super::split::{self, Split};
 use super::{State, View};
-use crate::kelvin_json;
+use crate::falcon_json;
 use crate::shell::dock;
 
 const LIMIT: usize = 50;
@@ -16,19 +16,19 @@ fn project_key(s: &State) -> Option<String> {
 }
 
 fn settings_dir() -> Option<std::path::PathBuf> {
-    if crate::dialogs::session_only() { None } else { kelvin_engine::project::user_settings_dir() }
+    if crate::dialogs::session_only() { None } else { falcon_engine::project::user_settings_dir() }
 }
 
 pub(super) fn save(s: &State) {
     let Some(dir) = settings_dir() else { return };
     let Some(key) = project_key(s) else { return };
     if let Err(error) = write(&dir, key, *s.split) {
-        eprintln!("kelvin: could not save the split view to kelvin.json: {error}");
+        eprintln!("falcon: could not save the split view to kelvin.json: {error}");
     }
 }
 
 fn write(dir: &Path, key: String, pair: Split) -> Result<(), String> {
-    kelvin_json::update(dir, |settings| {
+    falcon_json::update(dir, |settings| {
         let mut order: Vec<String> = settings["split_order"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_owned).collect();
         let mut splits = settings["splits"].as_object().cloned().unwrap_or_default();
         order.retain(|path| splits.contains_key(path) && path != &key);
@@ -72,7 +72,7 @@ pub(crate) fn restore(s: &mut State) {
 
 fn restore_in(s: &mut State, dir: &Path) {
     let Some(key) = project_key(s) else { return };
-    let Some(pair) = read(s, &kelvin_json::read(dir)["splits"][&key]) else { return };
+    let Some(pair) = read(s, &falcon_json::read(dir)["splits"][&key]) else { return };
     *s.split = pair;
     if pair.on {
         if !pair.holds(s.ui.view) {
@@ -96,7 +96,7 @@ mod tests {
         let file = dir.join("kelvin.json");
         std::fs::write(&file, r#"{"other":7,"docks":{"split":{"sidebar_w":288}}}"#).unwrap();
         write(&dir, key.clone(), pair).unwrap();
-        let settings = kelvin_json::read(&dir);
+        let settings = falcon_json::read(&dir);
         let saved = &settings["splits"][&key];
         assert_eq!(saved["left"], "board");
         assert_eq!(saved["right"], "3d");
@@ -111,7 +111,7 @@ mod tests {
         write(&dir, key.clone(), unlinked).unwrap();
         restore_in(&mut s, &dir);
         assert_eq!(*s.split, unlinked, "an unlinked split comes back unlinked");
-        assert_eq!(kelvin_json::read(&dir)["splits"][&key]["linked"], false);
+        assert_eq!(falcon_json::read(&dir)["splits"][&key]["linked"], false);
         std::fs::write(&file, r#"{"splits":{"KEY":{"on":true,"left":"board","right":"3d","share":0.3}}}"#.replace("KEY", &key.replace('\\', "\\\\"))).unwrap();
         restore_in(&mut s, &dir);
         assert!(s.split.linked, "a split saved before linking existed comes back linked");
@@ -125,7 +125,7 @@ mod tests {
         for n in 0..49 { write(&dir, format!("project-{n}"), pair).unwrap(); }
         write(&dir, key.clone(), pair).unwrap();
         write(&dir, "last".into(), pair).unwrap();
-        let settings = kelvin_json::read(&dir);
+        let settings = falcon_json::read(&dir);
         let entries = settings["splits"].as_object().unwrap();
         assert_eq!(entries.len(), 50);
         assert!(entries.contains_key(&key) && entries.contains_key("last") && !entries.contains_key("project-0"));

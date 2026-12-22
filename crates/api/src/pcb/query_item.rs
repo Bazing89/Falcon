@@ -1,32 +1,32 @@
-// Port of KiCad 10.0.8 pcbnew/board_design_settings.cpp (GetBiggestClearanceValue) and pcbnew/board.cpp (GetMaxClearanceValue, FillItemMap): the item and clearance queries that the Python package pcbnew sends as KelvinQuery.
+// Port of KiCad 10.0.8 pcbnew/board_design_settings.cpp (GetBiggestClearanceValue) and pcbnew/board.cpp (GetMaxClearanceValue, FillItemMap): the item and clearance queries that the Python package pcbnew sends as FalconQuery.
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::libeval::units::EdaUnits;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::component_class::{combined_component_classes, ComponentClassSettings};
-use kelvin_engine::pcb::connectivity::ConnectivityData;
-use kelvin_engine::pcb::design_settings::BoardDesignSettings;
-use kelvin_engine::pcb::drc::cache::{biggest_clearance_value, max_clearance_value};
-use kelvin_engine::pcb::drc::describe::{item_description_full, item_map};
-use kelvin_engine::pcb::drc::engine::DrcEngine;
-use kelvin_engine::pcb::export::vrml::layer_contours::convert_brd_layer_to_polygonal_contours;
-use kelvin_engine::pcb::expr::ExprBoard;
-use kelvin_engine::pcb::footprint::StackupMode;
-use kelvin_engine::pcb::net_settings::NetSettings;
-use kelvin_engine::pcb::text_polygons::{text_to_polygon, transform_text_to_poly_set};
-use kelvin_engine::properties::ItemRef;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::geom::shape_line_chain::ShapeLineChain;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::expr::item::ItemId;
-use kelvin_engine::pcb::item_hit::{
+use falcon_engine::core::Engine;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::libeval::units::EdaUnits;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::component_class::{combined_component_classes, ComponentClassSettings};
+use falcon_engine::pcb::connectivity::ConnectivityData;
+use falcon_engine::pcb::design_settings::BoardDesignSettings;
+use falcon_engine::pcb::drc::cache::{biggest_clearance_value, max_clearance_value};
+use falcon_engine::pcb::drc::describe::{item_description_full, item_map};
+use falcon_engine::pcb::drc::engine::DrcEngine;
+use falcon_engine::pcb::export::vrml::layer_contours::convert_brd_layer_to_polygonal_contours;
+use falcon_engine::pcb::expr::ExprBoard;
+use falcon_engine::pcb::footprint::StackupMode;
+use falcon_engine::pcb::net_settings::NetSettings;
+use falcon_engine::pcb::text_polygons::{text_to_polygon, transform_text_to_poly_set};
+use falcon_engine::properties::ItemRef;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::geom::shape_line_chain::ShapeLineChain;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::expr::item::ItemId;
+use falcon_engine::pcb::item_hit::{
     drawing_hit_area, drawing_hit_point, drawing_hit_poly, footprint_hit_area, footprint_hit_point, footprint_hit_poly, pad_hit_area, pad_hit_point, pad_hit_poly, point_hit_area, point_hit_point,
     text_hit_area, text_hit_point, text_hit_poly, track_hit_area, track_hit_point, track_hit_poly, zone_hit_area, zone_hit_point, zone_hit_poly, Area,
 };
-use kelvin_engine::geom::shape::{ErrorLoc, Shape};
-use kelvin_engine::geom::shape_poly_set::ShapePolySet;
-use kelvin_engine::pcb::layer::PcbLayerId;
+use falcon_engine::geom::shape::{ErrorLoc, Shape};
+use falcon_engine::geom::shape_poly_set::ShapePolySet;
+use falcon_engine::pcb::layer::PcbLayerId;
 use serde_json::{json, Value};
 
 use super::query::{point_json, Arguments};
@@ -251,7 +251,7 @@ fn shape_fill(board: &Board, arguments: &Arguments) -> Result<Value, ApiResponse
 }
 
 fn text_line_box(board: &Board, arguments: &Arguments) -> Result<Value, ApiResponseStatus> {
-    use kelvin_engine::pcb::item_bbox::text_line_box;
+    use falcon_engine::pcb::item_bbox::text_line_box;
     let item = item_of(board, arguments)?;
     let footprint = item.parent_footprint().map(|index| &*board.footprints[index]);
     let ItemRef::PcbText(text) = item.view(board) else {
@@ -262,8 +262,8 @@ fn text_line_box(board: &Board, arguments: &Arguments) -> Result<Value, ApiRespo
 }
 
 fn bezier_points(arguments: &Arguments) -> Value {
-    use kelvin_engine::font::{bezier::flatten, geometry::V2D};
-    use kelvin_engine::geom::util::ki_round;
+    use falcon_engine::font::{bezier::flatten, geometry::V2D};
+    use falcon_engine::geom::util::ki_round;
     let coordinates = arguments.integers("points");
     let control = coordinates.chunks(2).map(|pair| V2D::new(f64::from(pair[0]), f64::from(pair[1]))).collect();
     let points: Vec<Value> = flatten(control, f64::from(arguments.integer("max_error") as i32)).into_iter().map(|p| json!([ki_round(p.x), ki_round(p.y)])).collect();
@@ -286,7 +286,7 @@ fn shape_polygon(board: &Board, arguments: &Arguments) -> Result<Value, ApiRespo
 }
 
 fn textbox_attributes(board: &Board, arguments: &Arguments) -> Result<Value, ApiResponseStatus> {
-    use kelvin_engine::pcb::item_bbox::textbox_min_size;
+    use falcon_engine::pcb::item_bbox::textbox_min_size;
     let item = item_of(board, arguments)?;
     let footprint = item.parent_footprint().map(|index| &*board.footprints[index]);
     let ItemRef::PcbTextBox(original) = item.view(board) else {
@@ -306,8 +306,8 @@ fn textbox_attributes(board: &Board, arguments: &Arguments) -> Result<Value, Api
 }
 
 fn dimension_update(board: &Board, arguments: &Arguments) -> Result<Value, ApiResponseStatus> {
-    use kelvin_engine::pcb::dimension::DimensionKind;
-    use kelvin_engine::pcb::dimension_geom::{dimension_shapes, DimShape};
+    use falcon_engine::pcb::dimension::DimensionKind;
+    use falcon_engine::pcb::dimension_geom::{dimension_shapes, DimShape};
     let item = item_of(board, arguments)?;
     let footprint = item.parent_footprint().map(|index| &*board.footprints[index]);
     let ItemRef::Dimension(original) = item.view(board) else {
@@ -317,7 +317,7 @@ fn dimension_update(board: &Board, arguments: &Arguments) -> Result<Value, ApiRe
     dimension.update();
     let span = dimension.end - dimension.start;
     let measured = match dimension.kind {
-        DimensionKind::Aligned { .. } | DimensionKind::Radial { .. } => Some(kelvin_engine::geom::util::ki_round(f64::hypot(f64::from(span.x), f64::from(span.y)))),
+        DimensionKind::Aligned { .. } | DimensionKind::Radial { .. } => Some(falcon_engine::geom::util::ki_round(f64::hypot(f64::from(span.x), f64::from(span.y)))),
         DimensionKind::Orthogonal { vertical, .. } => Some((if vertical { span.y } else { span.x }).abs()),
         DimensionKind::Leader { .. } | DimensionKind::Center => None,
     };
@@ -333,9 +333,9 @@ fn dimension_update(board: &Board, arguments: &Arguments) -> Result<Value, ApiRe
     Ok(json!({
         "text": dimension.text.base.text,
         "units": match dimension.units {
-            kelvin_engine::pcb::dimension::DimUnits::Inch => 0,
-            kelvin_engine::pcb::dimension::DimUnits::Mm => 1,
-            kelvin_engine::pcb::dimension::DimUnits::Mils => 5,
+            falcon_engine::pcb::dimension::DimUnits::Inch => 0,
+            falcon_engine::pcb::dimension::DimUnits::Mm => 1,
+            falcon_engine::pcb::dimension::DimUnits::Mils => 5,
         },
         "text_x": dimension.text.base.pos.x,
         "text_y": dimension.text.base.pos.y,
@@ -377,9 +377,9 @@ pub(super) fn answer(engine: &Engine, board: &Board, connectivity: &Connectivity
         "item.polygon" => polygon(engine, board, connectivity, arguments)?,
         "shape.bezier_points" => bezier_points(arguments),
         "font.interline" => {
-            use kelvin_engine::font::attributes::Metrics;
-            use kelvin_engine::font::get_font;
-            use kelvin_engine::geom::util::ki_round;
+            use falcon_engine::font::attributes::Metrics;
+            use falcon_engine::font::get_font;
+            use falcon_engine::geom::util::ki_round;
             let font = get_font(arguments.text("font"), arguments.flag("bold"), arguments.flag("italic"), &[]);
             json!({ "interline": ki_round(font.interline(arguments.integer("height") as f64, &Metrics::DEFAULT)) })
         }

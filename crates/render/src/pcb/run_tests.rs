@@ -1,11 +1,11 @@
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::board::Board;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::board::Board;
 
 use super::{BoardScene, Inputs, ItemId, ViewOptions};
 use crate::scene::{Emphasis, Handle};
 
 fn boards() -> Vec<(&'static str, Board, f64)> {
-    let preview = kelvin_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
+    let preview = falcon_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
     vec![("preview", preview.clone(), 2e-5), ("preview zoomed out", preview, 5e-6)]
 }
 
@@ -194,7 +194,7 @@ fn kux_all_lit_out(scene: &BoardScene) -> (usize, bool) {
 #[ignore = "release: Bulk select/clear of every item on the video corpus board leaves no slot lit; corpus load"]
 fn kux_every_item_selected_in_bulk_and_then_cleared_leaves_no_slot_lit() {
     let path = std::path::PathBuf::from(std::env::var("KELVIN_REF").expect("KELVIN_REF is set")).join("kicad/demos/video/video.kicad_pcb");
-    let board = kelvin_engine::pcb::parse_board(&std::fs::read_to_string(path).unwrap()).expect("the video board parses");
+    let board = falcon_engine::pcb::parse_board(&std::fs::read_to_string(path).unwrap()).expect("the video board parses");
     let mut scene = build(&board, 2e-5, true);
     let items: Vec<ItemId> = super::board_items(&board);
     assert!(items.len() >= super::MANY_ITEMS, "{} items take the single path", items.len());

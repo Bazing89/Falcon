@@ -1,12 +1,12 @@
 // Port of KiCad 10.0.8 pcbnew/api/api_handler_pcb.cpp (handleFlipItems) and FromProtoEnum of
 // common/api/api_enums.cpp (BoardFlipDirection).
 
-use kelvin_engine::core::pcb_item::{self, BoardItem};
-use kelvin_engine::core::pcb_transform::{flip_footprint_child, flip_item, normalize_item, refusal, FlipContext};
-use kelvin_engine::core::{DocId, Engine, Item};
-use kelvin_engine::geom::shape::FlipDirection;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::footprint::Footprint;
+use falcon_engine::core::pcb_item::{self, BoardItem};
+use falcon_engine::core::pcb_transform::{flip_footprint_child, flip_item, normalize_item, refusal, FlipContext};
+use falcon_engine::core::{DocId, Engine, Item};
+use falcon_engine::geom::shape::FlipDirection;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::footprint::Footprint;
 use serde_json::json;
 use std::collections::BTreeMap;
 
@@ -46,7 +46,7 @@ fn child_ref(footprint: &Footprint, id: Kiid) -> Option<ItemRef<'_>> {
 }
 
 pub(super) fn unported(what: &str) -> ApiResponseStatus {
-    status(ApiStatusCode::AsUnimplemented, format!("Kelvin cannot flip {what} yet"))
+    status(ApiStatusCode::AsUnimplemented, format!("Falcon cannot flip {what} yet"))
 }
 
 impl PcbHandler {
@@ -60,7 +60,7 @@ impl PcbHandler {
         };
         let mut response = bc::FlipItemsResponse { header: request.header.clone(), status: ct::ItemRequestStatus::IrsOk as i32, flipped_items: Vec::new() };
         let mut flips: Vec<BoardItem> = Vec::new();
-        let mut group_calls: Vec<kelvin_engine::core::Call> = Vec::new();
+        let mut group_calls: Vec<falcon_engine::core::Call> = Vec::new();
         let mut parents: BTreeMap<Kiid, Footprint> = BTreeMap::new();
         let direction_name = if direction == FlipDirection::LeftRight { "left_right" } else { "top_bottom" };
         {
@@ -98,7 +98,7 @@ impl PcbHandler {
                 if let Some(parent) = parent {
                     let mut footprint = match parents.remove(&parent).or_else(|| self.commits.current(connection, client).footprints.get(&parent).cloned()) {
                         Some(footprint) => footprint,
-                        None => board.footprints.iter().find(|footprint| footprint.uuid == parent).map(|footprint| kelvin_engine::pcb::footprint::Footprint::clone(footprint)).expect("the parent of a resolved child exists"),
+                        None => board.footprints.iter().find(|footprint| footprint.uuid == parent).map(|footprint| falcon_engine::pcb::footprint::Footprint::clone(footprint)).expect("the parent of a resolved child exists"),
                     };
                     flip_footprint_child(&mut footprint, uuid, direction, &context);
                     let packed = child_ref(&footprint, uuid).map(|item| item.pack(&ctx));

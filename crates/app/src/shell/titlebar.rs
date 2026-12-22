@@ -85,7 +85,7 @@ fn hidden_reason(s: &State, side: super::dock::Side, width: f32, none: &'static 
 fn title_button(s: &State, room: f32) -> El {
     let c = &s.theme.c;
     let list = workspace::tabs(s);
-    let name = list.iter().find(|tab| tab.active).map_or_else(|| "Kelvin".to_owned(), |tab| tab.title.clone());
+    let name = list.iter().find(|tab| tab.active).map_or_else(|| "Falcon".to_owned(), |tab| tab.title.clone());
     let others = || list.iter().filter(|tab| !tab.active);
     let proposal = others().any(|tab| tab.agent.is_some());
     let attention = (proposal || others().any(|tab| tab.unsaved)).then(|| if proposal { c.accent } else { c.ink_muted });
@@ -137,9 +137,9 @@ fn home_button(c: &Colors) -> El {
         .cursor(Cursor::Pointer)
         .motion(motion::FAST)
         .role("button")
-        .label("Kelvin, back to the start")
+        .label("Falcon, back to the start")
         .on_press(|s: &mut State| crate::project_manager::welcome::open(s))
-        .child(text("Kelvin").font(ty::BODY_STRONG).color(c.ink))
+        .child(text("Falcon").font(ty::BODY_STRONG).color(c.ink))
 }
 
 fn mark(severity: Severity, count: usize, c: &Colors) -> El {

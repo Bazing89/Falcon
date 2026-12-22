@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 eeschema/tools/symbol_editor_*.cpp.
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
 
 use super::super::symbol_editor::Part;
 use super::super::{State, SYMBOL};
@@ -80,7 +80,7 @@ impl Editor for SymbolEditor {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::sch::lib_symbol::{LibItem, PinOrientation};
+    use falcon_engine::sch::lib_symbol::{LibItem, PinOrientation};
     use rune::Mods;
 
     use super::super::symbol_draw::{self as draw, Kind};
@@ -101,7 +101,7 @@ mod tests {
         s.symbol_editor.parts.iter().filter(|p| s.selected.contains(&p.id)).map(|p| p.label.clone()).collect()
     }
 
-    fn pin(s: &State, number: &str) -> Option<kelvin_engine::sch::lib_symbol::Pin> {
+    fn pin(s: &State, number: &str) -> Option<falcon_engine::sch::lib_symbol::Pin> {
         let library = s.engine.as_ref()?.design().library_view("Device").ok()?;
         library.symbol("R")?.items.iter().find_map(|item| match item {
             LibItem::Pin(pin) if pin.number == number => Some(pin.clone()),

@@ -1,27 +1,27 @@
 use std::collections::{HashMap, HashSet};
 
-use kelvin_engine::core::sch_drag::DragFrame;
-use kelvin_engine::core::sch_edit::group_boxes;
-use kelvin_engine::core::{Call, Design, DocId};
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::project::Project;
-use kelvin_engine::project::drawing_sheet::DrawingSheet;
-use kelvin_engine::project::read_drawing_sheet;
-use kelvin_engine::sch::bounding_box::text_box_bbox;
-use kelvin_engine::sch::field::{FieldId, symbol_field_item_id};
-use kelvin_engine::sch::hierarchy::{Schematic, compare_page_num};
-use kelvin_engine::sch::label::LabelKind;
-use kelvin_engine::sch::lib_symbol::LibItem;
-use kelvin_engine::sch::screen::{SchItem, Screen};
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::eeschema_settings::EeschemaSettings;
-use kelvin_render::sch::{
+use falcon_engine::core::sch_drag::DragFrame;
+use falcon_engine::core::sch_edit::group_boxes;
+use falcon_engine::core::{Call, Design, DocId};
+use falcon_engine::geom::V2;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::project::Project;
+use falcon_engine::project::drawing_sheet::DrawingSheet;
+use falcon_engine::project::read_drawing_sheet;
+use falcon_engine::sch::bounding_box::text_box_bbox;
+use falcon_engine::sch::field::{FieldId, symbol_field_item_id};
+use falcon_engine::sch::hierarchy::{Schematic, compare_page_num};
+use falcon_engine::sch::label::LabelKind;
+use falcon_engine::sch::lib_symbol::LibItem;
+use falcon_engine::sch::screen::{SchItem, Screen};
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::eeschema_settings::EeschemaSettings;
+use falcon_render::sch::{
     Connectivity, Dangling, FIELD_PART_BASE, ItemHandles, NetHighlight, OperatingOverlay, PartHandles, SchRenderSettings, SchematicSettings, ScreenMarker, SheetContext, SheetLayers, SheetNets,
     SheetPaint, SheetPatch, SheetScene, build_sheet_scene, cross_probe_connection, net_highlights, nets_highlights, operating_point_overlay, paint_items, repainted, sheet_nets,
 };
-use kelvin_render::{Emphasis, Handle, Scene};
+use falcon_render::{Emphasis, Handle, Scene};
 
 mod visited;
 
@@ -641,7 +641,7 @@ pub(super) fn show_sheet_with(s: &mut State, wanted: fn(&Screen, &SchItem) -> bo
 pub(super) fn directive_scene(s: &mut State, hidden: bool) {
     s.set_view(View::Schematic);
     let Some(document) = super::palette::form::sheet_of(s).0 else {
-        eprintln!("kelvin: scene set-up {}: no current sheet document", if hidden { "sheet-directive-hidden" } else { "sheet-directive" });
+        eprintln!("falcon: scene set-up {}: no current sheet document", if hidden { "sheet-directive-hidden" } else { "sheet-directive" });
         return;
     };
     let wire = s.engine.as_ref().and_then(|engine| {
@@ -649,12 +649,12 @@ pub(super) fn directive_scene(s: &mut State, hidden: bool) {
         let schematic = design.schematic.as_ref()?;
         let sheets = s.sheets.as_ref()?;
         sheets.screen(schematic).items.iter().find_map(|item| match item {
-            kelvin_engine::sch::screen::SchItem::Line(line) if line.layer == kelvin_engine::sch::items::LineLayer::Wire => Some((line.start.x, line.start.y)),
+            falcon_engine::sch::screen::SchItem::Line(line) if line.layer == falcon_engine::sch::items::LineLayer::Wire => Some((line.start.x, line.start.y)),
             _ => None,
         })
     });
     let Some((x, y)) = wire else {
-        eprintln!("kelvin: scene set-up {}: the sheet holds no wire for the directive label", if hidden { "sheet-directive-hidden" } else { "sheet-directive" });
+        eprintln!("falcon: scene set-up {}: the sheet holds no wire for the directive label", if hidden { "sheet-directive-hidden" } else { "sheet-directive" });
         return;
     };
     s.engine_call(Call { command: "label.add".into(), args: serde_json::json!({ "document": document, "kind": "netclass_flag", "text": "Power", "at": [i64::from(x) * 100, i64::from(y) * 100] }) });
@@ -666,7 +666,7 @@ pub(super) fn directive_scene(s: &mut State, hidden: bool) {
         Some(screen.items.iter().any(|item| directive_label(screen, item)))
     }).unwrap_or(false);
     if !seeded {
-        eprintln!("kelvin: scene set-up {}: the directive label was not added", if hidden { "sheet-directive-hidden" } else { "sheet-directive" });
+        eprintln!("falcon: scene set-up {}: the directive label was not added", if hidden { "sheet-directive-hidden" } else { "sheet-directive" });
         return;
     }
     s.probe_to(V2::new(x - 120_000, y - 120_000), V2::new(x + 280_000, y + 120_000), false);
@@ -679,7 +679,7 @@ pub(super) fn alt_pins_scene(s: &mut State, shown: bool) {
     s.set_view(View::Schematic);
     let name = if shown { "sheet-alt-icons" } else { "sheet-alt-icons-off" };
     let Some(document) = super::palette::form::sheet_of(s).0 else {
-        eprintln!("kelvin: scene set-up {name}: no current sheet document");
+        eprintln!("falcon: scene set-up {name}: no current sheet document");
         return;
     };
     s.engine_call(Call { command: "symbol.place".into(), args: serde_json::json!({ "document": document, "lib_id": "Analog_ADC:AD7380-4", "at": [15_000_000, 12_700_000], "annotate": false }) });
@@ -688,13 +688,13 @@ pub(super) fn alt_pins_scene(s: &mut State, shown: bool) {
         let schematic = design.schematic.as_ref()?;
         let sheets = s.sheets.as_ref()?;
         sheets.screen(schematic).items.iter().find_map(|item| match item {
-            kelvin_engine::sch::screen::SchItem::Symbol(symbol) if symbol.lib_id.format() == "Analog_ADC:AD7380-4" => Some(symbol.position),
+            falcon_engine::sch::screen::SchItem::Symbol(symbol) if symbol.lib_id.format() == "Analog_ADC:AD7380-4" => Some(symbol.position),
             _ => None,
         })
     });
     match at {
         Some(position) => s.probe_to(V2::new(position.x - 200_000, position.y - 200_000), V2::new(position.x + 400_000, position.y + 300_000), false),
-        None => eprintln!("kelvin: scene set-up {name}: the AD7380-4 symbol was not placed"),
+        None => eprintln!("falcon: scene set-up {name}: the AD7380-4 symbol was not placed"),
     }
     let seeded = s.engine.as_ref().and_then(|engine| {
         let design = engine.design();
@@ -704,7 +704,7 @@ pub(super) fn alt_pins_scene(s: &mut State, shown: bool) {
         Some(screen.items.iter().any(|item| alternate_pins(screen, item)))
     }).unwrap_or(false);
     if !seeded {
-        eprintln!("kelvin: scene set-up {name}: no symbol with alternate pins is on the sheet");
+        eprintln!("falcon: scene set-up {name}: no symbol with alternate pins is on the sheet");
     }
     if s.ui.eeschema.appearance_show_pin_alt_icons != shown {
         s.run(Action::SchShowPinAltIcons);
@@ -728,7 +728,7 @@ pub(super) fn sim_exclusion_scene(s: &mut State, marked: bool) {
     }
     let Some(sheets) = s.sheets.as_ref() else { return };
     let shown: HashSet<Kiid> = sheets.items.iter().map(|item| item.uuid).collect();
-    let mut groups: Vec<(&kelvin_engine::sch::common::LibId, Vec<Kiid>)> = Vec::new();
+    let mut groups: Vec<(&falcon_engine::sch::common::LibId, Vec<Kiid>)> = Vec::new();
     let Some(design) = s.engine.as_ref().map(|engine| engine.design()) else { return };
     for doc in design.documents().into_iter().filter(|doc| matches!(doc, DocId::Screen(_))) {
         for item in &design.screen(doc).items {
@@ -752,7 +752,7 @@ pub(super) fn sim_exclusion_scene(s: &mut State, marked: bool) {
 }
 
 pub fn scene_inside(s: &mut State, cell: bool) {
-    use kelvin_engine::core::Call;
+    use falcon_engine::core::Call;
     use serde_json::json;
     s.set_view(View::Schematic);
     let Some(document) = s.engine.as_ref().and_then(|engine| {

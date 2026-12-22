@@ -23,7 +23,7 @@ fn assert_same_lines(written: &str, expected: &str, what: &str) {
     }
     let first = written.lines().zip(expected.lines()).position(|(a, b)| a != b).unwrap_or(written.lines().count().min(expected.lines().count()));
     let around = |text: &str| text.lines().skip(first.saturating_sub(3)).take(7).collect::<Vec<_>>().join("\n");
-    panic!("{what} differs from KiCad at line {}:\n--- Kelvin\n{}\n--- KiCad\n{}", first + 1, around(written), around(expected));
+    panic!("{what} differs from KiCad at line {}:\n--- Falcon\n{}\n--- KiCad\n{}", first + 1, around(written), around(expected));
 }
 
 #[test]

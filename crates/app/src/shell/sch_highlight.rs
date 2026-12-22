@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 eeschema/tools/sch_editor_control.cpp (highlightNet, HighlightNet, ClearHighlight).
 
-use kelvin_engine::sch::common::unescape_string;
+use falcon_engine::sch::common::unescape_string;
 use serde_json::json;
 
 use super::{SHEET, State, net_navigator};
@@ -62,16 +62,16 @@ fn name_of(s: &State) -> &str {
 
 fn seed_bus(s: &mut State) -> bool {
     let Some(document) = super::palette::form::sheet_of(s).0 else {
-        eprintln!("kelvin: scene set-up sheet-net-highlight-members: no current sheet document");
+        eprintln!("falcon: scene set-up sheet-net-highlight-members: no current sheet document");
         return false;
     };
     let mm = |v: i64| v * 1_000_000;
-    s.engine_call(kelvin_engine::core::Call { command: "bus.add".into(), args: json!({ "document": document, "points": [[mm(60), mm(60)], [mm(110), mm(60)]] }) });
-    s.engine_call(kelvin_engine::core::Call { command: "label.add".into(), args: json!({ "document": document, "text": "D[0..3]", "at": [mm(60), mm(60)] }) });
+    s.engine_call(falcon_engine::core::Call { command: "bus.add".into(), args: json!({ "document": document, "points": [[mm(60), mm(60)], [mm(110), mm(60)]] }) });
+    s.engine_call(falcon_engine::core::Call { command: "label.add".into(), args: json!({ "document": document, "text": "D[0..3]", "at": [mm(60), mm(60)] }) });
     for (i, x) in [70_i64, 85, 100].into_iter().enumerate() {
-        s.engine_call(kelvin_engine::core::Call { command: "bus_entry.add".into(), args: json!({ "document": document, "at": [mm(x), mm(60)], "direction": "up_right" }) });
-        s.engine_call(kelvin_engine::core::Call { command: "wire.add".into(), args: json!({ "document": document, "points": [[mm(x), mm(60)], [mm(x), mm(45)]] }) });
-        s.engine_call(kelvin_engine::core::Call { command: "label.add".into(), args: json!({ "document": document, "text": format!("D{i}"), "at": [mm(x), mm(45)] }) });
+        s.engine_call(falcon_engine::core::Call { command: "bus_entry.add".into(), args: json!({ "document": document, "at": [mm(x), mm(60)], "direction": "up_right" }) });
+        s.engine_call(falcon_engine::core::Call { command: "wire.add".into(), args: json!({ "document": document, "points": [[mm(x), mm(60)], [mm(x), mm(45)]] }) });
+        s.engine_call(falcon_engine::core::Call { command: "label.add".into(), args: json!({ "document": document, "text": format!("D{i}"), "at": [mm(x), mm(45)] }) });
     }
     true
 }
@@ -83,7 +83,7 @@ fn zoom_to_highlighted(s: &mut State) {
     };
     let reply = s.engine.as_ref().and_then(|engine| engine.query("schematic.net_navigator", &json!({ "filter": "DATA" })).ok());
     let Some(reply) = reply else { return };
-    let mut points: Vec<kelvin_engine::geom::V2> = Vec::new();
+    let mut points: Vec<falcon_engine::geom::V2> = Vec::new();
     if let Some(nets) = reply["nets"].as_array() {
         for net in nets {
             if net["net"].as_str() != Some(name.as_str()) {
@@ -97,7 +97,7 @@ fn zoom_to_highlighted(s: &mut State) {
                     if let Some(items) = sheet["items"].as_array() {
                         for item in items {
                             if let (Some(x), Some(y)) = (item["at"][0].as_i64(), item["at"][1].as_i64()) {
-                                points.push(kelvin_engine::geom::V2::new(x as i32, y as i32));
+                                points.push(falcon_engine::geom::V2::new(x as i32, y as i32));
                             }
                         }
                     }
@@ -108,8 +108,8 @@ fn zoom_to_highlighted(s: &mut State) {
     if points.is_empty() {
         return;
     }
-    let lo = kelvin_engine::geom::V2::new(points.iter().map(|p| p.x).min().unwrap_or_default() - 150_000, points.iter().map(|p| p.y).min().unwrap_or_default() - 150_000);
-    let hi = kelvin_engine::geom::V2::new(points.iter().map(|p| p.x).max().unwrap_or_default() + 150_000, points.iter().map(|p| p.y).max().unwrap_or_default() + 150_000);
+    let lo = falcon_engine::geom::V2::new(points.iter().map(|p| p.x).min().unwrap_or_default() - 150_000, points.iter().map(|p| p.y).min().unwrap_or_default() - 150_000);
+    let hi = falcon_engine::geom::V2::new(points.iter().map(|p| p.x).max().unwrap_or_default() + 150_000, points.iter().map(|p| p.y).max().unwrap_or_default() + 150_000);
     s.probe_to(lo, hi, false);
 }
 
@@ -122,12 +122,12 @@ pub fn scene(s: &mut State, twice: bool) {
         }
         set_connection(s, "/D[0..3]".to_string());
         set_connection(s, "/D[0..3]".to_string());
-        s.probe_to(kelvin_engine::geom::V2::new(550_000, 350_000), kelvin_engine::geom::V2::new(1_150_000, 750_000), false);
+        s.probe_to(falcon_engine::geom::V2::new(550_000, 350_000), falcon_engine::geom::V2::new(1_150_000, 750_000), false);
         return;
     }
     let name = s.engine.as_ref().and_then(|engine| engine.query("schematic.net_navigator", &json!({ "filter": "DATA" })).ok()).and_then(|reply| reply["nets"][0]["net"].as_str().map(str::to_owned));
     let Some(name) = name else {
-        eprintln!("kelvin: scene set-up {scene_name}: the schematic has no DATA net to highlight");
+        eprintln!("falcon: scene set-up {scene_name}: the schematic has no DATA net to highlight");
         return;
     };
     set_connection(s, name);

@@ -39,7 +39,7 @@ fn the_plotter_calls_that_kicads_python_cannot_make_reach_the_plotter() {
         json!({"op": "Arc3", "args": [pt(10_000_000, 10_000_000), pt(20_000_000, 5_000_000), pt(30_000_000, 10_000_000), 1, 200_000]}),
         json!({"op": "ThickArc", "args": [pt(30_000_000, 30_000_000), 10.0, 120.0, 15_000_000.0, 500_000]}),
         json!({"op": "SetDash", "args": [200_000, 1]}),
-        json!({"op": "Text", "args": [pt(20_000_000, 20_000_000), [1.0, 0.0, 0.0, 1.0], "Kelvin", 0.0, pt(2_000_000, 2_000_000), -1, 0, 300_000, false, false, false]}),
+        json!({"op": "Text", "args": [pt(20_000_000, 20_000_000), [1.0, 0.0, 0.0, 1.0], "Falcon", 0.0, pt(2_000_000, 2_000_000), -1, 0, 300_000, false, false, false]}),
         json!({"op": "GetPlotterType"}),
         json!({"op": "GetIUsPerDecimil"}),
         json!({"op": "@close"}),

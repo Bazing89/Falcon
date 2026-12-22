@@ -1,5 +1,5 @@
 // Port of KiCad 10.0.8 common/settings/settings_manager.cpp (ClearFileHistory, ResetToDefaults) and common/dialogs/panel_maintenance.cpp (doClearDontShowAgain), over the settings files of one user settings directory.
-// Forced by SettingsManager: KiCad walks the settings objects that the running programs registered; Kelvin has no registry, so each function names the settings files that KiCad registers for a user.
+// Forced by SettingsManager: KiCad walks the settings objects that the running programs registered; Falcon has no registry, so each function names the settings files that KiCad registers for a user.
 
 use std::fs;
 use std::path::{Path, PathBuf};

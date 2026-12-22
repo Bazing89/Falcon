@@ -14,9 +14,9 @@ mod value;
 
 use std::borrow::Cow;
 
-use kelvin_engine::libeval::units::{EdaDataType, EdaUnits, IuScale, PCB_IU_SCALE, SCH_IU_SCALE};
-use kelvin_engine::properties::Display;
-use kelvin_engine::properties::units::{get_text, message_text_from_value};
+use falcon_engine::libeval::units::{EdaDataType, EdaUnits, IuScale, PCB_IU_SCALE, SCH_IU_SCALE};
+use falcon_engine::properties::Display;
+use falcon_engine::properties::units::{get_text, message_text_from_value};
 use rune::{Align, Color, Cursor, El, GrowthSpec, Key, KeyEvent, ScrollSpec, Side, Tx, col, el, icon, row, spacer, text, text_input};
 
 pub use edit::{Draft, Popup};
@@ -110,7 +110,7 @@ fn value(s: &State, p: &Property, ink: Color, c: &Colors) -> El {
         PropValue::Mixed if p.edit == Edit::Toggle => row().items_center().gap(space::ROW_PAD)
             .child(quiet("\u{2014} mixed \u{2014}", "The selected items have different values.", c)).child(switch(None, c)),
         PropValue::Mixed => quiet("\u{2014} mixed \u{2014}", "The selected items have different values.", c),
-        PropValue::Unavailable => quiet("Unavailable", "Kelvin cannot read this property yet.", c),
+        PropValue::Unavailable => quiet("Unavailable", "Falcon cannot read this property yet.", c),
     }
 }
 
@@ -367,7 +367,7 @@ fn stand_in_row(s: &State, note: &StandInNote, c: &Colors) -> El {
         (false, true) => "Synthesized parts are hidden. Press to show them in the 3D view.",
         (false, false) => "The Classic look leaves it out. The Studio look and Studio exports include it. Press to show it in the Classic look.",
     };
-    let help = format!("{missing} Kelvin builds this {} from the pads, the outlines, the footprint name and the value. {height} {press}", note.package);
+    let help = format!("{missing} Falcon builds this {} from the pads, the outlines, the footprint name and the value. {height} {press}", note.package);
     let in_view = note.in_view;
     let marked = in_view && s.viewer3d.mark_synthesized;
     let name = row()
@@ -407,8 +407,8 @@ fn stand_in_row(s: &State, note: &StandInNote, c: &Colors) -> El {
         .child(highlight)
 }
 
-fn selected_group(s: &State) -> Option<(usize, kelvin_engine::geom::V2)> {
-    use kelvin_engine::sch::screen::SchItem;
+fn selected_group(s: &State) -> Option<(usize, falcon_engine::geom::V2)> {
+    use falcon_engine::sch::screen::SchItem;
     let [id] = s.shown_selection()[..] else { return None };
     let count = match s.ui.view {
         View::Schematic => {

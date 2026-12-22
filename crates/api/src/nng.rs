@@ -534,7 +534,7 @@ mod tests {
 
     fn test_path(name: &str) -> PathBuf {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        std::env::temp_dir().join(format!("kelvin-{name}-{}-{}.sock", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)))
+        std::env::temp_dir().join(format!("falcon-{name}-{}-{}.sock", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)))
     }
 
     fn serve(name: &str, callback: Box<Callback>) -> (StopHandle, PathBuf, Arc<AtomicUsize>) {

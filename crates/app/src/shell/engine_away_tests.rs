@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use kelvin_engine::core::DocId;
+use falcon_engine::core::DocId;
 
 use super::State;
 use super::engine_away::Returned;
@@ -239,7 +239,7 @@ fn enter(rt: &mut rune::Runtime<State>, entry: Entry, at: (f32, f32)) {
         Entry::Click(dx, dy) => send(rt, Input::Click(dx, dy), at),
         Entry::Text(text) => rt.key(rune::KeyEvent { key: rune::Key::Text(text.to_owned()), mods: rune::Mods::default() }),
         Entry::Palette(text) => {
-            let open = key_of(&rt.state, "kelvin.Shell.palette");
+            let open = key_of(&rt.state, "falcon.Shell.palette");
             rt.key(open);
             for c in text.chars() {
                 rt.key(rune::KeyEvent { key: rune::Key::Text(c.to_string()), mods: rune::Mods::default() });
@@ -274,7 +274,7 @@ fn sheet_editing(rt: &mut rune::Runtime<State>) -> (f32, f32) {
 }
 
 
-type Shown = ((Vec<u64>, usize, usize), Vec<Option<(kelvin_engine::geom::V2, kelvin_engine::geom::V2)>>);
+type Shown = ((Vec<u64>, usize, usize), Vec<Option<(falcon_engine::geom::V2, falcon_engine::geom::V2)>>);
 
 fn shown(s: &mut State) -> Shown {
     let footprints = s.engine.as_ref().unwrap().design().pcb().footprints.len();
@@ -327,7 +327,7 @@ fn the_rest_of_an_entry_runs_after_the_refresh_of_its_command() {
     let footprint = rt.state.selected.iter().next().copied().unwrap();
     let seen = std::rc::Rc::new(std::cell::Cell::new(None));
     let then = seen.clone();
-    let call = kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint.to_string()], "dx": 1_000_000, "dy": 0 }) };
+    let call = falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint.to_string()], "dx": 1_000_000, "dy": 0 }) };
     rt.state.engine_send(call, super::engine_away::Preview::None, move |s| {
         let board = s.engine.as_ref().unwrap().design().board_snapshot();
         let refreshed = matches!((&s.doc_board, &board), (Some(doc), Some(now)) if std::sync::Arc::ptr_eq(doc, now));
@@ -346,7 +346,7 @@ fn sheet_projects_path() -> [&'static str; 3] {
     ]
 }
 
-type SheetDrawn = (Vec<u64>, Vec<(kelvin_engine::kiid::Kiid, Vec<kelvin_render::Handle>)>);
+type SheetDrawn = (Vec<u64>, Vec<(falcon_engine::kiid::Kiid, Vec<falcon_render::Handle>)>);
 
 fn sheet_drawn(s: &State) -> SheetDrawn {
     let items = s.sheets.as_ref().map_or_else(Vec::new, |sheets| sheets.items.iter().map(|item| (item.uuid, item.handles.clone())).collect());
@@ -443,9 +443,9 @@ fn a_schematic_edit_shows_its_sheet_before_the_nets_and_ends_as_a_full_rebuild()
     assert!(ran > 0, "a corpus project ran");
 }
 
-fn move_call(rt: &rune::Runtime<State>) -> kelvin_engine::core::Call {
+fn move_call(rt: &rune::Runtime<State>) -> falcon_engine::core::Call {
     let footprint = rt.state.engine.as_ref().unwrap().design().pcb().footprints.iter().max_by_key(|f| f.pads.len()).unwrap().uuid;
-    kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint.to_string()], "dx": 1_000_000, "dy": 0 }) }
+    falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint.to_string()], "dx": 1_000_000, "dy": 0 }) }
 }
 
 #[test]
@@ -455,7 +455,7 @@ fn a_command_that_panics_is_undone_and_reported_and_the_document_stays() {
     let (mut rt, _) = board();
     editing(&mut rt);
     let (revision, undo_depth, text) = (rt.state.engine.as_ref().unwrap().revision(), rt.state.engine.as_ref().unwrap().undo_depth(), board_text(&rt));
-    rt.state.engine_send(kelvin_engine::core::Call { command: "test.panic".into(), args: serde_json::json!({}) }, super::engine_away::Preview::None, |_| {});
+    rt.state.engine_send(falcon_engine::core::Call { command: "test.panic".into(), args: serde_json::json!({}) }, super::engine_away::Preview::None, |_| {});
     assert!(rt.state.away.is_some(), "{label}: the call went to the command thread");
     settle(&mut rt);
     let engine = rt.state.engine.as_ref().expect(label);
@@ -486,7 +486,7 @@ fn a_panic_in_history_poisons_the_engine_and_blocks_saves_to_the_original() {
     assert!(rt.state.engine.as_ref().unwrap().poisoned().is_some(), "{label}");
     assert!(rt.state.confirm.is_open(), "{label}");
     let shown = super::confirm::shown_texts(&rt.state).unwrap();
-    assert_eq!(shown.title, "Kelvin hit an internal error", "{label}");
+    assert_eq!(shown.title, "Falcon hit an internal error", "{label}");
     assert!(shown.message.contains("may be damaged") && shown.message.contains("files on disk are untouched"), "{label}: {}", shown.message);
     assert!(shown.message.contains("test: undo panics"), "{label}: the dialog names the cause: {}", shown.message);
     assert_eq!(shown.buttons, ["Save a Copy\u{2026}", "Reload from Disk", "Keep Working"], "{label}");
@@ -495,7 +495,7 @@ fn a_panic_in_history_poisons_the_engine_and_blocks_saves_to_the_original() {
     assert!(refused.as_ref().is_err_and(|error| error.to_string().contains("Save a copy under another name")), "{label}: {refused:?}");
     let dir = crate::test_ref::scratch("panic-copy");
     let written = rt.state.engine.as_ref().unwrap().save_board_copy(&dir.join("copy.kicad_pcb"), true).unwrap();
-    assert!(kelvin_engine::core::Engine::open(&written[0]).is_ok(), "{label}");
+    assert!(falcon_engine::core::Engine::open(&written[0]).is_ok(), "{label}");
     let waker = rt.state.waker.take();
     super::confirm::answer(&mut rt.state, super::confirm::Reply::Yes);
     rt.state.waker = waker;

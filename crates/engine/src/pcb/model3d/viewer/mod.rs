@@ -15,6 +15,6 @@ pub struct ViewerError {
 
 impl ViewerError {
     pub fn unported(what: &str) -> ViewerError {
-        ViewerError { message: format!("{what} is not ported to Kelvin's 3D viewer") }
+        ViewerError { message: format!("{what} is not ported to Falcon's 3D viewer") }
     }
 }

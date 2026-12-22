@@ -76,7 +76,7 @@ class Log(io.TextIOBase):
             self.pending = ""
 
 
-class KelvinError(Exception):
+class FalconError(Exception):
     def __init__(self, failure):
         self.error = failure.get("error", "")
         self.target = failure.get("target", "")
@@ -91,8 +91,8 @@ class KelvinError(Exception):
 def length(name, value, unit, scale):
     nanometres = round(value * scale)
     if abs(nanometres) > 2147483647:
-        raise KelvinError({
-            "error": "bad arguments", "target": f"kelvin.{name}",
+        raise FalconError({
+            "error": "bad arguments", "target": f"falcon.{name}",
             "cause": f"{value} {unit} is outside the coordinate range of ±2147483647 nm",
             "hint": f"{name} takes {unit}; a value that is in nanometres already needs no conversion",
         })
@@ -116,7 +116,7 @@ def to_mil(value):
 
 
 class Drc:
-    path = "kelvin.drc"
+    path = "falcon.drc"
 
     def __init__(self, call):
         self._call = call
@@ -129,7 +129,7 @@ class Drc:
 
 
 class Board:
-    path = "kelvin.board"
+    path = "falcon.board"
 
     def __init__(self, call):
         self._call = call
@@ -165,7 +165,7 @@ class Board:
 
 
 class Export:
-    path = "kelvin.export"
+    path = "falcon.export"
 
     def __init__(self, call):
         self._call = call
@@ -189,7 +189,7 @@ class Export:
 
 
 class Fab:
-    path = "kelvin.fab"
+    path = "falcon.fab"
 
     def __init__(self, call):
         self._call = call
@@ -202,7 +202,7 @@ class Fab:
 
 
 class Lib:
-    path = "kelvin.lib"
+    path = "falcon.lib"
 
     def __init__(self, call):
         self._call = call
@@ -224,7 +224,7 @@ class Lib:
 
 
 class Measure:
-    path = "kelvin.measure"
+    path = "falcon.measure"
 
     def __init__(self, call):
         self._call = call
@@ -240,7 +240,7 @@ class Measure:
 
 
 class Sim:
-    path = "kelvin.sim"
+    path = "falcon.sim"
 
     def __init__(self, call):
         self._call = call
@@ -250,7 +250,7 @@ class Sim:
 
 
 class Blender:
-    path = "kelvin.blender"
+    path = "falcon.blender"
 
     def __init__(self, call):
         self._call = call
@@ -260,7 +260,7 @@ class Blender:
 
 
 class Parts:
-    path = "kelvin.parts"
+    path = "falcon.parts"
 
     def __init__(self, call):
         self._call = call
@@ -282,7 +282,7 @@ class Parts:
 
 
 class Panel:
-    path = "kelvin.panel"
+    path = "falcon.panel"
 
     def __init__(self, call):
         self._call = call
@@ -294,9 +294,9 @@ class Panel:
         return self._call("panel_write", options)
 
 
-class Kelvin:
-    path = "kelvin"
-    KelvinError = KelvinError
+class Falcon:
+    path = "falcon"
+    FalconError = FalconError
     mm = staticmethod(mm)
     mil = staticmethod(mil)
     to_mm = staticmethod(to_mm)
@@ -318,7 +318,7 @@ class Kelvin:
         send({"call": op, "args": args or {}})
         reply = receive()
         if "err" in reply:
-            raise KelvinError(reply["err"])
+            raise FalconError(reply["err"])
         return reply["ok"]
 
     def query(self, name, args=None, **named):
@@ -335,7 +335,7 @@ class Kelvin:
         mark = self._call("mark")
         try:
             value = body()
-        except KelvinError as error:
+        except FalconError as error:
             self._call("rewind", {"mark": mark})
             return {"ok": False, "error": error}
         except BaseException:
@@ -380,13 +380,13 @@ class Kelvin:
         return self._call("try_copper", request)
 
     def try_labels(self, candidates=None, labels=None, **options):
-        """try_labels(candidates=[[{"layer": "F.SilkS", "text": "IN", "at": [kelvin.mm(1), kelvin.mm(2)]}]])
+        """try_labels(candidates=[[{"layer": "F.SilkS", "text": "IN", "at": [falcon.mm(1), falcon.mm(2)]}]])
         or try_labels(labels=[{"text": "OUT", "layer": "F.SilkS", "positions_mm": [[10, 5], [10, 8]]}])"""
         def add(arguments):
             return {"command": "board.add_text", "args": arguments}
 
         def bad(cause):
-            return KelvinError({"error": "bad arguments", "target": "kelvin.try_labels", "cause": cause, "hint": Kelvin.try_labels.__doc__})
+            return FalconError({"error": "bad arguments", "target": "falcon.try_labels", "cause": cause, "hint": Falcon.try_labels.__doc__})
 
         if (candidates is None) == (labels is None):
             raise bad("give candidates (complete layouts) or labels (positions per label), one of the two")
@@ -419,7 +419,7 @@ class Kelvin:
     def footprint(self, ref):
         hits = self.footprints(ref)
         if len(hits) != 1:
-            raise KelvinError({"error": "bad arguments", "target": "kelvin.footprint", "cause": f"{ref!r} names {len(hits)} footprints"})
+            raise FalconError({"error": "bad arguments", "target": "falcon.footprint", "cause": f"{ref!r} names {len(hits)} footprints"})
         return hits[0]
 
     def nets(self):
@@ -456,7 +456,7 @@ class Kelvin:
         print(*values)
 
 
-kelvin = Kelvin()
+falcon = Falcon()
 
 
 def offline():
@@ -506,8 +506,8 @@ def no_effect(client, command, reply, error):
         return f"{name} created nothing (KiCad 10.0.8 does not implement it); use CreateItems"
     if name == "DeleteItems" and schematic:
         return "DeleteItems on a schematic deleted nothing and answered that each item does not exist"
-    if name in ON_THE_SERVER_ONLY and getattr(client, "kelvin_headless", False):
-        return f"{name}: this run has no editor, so selection and view state exist only in the memory of its `kelvin api serve`"
+    if name in ON_THE_SERVER_ONLY and getattr(client, "falcon_headless", False):
+        return f"{name}: this run has no editor, so selection and view state exist only in the memory of its `falcon api serve`"
     return None
 
 
@@ -544,7 +544,7 @@ def watch_sessions(module):
     def started(self, *args, **named):
         start(self, *args, **named)
         if self.process is not None:
-            self.client.kelvin_headless = True
+            self.client.falcon_headless = True
 
     session.__init__ = started
 
@@ -591,33 +591,33 @@ def forget_cached(directory):
 def load(directory, entry):
     forget_cached(directory)
     path = os.path.join(directory, entry)
-    spec = importlib.util.spec_from_file_location("kelvin_plugin", path)
+    spec = importlib.util.spec_from_file_location("falcon_plugin", path)
     if spec is None:
         raise ImportError(f"{entry} is not a Python file")
     module = importlib.util.module_from_spec(spec)
-    module.kelvin = kelvin
+    module.falcon = falcon
     with open(path, "rb") as source:
         exec(compile(source.read(), path, "exec"), module.__dict__)
     return module
 
 
 JS_ONLY = {
-    "kelvin.setup": 'read with kelvin.rules() and kelvin.query("board.setup"); write with kelvin.apply',
-    "kelvin.inspect": "call kelvin.drc(), kelvin.erc() and kelvin.review()",
-    "kelvin.build": "call kelvin.apply with the list of commands",
-    "kelvin.brief": "return the value from run",
-    "kelvin.shape": 'call kelvin.apply("item.replace", ...)',
-    "kelvin.lib.create": 'call kelvin.apply with "footprint.new" and "lib_symbol.from_pins"',
-    "kelvin.lib.resolve": "call kelvin.lib.find(text) for each part",
-    "kelvin.board.pour": 'call kelvin.apply("board.add_zone", ...) for each layer, then kelvin.apply("zone.fill")',
-    "kelvin.board.set_outline": 'delete the Edge.Cuts shapes with "item.delete", then call kelvin.apply("board.add_rectangle", {"layer": "Edge.Cuts", "start": [x1, y1], "end": [x2, y2]})',
+    "falcon.setup": 'read with falcon.rules() and falcon.query("board.setup"); write with falcon.apply',
+    "falcon.inspect": "call falcon.drc(), falcon.erc() and falcon.review()",
+    "falcon.build": "call falcon.apply with the list of commands",
+    "falcon.brief": "return the value from run",
+    "falcon.shape": 'call falcon.apply("item.replace", ...)',
+    "falcon.lib.create": 'call falcon.apply with "footprint.new" and "lib_symbol.from_pins"',
+    "falcon.lib.resolve": "call falcon.lib.find(text) for each part",
+    "falcon.board.pour": 'call falcon.apply("board.add_zone", ...) for each layer, then falcon.apply("zone.fill")',
+    "falcon.board.set_outline": 'delete the Edge.Cuts shapes with "item.delete", then call falcon.apply("board.add_rectangle", {"layer": "Edge.Cuts", "start": [x1, y1], "end": [x2, y2]})',
 }
 
 
 def missing_method(error):
     owner = getattr(getattr(error, "obj", None), "path", None)
     name = getattr(error, "name", None)
-    if not isinstance(owner, str) or not owner.startswith("kelvin") or not name:
+    if not isinstance(owner, str) or not owner.startswith("falcon") or not name:
         return ""
     snake = "".join(f"_{letter.lower()}" if letter.isupper() else letter for letter in name)
     if snake != name and hasattr(error.obj, snake):
@@ -625,26 +625,26 @@ def missing_method(error):
     there = JS_ONLY.get(f"{owner}.{snake}")
     if there:
         return f"{owner}.{snake} is in JavaScript plugins only; {there}"
-    return f"{owner} has: " + ", ".join(sorted(known for known in dir(error.obj) if not known.startswith("_") and known not in ("path", "KelvinError")))
+    return f"{owner} has: " + ", ".join(sorted(known for known in dir(error.obj) if not known.startswith("_") and known not in ("path", "FalconError")))
 
 
 def hint_for(error):
-    said = getattr(error, "kelvin_hint", None)
+    said = getattr(error, "falcon_hint", None)
     if said:
         return said
     if isinstance(error, AttributeError):
         return missing_method(error)
-    if isinstance(error, RuntimeError) and "kelvin api serve did not print its socket" in str(error) and "is open in Kelvin" in str(error):
-        return "Use the kelvin argument to read and edit the board of this run, for example kelvin.footprints(). LoadBoard starts a separate editor and needs a different, closed project."
+    if isinstance(error, RuntimeError) and "falcon api serve did not print its socket" in str(error) and "is open in Falcon" in str(error):
+        return "Use the falcon argument to read and edit the board of this run, for example falcon.footprints(). LoadBoard starts a separate editor and needs a different, closed project."
     if not isinstance(error, ModuleNotFoundError):
         return ""
     module = (error.name or "").split(".")[0]
     install = f'"{sys.executable}" -m pip install'
     if module in ("kipy", "google", "pynng"):
-        return f"pcbnew needs kicad-python in this Python: run {install} kicad-python, or set KELVIN_PYTHON to a Python that has it"
+        return f"pcbnew needs kicad-python in this Python: run {install} kicad-python, or set FALCON_PYTHON to a Python that has it"
     if module == "pcbnew":
-        return "set KELVIN_PCBNEW_PATH to the folder that holds Kelvin's pcbnew package"
-    return f"install the module for {sys.executable} ({install} NAME), or set KELVIN_PYTHON to a Python that has it"
+        return "set FALCON_PCBNEW_PATH to the folder that holds Falcon's pcbnew package"
+    return f"install the module for {sys.executable} ({install} NAME), or set FALCON_PYTHON to a Python that has it"
 
 
 def failure(directory, error):
@@ -659,7 +659,7 @@ def failure(directory, error):
         path, number, text = own[-1]
         place = f"{os.path.basename(path)}:{number}"
         line = f"\n  at line: {text}" if text else ""
-    if isinstance(error, KelvinError):
+    if isinstance(error, FalconError):
         target = ", ".join(part for part in (error.target, place) if part)
         return {"error": error.error, "target": target, "cause": error.cause + line, "hint": error.hint}
     if isinstance(error, SystemExit):
@@ -671,10 +671,10 @@ def failure(directory, error):
 def preview(scratch):
     global preview_root
     preview_root = os.path.normcase(os.path.join(os.path.realpath(scratch), "")) if scratch else None
-    os.environ.pop("KELVIN_PREVIEW", None)
+    os.environ.pop("FALCON_PREVIEW", None)
     if scratch:
         tempfile.tempdir = scratch
-        for name in ("KELVIN_PREVIEW", "TMPDIR", "TEMP", "TMP"):
+        for name in ("FALCON_PREVIEW", "TMPDIR", "TEMP", "TMP"):
             os.environ[name] = scratch
 
 
@@ -689,15 +689,15 @@ def main():
     sys.stdout = sys.stderr = log
     run = receive()["run"]
     if "seconds" in run:
-        os.environ["KELVIN_RUN_DEADLINE"] = repr(time.time() + run["seconds"])
+        os.environ["FALCON_RUN_DEADLINE"] = repr(time.time() + run["seconds"])
     preview(run.get("preview"))
     sys.meta_path.insert(0, Watch())
     try:
         module = load(directory, run["entry"])
         main_function = getattr(module, "run", None)
         if not callable(main_function):
-            raise AttributeError(f"{run['entry']} defines no function run(kelvin, params)")
-        value = main_function(kelvin, run["params"])
+            raise AttributeError(f"{run['entry']} defines no function run(falcon, params)")
+        value = main_function(falcon, run["params"])
         log.finish()
         send({"done": value})
     except BaseException as error:

@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 common/tool/tool_dispatcher.cpp (TOOL_DISPATCHER::isStaleAutoRepeat, and the reset of m_lastKeyCode at the start of DispatchWxEvent): the state of the key comes from the operating system, as wxGetKeyState does.
 
-use kelvin_engine::action::tool_dispatcher::{LastKey, should_drop_auto_repeat};
+use falcon_engine::action::tool_dispatcher::{LastKey, should_drop_auto_repeat};
 use rune::Key;
 
 const MAX_MOUSE_BUTTON: i32 = 0x04;

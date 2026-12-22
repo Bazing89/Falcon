@@ -8,7 +8,7 @@ export interface Release {
 }
 
 const API = 'https://api.github.com/repos/hridaya423/kelvin';
-const KEY = 'kelvin:repo';
+const KEY = 'falcon:repo';
 const HOUR = 3_600_000;
 
 export function detectOs(): Os | null {
@@ -23,7 +23,7 @@ export function detectOs(): Os | null {
 }
 
 export const downloadUrl = (file: string): string =>
-  `${REPO}/releases/download/v${import.meta.env.VITE_KELVIN_VERSION}/${file}`;
+  `${REPO}/releases/download/v${import.meta.env.VITE_FALCON_VERSION}/${file}`;
 
 async function load(): Promise<Release | null> {
   try {

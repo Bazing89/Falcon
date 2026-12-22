@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 eeschema/sim/ngspice.cpp. KiCad loads ngspice as a shared library, starts a circuit with
 // `ngSpice_Circ`, runs it in the background thread of the library with `bg_run`, and reads the plots with
-// `ngSpice_AllPlots`, `ngSpice_AllVecs` and `ngGet_Vec_Info`. Kelvin does the same.
+// `ngSpice_AllPlots`, `ngSpice_AllVecs` and `ngGet_Vec_Info`. Falcon does the same.
 
 use std::ffi::{CStr, CString, OsString, c_char, c_int, c_void};
 use std::path::{Path, PathBuf};
@@ -264,7 +264,7 @@ fn refuse_working_folder_init(folder: &Path, homes: &[OsString]) -> Result<(), S
     if here.is_some() && homes.iter().any(|home| std::fs::canonicalize(home).ok() == here) {
         return Ok(());
     }
-    Err(SimError(format!("The simulator was not started: ngspice would run '{name}' from the current folder. Remove or rename that file, or start Kelvin from another folder.")))
+    Err(SimError(format!("The simulator was not started: ngspice would run '{name}' from the current folder. Remove or rename that file, or start Falcon from another folder.")))
 }
 
 fn run_text(loaded: &Loaded, command: &str) -> bool {
@@ -602,7 +602,7 @@ mod discovery_tests {
     use super::*;
 
     #[test]
-    fn kelvin_ngspice_directory_wins_over_path() {
+    fn falcon_ngspice_directory_wins_over_path() {
         let root = std::env::temp_dir().join(crate::kiid::Kiid::random().to_string());
         let dir = root.join("ngspice.bundle");
         std::fs::create_dir_all(&dir).unwrap();
@@ -628,11 +628,11 @@ mod discovery_tests {
         for name in [".spiceinit", "spice.rc", "spinit", "../share/ngspice/scripts/spinit"] {
             let file = folder.join(name);
             std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-            std::fs::write(&file, "echo kelvin_marker\n").unwrap();
+            std::fs::write(&file, "echo falcon_marker\n").unwrap();
             refused.push((name, refuse_working_folder_init(&folder, &[root.clone().into_os_string()])));
             std::fs::remove_file(file).unwrap();
         }
-        std::fs::write(folder.join(".spiceinit"), "echo kelvin_marker\n").unwrap();
+        std::fs::write(folder.join(".spiceinit"), "echo falcon_marker\n").unwrap();
         let at_home = refuse_working_folder_init(&folder, &[folder.clone().into_os_string()]);
         std::fs::remove_dir_all(root).unwrap();
         assert_eq!(clean, Ok(()));
@@ -645,8 +645,8 @@ mod discovery_tests {
 
     #[test]
     fn contract_a_relative_path_entry_loads_no_library_from_the_working_folder() {
-        let folders = candidate_folders(None, Some(std::env::join_paths(["", ".", "kelvin-relative"]).unwrap()));
-        assert!(!folders.iter().any(|dir| dir.as_os_str().is_empty() || dir == Path::new(".") || dir == Path::new("kelvin-relative")), "{folders:?}");
+        let folders = candidate_folders(None, Some(std::env::join_paths(["", ".", "falcon-relative"]).unwrap()));
+        assert!(!folders.iter().any(|dir| dir.as_os_str().is_empty() || dir == Path::new(".") || dir == Path::new("falcon-relative")), "{folders:?}");
     }
 
     #[test]

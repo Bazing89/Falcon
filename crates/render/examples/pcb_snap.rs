@@ -1,16 +1,16 @@
 use std::collections::HashSet;
 use std::time::Instant;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::layer::{Lset, PcbLayerId};
-use kelvin_engine::settings::layer_ids::*;
-use kelvin_render::pcb::paint::board_outline_loops;
-use kelvin_render::pcb::{BoardScene, HighContrastMode, Inputs, Palette, ViewOptions, ZoneDisplayMode};
-use kelvin_render::{render_png, render_png_moves, render_rgba, Camera, LayerStyle};
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::layer::{Lset, PcbLayerId};
+use falcon_engine::settings::layer_ids::*;
+use falcon_render::pcb::paint::board_outline_loops;
+use falcon_render::pcb::{BoardScene, HighContrastMode, Inputs, Palette, ViewOptions, ZoneDisplayMode};
+use falcon_render::{render_png, render_png_moves, render_rgba, Camera, LayerStyle};
 
 const TILE_FINE_PX: u32 = 4096;
 
-const USAGE: &str = "usage: pcb_snap <board.kicad_pcb> <out.png> [--size WxH] [--scale N] [--palette kelvin|kicad|classic] \
+const USAGE: &str = "usage: pcb_snap <board.kicad_pcb> <out.png> [--size WxH] [--scale N] [--palette falcon|kicad|classic] \
 [--layers L1,L2,..] [--hide-elements id,..] [--active LAYER] [--contrast normal|dimmed|hidden] [--flip] \
 [--zones filled|outline|fracture|triangulation] [--view x0,y0,x1,y1 (mm)] [--plot] [--holes] [--mono] [--margin PX] [--pitch UM] [--supersample N] [--pans dx,dy;dx,dy;.. (draw the view, then one frame for each camera move in pixels)] [--redraw-all (draw each of those frames whole)] [--zooms f;f;.. (one frame for each zoom by f about the centre)] [--split-ms MS (spread a full draw over frames as if it cost MS)] [--rest (draw the last view until nothing is pending)] [--last (draw only the last view, in one fresh frame)] [--select x0,y0,x1,y1 (mm; highlight the shapes in the box after the first frame)] [--move dx,dy (mm; move the shapes of the box after the first frame)] [--dim (dim the shapes that are not highlighted)] [--keep x0,y0,x1,y1 (mm; highlight the shapes in the box from the start)] [--first (the selection also turns dimming on, as a first selection)] [--edit-at N (the frame of the edit; 1 when not given)] [--clear (the shapes of --select start highlighted and dimmed, and the edit clears both, as a deselection)]";
 
@@ -60,7 +60,7 @@ fn main() {
                 view.palette = match value.as_str() {
                     "kicad" => Palette::KiCad,
                     "classic" => Palette::KiCadClassic,
-                    _ => Palette::Kelvin,
+                    _ => Palette::Falcon,
                 }
             }
             "--layers" => view.visibility.layers = Lset::of(&value.split(',').map(layer).collect::<Vec<_>>()),
@@ -171,9 +171,9 @@ fn main() {
     let size = (size.0 * scale, size.1 * scale);
     let t0 = Instant::now();
     let text = std::fs::read_to_string(input).expect("read board");
-    let mut board = kelvin_engine::pcb::parse_board(&text).expect("parse board");
+    let mut board = falcon_engine::pcb::parse_board(&text).expect("parse board");
     let t_parse = t0.elapsed();
-    let connectivity = kelvin_engine::pcb::connectivity::build_connectivity(&mut board);
+    let connectivity = falcon_engine::pcb::connectivity::build_connectivity(&mut board);
     let inputs = Inputs::from_connectivity(&board, &connectivity);
     let flipped = view.flipped;
     let flip = move |p: V2| if flipped { V2::new(-p.x, p.y) } else { p };
@@ -226,31 +226,31 @@ fn main() {
     }
     let t_build = t1.elapsed();
     let t2 = Instant::now();
-    let pick = |area: Option<[f64; 4]>| -> Vec<kelvin_render::Handle> { area.map_or(Vec::new(), |[x0, y0, x1, y1]| {
+    let pick = |area: Option<[f64; 4]>| -> Vec<falcon_render::Handle> { area.map_or(Vec::new(), |[x0, y0, x1, y1]| {
         let mm = |v: f64| (v * 1e6).round() as i32;
         let (a, b) = (flip(V2::new(mm(x0), mm(y0))), flip(V2::new(mm(x1), mm(y1))));
         let (lo, hi) = (V2::new(a.x.min(b.x), a.y.min(b.y)), V2::new(a.x.max(b.x), a.y.max(b.y)));
-        let inside = |h: &kelvin_render::Handle| scene.scene.bounds(*h).is_some_and(|(a, b)| a.x >= lo.x && a.y >= lo.y && b.x <= hi.x && b.y <= hi.y);
+        let inside = |h: &falcon_render::Handle| scene.scene.bounds(*h).is_some_and(|(a, b)| a.x >= lo.x && a.y >= lo.y && b.x <= hi.x && b.y <= hi.y);
         scene.scene.query(lo, hi).into_iter().filter(inside).collect()
     }) };
     let picked = pick(select);
     for h in pick(keep) {
-        scene.scene.set_emphasis(h, kelvin_render::Emphasis::Highlight);
+        scene.scene.set_emphasis(h, falcon_render::Emphasis::Highlight);
     }
     scene.scene.dim_normal = dim || toggle == Some(false);
     if toggle == Some(false) {
         for &h in &picked {
-            scene.scene.set_emphasis(h, kelvin_render::Emphasis::Highlight);
+            scene.scene.set_emphasis(h, falcon_render::Emphasis::Highlight);
         }
     }
-    let mut edit = |frame: usize, s: &mut kelvin_render::Scene| {
+    let mut edit = |frame: usize, s: &mut falcon_render::Scene| {
         if frame != edit_at {
             return;
         }
         if let Some(on) = toggle {
             s.dim_normal = on;
         }
-        let emphasis = if toggle == Some(false) { kelvin_render::Emphasis::Normal } else { kelvin_render::Emphasis::Highlight };
+        let emphasis = if toggle == Some(false) { falcon_render::Emphasis::Normal } else { falcon_render::Emphasis::Highlight };
         match shift {
             Some(by) => s.translate_all(&picked, by),
             None => picked.iter().for_each(|&h| s.set_emphasis(h, emphasis)),
@@ -302,7 +302,7 @@ fn main() {
     );
 }
 
-fn supersampled_png(scene: &kelvin_render::Scene, camera: &Camera, size: (u32, u32), factor: u32) -> Vec<u8> {
+fn supersampled_png(scene: &falcon_render::Scene, camera: &Camera, size: (u32, u32), factor: u32) -> Vec<u8> {
     let (width, height) = (size.0 as usize, size.1 as usize);
     let fine = Camera { center: camera.center, pixels_per_nm: camera.pixels_per_nm * f64::from(factor) };
     let tile = (TILE_FINE_PX / factor) as usize;

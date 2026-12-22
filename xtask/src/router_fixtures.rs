@@ -2,10 +2,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use kelvin_engine::calc::electrical_spacing_iec60664::{compute, Field, Iec60664Input, InsulationType, MaterialGroup, PollutionDegree};
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
+use falcon_engine::calc::electrical_spacing_iec60664::{compute, Field, Iec60664Input, InsulationType, MaterialGroup, PollutionDegree};
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
 use serde_json::json;
 
 struct PadSpec {
@@ -283,9 +283,9 @@ fn fp_text(f: &FpSpec, ids: &mut Ids) -> String {
 fn build_text(spec: &Spec) -> String {
     let mut board = Board::default();
     if spec.copper == 1 {
-        use kelvin_engine::pcb::layer::{F_CU, F_MASK, F_PASTE, F_SILKS};
-        use kelvin_engine::pcb::setup::{DielectricPrms, Stackup, StackupItem, StackupItemType};
-        let item = |item_type: StackupItemType, layer: kelvin_engine::pcb::layer::PcbLayerId, type_name: &str, thickness: i32, color: &str| StackupItem {
+        use falcon_engine::pcb::layer::{F_CU, F_MASK, F_PASTE, F_SILKS};
+        use falcon_engine::pcb::setup::{DielectricPrms, Stackup, StackupItem, StackupItemType};
+        let item = |item_type: StackupItemType, layer: falcon_engine::pcb::layer::PcbLayerId, type_name: &str, thickness: i32, color: &str| StackupItem {
             item_type,
             layer,
             dielectric_layer_id: 0,
@@ -304,7 +304,7 @@ fn build_text(spec: &Spec) -> String {
         };
     }
     board.nets = std::iter::once(String::new()).chain(spec.nets.iter().map(|net| net.to_string())).collect();
-    let skeleton = kelvin_engine::pcb::write_board(&board);
+    let skeleton = falcon_engine::pcb::write_board(&board);
     let end = skeleton.trim_end().rfind(')').expect("a board file ends with a parenthesis");
     let mut ids = Ids { board: spec.name, n: 0 };
     let mut items: Vec<String> = Vec::new();
@@ -460,7 +460,7 @@ fn run_inner(args: &[&str]) -> Result<(), String> {
     if (creepage - 2.5).abs() > 1e-9 {
         return Err(format!("creepage at 250 V PD2 IIIa basic is {creepage} mm, want 2.5"));
     }
-    let volts = kelvin_engine::ax::review::volts_of("+230V");
+    let volts = falcon_engine::ax::review::volts_of("+230V");
     if volts != Some(230.0) {
         return Err(format!("volts_of of +230V is {volts:?}, want 230"));
     }
@@ -504,7 +504,7 @@ mod tests {
         Engine::open(&path).expect("open the board")
     }
 
-    fn pad_abs(pad: &kelvin_engine::pcb::pad::Pad) -> (i64, i64) {
+    fn pad_abs(pad: &falcon_engine::pcb::pad::Pad) -> (i64, i64) {
         (i64::from(pad.pos.x), i64::from(pad.pos.y))
     }
 

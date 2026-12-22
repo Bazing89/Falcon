@@ -16,7 +16,7 @@ pub fn open_from_os(s: &mut State, path: &Path, _tx: &mut Tx) {
         OsOpen::NoProject(ref folder) => toast_no_project(s, folder),
         OsOpen::CannotOpen => {
             let name = path.file_name().map_or_else(|| path.display().to_string(), |name| name.to_string_lossy().into_owned());
-            s.say(Kind::Refusal { near: None }, format!("Kelvin cannot open {name}"), "Kelvin opens projects, boards and schematics. Open a project with Open Project.");
+            s.say(Kind::Refusal { near: None }, format!("Falcon cannot open {name}"), "Falcon opens projects, boards and schematics. Open a project with Open Project.");
         }
     }
 }

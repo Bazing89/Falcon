@@ -12,7 +12,7 @@ def _check(host):
         host = host.decode("ascii", "replace")
     if host is None or host in LOCAL:
         return
-    with open(os.path.join(tempfile.gettempdir(), "kelvin-network-refused.log"), "a", encoding="utf-8") as log:
+    with open(os.path.join(tempfile.gettempdir(), "falcon-network-refused.log"), "a", encoding="utf-8") as log:
         log.write(f"{host} | python | arguments {' '.join(sys.argv[1:])}\n")
     raise OSError(REFUSAL)
 

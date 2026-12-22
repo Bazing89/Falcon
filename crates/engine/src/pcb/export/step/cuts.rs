@@ -1,5 +1,5 @@
 // Port of KiCad 10.0.8 pcbnew/exporters/step/step_pcb_model.cpp (AddBackdrill, AddCounterbore, AddCountersink, GetCopperLayerKnockouts) and pcbnew/exporters/step/exporter_step.cpp (isLayerInBackdrillSpan).
-// Forced by Kelvin's solid model: a solid is a prism of polygons, so a countersink cone is cut as a stack of short cylinders.
+// Forced by Falcon's solid model: a solid is a prism of polygons, so a countersink cone is cut as a stack of short cylinders.
 
 use std::collections::BTreeMap;
 use std::rc::Rc;

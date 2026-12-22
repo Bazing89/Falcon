@@ -6,7 +6,7 @@ fn a_nickname_is_a_plain_file_stem_and_never_the_parts_library() {
         assert!(check_nickname(good).is_ok(), "{good}");
     }
     assert!(check_nickname(&"x".repeat(MOST_NICKNAME_BYTES)).is_ok());
-    for refused in ["", "..", ".", "a/b", "a\\b", "a b", "a.b", "a:b", "kelvin-parts", "Kelvin-Parts", "\u{e9}"] {
+    for refused in ["", "..", ".", "a/b", "a\\b", "a b", "a.b", "a:b", "falcon-parts", "Falcon-Parts", "\u{e9}"] {
         assert!(check_nickname(refused).is_err(), "{refused:?}");
     }
     assert!(check_nickname(&"x".repeat(MOST_NICKNAME_BYTES + 1)).is_err());
@@ -25,7 +25,7 @@ fn a_footprint_name_that_the_file_system_would_change_is_refused_and_never_clean
 
 #[test]
 fn a_folder_that_was_left_empty_is_free_and_anything_else_is_not() {
-    let root = std::env::temp_dir().join(format!("kelvin-named-free-folder-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("falcon-named-free-folder-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
     assert!(free_folder(&root.join("missing")));

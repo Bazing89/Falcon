@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the reference layout that kelvin-app tests expect ("D:/kelvin/...", relative to
+# Builds the reference layout that falcon-app tests expect ("D:/kelvin/...", relative to
 # crates/app on a system without a D: drive) from copy-on-write clones of $KELVIN_REF.
 # Tests may write into the layout; every run starts from a fresh copy.
 set -eu

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Bytes and pixels of what Rune releases at rest, in a headless kelvin-app (no window).
+"""Bytes and pixels of what Rune releases at rest, in a headless falcon-app (no window).
 
-Usage: rest_surfaces.py <kelvin-app> <project folder> <scratch folder>
+Usage: rest_surfaces.py <falcon-app> <project folder> <scratch folder>
 
 Needs the same environment as any run of the app (the variable that points at the KiCad install, stock data, KELVIN_OFFLINE=1).
 Two runs with the same pointer script, one with the `rune:rest` mark, which gives back what a

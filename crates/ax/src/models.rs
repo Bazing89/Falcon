@@ -1,19 +1,19 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::pcb::model3d::cache::ModelCache;
-use kelvin_engine::pcb::model3d::stock::{self, megabytes, Plan, Source, LIBRARY_TAG};
+use falcon_engine::core::Engine;
+use falcon_engine::pcb::model3d::cache::ModelCache;
+use falcon_engine::pcb::model3d::stock::{self, megabytes, Plan, Source, LIBRARY_TAG};
 
 use crate::cli::Outcome;
 use crate::fab::failure;
 
-const USAGE: &str = "usage: kelvin pcb models BOARD [--fetch]\n\
-       kelvin pcb models --cache [--clear | --forget-missing]\n\
+const USAGE: &str = "usage: falcon pcb models BOARD [--fetch]\n\
+       falcon pcb models --cache [--clear | --forget-missing]\n\
 \n\
 Lists the 3D models that BOARD names and that are not on this machine, and which of them KiCad's\n\
 model library (kicad-packages3D 10.0.8 on gitlab.com) holds. A model outside KiCad's library is\n\
 matched by its file name to the stock footprint of that name.\n\
---fetch downloads exactly those models into Kelvin's model cache. Each one is checked against\n\
+--fetch downloads exactly those models into Falcon's model cache. Each one is checked against\n\
 the library's SHA-256 and size and loaded once before it is kept. The 3D view, studio renders\n\
 and the glb and pcb3d exports use them; KiCad's own commands and the board file do not change.\n\
 A model that the library does not hold is remembered and left out of the next plan.\n\
@@ -99,7 +99,7 @@ pub fn run(args: &[String]) -> Outcome {
     let mut stdout = describe(&plan);
     if !flag("--fetch") || plan.wanted.is_empty() {
         if !plan.wanted.is_empty() {
-            stdout.push_str(&format!("next: kelvin pcb models {board} --fetch\n"));
+            stdout.push_str(&format!("next: falcon pcb models {board} --fetch\n"));
         }
         return Outcome { stdout, ..Outcome::default() };
     }

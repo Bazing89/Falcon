@@ -2,8 +2,8 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::sync::Arc;
 
-use kelvin_engine::core::{Call, DocId};
-use kelvin_engine::geom::V2;
+use falcon_engine::core::{Call, DocId};
+use falcon_engine::geom::V2;
 use rune::{Key, KeyEvent, KeyPlatform, Mods, Tx};
 use serde_json::json;
 
@@ -50,7 +50,7 @@ fn send(s: &mut State, step: Step, footprint: &str) {
         Step::Move => s.engine_call(Call { command: "item.move".into(), args: json!({ "ids": [footprint], "dx": 1_270_000, "dy": -635_000 }) }),
         Step::Select => {
             s.finish_edit();
-            s.set_selection(HashSet::from([kelvin_engine::kiid::Kiid::parse(footprint).unwrap()]));
+            s.set_selection(HashSet::from([falcon_engine::kiid::Kiid::parse(footprint).unwrap()]));
         }
         Step::Key(id) => {
             let event = key_of(s, id);

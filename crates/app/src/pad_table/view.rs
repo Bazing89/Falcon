@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 pcbnew/dialogs/dialog_fp_edit_pad_table_base.cpp: the summary, the grid of pads and the buttons of the dialog in Kelvin's look.
+// Port of KiCad 10.0.8 pcbnew/dialogs/dialog_fp_edit_pad_table_base.cpp: the summary, the grid of pads and the buttons of the dialog in Falcon's look.
 
 use crate::shell::chrome::Cut;
 use std::borrow::Cow;

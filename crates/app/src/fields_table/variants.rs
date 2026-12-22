@@ -1,7 +1,7 @@
-// Port of KiCad 10.0.8 eeschema/dialogs/dialog_symbol_fields_table.cpp (onAddVariant, onDeleteVariant, onRenameVariant, onCopyVariant, onEditVariantDescription, syncVariantSelection): the variant strip of the table in Kelvin's look, a choice with Add, Rename, Copy, Description and Delete.
+// Port of KiCad 10.0.8 eeschema/dialogs/dialog_symbol_fields_table.cpp (onAddVariant, onDeleteVariant, onRenameVariant, onCopyVariant, onEditVariantDescription, syncVariantSelection): the variant strip of the table in Falcon's look, a choice with Add, Rename, Copy, Description and Delete.
 
 use crate::shell::chrome::Cut;
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use rune::{El, Key, TextEdit, row, text};
 use rune_kit::{Button, ButtonVariant, ControlSize, Select, SelectAppearance, TextInput};
 use serde_json::{Map, Value, json};

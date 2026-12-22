@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use kelvin_engine::sexpr::{List, Node};
+use falcon_engine::sexpr::{List, Node};
 
 use crate::bench_ax::Verdict;
 use crate::bench_ax::board::{net_name, net_names, number, property, text_of};
@@ -120,7 +120,7 @@ impl Package {
     fn table(&mut self, text: &str) {
         let header = text.lines().next().unwrap_or_default();
         let text = if header.contains(';') && !header.contains(',') { text.replace(';', "\t") } else { text.to_string() };
-        let Some(rows) = kelvin_engine::csv::auto_decode_csv(&text) else { return };
+        let Some(rows) = falcon_engine::csv::auto_decode_csv(&text) else { return };
         let Some((header, rows)) = rows.split_first() else { return };
         let header: Vec<String> = header.iter().map(|cell| cell.chars().filter(char::is_ascii_alphanumeric).collect::<String>().to_ascii_lowercase()).collect();
         let column = |wanted: &[&str]| header.iter().position(|cell| wanted.contains(&cell.strip_suffix("mm").unwrap_or(cell)));
@@ -199,7 +199,7 @@ pub(super) fn fab_verdict(folder: &Path, board: &List, layers: u32) -> Result<Ve
 mod tests {
     use std::path::PathBuf;
 
-    use kelvin_engine::sexpr;
+    use falcon_engine::sexpr;
 
     use super::*;
 
@@ -218,7 +218,7 @@ mod tests {
     }
 
     fn package(tag: &str, files: &[(&str, String)]) -> PathBuf {
-        let folder = std::env::temp_dir().join(format!("kelvin-evidence-{tag}-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("falcon-evidence-{tag}-{}", std::process::id()));
         if folder.exists() {
             fs::remove_dir_all(&folder).unwrap();
         }

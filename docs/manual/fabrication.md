@@ -1,6 +1,6 @@
 # Fabrication output
 
-This page explains how to generate files for a board house, an assembler, or a 3D CAD tool from both the Kelvin app and the `kelvin` command line, and how to verify them before ordering. Run your design checks first; see [Checks](checks.md).
+This page explains how to generate files for a board house, an assembler, or a 3D CAD tool from both the Falcon app and the `falcon` command line, and how to verify them before ordering. Run your design checks first; see [Checks](checks.md).
 
 ## Gerbers and drill files
 
@@ -22,13 +22,13 @@ The **File** menu also includes **File > Plot...** and **File > Print...**. In t
 You can generate the same files from the command line. Each command takes the board file as its last argument, and `-o` sets the output file or folder:
 
 ```text
-kelvin pcb export gerbers -o gerbers/ board.kicad_pcb
-kelvin pcb export drill -o gerbers/ board.kicad_pcb
-kelvin pcb export pos --format csv --units mm --side both -o board-pos.csv board.kicad_pcb
-kelvin pcb export ipc2581 -o board.xml board.kicad_pcb
-kelvin pcb export odb -o board.zip board.kicad_pcb
-kelvin pcb export ipcd356 -o board.d356 board.kicad_pcb
-kelvin pcb jobfile --gerber F.Cu=board-F_Cu.gtl --output board.gbrjob board.kicad_pcb
+falcon pcb export gerbers -o gerbers/ board.kicad_pcb
+falcon pcb export drill -o gerbers/ board.kicad_pcb
+falcon pcb export pos --format csv --units mm --side both -o board-pos.csv board.kicad_pcb
+falcon pcb export ipc2581 -o board.xml board.kicad_pcb
+falcon pcb export odb -o board.zip board.kicad_pcb
+falcon pcb export ipcd356 -o board.d356 board.kicad_pcb
+falcon pcb jobfile --gerber F.Cu=board-F_Cu.gtl --output board.gbrjob board.kicad_pcb
 ```
 
 Common flags:
@@ -54,13 +54,13 @@ The output folder contains the Gerbers and drill files (both loose and zipped), 
 To build the same bundle from the command line:
 
 ```text
-kelvin pcb fab board.kicad_pcb --preset jlcpcb
-kelvin pcb fab board.kicad_pcb --preset pcbway -o out/pcbway --smd-only
+falcon pcb fab board.kicad_pcb --preset jlcpcb
+falcon pcb fab board.kicad_pcb --preset pcbway -o out/pcbway --smd-only
 ```
 
 Pass `--no-refill` to skip zone refilling and `--no-drc` to skip checks. The command exits with `0` when no row fails, and with `5` when it writes the files with at least one failed row.
 
-To check an existing fabrication folder (including one exported from another tool), run `kelvin fab check PROJECT FOLDER`. It reads the saved board and the folder without writing any files. It reports Gerbers that claim the same layer, copper layers that disagree with the board stack, drill coordinates that do not use the board origin, and missing files listed in the job file. Pass `--bare-board` for orders without paste layers, and `--json` for machine-readable output. It exits with `0` for no problems, `5` when it finds at least one problem, and `3` when it cannot read the project or folder.
+To check an existing fabrication folder (including one exported from another tool), run `falcon fab check PROJECT FOLDER`. It reads the saved board and the folder without writing any files. It reports Gerbers that claim the same layer, copper layers that disagree with the board stack, drill coordinates that do not use the board origin, and missing files listed in the job file. Pass `--bare-board` for orders without paste layers, and `--json` for machine-readable output. It exits with `0` for no problems, `5` when it finds at least one problem, and `3` when it cannot read the project or folder.
 
 ## Inspect Gerbers
 
@@ -68,27 +68,27 @@ Switch to the **Gerber** viewer before ordering to check the generated files. Us
 
 ## Assembly files
 
-- **Interactive HTML BOM:** Open the command palette (`Ctrl+K`) and run **Interactive Assembly BOM**, or run `kelvin pcb ibom board.kicad_pcb`. It writes one offline HTML file (`board-bom.html` beside the board by default) with the BOM beside front and back board views, search, pin 1 marks, and check boxes. Pass `--tracks` to draw outer tracks and vias, and `-o FILE.html` to name the output file.
-- **Placement file:** `kelvin pcb place` exposes placement export options in one command: `--units mm|in`, `--only-smd`, `--exclude-th`, `--exclude-dnp`, `--top`, `--bottom`, `--csv`, `--aux-origin`, `--negate-bottom-x`, and `--variant NAME`, with `-o FILE`.
-- **Schematic BOM:** `kelvin sch export bom schematic.kicad_sch -o bom.csv` accepts `--fields`, `--labels`, `--group-by`, `--sort-field`, `--exclude-dnp`, and delimiter options.
+- **Interactive HTML BOM:** Open the command palette (`Ctrl+K`) and run **Interactive Assembly BOM**, or run `falcon pcb ibom board.kicad_pcb`. It writes one offline HTML file (`board-bom.html` beside the board by default) with the BOM beside front and back board views, search, pin 1 marks, and check boxes. Pass `--tracks` to draw outer tracks and vias, and `-o FILE.html` to name the output file.
+- **Placement file:** `falcon pcb place` exposes placement export options in one command: `--units mm|in`, `--only-smd`, `--exclude-th`, `--exclude-dnp`, `--top`, `--bottom`, `--csv`, `--aux-origin`, `--negate-bottom-x`, and `--variant NAME`, with `-o FILE`.
+- **Schematic BOM:** `falcon sch export bom schematic.kicad_sch -o bom.csv` accepts `--fields`, `--labels`, `--group-by`, `--sort-field`, `--exclude-dnp`, and delimiter options.
 - **Panels:** The **Panelizer** plugin builds a panel from one board or a mix of two, with mouse-bite tabs or V-score lines, rails, fiducials, and tooling holes. It writes a KiCad board beside the original and checks it with DRC.
 
 ## Stack-up and impedance
 
-Run `kelvin pcb stackup --list` to list the available board-house stack-ups. Run `kelvin pcb stackup --preset ID` to print the track widths for 50 ohm single-ended and 90 and 100 ohm differential lines on each signal layer. When you also pass a board file, Kelvin writes that stack-up into the board setup (in place, or to `-o`). Pass `--target CLASS=OHMS` (for example, `--target USB=90d`) to bind a net class to a target impedance so routing picks that width on each layer.
+Run `falcon pcb stackup --list` to list the available board-house stack-ups. Run `falcon pcb stackup --preset ID` to print the track widths for 50 ohm single-ended and 90 and 100 ohm differential lines on each signal layer. When you also pass a board file, Falcon writes that stack-up into the board setup (in place, or to `-o`). Pass `--target CLASS=OHMS` (for example, `--target USB=90d`) to bind a net class to a target impedance so routing picks that width on each layer.
 
 ## 3D and image output
 
 | Output | In the app | Command line |
 | --- | --- | --- |
-| STEP, GLB, BREP, XAO, PLY, STL | **File > Export > STEP/GLB/BREP/XAO/PLY/STL...** | `kelvin pcb export step`, `glb`, `brep`, `xao`, `ply`, `stl`, `stpz` |
-| VRML | **File > Export > VRML...** | `kelvin pcb export vrml` or `kelvin pcb vrml --scale FACTOR --origin X,Y` |
-| GLB with studio materials, for Blender and web viewers | **File > Export > STEP/GLB/BREP/XAO/PLY/STL...**, format **GLB for Blender and web viewers** | `kelvin pcb export glb --studio BOARD` |
-| pcb2blender file | Same dialog, format **PCB3D for pcb2blender** | `kelvin pcb export pcb3d BOARD` |
-| Rendered picture | **3D** view (`Alt+3`) | `kelvin pcb render BOARD`, or `kelvin pcb render --studio BOARD` for studio lighting |
-| Turntable | | `kelvin pcb render --studio --turntable 120 BOARD` (writes an MP4 when `ffmpeg` is on your `PATH`) |
+| STEP, GLB, BREP, XAO, PLY, STL | **File > Export > STEP/GLB/BREP/XAO/PLY/STL...** | `falcon pcb export step`, `glb`, `brep`, `xao`, `ply`, `stl`, `stpz` |
+| VRML | **File > Export > VRML...** | `falcon pcb export vrml` or `falcon pcb vrml --scale FACTOR --origin X,Y` |
+| GLB with studio materials, for Blender and web viewers | **File > Export > STEP/GLB/BREP/XAO/PLY/STL...**, format **GLB for Blender and web viewers** | `falcon pcb export glb --studio BOARD` |
+| pcb2blender file | Same dialog, format **PCB3D for pcb2blender** | `falcon pcb export pcb3d BOARD` |
+| Rendered picture | **3D** view (`Alt+3`) | `falcon pcb render BOARD`, or `falcon pcb render --studio BOARD` for studio lighting |
+| Turntable | | `falcon pcb render --studio --turntable 120 BOARD` (writes an MP4 when `ffmpeg` is on your `PATH`) |
 | Blender | **Open in Blender** plugin from the command palette | |
 
-The **3D** viewer and 3D exports use the 3D models present on your machine. Run `kelvin pcb models BOARD` to list models referenced by the board that are missing, and add `--fetch` to download missing ones from KiCad's model library. Kelvin verifies downloaded files against the library's SHA-256 and size and stores them in Kelvin's own cache, not inside your project.
+The **3D** viewer and 3D exports use the 3D models present on your machine. Run `falcon pcb models BOARD` to list models referenced by the board that are missing, and add `--fetch` to download missing ones from KiCad's model library. Falcon verifies downloaded files against the library's SHA-256 and size and stores them in Falcon's own cache, not inside your project.
 
 Additional KiCad exports live under **File > Export**: Specctra DSN, GenCAD, VRML, IDFv3, Footprint Association (.cmp) File, Hyperlynx, and Footprints. **File > Import** supports Netlist, Specctra Session, and Graphics.

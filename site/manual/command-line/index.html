@@ -4,121 +4,121 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Command line | Kelvin</title>
-    <meta name="description" content="This page is the reference for kelvin, the command-line program bundled with Kelvin. Use it to run DRC, ERC, diffs, simulations, exports, autorouting,..." />
+    <title>Command line | Falcon</title>
+    <meta name="description" content="This page is the reference for falcon, the command-line program bundled with Falcon. Use it to run DRC, ERC, diffs, simulations, exports, autorouting,..." />
     <style>html { background: #ededee; }</style>
     <script type="module" src="/src/docs/main.ts"></script>
   </head>
   <body>
     <main id="doc" class="doc">
 <h1>Command line</h1>
-<p class="doc-lead">This page is the reference for <code>kelvin</code>, the command-line program bundled with Kelvin. Use it to run DRC, ERC, diffs, simulations, exports, autorouting, plugins, and AI agent sessions from a terminal or CI without opening the desktop app.</p>
-<p><code>kelvin</code> accepts KiCad&#39;s <code>kicad-cli</code> commands (<code>fp</code>, <code>jobset</code>, <code>pcb</code>, <code>sch</code>, <code>sym</code>, and <code>version</code>) with the same arguments, and adds Kelvin&#39;s own commands. Run <code>kelvin --help</code> to list all commands, and <code>kelvin COMMAND --help</code> for the flags of a single command.</p>
-<p>The binary is at <code>/Applications/Kelvin.app/Contents/MacOS/kelvin</code> on macOS, <code>Kelvin\bin\kelvin.exe</code> inside the Windows folder, and <code>Kelvin/bin/kelvin</code> on Linux. The installer does not add it to your <code>PATH</code>. Run <code>kelvin version</code> to print the version, or pass <code>--format commit</code> or <code>--format about</code> for additional build details.</p>
+<p class="doc-lead">This page is the reference for <code>falcon</code>, the command-line program bundled with Falcon. Use it to run DRC, ERC, diffs, simulations, exports, autorouting, plugins, and AI agent sessions from a terminal or CI without opening the desktop app.</p>
+<p><code>falcon</code> accepts KiCad&#39;s <code>kicad-cli</code> commands (<code>fp</code>, <code>jobset</code>, <code>pcb</code>, <code>sch</code>, <code>sym</code>, and <code>version</code>) with the same arguments, and adds Falcon&#39;s own commands. Run <code>falcon --help</code> to list all commands, and <code>falcon COMMAND --help</code> for the flags of a single command.</p>
+<p>The binary is at <code>/Applications/Falcon.app/Contents/MacOS/falcon</code> on macOS, <code>Falcon\bin\falcon.exe</code> inside the Windows folder, and <code>Falcon/bin/falcon</code> on Linux. The installer does not add it to your <code>PATH</code>. Run <code>falcon version</code> to print the version, or pass <code>--format commit</code> or <code>--format about</code> for additional build details.</p>
 <h2 id="run-checks-and-exports-without-the-app">Run checks and exports without the app</h2>
 <p>Every command in this section reads and writes files directly without needing the app open.</p>
 <div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Task</th><th scope="col">Command</th></tr></thead><tbody>
-<tr><th scope="row">Run DRC</th><td><code>kelvin pcb drc -o drc.rpt board.kicad_pcb</code></td></tr>
-<tr><th scope="row">Run DRC and fail the build on violations</th><td><code>kelvin pcb drc --exit-code-violations --severity-all -o drc.rpt board.kicad_pcb</code></td></tr>
-<tr><th scope="row">Run DRC with the schematic parity check, as JSON</th><td><code>kelvin pcb drc --schematic-parity --format json -o drc.json board.kicad_pcb</code></td></tr>
-<tr><th scope="row">Run ERC and fail on violations</th><td><code>kelvin sch erc --exit-code-violations -o erc.rpt schematic.kicad_sch</code></td></tr>
-<tr><th scope="row">Update the board from its schematic</th><td><code>kelvin pcb update board.kicad_pcb</code></td></tr>
-<tr><th scope="row">Upgrade a file to the current format</th><td><code>kelvin pcb upgrade board.kicad_pcb</code>, <code>kelvin sch upgrade</code>, <code>kelvin sym upgrade</code>, <code>kelvin fp upgrade</code></td></tr>
-<tr><th scope="row">Run a jobset</th><td><code>kelvin jobset run -f outputs.kicad_jobset project.kicad_pro</code></td></tr>
-<tr><th scope="row">Import a board from another tool</th><td><code>kelvin pcb import --format altium -o board.kicad_pcb input.PcbDoc</code></td></tr>
+<tr><th scope="row">Run DRC</th><td><code>falcon pcb drc -o drc.rpt board.kicad_pcb</code></td></tr>
+<tr><th scope="row">Run DRC and fail the build on violations</th><td><code>falcon pcb drc --exit-code-violations --severity-all -o drc.rpt board.kicad_pcb</code></td></tr>
+<tr><th scope="row">Run DRC with the schematic parity check, as JSON</th><td><code>falcon pcb drc --schematic-parity --format json -o drc.json board.kicad_pcb</code></td></tr>
+<tr><th scope="row">Run ERC and fail on violations</th><td><code>falcon sch erc --exit-code-violations -o erc.rpt schematic.kicad_sch</code></td></tr>
+<tr><th scope="row">Update the board from its schematic</th><td><code>falcon pcb update board.kicad_pcb</code></td></tr>
+<tr><th scope="row">Upgrade a file to the current format</th><td><code>falcon pcb upgrade board.kicad_pcb</code>, <code>falcon sch upgrade</code>, <code>falcon sym upgrade</code>, <code>falcon fp upgrade</code></td></tr>
+<tr><th scope="row">Run a jobset</th><td><code>falcon jobset run -f outputs.kicad_jobset project.kicad_pro</code></td></tr>
+<tr><th scope="row">Import a board from another tool</th><td><code>falcon pcb import --format altium -o board.kicad_pcb input.PcbDoc</code></td></tr>
 </tbody></table></div>
 <ul class="dots">
-<li><strong>DRC and ERC options:</strong> Both <code>kelvin pcb drc</code> and <code>kelvin sch erc</code> accept <code>--severity-error</code>, <code>--severity-warning</code>, <code>--severity-exclusions</code>, <code>--severity-all</code>, <code>--units in|mm|mils</code>, and <code>-D KEY=VALUE</code> (to override a project variable). Pass <code>--refill-zones</code> to refill zones before checking, and add <code>--save-board</code> to write the refilled board back.</li>
-<li><strong>Updating a board:</strong> <code>kelvin pcb update</code> refuses to save when a row of its report is an error or when Kelvin&#39;s checks hold the change back. Pass <code>--dry-run</code> to report without saving, or <code>--force</code> to save anyway. Other flags: <code>--relink-footprints</code>, <code>--no-replace-footprints</code>, <code>--delete-extra-footprints</code>, <code>--override-locks</code>, <code>--no-update-fields</code>, <code>--remove-extra-fields</code>, and <code>--transfer-groups</code>.</li>
-<li><strong>Importing a board:</strong> <code>kelvin pcb import --format</code> accepts <code>auto</code>, <code>pads</code>, <code>altium</code>, <code>eagle</code>, <code>cadstar</code>, <code>fabmaster</code>, <code>pcad</code>, and <code>solidworks</code>. Pass <code>--report-format json|text</code> to write an import report.</li>
+<li><strong>DRC and ERC options:</strong> Both <code>falcon pcb drc</code> and <code>falcon sch erc</code> accept <code>--severity-error</code>, <code>--severity-warning</code>, <code>--severity-exclusions</code>, <code>--severity-all</code>, <code>--units in|mm|mils</code>, and <code>-D KEY=VALUE</code> (to override a project variable). Pass <code>--refill-zones</code> to refill zones before checking, and add <code>--save-board</code> to write the refilled board back.</li>
+<li><strong>Updating a board:</strong> <code>falcon pcb update</code> refuses to save when a row of its report is an error or when Falcon&#39;s checks hold the change back. Pass <code>--dry-run</code> to report without saving, or <code>--force</code> to save anyway. Other flags: <code>--relink-footprints</code>, <code>--no-replace-footprints</code>, <code>--delete-extra-footprints</code>, <code>--override-locks</code>, <code>--no-update-fields</code>, <code>--remove-extra-fields</code>, and <code>--transfer-groups</code>.</li>
+<li><strong>Importing a board:</strong> <code>falcon pcb import --format</code> accepts <code>auto</code>, <code>pads</code>, <code>altium</code>, <code>eagle</code>, <code>cadstar</code>, <code>fabmaster</code>, <code>pcad</code>, and <code>solidworks</code>. Pass <code>--report-format json|text</code> to write an import report.</li>
 </ul>
 <h3 id="compare-two-versions">Compare two versions</h3>
-<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>kelvin pcb diff board.kicad_pcb
-kelvin pcb diff main board.kicad_pcb --format markdown
-kelvin sch diff v1.0 v1.1 schematic.kicad_sch -o changes.png</code></pre></div>
+<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>falcon pcb diff board.kicad_pcb
+falcon pcb diff main board.kicad_pcb --format markdown
+falcon sch diff v1.0 v1.1 schematic.kicad_sch -o changes.png</code></pre></div>
 <p>Pass <code>FILE</code> alone to compare <code>HEAD</code> with the saved file, <code>REV FILE</code> to compare a commit, branch, or tag with the saved file, or <code>REV1 REV2 FILE</code> to compare two revisions. Pass <code>-o OUT.png</code> to draw the document along with before-and-after crops of each changed area. Set <code>--format</code> to <code>text</code>, <code>markdown</code> (for pull request comments), or <code>json</code>. Pass <code>--exit-code</code> to exit with <code>1</code> when the versions differ.</p>
 <h3 id="simulate">Simulate</h3>
-<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>kelvin sch sim schematic.kicad_sch --signal 'V(/out)' --brief
-kelvin sim netlist filter.cir --signal 'V(out)' --analysis '.ac dec 100 10 1Meg' --brief</code></pre></div>
-<p><code>kelvin sch sim</code> runs a schematic&#39;s simulation with ngspice. Pass <code>--command</code> to replace the analysis, <code>--tune R1=4.7k</code> to change a value for the run, <code>--multi-run R1=1k:10k:4</code> to sweep a value, <code>--fourier &#39;V(/out)&#39; 1k</code> to add a Fourier analysis, and <code>--at</code> or <code>--cross</code> to read values at a point or threshold. Pass <code>--brief</code> to print min, max, and final values (or peak and half-power points for an AC sweep), or <code>--json</code> for one JSON object. Passing <code>--signal</code> alone writes the plot as CSV; omitting <code>--signal</code> runs each analysis tab in the project&#39;s workbook.</p>
-<p><code>kelvin sim netlist</code> measures a standalone SPICE file made of <code>R</code>, <code>C</code>, <code>L</code>, <code>V</code>, and <code>I</code> elements without writing any files. Its <code>--help</code> output lists the lines it accepts.</p>
+<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>falcon sch sim schematic.kicad_sch --signal 'V(/out)' --brief
+falcon sim netlist filter.cir --signal 'V(out)' --analysis '.ac dec 100 10 1Meg' --brief</code></pre></div>
+<p><code>falcon sch sim</code> runs a schematic&#39;s simulation with ngspice. Pass <code>--command</code> to replace the analysis, <code>--tune R1=4.7k</code> to change a value for the run, <code>--multi-run R1=1k:10k:4</code> to sweep a value, <code>--fourier &#39;V(/out)&#39; 1k</code> to add a Fourier analysis, and <code>--at</code> or <code>--cross</code> to read values at a point or threshold. Pass <code>--brief</code> to print min, max, and final values (or peak and half-power points for an AC sweep), or <code>--json</code> for one JSON object. Passing <code>--signal</code> alone writes the plot as CSV; omitting <code>--signal</code> runs each analysis tab in the project&#39;s workbook.</p>
+<p><code>falcon sim netlist</code> measures a standalone SPICE file made of <code>R</code>, <code>C</code>, <code>L</code>, <code>V</code>, and <code>I</code> elements without writing any files. Its <code>--help</code> output lists the lines it accepts.</p>
 <h2 id="fabrication-files">Fabrication files</h2>
 <p>Every board command takes the board path as its last argument. See <a href="/manual/fabrication/">Fabrication output</a> for what each file is for.</p>
 <div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Output</th><th scope="col">Command</th></tr></thead><tbody>
-<tr><th scope="row">Gerbers</th><td><code>kelvin pcb export gerbers -o DIR BOARD</code></td></tr>
-<tr><th scope="row">Drill files</th><td><code>kelvin pcb export drill -o DIR BOARD</code>, or <code>kelvin pcb drill</code> with <code>--drill-offset X,Y</code></td></tr>
-<tr><th scope="row">Placement file</th><td><code>kelvin pcb export pos</code> or <code>kelvin pcb place</code></td></tr>
-<tr><th scope="row">Gerber job file</th><td><code>kelvin pcb jobfile --gerber LAYER=FILE --output FILE BOARD</code></td></tr>
-<tr><th scope="row">IPC-2581, ODB++, IPC-D-356</th><td><code>kelvin pcb export ipc2581</code>, <code>odb</code>, <code>ipcd356</code></td></tr>
-<tr><th scope="row">Statistics report</th><td><code>kelvin pcb export stats</code></td></tr>
-<tr><th scope="row">PDF, SVG, DXF, PostScript</th><td><code>kelvin pcb export pdf</code>, <code>svg</code>, <code>dxf</code>, <code>ps</code></td></tr>
-<tr><th scope="row">One image of several layers</th><td><code>kelvin pcb plot --output FILE --layers F.Cu,Edge.Cuts BOARD</code></td></tr>
-<tr><th scope="row">3D</th><td><code>kelvin pcb export step</code>, <code>glb</code>, <code>brep</code>, <code>xao</code>, <code>ply</code>, <code>stl</code>, <code>stpz</code>, <code>u3d</code>, <code>3dpdf</code>, <code>vrml</code>, <code>pcb3d</code></td></tr>
-<tr><th scope="row">3D picture</th><td><code>kelvin pcb render BOARD</code>, <code>kelvin pcb render --studio BOARD</code></td></tr>
-<tr><th scope="row">Board house package</th><td><code>kelvin pcb fab BOARD --preset jlcpcb|pcbway|oshpark</code></td></tr>
-<tr><th scope="row">Interactive HTML BOM</th><td><code>kelvin pcb ibom BOARD</code></td></tr>
-<tr><th scope="row">Check a fab folder</th><td><code>kelvin fab check PROJECT FOLDER</code></td></tr>
-<tr><th scope="row">Stack-ups and impedance widths</th><td><code>kelvin pcb stackup --list</code></td></tr>
-<tr><th scope="row">3D models</th><td><code>kelvin pcb models BOARD --fetch</code></td></tr>
-<tr><th scope="row">Schematic BOM, netlist, PDF, SVG</th><td><code>kelvin sch export bom</code>, <code>netlist</code>, <code>pdf</code>, <code>svg</code>, <code>dxf</code>, <code>ps</code></td></tr>
-<tr><th scope="row">Symbol or footprint picture</th><td><code>kelvin render --symbol LIB_ID --snap out.png</code>, <code>kelvin render --footprint LIB_ID --snap out.png</code></td></tr>
+<tr><th scope="row">Gerbers</th><td><code>falcon pcb export gerbers -o DIR BOARD</code></td></tr>
+<tr><th scope="row">Drill files</th><td><code>falcon pcb export drill -o DIR BOARD</code>, or <code>falcon pcb drill</code> with <code>--drill-offset X,Y</code></td></tr>
+<tr><th scope="row">Placement file</th><td><code>falcon pcb export pos</code> or <code>falcon pcb place</code></td></tr>
+<tr><th scope="row">Gerber job file</th><td><code>falcon pcb jobfile --gerber LAYER=FILE --output FILE BOARD</code></td></tr>
+<tr><th scope="row">IPC-2581, ODB++, IPC-D-356</th><td><code>falcon pcb export ipc2581</code>, <code>odb</code>, <code>ipcd356</code></td></tr>
+<tr><th scope="row">Statistics report</th><td><code>falcon pcb export stats</code></td></tr>
+<tr><th scope="row">PDF, SVG, DXF, PostScript</th><td><code>falcon pcb export pdf</code>, <code>svg</code>, <code>dxf</code>, <code>ps</code></td></tr>
+<tr><th scope="row">One image of several layers</th><td><code>falcon pcb plot --output FILE --layers F.Cu,Edge.Cuts BOARD</code></td></tr>
+<tr><th scope="row">3D</th><td><code>falcon pcb export step</code>, <code>glb</code>, <code>brep</code>, <code>xao</code>, <code>ply</code>, <code>stl</code>, <code>stpz</code>, <code>u3d</code>, <code>3dpdf</code>, <code>vrml</code>, <code>pcb3d</code></td></tr>
+<tr><th scope="row">3D picture</th><td><code>falcon pcb render BOARD</code>, <code>falcon pcb render --studio BOARD</code></td></tr>
+<tr><th scope="row">Board house package</th><td><code>falcon pcb fab BOARD --preset jlcpcb|pcbway|oshpark</code></td></tr>
+<tr><th scope="row">Interactive HTML BOM</th><td><code>falcon pcb ibom BOARD</code></td></tr>
+<tr><th scope="row">Check a fab folder</th><td><code>falcon fab check PROJECT FOLDER</code></td></tr>
+<tr><th scope="row">Stack-ups and impedance widths</th><td><code>falcon pcb stackup --list</code></td></tr>
+<tr><th scope="row">3D models</th><td><code>falcon pcb models BOARD --fetch</code></td></tr>
+<tr><th scope="row">Schematic BOM, netlist, PDF, SVG</th><td><code>falcon sch export bom</code>, <code>netlist</code>, <code>pdf</code>, <code>svg</code>, <code>dxf</code>, <code>ps</code></td></tr>
+<tr><th scope="row">Symbol or footprint picture</th><td><code>falcon render --symbol LIB_ID --snap out.png</code>, <code>falcon render --footprint LIB_ID --snap out.png</code></td></tr>
 </tbody></table></div>
-<p><code>kelvin pcb export hpgl</code> is listed for compatibility only; KiCad 10 no longer supports HPGL for boards.</p>
+<p><code>falcon pcb export hpgl</code> is listed for compatibility only; KiCad 10 no longer supports HPGL for boards.</p>
 <h2 id="edit-a-board-from-the-shell">Edit a board from the shell</h2>
-<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>kelvin pcb autoroute board.kicad_pcb --require-complete
-kelvin pcb stitch board.kicad_pcb --net GND --along edge --spacing 2</code></pre></div>
+<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>falcon pcb autoroute board.kicad_pcb --require-complete
+falcon pcb stitch board.kicad_pcb --net GND --along edge --spacing 2</code></pre></div>
 <ul class="dots">
-<li><code>kelvin pcb autoroute BOARD</code> routes open connections and saves the board in place, or to <code>-o FILE</code>. Pass <code>--net NAME</code> (repeatable) to restrict nets, <code>--dry-run</code> to write nothing, <code>--max-seconds N</code> to set a time limit, <code>--retry</code> to try checked alternatives within that limit, and <code>--json</code> to print the full result. With <code>--require-complete</code>, it exits with <code>2</code> if any connection stays open. Pressing Ctrl-C ends the run and leaves the file untouched.</li>
-<li><code>kelvin pcb stitch BOARD --net NAME</code> places stitching vias along the board edge or a zone (<code>--along edge|zone</code>), spaced 2 mm apart by default (<code>--spacing MM</code>). Any via that would break a design rule is skipped.</li>
+<li><code>falcon pcb autoroute BOARD</code> routes open connections and saves the board in place, or to <code>-o FILE</code>. Pass <code>--net NAME</code> (repeatable) to restrict nets, <code>--dry-run</code> to write nothing, <code>--max-seconds N</code> to set a time limit, <code>--retry</code> to try checked alternatives within that limit, and <code>--json</code> to print the full result. With <code>--require-complete</code>, it exits with <code>2</code> if any connection stays open. Pressing Ctrl-C ends the run and leaves the file untouched.</li>
+<li><code>falcon pcb stitch BOARD --net NAME</code> places stitching vias along the board edge or a zone (<code>--along edge|zone</code>), spaced 2 mm apart by default (<code>--spacing MM</code>). Any via that would break a design rule is skipped.</li>
 </ul>
-<p>Both commands exit with <code>1</code> without saving if Kelvin&#39;s checks hold the change back (new DRC or ERC errors, changed rules, or pads off their nets). Pass <code>--force</code> to save anyway.</p>
+<p>Both commands exit with <code>1</code> without saving if Falcon&#39;s checks hold the change back (new DRC or ERC errors, changed rules, or pads off their nets). Pass <code>--force</code> to save anyway.</p>
 <h2 id="libraries-and-parts">Libraries and parts</h2>
 <ul class="dots">
-<li><code>kelvin parts search KEYWORDS</code> searches LCSC parts.</li>
-<li><code>kelvin parts import C12345</code> imports a part into the project library <code>kelvin-parts</code>. Adjust behavior with <code>--project DIR</code>, <code>--replace</code>, and <code>--refresh</code>.</li>
-<li><code>kelvin parts create-part --spec part.json</code> builds a part from dimensions.</li>
-<li><code>kelvin parts check [LIBRARY.kicad_sym] [FOOTPRINT.kicad_mod]</code> checks local files and compares pin and pad numbers. It exits with <code>0</code> for clean checks, <code>5</code> for findings, <code>3</code> for unreadable input, and <code>1</code> for bad usage.</li>
-<li><code>kelvin lib</code> is a deprecated alias for <code>kelvin parts</code>.</li>
+<li><code>falcon parts search KEYWORDS</code> searches LCSC parts.</li>
+<li><code>falcon parts import C12345</code> imports a part into the project library <code>falcon-parts</code>. Adjust behavior with <code>--project DIR</code>, <code>--replace</code>, and <code>--refresh</code>.</li>
+<li><code>falcon parts create-part --spec part.json</code> builds a part from dimensions.</li>
+<li><code>falcon parts check [LIBRARY.kicad_sym] [FOOTPRINT.kicad_mod]</code> checks local files and compares pin and pad numbers. It exits with <code>0</code> for clean checks, <code>5</code> for findings, <code>3</code> for unreadable input, and <code>1</code> for bad usage.</li>
+<li><code>falcon lib</code> is a deprecated alias for <code>falcon parts</code>.</li>
 </ul>
 <h2 id="plugins">Plugins</h2>
-<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>kelvin plugin list
-kelvin plugin scaffold my-plugin --name &quot;My plugin&quot;
-kelvin plugin test fab-bundle --board board.kicad_pcb --png before-after.png
-kelvin plugin run via-stitch --board board.kicad_pcb --param net=GND --param spacing_mm=2</code></pre></div>
-<p><code>kelvin plugin test</code> runs a plugin on a copy of the board, reports errors and DRC changes, draws a before-and-after image, and exits with <code>3</code> if the change adds DRC or ERC errors. <code>kelvin plugin run</code> saves only after design checks pass. Run <code>trust DIR</code> to allow a project&#39;s plugin to run, <code>untrust DIR</code> to revoke it, and <code>kelvin plugin api</code> to print the scripting API.</p>
+<div class="term" data-name="Output" data-copy><div class="term-head"><span>Output</span></div><pre><code>falcon plugin list
+falcon plugin scaffold my-plugin --name &quot;My plugin&quot;
+falcon plugin test fab-bundle --board board.kicad_pcb --png before-after.png
+falcon plugin run via-stitch --board board.kicad_pcb --param net=GND --param spacing_mm=2</code></pre></div>
+<p><code>falcon plugin test</code> runs a plugin on a copy of the board, reports errors and DRC changes, draws a before-and-after image, and exits with <code>3</code> if the change adds DRC or ERC errors. <code>falcon plugin run</code> saves only after design checks pass. Run <code>trust DIR</code> to allow a project&#39;s plugin to run, <code>untrust DIR</code> to revoke it, and <code>falcon plugin api</code> to print the scripting API.</p>
 <h2 id="agents">Agents</h2>
 <div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead><tbody>
-<tr><th scope="row"><code>kelvin mcp [PROJECT]</code></th><td>Starts an MCP server over stdio for one project on disk</td></tr>
-<tr><th scope="row"><code>kelvin mcp --attach [PORT]</code></th><td>Starts an MCP server connected to the design open in the app</td></tr>
-<tr><th scope="row"><code>kelvin do PROJECT CODE</code></th><td>Runs one JavaScript snippet on one project without MCP</td></tr>
-<tr><th scope="row"><code>kelvin ax</code></th><td>Prints project state for the project in the current folder</td></tr>
-<tr><th scope="row"><code>kelvin ax setup --print</code></th><td>Prints a <code>SKILL.md</code> and the MCP registration</td></tr>
-<tr><th scope="row"><code>kelvin ax setup --install CLIENT</code></th><td>Writes the MCP registration into an agent&#39;s configuration file</td></tr>
-<tr><th scope="row"><code>kelvin api serve FILE</code></th><td>Serves KiCad&#39;s IPC API for one project</td></tr>
+<tr><th scope="row"><code>falcon mcp [PROJECT]</code></th><td>Starts an MCP server over stdio for one project on disk</td></tr>
+<tr><th scope="row"><code>falcon mcp --attach [PORT]</code></th><td>Starts an MCP server connected to the design open in the app</td></tr>
+<tr><th scope="row"><code>falcon do PROJECT CODE</code></th><td>Runs one JavaScript snippet on one project without MCP</td></tr>
+<tr><th scope="row"><code>falcon ax</code></th><td>Prints project state for the project in the current folder</td></tr>
+<tr><th scope="row"><code>falcon ax setup --print</code></th><td>Prints a <code>SKILL.md</code> and the MCP registration</td></tr>
+<tr><th scope="row"><code>falcon ax setup --install CLIENT</code></th><td>Writes the MCP registration into an agent&#39;s configuration file</td></tr>
+<tr><th scope="row"><code>falcon api serve FILE</code></th><td>Serves KiCad&#39;s IPC API for one project</td></tr>
 </tbody></table></div>
-<p><code>kelvin mcp</code> accepts <code>--level read|design|project|all</code> and <code>--full-tools</code>. The stricter of <code>--level</code> and the <code>KELVIN_LEVEL</code> environment variable wins, and a <code>.kelvin/agent-level</code> file in the project can only lower the level. See <a href="/manual/ai/#an-outside-agent-over-mcp">An outside agent over MCP</a> for setup steps.</p>
-<p><code>kelvin do PROJECT CODE [--save] [--json] [--level LEVEL]</code> runs <code>CODE</code> as the body of a JavaScript function with <code>kelvin.*</code> available, matching the <code>do</code> tool of <code>kelvin mcp</code>. Pass <code>-</code> as <code>CODE</code> to read the script from standard input. Without <code>--save</code>, the script runs as a preview and writes nothing. Scripts run for at most 120 seconds. Exit codes are <code>0</code> (done), <code>1</code> (failed), <code>2</code> (bad command line), and <code>3</code> (<code>--save</code> did not save). Kelvin refuses a save held back by checks, and <code>kelvin do</code> cannot accept findings; use <code>kelvin mcp</code> for that.</p>
-<p><code>kelvin ax</code> provides the following subcommands, all of which accept <code>--project PATH</code> and <code>--json</code>:</p>
+<p><code>falcon mcp</code> accepts <code>--level read|design|project|all</code> and <code>--full-tools</code>. The stricter of <code>--level</code> and the <code>FALCON_LEVEL</code> environment variable wins, and a <code>.falcon/agent-level</code> file in the project can only lower the level. See <a href="/manual/ai/#an-outside-agent-over-mcp">An outside agent over MCP</a> for setup steps.</p>
+<p><code>falcon do PROJECT CODE [--save] [--json] [--level LEVEL]</code> runs <code>CODE</code> as the body of a JavaScript function with <code>falcon.*</code> available, matching the <code>do</code> tool of <code>falcon mcp</code>. Pass <code>-</code> as <code>CODE</code> to read the script from standard input. Without <code>--save</code>, the script runs as a preview and writes nothing. Scripts run for at most 120 seconds. Exit codes are <code>0</code> (done), <code>1</code> (failed), <code>2</code> (bad command line), and <code>3</code> (<code>--save</code> did not save). Falcon refuses a save held back by checks, and <code>falcon do</code> cannot accept findings; use <code>falcon mcp</code> for that.</p>
+<p><code>falcon ax</code> provides the following subcommands, all of which accept <code>--project PATH</code> and <code>--json</code>:</p>
 <div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Subcommand</th><th scope="col">What it prints</th></tr></thead><tbody>
-<tr><th scope="row"><code>kelvin ax search QUERY</code></th><td>API calls matching a task, without opening a project</td></tr>
-<tr><th scope="row"><code>kelvin ax summary</code></th><td>Board size, layers, counts, unrouted connections, DRC and ERC totals, and sheets</td></tr>
-<tr><th scope="row"><code>kelvin ax inspect NAME</code></th><td>Details for one part (<code>U1</code>), pad (<code>U1.3</code>), net (<code>GND</code>), or symbol</td></tr>
-<tr><th scope="row"><code>kelvin ax find</code></th><td>Items filtered by kind, field, text, net, or position</td></tr>
-<tr><th scope="row"><code>kelvin ax query NAME</code></th><td>Design data, for example <code>setup --args &#39;{&quot;page&quot;:&quot;constraints&quot;}&#39;</code></td></tr>
-<tr><th scope="row"><code>kelvin ax check</code></th><td>DRC on the board, a box, an area, or named parts, or ERC with <code>--erc</code></td></tr>
-<tr><th scope="row"><code>kelvin ax review</code></th><td>Design review of power rails, decoupling, crystals, differential pairs, and thermal reliefs</td></tr>
-<tr><th scope="row"><code>kelvin ax render</code></th><td>A PNG of the board or a sheet, written to <code>--out</code></td></tr>
-<tr><th scope="row"><code>kelvin ax diff [REV[..REV]] [FILE]</code></th><td>Changes since <code>HEAD</code>, or between revisions or files</td></tr>
+<tr><th scope="row"><code>falcon ax search QUERY</code></th><td>API calls matching a task, without opening a project</td></tr>
+<tr><th scope="row"><code>falcon ax summary</code></th><td>Board size, layers, counts, unrouted connections, DRC and ERC totals, and sheets</td></tr>
+<tr><th scope="row"><code>falcon ax inspect NAME</code></th><td>Details for one part (<code>U1</code>), pad (<code>U1.3</code>), net (<code>GND</code>), or symbol</td></tr>
+<tr><th scope="row"><code>falcon ax find</code></th><td>Items filtered by kind, field, text, net, or position</td></tr>
+<tr><th scope="row"><code>falcon ax query NAME</code></th><td>Design data, for example <code>setup --args &#39;{&quot;page&quot;:&quot;constraints&quot;}&#39;</code></td></tr>
+<tr><th scope="row"><code>falcon ax check</code></th><td>DRC on the board, a box, an area, or named parts, or ERC with <code>--erc</code></td></tr>
+<tr><th scope="row"><code>falcon ax review</code></th><td>Design review of power rails, decoupling, crystals, differential pairs, and thermal reliefs</td></tr>
+<tr><th scope="row"><code>falcon ax render</code></th><td>A PNG of the board or a sheet, written to <code>--out</code></td></tr>
+<tr><th scope="row"><code>falcon ax diff [REV[..REV]] [FILE]</code></th><td>Changes since <code>HEAD</code>, or between revisions or files</td></tr>
 </tbody></table></div>
-<p><code>kelvin api serve FILE [--socket PATH]</code> serves KiCad&#39;s IPC API for one project so KiCad-compatible plugins and Python action plugins can connect. Once listening, it prints <code>KICAD_API_SOCKET=</code>, <code>KICAD_API_TOKEN=</code>, and <code>KELVIN_API_READY=1</code>. Save your changes before stopping it.</p>
+<p><code>falcon api serve FILE [--socket PATH]</code> serves KiCad&#39;s IPC API for one project so KiCad-compatible plugins and Python action plugins can connect. Once listening, it prints <code>KICAD_API_SOCKET=</code>, <code>KICAD_API_TOKEN=</code>, and <code>FALCON_API_READY=1</code>. Save your changes before stopping it.</p>
 <p>For long jobs and full tool arguments, see the <a href="https://github.com/hridaya423/kelvin/blob/main/docs/ax/mcp.md" rel="noopener">MCP reference</a> and <a href="https://github.com/hridaya423/kelvin/blob/main/docs/ax/long-jobs.md" rel="noopener">long jobs</a>.</p>
 <h2 id="exit-codes">Exit codes</h2>
 <div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead><tbody>
 <tr><th scope="row"><code>0</code></th><td>The command finished and found nothing to report</td></tr>
 <tr><th scope="row"><code>1</code></th><td>The command failed, was used wrongly, or had its save held back by checks</td></tr>
-<tr><th scope="row"><code>2</code></th><td>A bad command line for <code>kelvin do</code>, or an incomplete autoroute with <code>--require-complete</code></td></tr>
-<tr><th scope="row"><code>3</code></th><td>A project or folder could not be read, <code>--save</code> did not save, or <code>kelvin plugin test</code> found new DRC or ERC errors</td></tr>
-<tr><th scope="row"><code>5</code></th><td>Output was written and problems were found: failed rows in <code>kelvin pcb fab</code>, problems in <code>kelvin fab check</code>, or findings in <code>kelvin parts check</code></td></tr>
+<tr><th scope="row"><code>2</code></th><td>A bad command line for <code>falcon do</code>, or an incomplete autoroute with <code>--require-complete</code></td></tr>
+<tr><th scope="row"><code>3</code></th><td>A project or folder could not be read, <code>--save</code> did not save, or <code>falcon plugin test</code> found new DRC or ERC errors</td></tr>
+<tr><th scope="row"><code>5</code></th><td>Output was written and problems were found: failed rows in <code>falcon pcb fab</code>, problems in <code>falcon fab check</code>, or findings in <code>falcon parts check</code></td></tr>
 </tbody></table></div>
 <p>The exact meaning of <code>1</code>, <code>2</code>, and <code>3</code> depends on the command; check each command&#39;s <code>--help</code> output. Commands that accept <code>--exit-code-violations</code> or <code>--exit-code</code> return a nonzero code when they find violations or differences.</p>
     </main>

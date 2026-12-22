@@ -5,7 +5,7 @@ pub mod scenes;
 pub mod pick;
 mod view;
 
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use rune::{TextEdit, Tx};
 use rune_kit::Kit;
 use serde_json::{Value, json};
@@ -176,7 +176,7 @@ impl State {
         let found = self.engine.as_ref().and_then(|engine| {
             let (_, board) = engine.design().board.as_ref()?;
             let footprint = board.footprints.iter().find(|footprint| ids.iter().any(|id| *id == footprint.uuid.to_string()))?;
-            Some((footprint.reference().to_owned(), BoardFootprint { id: footprint.uuid.to_string(), back: footprint.layer == kelvin_engine::pcb::layer::B_CU }))
+            Some((footprint.reference().to_owned(), BoardFootprint { id: footprint.uuid.to_string(), back: footprint.layer == falcon_engine::pcb::layer::B_CU }))
         });
         match found {
             Some((reference, held)) => self.show_fp_fields(reference, Some(held)),

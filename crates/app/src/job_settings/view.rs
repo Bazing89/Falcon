@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 kicad/dialogs/dialog_copyfiles_job_settings_base.cpp and dialog_executecommand_job_settings_base.cpp (the layout of the constructors) in Kelvin's look.
+// Port of KiCad 10.0.8 kicad/dialogs/dialog_copyfiles_job_settings_base.cpp and dialog_executecommand_job_settings_base.cpp (the layout of the constructors) in Falcon's look.
 
 use crate::shell::chrome::Cut;
 use rune::{Cursor, El, col, row, text};

@@ -336,7 +336,7 @@ pub fn build(sources: &[Source], spec: &Spec, plan: &Plan, beside: &Path) -> Res
             notes.push(format!("{} is {} mm thick and the panel is {} mm", source.name, f64::from(source.board.design.board_thickness) / 1e6, f64::from(board.design.board_thickness) / 1e6));
         }
     }
-    board.properties.insert("KELVIN_PANEL".to_string(), format!("{} boards", plan.placements.len()));
+    board.properties.insert("FALCON_PANEL".to_string(), format!("{} boards", plan.placements.len()));
     board.design.aux_origin = V2::new(plan.panel.left(), plan.panel.bottom());
     for (index, placement) in plan.placements.iter().enumerate() {
         instance(&mut board, &sources[placement.source], placement, index + 1, plan.clearance, &mut dropped)?;

@@ -2,10 +2,10 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::atomic_file;
-use kelvin_engine::vcs::{HistoryConfig, HistoryFileData, HistoryManager, LocalHistory};
+use falcon_engine::atomic_file;
+use falcon_engine::vcs::{HistoryConfig, HistoryFileData, HistoryManager, LocalHistory};
 
-const CHILD_DIR: &str = "KELVIN_KILL_DIR";
+const CHILD_DIR: &str = "FALCON_KILL_DIR";
 const SIZE: usize = 8 * 1024 * 1024;
 const BOARD: &str = "board.kicad_pcb";
 const AUTOSAVE: &str = "_autosave-board.kicad_pcb";
@@ -40,7 +40,7 @@ fn the_child_that_writes_until_it_is_killed() {
 
 #[test]
 fn a_process_killed_during_autosave_save_or_restore_leaves_whole_files() {
-    let directory = std::env::temp_dir().join(format!("kelvin-kill-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("falcon-kill-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&directory);
     std::fs::create_dir_all(&directory).unwrap();
     atomic_file::write(&directory.join(BOARD), &revision(0)).unwrap();

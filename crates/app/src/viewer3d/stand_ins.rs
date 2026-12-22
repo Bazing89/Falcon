@@ -1,11 +1,11 @@
 use std::path::Path;
 
-use kelvin_engine::core::Stamp;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::footprint::{Footprint, Model3d};
-use kelvin_engine::pcb::model3d::cache::ModelCache;
-use kelvin_engine::pcb::model3d::viewer::board_adapter::BoardAdapter;
-use kelvin_render::model3d::synth::{self, StandIn};
+use falcon_engine::core::Stamp;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::footprint::{Footprint, Model3d};
+use falcon_engine::pcb::model3d::cache::ModelCache;
+use falcon_engine::pcb::model3d::viewer::board_adapter::BoardAdapter;
+use falcon_render::model3d::synth::{self, StandIn};
 
 use crate::shell::State;
 use crate::shell::model::StandInNote;
@@ -96,7 +96,7 @@ impl State {
         let Some((of, directory, board, project)) = found else { return };
         let (send, result) = std::sync::mpsc::channel();
         let waker = self.waker.clone();
-        kelvin_engine::threads::run_on_thread_or_here("kelvin-stand-in", move || {
+        falcon_engine::threads::run_on_thread_or_here("falcon-stand-in", move || {
             let _ = send.send(stand_in_found(&board, &directory, project.as_ref(), id));
             if let Some(waker) = waker {
                 waker();
@@ -149,7 +149,7 @@ thread_local! {
     static NOTE: std::cell::RefCell<Option<(Stamp, Kiid, std::sync::mpsc::Receiver<Option<(&'static str, bool, Option<String>)>>)>> = const { std::cell::RefCell::new(None) };
 }
 
-fn stand_in_found(board: &kelvin_engine::pcb::board::Board, directory: &Path, project: Option<&kelvin_engine::project::Project>, id: Kiid) -> Option<(&'static str, bool, Option<String>)> {
+fn stand_in_found(board: &falcon_engine::pcb::board::Board, directory: &Path, project: Option<&falcon_engine::project::Project>, id: Kiid) -> Option<(&'static str, bool, Option<String>)> {
     let footprint = board.footprints.iter().find(|footprint| footprint.uuid == id)?;
     let cache = ModelCache::new(project, directory).with_installed_libraries();
     let part = synth::unresolved(board, footprint, &cache)?;
@@ -160,7 +160,7 @@ fn stand_in_found(board: &kelvin_engine::pcb::board::Board, directory: &Path, pr
 
 #[cfg(test)]
 mod tests {
-    use kelvin_render::model3d::synth::{Package, StandIn};
+    use falcon_render::model3d::synth::{Package, StandIn};
 
     use super::summary;
 

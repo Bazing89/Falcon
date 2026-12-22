@@ -7,14 +7,14 @@ mod view;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::library::migrate::{migrate_design_block_library, migrate_footprint_library, migrate_symbol_library};
-use kelvin_engine::design_block::library::TABLE_FILE_NAME as DESIGN_BLOCK_TABLE_FILE_NAME;
-use kelvin_engine::library::{LibraryKind, TABLE_ROW_TYPE};
-use kelvin_engine::project::env_vars::Environment;
-use kelvin_engine::project::env_vars::{stock_data_dir, versioned_env_var_name};
-use kelvin_engine::project::library_table::{LibraryTable, LibraryTableRow, LibraryTableType};
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::library::tables::add_common_settings;
+use falcon_engine::library::migrate::{migrate_design_block_library, migrate_footprint_library, migrate_symbol_library};
+use falcon_engine::design_block::library::TABLE_FILE_NAME as DESIGN_BLOCK_TABLE_FILE_NAME;
+use falcon_engine::library::{LibraryKind, TABLE_ROW_TYPE};
+use falcon_engine::project::env_vars::Environment;
+use falcon_engine::project::env_vars::{stock_data_dir, versioned_env_var_name};
+use falcon_engine::project::library_table::{LibraryTable, LibraryTableRow, LibraryTableType};
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::library::tables::add_common_settings;
 use rune::TextEdit;
 use rune_kit::Kit;
 
@@ -396,7 +396,7 @@ impl State {
         let new = match tables.kind {
             TableKind::Symbol => old.with_extension("kicad_sym"),
             TableKind::Footprint => old.with_file_name(format!("{}.pretty", old.file_stem()?.to_string_lossy())),
-            TableKind::DesignBlock => old.with_file_name(format!("{}.{}", old.file_stem()?.to_string_lossy(), kelvin_engine::design_block::LIBRARY_EXTENSION)),
+            TableKind::DesignBlock => old.with_file_name(format!("{}.{}", old.file_stem()?.to_string_lossy(), falcon_engine::design_block::LIBRARY_EXTENSION)),
         };
         Some((old, new))
     }
@@ -555,7 +555,7 @@ impl State {
             if let Some(parent) = path.parent() {
                 let _ = std::fs::create_dir_all(parent);
             }
-            if let Err(error) = kelvin_engine::atomic_file::write_text(path.as_ref(), &table.write()) {
+            if let Err(error) = falcon_engine::atomic_file::write_text(path.as_ref(), &table.write()) {
                 failed.push(format!("{}: {error}", path.display()));
             }
         }

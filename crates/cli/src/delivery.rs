@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_ax::access::Level;
-use kelvin_engine::core::{DocId, Engine};
-use kelvin_engine::project::backup::sha256_hex;
+use falcon_ax::access::Level;
+use falcon_engine::core::{DocId, Engine};
+use falcon_engine::project::backup::sha256_hex;
 use serde_json::{Map, Value, json};
 
 use crate::mcp::ToolOutput;
@@ -54,7 +54,7 @@ fn same_design(open: &Engine, saved: &Engine) -> Result<(), String> {
         return Err("the saved project holds other sheets or another board than the open design".to_owned());
     }
     if let Some((name, _)) = documents.iter().find(|(_, doc)| match doc {
-        DocId::Board => !kelvin_engine::pcb::board_matches_after_reload(open.design().pcb(), saved.design().pcb()),
+        DocId::Board => !falcon_engine::pcb::board_matches_after_reload(open.design().pcb(), saved.design().pcb()),
         _ => open.design().render(*doc) != saved.design().render(*doc),
     }) {
         return Err(format!("{name} read from disk differs from the open design"));
@@ -140,7 +140,7 @@ fn attempt(session: &Session, mut args: Map<String, Value>) -> Value {
         }
         return stopped("failed", "not_run", why, Some(&source));
     }
-    let mut reply = match kelvin_ax::publish_package(&saved, session.access.level(), &args, &source, unchanged) {
+    let mut reply = match falcon_ax::publish_package(&saved, session.access.level(), &args, &source, unchanged) {
         Ok(reply) => reply,
         Err(failure) => return stopped("verified", "not_published", failure.to_string(), Some(&source)),
     };
@@ -165,8 +165,8 @@ pub(crate) fn deliver(session: &mut Session, args: Value) -> Result<ToolOutput, 
 
 #[cfg(test)]
 mod tests {
-    use kelvin_ax::access::{Access, Level};
-    use kelvin_engine::core::{Call, Engine};
+    use falcon_ax::access::{Access, Level};
+    use falcon_engine::core::{Call, Engine};
     use serde_json::{Value, json};
 
     use crate::session::Session;
@@ -196,7 +196,7 @@ mod tests {
 
     #[test]
     fn reload_ignores_regenerated_identity_but_checks_hidden_text_and_teardrop_copper() {
-        use kelvin_engine::pcb::{board_matches_after_reload, parse_board};
+        use falcon_engine::pcb::{board_matches_after_reload, parse_board};
         let body = r#"
             (footprint "Legacy" (layer "F.Cu") (at 108 105)
                 (uuid "66666666-6666-6666-6666-666666666666")
@@ -230,10 +230,10 @@ mod tests {
         let input = format!("{} (net 1 \"Z\") (net 2 \"A\") {tracks})", &BOARD[..BOARD.len() - 1]);
         std::fs::write(&file, input).unwrap();
         let open = Engine::open(&file).unwrap();
-        let text = open.design().render(kelvin_engine::core::DocId::Board);
+        let text = open.design().render(falcon_engine::core::DocId::Board);
         std::fs::write(&file, &text).unwrap();
         let saved = Engine::open(&file).unwrap();
-        assert_ne!(text, saved.design().render(kelvin_engine::core::DocId::Board));
+        assert_ne!(text, saved.design().render(falcon_engine::core::DocId::Board));
         super::same_design(&open, &saved).unwrap();
         for changed in [tracks.replace("0.4", "0.45"), tracks.replace("102 101", "103 101"), tracks.replace("(net \"Z\")", "(net \"A\")")] {
             std::fs::write(&file, format!("{} {changed})", &BOARD[..BOARD.len() - 1])).unwrap();

@@ -4,7 +4,7 @@ use crate::shell::explain::{ErrorKind, explain};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use kelvin_ax::cli::{Outcome, execute};
+use falcon_ax::cli::{Outcome, execute};
 
 use super::Prompt;
 use crate::shell::State;
@@ -44,7 +44,7 @@ pub fn start(s: &mut State, jobset: &Path, destination: Option<&str>) {
     }
     let waker = s.waker.clone();
     std::thread::Builder::new()
-        .name("kelvin-jobset".into())
+        .name("falcon-jobset".into())
         .spawn(move || {
             let _ = send.send(execute(&words));
             monitor.remove(&job);
@@ -72,7 +72,7 @@ pub fn take(s: &mut State) -> bool {
         for job in &mut destination.jobs {
             job.messages = job.messages.lines().map(strip_colors).collect::<Vec<_>>().join("\n");
             if !job.success {
-                eprintln!("kelvin: {}", job.messages);
+                eprintln!("falcon: {}", job.messages);
             }
         }
         s.manager.run_logs.retain(|(path, kept)| *path != jobset || kept.id != destination.id);

@@ -1,10 +1,10 @@
-// Port of KiCad 10.0.8 3d-viewer/dialogs/dialog_select_3d_model.cpp (DIALOG_SELECT_3DMODEL: the file tree with its filter list, the Available paths choice, Configure Paths, the preview of the selected file, TransferDataFromWindow) in Kelvin's look.
+// Port of KiCad 10.0.8 3d-viewer/dialogs/dialog_select_3d_model.cpp (DIALOG_SELECT_3DMODEL: the file tree with its filter list, the Available paths choice, Configure Paths, the preview of the selected file, TransferDataFromWindow) in Falcon's look.
 
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::pcb::footprint::Model3d;
+use falcon_engine::pcb::footprint::Model3d;
 use rune::{Color, Cursor, El, GrowthSpec, Key, col, el, icon, row, text};
 use rune_kit::{Button, ButtonVariant, Checkbox, Kit, Select, SelectAppearance, glyphs};
 

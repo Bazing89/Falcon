@@ -223,7 +223,7 @@ pub(super) fn step_text(meshes: &Meshes, placement: Placement, file_name: &str) 
         entities.add(format!("MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',({}),#{context})", list(&styles)));
     }
     let mut text = format!(
-        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('model of {stem}'),'2;1');\nFILE_NAME('{file_name}','2000-01-01T00:00:00',('Kelvin'),('Kelvin'),'Kelvin','Kelvin','');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN {{ 1 0 10303 214 1 1 1 1 }}'));\nENDSEC;\n\nDATA;\n"
+        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('model of {stem}'),'2;1');\nFILE_NAME('{file_name}','2000-01-01T00:00:00',('Falcon'),('Falcon'),'Falcon','Falcon','');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN {{ 1 0 10303 214 1 1 1 1 }}'));\nENDSEC;\n\nDATA;\n"
     );
     for (index, body) in entities.bodies.iter().enumerate() {
         text.push_str(&format!("#{} = {body};\n", index + 1));

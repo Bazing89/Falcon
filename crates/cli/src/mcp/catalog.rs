@@ -1,5 +1,5 @@
-use kelvin_ax::attach::tool_name;
-use kelvin_engine::core::{COMMANDS, FileArg, PROJECT_OPS, QUERIES, ROUTE_STEPS, VCS_COMMANDS, VCS_QUERIES};
+use falcon_ax::attach::tool_name;
+use falcon_engine::core::{COMMANDS, FileArg, PROJECT_OPS, QUERIES, ROUTE_STEPS, VCS_COMMANDS, VCS_QUERIES};
 use serde_json::{Value, json};
 
 use super::{Tool, list_entry};
@@ -8,7 +8,7 @@ const SHORT_LIST: usize = 12;
 const SUGGESTIONS: usize = 5;
 const ECHO_CHARS: usize = 32;
 const NAME_BYTES: usize = 128;
-pub(crate) const PAGE_KEY: &str = "dev.trykelvin/tools";
+pub(crate) const PAGE_KEY: &str = "dev.tryfalcon/tools";
 const PAGE_LIMIT: u64 = 100;
 const PAGE_LIMIT_MAX: u64 = 500;
 
@@ -43,7 +43,7 @@ fn normalized(name: &str) -> Option<String> {
         return None;
     }
     let lower = name.trim().to_ascii_lowercase();
-    let bare = ["mcp__kelvin__", "kelvin.", "kelvin:", "kelvin/"].iter().find_map(|prefix| lower.strip_prefix(prefix)).unwrap_or(&lower);
+    let bare = ["mcp__falcon__", "falcon.", "falcon:", "falcon/"].iter().find_map(|prefix| lower.strip_prefix(prefix)).unwrap_or(&lower);
     Some(bare.replace(['.', '-', ' ', '/'], "_"))
 }
 
@@ -106,7 +106,7 @@ fn elsewhere<S>(tools: &[Tool<S>], wanted: &str) -> Option<String> {
     }
     let operation = operation(wanted)?;
     if let Operation::Query(name) = &operation
-        && QUERIES.iter().any(|op| op.name == *name && kelvin_engine::ax::needs_plan(op.name, op.effects, op.args))
+        && QUERIES.iter().any(|op| op.name == *name && falcon_engine::ax::needs_plan(op.name, op.effects, op.args))
     {
         return match surface {
             Surface::Do => Some(format!("Run `{name}` as a step in `do` with plan: [{{command: {name:?}, args: {{…}}}}]")),
@@ -117,8 +117,8 @@ fn elsewhere<S>(tools: &[Tool<S>], wanted: &str) -> Option<String> {
     match (surface, operation) {
         (Surface::Do, Operation::Command(name)) => Some(format!("`{name}` is an edit command, not a tool: call `do` with {{\"plan\":[{{\"command\":\"{name}\",\"args\":{{…}}}}]}}")),
         (Surface::Legacy, Operation::Command(name)) => Some(format!("`{name}` is an edit command, not a tool: call `edit` with {{\"calls\":[{{\"command\":\"{name}\",\"args\":{{…}}}}]}}")),
-        (Surface::Do, Operation::Query(name)) => Some(format!("`{name}` is a query, not a tool: call `do` with {{\"code\":\"return kelvin.query('{name}', {{}})\"}}")),
-        (Surface::Legacy, Operation::Query(name)) => Some(format!("`{name}` is a query, not a tool: call `execute` with {{\"code\":\"return kelvin.query('{name}', {{}})\"}}")),
+        (Surface::Do, Operation::Query(name)) => Some(format!("`{name}` is a query, not a tool: call `do` with {{\"code\":\"return falcon.query('{name}', {{}})\"}}")),
+        (Surface::Legacy, Operation::Query(name)) => Some(format!("`{name}` is a query, not a tool: call `execute` with {{\"code\":\"return falcon.query('{name}', {{}})\"}}")),
         (Surface::Do | Surface::Legacy, Operation::Else(name)) => Some(format!("`{name}` is not a tool here: `search` with {{\"query\":\"{name}\"}} says how to call it")),
         (Surface::Full | Surface::Other, _) => None,
     }
@@ -293,7 +293,7 @@ mod tests {
     #[test]
     fn a_dotted_or_reordered_name_is_answered_with_the_exact_tool() {
         let tools = crate::session::tools();
-        for wrong in ["item.move", "kelvin.item.move", "mcp__kelvin__item_move", "Item-Move", "move_item"] {
+        for wrong in ["item.move", "falcon.item.move", "mcp__falcon__item_move", "Item-Move", "move_item"] {
             assert!(unknown(&tools, wrong).contains("Did you mean `item_move`?"), "{wrong}: {}", unknown(&tools, wrong));
         }
     }
@@ -306,7 +306,7 @@ mod tests {
         let routed = [
             (&default, "item.move", "call `do` with {\"plan\":[{\"command\":\"item.move\""),
             (&default, "item_move", "call `do` with {\"plan\":[{\"command\":\"item.move\""),
-            (&default, "items", "return kelvin.query('items', {})"),
+            (&default, "items", "return falcon.query('items', {})"),
             (&default, "save", "call `do` with {\"save\":true}"),
             (&default, "apply_batch", "call `do` with {\"plan\""),
             (&default, "check", "call `open` with check: true"),
@@ -368,7 +368,7 @@ mod tests {
         let tools = crate::session::tools();
         let entries = all_entries(&tools);
         assert_eq!(entries.iter().map(|entry| entry["name"].as_str().unwrap()).collect::<Vec<_>>(), tools.iter().map(|tool| tool.name.as_str()).collect::<Vec<_>>());
-        let mut params = json!({ "_meta": { "dev.trykelvin/tools": { "prefix": "board_", "limit": 7 } } });
+        let mut params = json!({ "_meta": { "dev.tryfalcon/tools": { "prefix": "board_", "limit": 7 } } });
         let mut seen = Vec::new();
         loop {
             let page = listed(&tools, &params).unwrap();
@@ -380,7 +380,7 @@ mod tests {
         }
         let expected: Vec<&str> = tools.iter().map(|tool| tool.name.as_str()).filter(|name| name.starts_with("board_")).collect();
         assert_eq!(seen, expected);
-        for bad in [json!({ "cursor": "7" }), json!({ "cursor": "0:0:" }), json!({ "_meta": { "dev.trykelvin/tools": { "limit": 0 } } }), json!({ "_meta": { "dev.trykelvin/tools": { "prefx": "a" } } })] {
+        for bad in [json!({ "cursor": "7" }), json!({ "cursor": "0:0:" }), json!({ "_meta": { "dev.tryfalcon/tools": { "limit": 0 } } }), json!({ "_meta": { "dev.tryfalcon/tools": { "prefx": "a" } } })] {
             assert!(listed(&tools, &bad).is_err(), "{bad}");
         }
     }

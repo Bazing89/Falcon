@@ -260,7 +260,7 @@ mod tests {
     }
 
     #[test]
-    fn the_existing_reader_and_the_table_agree_on_the_keys_that_kelvin_uses() {
+    fn the_existing_reader_and_the_table_agree_on_the_keys_that_falcon_uses() {
         let text = "DrawBoundingBoxes=1\nExtensionSnapTimeoutMs=120\n3DConnexionDriver=0\nPcbSelectionVisibilityRatio=0.25\n";
         let config = super::super::advanced_config::AdvancedConfig::parse(text);
         let entries = AdvancedEntries::parse(text);

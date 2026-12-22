@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::Instant;
 
-const DEFAULT_APP: &str = "C:/kelvin-build/interactive-bin/kelvin-app.exe";
+const DEFAULT_APP: &str = "C:/kelvin-build/interactive-bin/falcon-app.exe";
 const ADAPTERS: [&str; 2] = ["4070", "UHD"];
 const RUNS: usize = 3;
 
@@ -40,21 +40,21 @@ fn open_window(app: &str, project: Option<&PathBuf>, adapter: &str) -> Opened {
     if let Some(project) = project {
         command.arg(project);
     }
-    let mut child = command.env("WGPU_ADAPTER_NAME", adapter).env("RUNE_GPU_LOG", "1").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().expect("kelvin-app starts");
+    let mut child = command.env("WGPU_ADAPTER_NAME", adapter).env("RUNE_GPU_LOG", "1").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().expect("falcon-app starts");
     let mut opened = Opened { first_frame_ms: None, full_frame_ms: None, wall_ms: 0.0, gpu: String::new() };
     let stderr = child.stderr.take().expect("stderr is piped");
     for line in BufReader::new(stderr).lines().map_while(Result::ok) {
         if let Some(rest) = line.strip_prefix("rune: GPU ") {
             opened.gpu = rest.to_owned();
         }
-        if line.starts_with("kelvin: first frame ") {
+        if line.starts_with("falcon: first frame ") {
             opened.first_frame_ms = number_after(&line, "first frame ");
             opened.wall_ms = started.elapsed().as_secs_f64() * 1000.0;
             if project.is_none() {
                 break;
             }
         }
-        if line.starts_with("kelvin: first full frame ") {
+        if line.starts_with("falcon: first full frame ") {
             opened.full_frame_ms = number_after(&line, "first full frame ");
             opened.wall_ms = started.elapsed().as_secs_f64() * 1000.0;
             break;
@@ -66,10 +66,10 @@ fn open_window(app: &str, project: Option<&PathBuf>, adapter: &str) -> Opened {
 }
 
 #[test]
-#[ignore = "generator: cargo test -p kelvin-app --bin kelvin-app interactive_bench_first_presented_frame_on_both_adapters -- --ignored: opens kelvin-app windows on the desktop: run from the user's session (run-interactive-tests.cmd one interactive_bench)"]
+#[ignore = "generator: cargo test -p falcon-app --bin falcon-app interactive_bench_first_presented_frame_on_both_adapters -- --ignored: opens falcon-app windows on the desktop: run from the user's session (run-interactive-tests.cmd one interactive_bench)"]
 fn interactive_bench_first_presented_frame_on_both_adapters() {
-    let app = std::env::var("KELVIN_BENCH_APP").unwrap_or_else(|_| DEFAULT_APP.to_owned());
-    let board = std::env::var_os("KELVIN_BENCH_BOARD").map_or_else(|| PathBuf::from(crate::test_ref::demo("jetson-agx-thor-baseboard")), PathBuf::from);
+    let app = std::env::var("FALCON_BENCH_APP").unwrap_or_else(|_| DEFAULT_APP.to_owned());
+    let board = std::env::var_os("FALCON_BENCH_BOARD").map_or_else(|| PathBuf::from(crate::test_ref::demo("jetson-agx-thor-baseboard")), PathBuf::from);
     let scratch = crate::test_ref::scratch("interactive-bench");
     let project = copy_board(&board, &scratch.join("board"));
     let present = std::env::var("RUNE_PRESENT_MODE").unwrap_or_else(|_| "unset (AutoVsync)".to_owned());

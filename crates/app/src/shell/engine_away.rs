@@ -3,14 +3,14 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, SendError, Sender, channel};
 use std::thread::JoinHandle;
 
-use kelvin_engine::core::{Applied, BatchError, Call, CommandError, Diff, Engine};
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_plugins::{Outcome, Progress, Session};
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::eeschema_settings::EeschemaSettings;
-use kelvin_render::{Handle, Scene, Stager};
+use falcon_engine::core::{Applied, BatchError, Call, CommandError, Diff, Engine};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_plugins::{Outcome, Progress, Session};
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::eeschema_settings::EeschemaSettings;
+use falcon_render::{Handle, Scene, Stager};
 use serde_json::json;
 
 use super::keymap::Action;
@@ -117,7 +117,7 @@ pub(super) enum Running {
 
 pub(crate) struct Away {
     running: Running,
-    pub(super) marks: Vec<(Option<kelvin_engine::core::DocId>, Option<kelvin_engine::core::TextKind>)>,
+    pub(super) marks: Vec<(Option<falcon_engine::core::DocId>, Option<falcon_engine::core::TextKind>)>,
     since: std::time::Instant,
     preview: Preview,
     then: Option<Then>,
@@ -416,7 +416,7 @@ impl State {
             let started = std::time::Instant::now();
             let returned = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| command(&mut engine))) {
                 Ok(returned) => returned,
-                Err(panic) => Returned::Panicked { message: kelvin_engine::threads::panic_message(&panic) },
+                Err(panic) => Returned::Panicked { message: falcon_engine::threads::panic_message(&panic) },
             };
             let ran_ms = started.elapsed().as_secs_f64() * 1000.0;
             let mut lost_scenes = None;
@@ -432,7 +432,7 @@ impl State {
                 })) {
                     Ok(back) => Some(back),
                     Err(panic) => {
-                        lost_scenes = Some(kelvin_engine::threads::panic_message(&panic));
+                        lost_scenes = Some(falcon_engine::threads::panic_message(&panic));
                         None
                     }
                 })
@@ -442,7 +442,7 @@ impl State {
             }
             (engine, returned, ran_ms, back, lost_scenes)
         };
-        let running = match kelvin_engine::threads::spawn_or_give_back_with_stack("kelvin-engine-command", stack_size, work) {
+        let running = match falcon_engine::threads::spawn_or_give_back_with_stack("falcon-engine-command", stack_size, work) {
             Ok(handle) => Running::Thread(handle),
             Err(work) => {
                 inline.store(true, std::sync::atomic::Ordering::SeqCst);
@@ -581,10 +581,10 @@ impl State {
     }
 
     fn lost_engine_dialog(&mut self, message: &str) {
-        eprintln!("kelvin: the engine command thread panicked: {message}");
+        eprintln!("falcon: the engine command thread panicked: {message}");
         let text = match self.autosave.copied_at {
-            Some(time) => format!("Kelvin lost the open project. Unsaved changes since {} may be in the recovery copy; Kelvin offers it when you open the project again.", crate::autosave::stamp(Some(time))),
-            None => "Kelvin lost the open project. Unsaved changes may be in the recovery copy; Kelvin offers it when you open the project again.".to_owned(),
+            Some(time) => format!("Falcon lost the open project. Unsaved changes since {} may be in the recovery copy; Falcon offers it when you open the project again.", crate::autosave::stamp(Some(time))),
+            None => "Falcon lost the open project. Unsaved changes may be in the recovery copy; Falcon offers it when you open the project again.".to_owned(),
         };
         super::confirm::engine_lost(self, &text);
     }
@@ -612,7 +612,7 @@ impl State {
                 self.undo_preview(preview);
                 self.finish_edit();
                 self.defer_refresh = false;
-                let message = kelvin_engine::threads::panic_message(&panic);
+                let message = falcon_engine::threads::panic_message(&panic);
                 self.lost_engine_dialog(&message);
                 self.report_checked(checked, Err(message), false);
                 if let Some(then) = then {
@@ -625,9 +625,9 @@ impl State {
             }
         };
         if rune::is_headless() {
-            eprintln!("kelvin: headless engine wait {:.3} ms at {:.3} ms", waited.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
+            eprintln!("falcon: headless engine wait {:.3} ms at {:.3} ms", waited.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
         }
-        eprintln!("kelvin: engine command {ran_ms:.1} ms, back after {:.1} ms", since.elapsed().as_secs_f64() * 1000.0);
+        eprintln!("falcon: engine command {ran_ms:.1} ms, back after {:.1} ms", since.elapsed().as_secs_f64() * 1000.0);
         self.engine = Some(engine);
         self.apply_pending_unsaved(marks);
         let mut prepared = None;

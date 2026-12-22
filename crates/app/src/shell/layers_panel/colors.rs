@@ -5,12 +5,12 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use kelvin_engine::project::env_vars::stock_data_dir;
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::layer_ids::*;
-use kelvin_engine::settings::color_settings::{COLOR_BUILTIN_CLASSIC, COLOR_BUILTIN_DEFAULT};
-use kelvin_engine::settings::settings_manager::SettingsManager;
+use falcon_engine::project::env_vars::stock_data_dir;
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::layer_ids::*;
+use falcon_engine::settings::color_settings::{COLOR_BUILTIN_CLASSIC, COLOR_BUILTIN_DEFAULT};
+use falcon_engine::settings::settings_manager::SettingsManager;
 use rune::{Align, El, Side};
 
 use super::super::inspector::color::{self, Host, Picker};
@@ -273,12 +273,12 @@ impl State {
     }
 
     pub fn theme_choices(&self) -> Vec<ThemeChoice> {
-        let kelvin = ThemeChoice { palette: LayerPalette::Kelvin, file: None, name: LayerPalette::Kelvin.name().to_owned() };
+        let falcon = ThemeChoice { palette: LayerPalette::Falcon, file: None, name: LayerPalette::Falcon.name().to_owned() };
         let listed = self.ui.theme_files.iter().map(|theme| match theme.builtin {
             Some(palette) => ThemeChoice { palette, file: None, name: palette.name().to_owned() },
             None => ThemeChoice { palette: LayerPalette::User, file: Some(theme.key.clone()), name: theme.name.clone() },
         });
-        std::iter::once(kelvin).chain(listed).collect()
+        std::iter::once(falcon).chain(listed).collect()
     }
 
     pub fn theme_chosen_now(&self, choice: &ThemeChoice) -> bool {

@@ -4,13 +4,13 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread::JoinHandle;
 use std::time::Instant;
 
-use kelvin_app::canvas::{GpuParts, Prepared};
-use kelvin_engine::core::Engine;
-use kelvin_engine::core::listing::board_layers;
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::eeschema_settings::EeschemaSettings;
-use kelvin_render::Scene;
-use kelvin_render::pcb::{Palette, ViewOptions, Visibility};
+use falcon_app::canvas::{GpuParts, Prepared};
+use falcon_engine::core::Engine;
+use falcon_engine::core::listing::board_layers;
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::eeschema_settings::EeschemaSettings;
+use falcon_render::Scene;
+use falcon_render::pcb::{Palette, ViewOptions, Visibility};
 use rune::Waker;
 
 use super::first_picture::Lookup;
@@ -30,7 +30,7 @@ pub struct Opened {
     pub connecting: Option<Receiver<Connected>>,
     pub connected: bool,
     pub doc: Document,
-    pub doc_board: Option<std::sync::Arc<kelvin_engine::pcb::board::Board>>,
+    pub doc_board: Option<std::sync::Arc<falcon_engine::pcb::board::Board>>,
     pub net_classes: Option<super::model::NetClassCache>,
     pub board_ready: Option<Prepared>,
     pub sheet_ready: Option<Prepared>,
@@ -80,7 +80,7 @@ impl super::State {
     pub fn reopen(&mut self) {
         self.finish_saving();
         let Some(engine) = self.engine.as_ref() else { return };
-        let file = super::workspace::opened_file(self).unwrap_or_else(|| engine.design().file(kelvin_engine::core::DocId::DrawingSheet).to_path_buf());
+        let file = super::workspace::opened_file(self).unwrap_or_else(|| engine.design().file(falcon_engine::core::DocId::DrawingSheet).to_path_buf());
         crate::project_manager::demo::reopen(self, file, Self::reload_file);
     }
 
@@ -106,7 +106,7 @@ pub struct Look {
     pub theme: Option<super::layers_panel::colors::Theme>,
     pub viewport: [f64; 2],
     pub eeschema: EeschemaSettings,
-    pub display: kelvin_render::pcb::DisplayOptions,
+    pub display: falcon_render::pcb::DisplayOptions,
     pub hi_contrast_factor: f64,
     pub ratsnest_global: bool,
     pub ratsnest_curved: bool,
@@ -117,7 +117,7 @@ pub fn project_file(arg: &Path) -> Result<PathBuf, String> {
         return Ok(arg.to_path_buf());
     }
     let entries = std::fs::read_dir(arg).map_err(|error| format!("{}: {error}", arg.display()))?;
-    let mut projects: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| kelvin_engine::vcs::is_project_file(p)).collect();
+    let mut projects: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| falcon_engine::vcs::is_project_file(p)).collect();
     projects.sort();
     projects.into_iter().next().ok_or_else(|| format!("{} holds no .kicad_pro file", arg.display()))
 }
@@ -127,21 +127,21 @@ pub fn open(path: &Path, look: Look, waker: Option<Waker>) -> Result<Opened, Str
 }
 
 fn open_on(path: &Path, look: Look, waker: Option<Waker>, gpu: Option<Receiver<GpuParts>>) -> Result<Opened, String> {
-    kelvin_engine::trace::mark("open_on: start");
+    falcon_engine::trace::mark("open_on: start");
     let started = Instant::now();
     let in_the_app = waker.is_some();
     let (board_renderer, sheet_renderer) = match gpu {
         Some(parts) => {
             let ((board_send, board_renderer), (sheet_send, sheet_renderer)) = (channel(), channel());
             std::thread::Builder::new()
-                .name("kelvin-open-gpu".into())
+                .name("falcon-open-gpu".into())
                 .spawn(move || {
                     let Ok(parts) = parts.recv() else { return };
-                    kelvin_engine::trace::mark("gpu thread: parts received");
+                    falcon_engine::trace::mark("gpu thread: parts received");
                     let _ = board_send.send((parts.clone(), parts.renderer()));
-                    kelvin_engine::trace::mark("gpu thread: board renderer made");
+                    falcon_engine::trace::mark("gpu thread: board renderer made");
                     let _ = sheet_send.send((parts.clone(), parts.renderer()));
-                    kelvin_engine::trace::mark("gpu thread: sheet renderer made");
+                    falcon_engine::trace::mark("gpu thread: sheet renderer made");
                 })
                 .expect("the renderer thread starts");
             (Some(board_renderer), Some(sheet_renderer))
@@ -163,11 +163,11 @@ fn open_on(path: &Path, look: Look, waker: Option<Waker>, gpu: Option<Receiver<G
             let view = board_view(layer_rows_of(&board_layers(&board, early.project)), board_page_sheet(early.project), file.to_string_lossy().into_owned());
             let seen = board.clone();
             let scene = std::thread::Builder::new()
-                .name("kelvin-board-scene".into())
+                .name("falcon-board-scene".into())
                 .spawn(move || {
-                    kelvin_engine::trace::mark("board scene: start");
+                    falcon_engine::trace::mark("board scene: start");
                     let made = Pcb::opened(&board, view, viewport);
-                    kelvin_engine::trace::mark("board scene: built");
+                    falcon_engine::trace::mark("board scene: built");
                     made
                 })
                 .expect("the board scene thread starts");
@@ -177,12 +177,12 @@ fn open_on(path: &Path, look: Look, waker: Option<Waker>, gpu: Option<Receiver<G
         (scene, sheets)
     })
     .map_err(|error| error.to_string())?;
-    kelvin_engine::trace::mark("open_on: engine opened");
+    falcon_engine::trace::mark("open_on: engine opened");
     let (early_scene, early_sheets) = early.unwrap_or((None, None));
     let mut as_opened = crate::autosave::as_opened(&engine, in_the_app);
     engine.prepare_board_lookups_later();
     let built = engine.design().board.as_ref().zip(engine.design().connectivity());
-    kelvin_engine::trace::mark("open_on: connectivity ready");
+    falcon_engine::trace::mark("open_on: connectivity ready");
     let connecting = match built {
         Some(_) => None,
         None => engine.design().board.as_ref().map(|(_, board)| spawn_connectivity(board.clone(), waker)),
@@ -209,12 +209,12 @@ fn open_on(path: &Path, look: Look, waker: Option<Waker>, gpu: Option<Receiver<G
                     };
                     (connected.map(|connected| connected.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic))), made)
                 });
-                kelvin_engine::trace::mark("open_on: scene joined");
+                falcon_engine::trace::mark("open_on: scene joined");
                 if let Some(connected) = connected {
                     pcb.set_ratsnest_rules(&mut scene, rules);
                     pcb.connect(&mut scene, &board, connected);
                 }
-                kelvin_engine::trace::mark("open_on: connected");
+                falcon_engine::trace::mark("open_on: connected");
                 (pcb, scene)
             });
             let board_ms = started.elapsed().as_secs_f64() * 1000.0;
@@ -225,9 +225,9 @@ fn open_on(path: &Path, look: Look, waker: Option<Waker>, gpu: Option<Receiver<G
                         indexed.build_hit_index();
                         indexed
                     });
-                    kelvin_engine::trace::mark("open_on: waiting for renderer");
+                    falcon_engine::trace::mark("open_on: waiting for renderer");
                     let ready = board_renderer.and_then(|made| made.recv().ok()).map(|(parts, renderer)| parts.uploaded(renderer, scene));
-                    kelvin_engine::trace::mark("open_on: uploaded");
+                    falcon_engine::trace::mark("open_on: uploaded");
                     scene.adopt_hit_index(indexed.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic)));
                     ready
                 })
@@ -250,7 +250,7 @@ fn open_on(path: &Path, look: Look, waker: Option<Waker>, gpu: Option<Receiver<G
     let (pcb, board_ready, board_ms) = board_side;
     let doc_board = engine.design().board_snapshot();
     as_opened.wait_until_read();
-    kelvin_engine::trace::mark("open_on: done");
+    falcon_engine::trace::mark("open_on: done");
     let requested_schematic = path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("kicad_sch"));
     Ok(Opened { engine, requested_schematic, as_opened, sheets, sheet_scene, pcb, connecting, connected, doc, doc_board, net_classes, board_ready, sheet_ready, parse_ms, scene_ms, board_ms })
 }
@@ -261,7 +261,7 @@ pub fn spawn(path: PathBuf, look: Look, waker: Waker, since: f64) -> Opening {
     let from = path.clone();
     let picture = Lookup::start(&path, &look, waker.clone());
     std::thread::Builder::new()
-        .name("kelvin-open".into())
+        .name("falcon-open".into())
         .spawn(move || {
             let _ = send.send(open_on(&from, look, Some(waker.clone()), Some(parts)));
             waker();

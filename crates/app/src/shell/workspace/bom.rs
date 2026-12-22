@@ -3,9 +3,9 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 use std::time::SystemTime;
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::settings::bom_settings::BomPreset;
-use kelvin_engine::settings::params::ParamValue;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::settings::bom_settings::BomPreset;
+use falcon_engine::settings::params::ParamValue;
 use rune::{Color, Cursor, El, col, el, row, text};
 use serde_json::{Value, json};
 
@@ -20,7 +20,7 @@ const PART_NUMBER_FIELDS: [&str; 14] = [
     "JLCPCB Part #", "JLCPCB Part", "JLCPCB PN", "JLCPCB P/N", "JLCPCB Part No.", "JLCPCB Part Number",
     "LCSC", "JLC",
 ];
-const CACHE_VARIABLE: &str = "KELVIN_PARTS_CACHE";
+const CACHE_VARIABLE: &str = "FALCON_PARTS_CACHE";
 const DAY_SECONDS: u64 = 24 * 60 * 60;
 
 #[derive(Default)]
@@ -132,10 +132,10 @@ pub fn cache_dir() -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os(CACHE_VARIABLE).filter(|dir| !dir.is_empty()) {
         return Some(PathBuf::from(dir));
     }
-    if kelvin_engine::project::user_settings_protected() {
+    if falcon_engine::project::user_settings_protected() {
         return None;
     }
-    Some(kelvin_engine::project::pcm::user_cache_base()?.join("kelvin").join("parts"))
+    Some(falcon_engine::project::pcm::user_cache_base()?.join("falcon").join("parts"))
 }
 
 fn cached_offer(cache: &Option<PathBuf>, number: &str, quantity: u32) -> Offer {

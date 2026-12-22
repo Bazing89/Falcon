@@ -5,7 +5,7 @@ import sys
 import tempfile
 import time
 
-_DEADLINE = "KELVIN_RUN_DEADLINE"
+_DEADLINE = "FALCON_RUN_DEADLINE"
 _LONGEST_RUN = 900.0
 _ERROR_LINES = 12
 _said = set()
@@ -28,21 +28,21 @@ def _beside_package(name):
 
 
 def program():
-    binary = os.environ.get("KELVIN_BINARY")
+    binary = os.environ.get("FALCON_BINARY")
     if binary:
         return binary
-    name = "kelvin.exe" if os.name == "nt" else "kelvin"
-    found = shutil.which("kelvin")
+    name = "falcon.exe" if os.name == "nt" else "falcon"
+    found = shutil.which("falcon")
     if not found or not os.path.isabs(found):
         found = _beside_package(name)
     if not found:
         raise RuntimeError(
-            f"pcbnew needs the Kelvin program: set KELVIN_BINARY. It is not set, there is no `kelvin` on PATH, "
+            f"pcbnew needs the Falcon program: set FALCON_BINARY. It is not set, there is no `falcon` on PATH, "
             f"and there is no {name} beside the folder of the pcbnew package of this plugin"
         )
     if found not in _said:
         _said.add(found)
-        warn(f"KELVIN_BINARY is not set, using {found}")
+        warn(f"FALCON_BINARY is not set, using {found}")
     return found
 
 

@@ -1,5 +1,5 @@
 name: Performance report
-description: Show us where Kelvin slows down on a board or schematic.
+description: Show us where Falcon slows down on a board or schematic.
 body:
   - type: markdown
     attributes:
@@ -9,7 +9,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Kelvin version and system
+      label: Falcon version and system
       placeholder: "0.2.0, Windows 11, Core i7-12700, 32 GB RAM, RTX 3060"
     validations:
       required: true

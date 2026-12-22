@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 306" role="img" aria-labelledby="title desc" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
   <title id="title">Design rule check on the Jetson AGX Thor baseboard</title>
-  <desc id="desc">Median time after warm-up on Windows. KiCad 10.0.8 took 29.00 seconds. Kelvin took 1.39 seconds. Shorter is faster.</desc>
+  <desc id="desc">Median time after warm-up on Windows. KiCad 10.0.8 took 29.00 seconds. Falcon took 1.39 seconds. Shorter is faster.</desc>
   <defs>
     <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
       <circle cx="11" cy="11" r="1.3" fill="#32363a"/>
@@ -14,7 +14,7 @@
   <rect width="1000" height="306" rx="18" fill="url(#grid)"/>
   <g font-size="33" font-weight="600" fill="#f5f3ee">
     <text x="44" y="80">KiCad 10.0.8</text>
-    <text x="44" y="206">Kelvin</text>
+    <text x="44" y="206">Falcon</text>
   </g>
   <g text-anchor="end" font-size="51" font-weight="650" letter-spacing="-1.5">
     <text x="956" y="82" fill="#f5f3ee">29.00 s</text>

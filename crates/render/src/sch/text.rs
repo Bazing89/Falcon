@@ -2,21 +2,21 @@
 // boxText, with the text geometry of eeschema/sch_text.cpp, eeschema/sch_label.cpp, eeschema/sch_sheet_pin.cpp and
 // eeschema/sch_field.cpp (GetSchematicTextOffset, CreateGraphicShape, GetBoundingBox).
 
-use kelvin_engine::font::{self, Angle, Font, Metrics, TextAttributes, TextItem};
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::geom::eda_angle::EdaAngle;
-use kelvin_engine::geom::trigo::{get_rotated, rotate_point_around};
-use kelvin_engine::geom::{V2, V2D};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::bounding_box::spin_rotate;
-use kelvin_engine::sch::common::{EdaText, HAlign, VAlign};
-use kelvin_engine::sch::field::{Field, FieldId};
-use kelvin_engine::sch::format::mils_to_iu;
-use kelvin_engine::sch::label::{spin_style, Label, LabelKind, LabelShape, SpinStyle};
-use kelvin_engine::sch::sheet::{Sheet, SheetPin};
-use kelvin_engine::sch::text::Text;
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::font::{self, Angle, Font, Metrics, TextAttributes, TextItem};
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::geom::eda_angle::EdaAngle;
+use falcon_engine::geom::trigo::{get_rotated, rotate_point_around};
+use falcon_engine::geom::{V2, V2D};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::bounding_box::spin_rotate;
+use falcon_engine::sch::common::{EdaText, HAlign, VAlign};
+use falcon_engine::sch::field::{Field, FieldId};
+use falcon_engine::sch::format::mils_to_iu;
+use falcon_engine::sch::label::{spin_style, Label, LabelKind, LabelShape, SpinStyle};
+use falcon_engine::sch::sheet::{Sheet, SheetPin};
+use falcon_engine::sch::text::Text;
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::layer_ids::*;
 
 use super::context::{LabelVars, Owner};
 use super::dangling::transform_coordinate;
@@ -342,7 +342,7 @@ impl Painter<'_> {
     }
 
     pub fn label_field_layer(label: &Label, field: &Field) -> i32 {
-        let netclass = matches!(field.canonical_name(kelvin_engine::sch::field::FieldParent::Label).as_str(), "Netclass" | "Component Class");
+        let netclass = matches!(field.canonical_name(falcon_engine::sch::field::FieldParent::Label).as_str(), "Netclass" | "Component Class");
         if label.kind == LabelKind::Local && netclass {
             LAYER_NETCLASS_REFS
         } else {
@@ -656,7 +656,7 @@ impl Painter<'_> {
             stroke_text(&mut gal, &face, &shown, bbox.centre(), &attrs);
         }
         if let (FieldOwner::Symbol(_, Some(lib)), FieldId::Value) = (owner, field.id) {
-            if !transparent && lib.power == kelvin_engine::sch::lib_symbol::PowerKind::Local {
+            if !transparent && lib.power == falcon_engine::sch::lib_symbol::PowerKind::Local {
                 let rotated = orient != 0.0 && orient != 180.0;
                 let (pos, size) = if rotated {
                     (V2D::new(f64::from(bbox.right()) - bbox.width() as f64 / 6.0, f64::from(bbox.bottom()) + bbox.width() as f64 / 2.0), bbox.width() as f64 / 1.5)
@@ -688,16 +688,16 @@ impl Painter<'_> {
     }
 }
 
-fn field_text_pos(symbol: &kelvin_engine::sch::symbol::Symbol, position: V2) -> V2 {
+fn field_text_pos(symbol: &falcon_engine::sch::symbol::Symbol, position: V2) -> V2 {
     let t = symbol.transform;
     let det = t.x1 * t.y2 - t.y1 * t.x2;
-    let inverse = kelvin_engine::sch::symbol::Transform::new(t.y2 / det, -t.y1 / det, -t.x2 / det, t.x1 / det);
+    let inverse = falcon_engine::sch::symbol::Transform::new(t.y2 / det, -t.y1 / det, -t.x2 / det, t.x1 / det);
     transform_coordinate(&inverse, position - symbol.position) + symbol.position
 }
 
 #[derive(Clone, Copy)]
 pub enum FieldOwner<'s> {
-    Symbol(&'s kelvin_engine::sch::symbol::Symbol, Option<&'s kelvin_engine::sch::LibSymbol>),
+    Symbol(&'s falcon_engine::sch::symbol::Symbol, Option<&'s falcon_engine::sch::LibSymbol>),
     Sheet(&'s Sheet),
     Label(&'s Label),
 }

@@ -44,17 +44,17 @@ fn speed(text: &str, rows: &[Value], errors: &mut Vec<String>) -> Result<(), Str
         let row = rows.iter().find(|row| row["job"] == job && row["board"].as_str().is_some_and(|b| b.to_lowercase().contains("jetson")))
             .ok_or_else(|| format!("no Jetson measurement for {job}"))?;
         let seconds = |side: &str| row[side]["median_s"].as_f64().ok_or_else(|| format!("missing {side} time for {job}"));
-        let (kicad, kelvin) = (seconds("kicad")?, seconds("kelvin")?);
+        let (kicad, falcon) = (seconds("kicad")?, seconds("falcon")?);
         let pattern = format!(r"{label}: (\d+) times(?: faster than KiCad)?, ([\d.]+) s to ([\d.]+) s");
-        compare(text, &pattern, &[kicad / kelvin, kicad, kelvin], errors);
+        compare(text, &pattern, &[kicad / falcon, kicad, falcon], errors);
         if job == "pcb drc" {
-            compare(text, r"Jetson AGX Thor baseboard takes ([\d.]+) s; KiCad takes ([\d.]+) s", &[kelvin, kicad], errors);
+            compare(text, r"Jetson AGX Thor baseboard takes ([\d.]+) s; KiCad takes ([\d.]+) s", &[falcon, kicad], errors);
         }
     }
     Ok(())
 }
 
-const PACKAGES: [&str; 3] = ["Kelvin-windows-x64.exe", "Kelvin-macos-arm64.dmg", "Kelvin-linux-x86_64.tar.xz"];
+const PACKAGES: [&str; 3] = ["Falcon-windows-x64.exe", "Falcon-macos-arm64.dmg", "Falcon-linux-x86_64.tar.xz"];
 
 fn one_line<'a>(text: &'a str, key: &str) -> Result<&'a str, String> {
     let mut lines = text.lines().filter(|line| line.contains(key));
@@ -120,13 +120,13 @@ fn size_claim(claim: &str, bytes: u64, subject: &str) -> Result<(), String> {
     Ok(())
 }
 
-const README_FOLDER: &str = "`Kelvin` folder of";
+const README_FOLDER: &str = "`Falcon` folder of";
 
 fn folder_claim(text: &str, unpacked: u64, notes: bool) -> Result<(), String> {
     let (key, pattern) = if notes {
         ("folder there", r"folder there \((?:about )?([\d.]+ Mi?B)(?: including the demos)?\)")
     } else {
-        (README_FOLDER, r"`Kelvin` folder of (?:about )?([\d.]+ Mi?B)\b")
+        (README_FOLDER, r"`Falcon` folder of (?:about )?([\d.]+ Mi?B)\b")
     };
     let line = one_line(text, key)?;
     let found = Regex::new(pattern).unwrap().captures(line).ok_or_else(|| format!("invalid Windows folder claim: {line}"))?;
@@ -240,10 +240,10 @@ fn package_claims_reject_the_rehearsal_download_and_the_unmeasured_demo_folder()
         old.push_str(&format!("{}  {name}\n", "a".repeat(64)));
     }
     sizes.push_str(&format!("\n## December 8 rehearsal\n```\n{old}```\n"));
-    notes.push_str(&format!("\n### Windows\nIt unpacks a `Kelvin` folder there (about 701 MiB including the demos).\n## SHA-256\n```\n{hashes}```\n"));
-    let check = |data: &str, draft: &str| package_claims(data, draft, "It unpacks a `Kelvin` folder of 735 MB.\nSet the path to the folder of that installation.");
+    notes.push_str(&format!("\n### Windows\nIt unpacks a `Falcon` folder there (about 701 MiB including the demos).\n## SHA-256\n```\n{hashes}```\n"));
+    let check = |data: &str, draft: &str| package_claims(data, draft, "It unpacks a `Falcon` folder of 735 MB.\nSet the path to the folder of that installation.");
     check(&sizes, &notes).unwrap();
-    assert!(package_claims(&sizes, &notes, "It unpacks a `Kelvin` folder of 354 MB.").unwrap_err().starts_with("Windows folder states 354 MB"));
+    assert!(package_claims(&sizes, &notes, "It unpacks a `Falcon` folder of 354 MB.").unwrap_err().starts_with("Windows folder states 354 MB"));
     check(&sizes, &notes.replacen("90 MB", "86 MiB", 1)).unwrap();
     let wrong = check(&sizes, &notes.replace("701 MiB", "705 MiB")).unwrap_err();
     assert!(wrong.starts_with("Windows folder states 705 MiB, data gives 735000000 bytes"), "{wrong}");
@@ -251,9 +251,9 @@ fn package_claims_reject_the_rehearsal_download_and_the_unmeasured_demo_folder()
     assert!(check(&sizes, &notes.replace("701 MiB", "pending")).is_err());
     assert!(check(&sizes.replacen("90169749", "unknown", 1), &notes).is_err());
     assert!(check(&sizes.replace("Windows unpacked bytes = 735000000", ""), &notes).is_err());
-    assert!(check(&sizes, &notes.replacen("| System |", "| System | `Kelvin-windows-x64.exe` | 90 MB |\n| System |", 1)).is_err());
-    assert!(check(&sizes.replace("Kelvin-macos-arm64.dmg", "missing"), &notes).is_err());
-    assert!(check(&sizes, &notes.replace("Kelvin-linux-x86_64.tar.xz", "missing")).is_err());
+    assert!(check(&sizes, &notes.replacen("| System |", "| System | `Falcon-windows-x64.exe` | 90 MB |\n| System |", 1)).is_err());
+    assert!(check(&sizes.replace("Falcon-macos-arm64.dmg", "missing"), &notes).is_err());
+    assert!(check(&sizes, &notes.replace("Falcon-linux-x86_64.tar.xz", "missing")).is_err());
     let stale = |text: &str| text.replace(&"1".repeat(64), &"a".repeat(64));
     assert!(check(&stale(&sizes), &stale(&notes)).unwrap_err().contains("rehearsal hash"));
 }

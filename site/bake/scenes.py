@@ -155,7 +155,7 @@ def hero():
     s.finish({'focus': [0.5, 0.62]})
 
 
-RACE = {'x': 120, 'span': 380, 'y0': 266, 'pitch': 98, 'kicad_dy': 26, 'kelvin_dy': 50, 'bar': 14}
+RACE = {'x': 120, 'span': 380, 'y0': 266, 'pitch': 98, 'kicad_dy': 26, 'falcon_dy': 50, 'bar': 14}
 
 
 def speed():
@@ -167,11 +167,11 @@ def speed():
     out = []
     for i, r in enumerate(rows):
         y0 = q['y0'] + i * q['pitch']
-        lk, lc = q['span'] * r['kelvin'] / r['kicad'], q['span']
+        lk, lc = q['span'] * r['falcon'] / r['kicad'], q['span']
         arr = lambda X, Y: T0 + np.maximum(0, X - q['x']) / V
-        s.rrect(q['x'], y0 + q['kelvin_dy'], max(lk, 5), q['bar'], 6, grp=1 + 2 * i, arrival=arr)
+        s.rrect(q['x'], y0 + q['falcon_dy'], max(lk, 5), q['bar'], 6, grp=1 + 2 * i, arrival=arr)
         s.rrect(q['x'], y0 + q['kicad_dy'], lc, q['bar'], 6, grp=102 + 2 * i, arrival=arr)
-        out.append({'kelvin': T0 + lk / V, 'kicad': T0 + lc / V})
+        out.append({'falcon': T0 + lk / V, 'kicad': T0 + lc / V})
     lay = every_layout()
     e = EVERY
     Vc = (lay['ops'][0]['x'] - e['zero']) / 4.4
@@ -192,7 +192,7 @@ def memory():
     s = Slab('memory', 1600, H)
     pair = COPY['memory']['pair']
     big = 440.0
-    small = big * math.sqrt(pair['kelvin_mb'] / pair['kicad_mb'])
+    small = big * math.sqrt(pair['falcon_mb'] / pair['kicad_mb'])
     T0, dur = 0.5, 3.4
     dmax = math.hypot(big, big / 2)
     bx, by = 1040.0, 200.0
@@ -208,7 +208,7 @@ def memory():
         s.circle(c, 8, t0=0.0, grp=3)
     feed_through(s, FEED_A)
     k_end = T0 + (math.hypot(small / 2, small) / dmax) ** 2 * dur
-    s.finish({'t0': T0, 'kicad_done': T0 + dur, 'kelvin_done': k_end, 'small': small, 'sx': sx, 'view': [1090, 420, 900]})
+    s.finish({'t0': T0, 'kicad_done': T0 + dur, 'falcon_done': k_end, 'small': small, 'sx': sx, 'view': [1090, 420, 900]})
 
 
 def agents():

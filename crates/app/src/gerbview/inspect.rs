@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 gerbview/gerber_draw_item.cpp (GetMsgPanelInfo, ShowGBRShape) and gerbview/tools/gerbview_inspection_tool.cpp (ShowDCodes, with D_CODE::ShowApertureType of gerbview/dcode.cpp).
 
-use kelvin_engine::gerber::{ApertureKind, DrawItem, GerberImage, NET_COMPONENT, NET_NET, NET_PAD, Shape};
-use kelvin_engine::libeval::units::{EdaDataType, IuScale};
-use kelvin_engine::properties::units::message_text_from_value;
+use falcon_engine::gerber::{ApertureKind, DrawItem, GerberImage, NET_COMPONENT, NET_NET, NET_PAD, Shape};
+use falcon_engine::libeval::units::{EdaDataType, IuScale};
+use falcon_engine::properties::units::message_text_from_value;
 use rune::{El, GrowthSpec, col, row, spacer, text};
 
 use super::super::chrome::{face, group_label, icon_button, panel};
@@ -76,7 +76,7 @@ pub fn msg_panel_info(s: &State, slot: usize, image: &GerberImage, item: &DrawIt
     list.push((attribute.0, if attribute.1.is_empty() { "No attribute".to_owned() } else { attribute.1 }));
     list.push(("Layer".to_owned(), s.gerbview.role_name(slot)));
     let units = s.doc.cursor.units;
-    let at = |p: kelvin_engine::geom::V2| format!("({}, {}) {}", shown(p.x, units), shown(p.y, units), units.short_name());
+    let at = |p: falcon_engine::geom::V2| format!("({}, {}) {}", shown(p.x, units), shown(p.y, units), units.short_name());
     match &item.shape {
         Shape::Flash { position } => list.push(("Position".to_owned(), at(*position))),
         Shape::Line { start, end } | Shape::Arc { start, end, .. } => {

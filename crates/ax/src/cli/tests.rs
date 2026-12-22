@@ -1,8 +1,8 @@
-use kelvin_engine::jobs::*;
+use falcon_engine::jobs::*;
 use serde_json::{Value, json};
 
 use crate::cli::schema::{command_schema, job_from_json};
-use crate::cli::{KELVIN_COMMANDS, PROGRAM_NAME, execute, job_command_paths, job_from_argv, shell_docs, tree};
+use crate::cli::{FALCON_COMMANDS, PROGRAM_NAME, execute, job_command_paths, job_from_argv, shell_docs, tree};
 
 const EXISTING_FILE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml");
 
@@ -313,13 +313,13 @@ fn a_jobset_of_a_missing_project_is_refused() {
 #[test]
 fn search_finds_the_shell_exports_by_their_words() {
     let docs = shell_docs();
-    assert_eq!(kelvin_engine::ax::search(&docs, "gerber", 1, 0).1[0].name, "kelvin pcb export gerbers");
-    assert_eq!(kelvin_engine::ax::search(&docs, "drill file excellon", 1, 0).1[0].name, "kelvin pcb export drill");
+    assert_eq!(falcon_engine::ax::search(&docs, "gerber", 1, 0).1[0].name, "falcon pcb export gerbers");
+    assert_eq!(falcon_engine::ax::search(&docs, "drill file excellon", 1, 0).1[0].name, "falcon pcb export drill");
     assert!(docs.iter().all(|doc| doc.via == "shell" && doc.about.contains("--help")));
 }
 
 #[test]
-fn kelvin_help_lists_every_command_the_binary_dispatches() {
+fn falcon_help_lists_every_command_the_binary_dispatches() {
     let main = include_str!("../../../cli/src/main.rs");
     let mut first_words: Vec<String> = Vec::new();
     let mut second_words: Vec<String> = Vec::new();
@@ -338,7 +338,7 @@ fn kelvin_help_lists_every_command_the_binary_dispatches() {
         }
     }
     assert!(first_words.contains(&"mcp".to_string()), "no dispatch was read from main.rs: {first_words:?}");
-    let listed: Vec<&str> = KELVIN_COMMANDS.iter().map(|(name, _)| *name).collect();
+    let listed: Vec<&str> = FALCON_COMMANDS.iter().map(|(name, _)| *name).collect();
     for word in &first_words {
         assert!(
             listed.iter().any(|name| name.split(' ').next() == Some(word.as_str())),
@@ -349,8 +349,8 @@ fn kelvin_help_lists_every_command_the_binary_dispatches() {
         assert!(listed.contains(&word.as_str()), "main.rs dispatches {word} but the help list does not name it: {listed:?}");
     }
     let help = tree().help(PROGRAM_NAME);
-    for (name, _) in KELVIN_COMMANDS {
+    for (name, _) in FALCON_COMMANDS {
         assert!(help.contains(name), "the help does not list {name}:\n{help}");
     }
-    assert!(help.find("Kelvin commands:").unwrap() < help.find("Subcommands:").unwrap(), "{help}");
+    assert!(help.find("Falcon commands:").unwrap() < help.find("Subcommands:").unwrap(), "{help}");
 }

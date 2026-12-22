@@ -3,11 +3,11 @@ use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use kelvin_engine::core::job::Job as RunJob;
-use kelvin_engine::core::{DocId, Engine};
-use kelvin_engine::jobs::{Export3dFormat, Job, OdbCompression, PosFormat, SchNetlistFormat, SchPlotFormat, StatsFormat};
-use kelvin_engine::project::backup::sha256_hex;
-use kelvin_plugins::{Failure, Level};
+use falcon_engine::core::job::Job as RunJob;
+use falcon_engine::core::{DocId, Engine};
+use falcon_engine::jobs::{Export3dFormat, Job, OdbCompression, PosFormat, SchNetlistFormat, SchPlotFormat, StatsFormat};
+use falcon_engine::project::backup::sha256_hex;
+use falcon_plugins::{Failure, Level};
 use serde_json::{Value, json};
 
 use super::argparse::is_positional;
@@ -69,12 +69,12 @@ fn refused(cause: impl Into<String>, hint: &str) -> String {
     Failure::new("job refused", NAME, cause.into(), hint).to_string()
 }
 
-pub(crate) fn doc() -> kelvin_engine::ax::Doc {
-    kelvin_engine::ax::Doc {
+pub(crate) fn doc() -> falcon_engine::ax::Doc {
+    falcon_engine::ax::Doc {
         name: NAME.to_owned(),
         via: "plan",
         about: format!("Export one file from the saved design in a do plan, alone or after code or setup with save: true. Use a new project-relative output path. Supported jobs: {}. step needs --board-only (no component models); odb writes one .zip or .tgz.", offered()),
-        args: vec![kelvin_engine::ax::DocArg {
+        args: vec![falcon_engine::ax::DocArg {
             name: "argv".into(),
             need: "required",
             kind: "string[]".into(),
@@ -149,7 +149,7 @@ fn request(args: &Value) -> Result<Request, String> {
     let export = EXPORTS
         .iter()
         .find(|export| argv.get(..3).is_some_and(|words| words == export.words))
-        .ok_or_else(|| refused("this job is not offered in a plan", &format!("offered: {}. Fabrication files are kelvin.export; anything else is the kelvin command line", offered())))?;
+        .ok_or_else(|| refused("this job is not offered in a plan", &format!("offered: {}. Fabrication files are falcon.export; anything else is the falcon command line", offered())))?;
     let (mut options, mut input, mut output) = (Vec::new(), None, None);
     let mut rest = argv[3..].iter().copied();
     while let Some(word) = rest.next() {
@@ -200,7 +200,7 @@ fn confine(root: &Path, given: &str) -> Result<PathBuf, String> {
     for part in below.components().chain(rest.components()) {
         let name = part.as_os_str().to_string_lossy().to_lowercase();
         let name = name.trim_end_matches(['.', ' ']);
-        if matches!(name, ".git" | ".kelvin") || name.contains(':') {
+        if matches!(name, ".git" | ".falcon") || name.contains(':') {
             return Err(refused(format!("{given} names {name}, which a job does not write"), inside));
         }
     }
@@ -251,7 +251,7 @@ fn drawing_sheet_inside(root: &Path, input: &Path) -> Result<(), String> {
     match settings["schematic"]["page_layout_descr_file"].as_str() {
         None | Some("") => Ok(()),
         Some(name) if name.starts_with("kicad-embed://") => Ok(()),
-        Some(name) => confine(root, name).map(|_| ()).map_err(|_| refused(format!("the project's drawing sheet {name} is outside the project folder or holds a variable"), "copy the sheet into the project, or use the kelvin command line")),
+        Some(name) => confine(root, name).map(|_| ()).map_err(|_| refused(format!("the project's drawing sheet {name} is outside the project folder or holds a variable"), "copy the sheet into the project, or use the falcon command line")),
     }
 }
 
@@ -266,7 +266,7 @@ fn extensions(job: &Job) -> Result<&'static [&'static str], &'static str> {
             OdbCompression::None => return Err("--compression is zip or tgz; a job does not write a folder"),
         },
         Job::ExportPcb3d(job) if job.format == Export3dFormat::Step && job.board_only => &["step", "stp"],
-        Job::ExportPcb3d(_) => return Err("give --board-only: component models are files anywhere on disk; use the kelvin command line for them"),
+        Job::ExportPcb3d(_) => return Err("give --board-only: component models are files anywhere on disk; use the falcon command line for them"),
         Job::ExportPcbGencad(_) => &["cad"],
         Job::ExportPcbPos(job) => match job.format {
             PosFormat::Ascii => &["pos"],
@@ -281,12 +281,12 @@ fn extensions(job: &Job) -> Result<&'static [&'static str], &'static str> {
             SchNetlistFormat::Cadstar => &["frp"],
             SchNetlistFormat::Pads => &["asc"],
             SchNetlistFormat::Allegro => &["txt"],
-            SchNetlistFormat::Spice | SchNetlistFormat::SpiceModel => return Err("this format reads files outside the design; use the kelvin command line"),
+            SchNetlistFormat::Spice | SchNetlistFormat::SpiceModel => return Err("this format reads files outside the design; use the falcon command line"),
         },
         Job::ExportSchBom(_) => &["csv", "tsv", "txt"],
         Job::ExportSchPythonBom(_) => &["xml"],
         Job::ExportSchPlot(job) if job.plot.plot_format == SchPlotFormat::Pdf => &["pdf"],
-        _ => return Err("use the kelvin command line"),
+        _ => return Err("use the falcon command line"),
     })
 }
 
@@ -314,10 +314,10 @@ fn ready(engine: &Engine, args: &Value, reads_disk: bool) -> Result<(Ready, Job)
         return Err(refused(format!("a parent of {output} is a file"), "give a folder path"));
     }
     static NEXT: AtomicUsize = AtomicUsize::new(0);
-    let staging = parent.join(format!(".kelvin-job-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+    let staging = parent.join(format!(".falcon-job-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     let staged = staging.join(name).to_string_lossy().into_owned();
     if staged.contains(['$', '%', '{']) {
-        return Err(refused("the project folder's path holds $, % or {, which a job would expand", "use the kelvin command line"));
+        return Err(refused("the project folder's path holds $, % or {, which a job would expand", "use the falcon command line"));
     }
     let mut argv = vec![PROGRAM_NAME.to_owned()];
     argv.extend(export.words.map(str::to_owned));

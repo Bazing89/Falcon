@@ -6,7 +6,7 @@ import sys
 from collections import Counter
 
 path = sys.argv[1]
-thread_pat = re.compile(sys.argv[2] if len(sys.argv) > 2 else "^kelvin-app")
+thread_pat = re.compile(sys.argv[2] if len(sys.argv) > 2 else "^falcon-app")
 t_from = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
 t_to = float(sys.argv[4]) if len(sys.argv) > 4 else 1e18
 top = int(sys.argv[5]) if len(sys.argv) > 5 else 45

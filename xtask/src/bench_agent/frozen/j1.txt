@@ -1,4 +1,4 @@
-You have the Kelvin PCB design tool (the `kelvin` MCP tools and the `kelvin` shell command). This folder is empty.
+You have the Falcon PCB design tool (the `falcon` MCP tools and the `falcon` shell command). This folder is empty.
 
 Design a small, real, manufacturable board from scratch here, as a KiCad-format project named `sensor-node`:
 

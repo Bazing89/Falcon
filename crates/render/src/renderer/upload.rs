@@ -155,10 +155,10 @@ impl Renderer {
 
     pub(super) fn grow_layers(&mut self, device: &wgpu::Device, count: usize) {
         while self.layers.len() < count {
-            let prims = Grown::empty(&self.empty, "kelvin prims", 64 * std::mem::size_of::<GpuPrim>() as u64, self.max_binding);
-            let tris = Grown::empty(&self.empty, "kelvin tris", 64 * std::mem::size_of::<GpuTri>() as u64, self.max_binding);
-            let palette = Grown::empty(&self.empty, "kelvin palette", 16 * std::mem::size_of::<[f32; 4]>() as u64, self.max_binding);
-            let pages = Grown::empty(&self.empty, "kelvin pages", 16, self.max_binding);
+            let prims = Grown::empty(&self.empty, "falcon prims", 64 * std::mem::size_of::<GpuPrim>() as u64, self.max_binding);
+            let tris = Grown::empty(&self.empty, "falcon tris", 64 * std::mem::size_of::<GpuTri>() as u64, self.max_binding);
+            let palette = Grown::empty(&self.empty, "falcon palette", 16 * std::mem::size_of::<[f32; 4]>() as u64, self.max_binding);
+            let pages = Grown::empty(&self.empty, "falcon pages", 16, self.max_binding);
             let chunks = Chunks::default();
             let bind = layer_bind(device, &self.layer_layout, [&prims, &tris, &palette, &pages]);
             let lean = Lists::new(device, &self.list_layout, self.max_binding, &self.empty);
@@ -170,7 +170,7 @@ impl Renderer {
         let image = &placed.image;
         let size = wgpu::Extent3d { width: image.width, height: image.height, depth_or_array_layers: 1 };
         let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("kelvin image"),
+            label: Some("falcon image"),
             size,
             mip_level_count: 1,
             sample_count: 1,
@@ -186,21 +186,21 @@ impl Renderer {
             size,
         );
         let quad = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("kelvin image quad"),
+            label: Some("falcon image quad"),
             size: std::mem::size_of::<Quad>() as u64,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("kelvin image"),
+            label: Some("falcon image"),
             layout: &self.image_layout,
             entries: &[
                 wgpu::BindGroupEntry { binding: 0, resource: quad.as_entire_binding() },
                 wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::TextureView(&view) },
             ],
         });
-        let corner = |p: kelvin_engine::geom::V2| [f64::from(p.x), f64::from(p.y)];
+        let corner = |p: falcon_engine::geom::V2| [f64::from(p.x), f64::from(p.y)];
         GpuImage { quad, bind, min: corner(placed.min), max: corner(placed.max) }
     }
 }

@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use kelvin_engine::core::{DocId, Engine};
+use falcon_engine::core::{DocId, Engine};
 use rune::{AppHandle, Tx};
 
 use super::{State, bell, confirm, modal_open, plot};
@@ -63,10 +63,10 @@ pub fn after_the_command(s: &mut State) -> bool {
 
 fn close_settings_dialogs(s: &mut State) -> Option<(&'static str, String)> {
     if s.pcm.as_ref().is_some_and(|pcm| pcm.progress.as_ref().is_some_and(|progress| !progress.finished)) {
-        return Some(("Kelvin quits when the install is done", "The Plugin and Content Manager is still installing.".into()));
+        return Some(("Falcon quits when the install is done", "The Plugin and Content Manager is still installing.".into()));
     }
     if s.simulator.as_ref().is_some_and(|simulator| simulator.expanded && simulator.running.is_some()) {
-        return Some(("Kelvin quits when the simulation is done", "The simulator is still running.".into()));
+        return Some(("Falcon quits when the simulation is done", "The simulator is still running.".into()));
     }
     if let Some(unanswered) = ask_about_dialog_edits(s) {
         return Some(("Answer the question, then quit again", unanswered.into()));
@@ -136,7 +136,7 @@ fn ask(s: &mut State) {
         return;
     }
     if let Some(running) = s.palette.exports.first() {
-        let (title, detail) = ("Kelvin quits when the export is done", format!("{} is still writing {}.", running.title, running.target.display()));
+        let (title, detail) = ("Falcon quits when the export is done", format!("{} is still writing {}.", running.title, running.target.display()));
         s.leaving.after_exports = true;
         s.say(Kind::Refusal { near: None }, title, detail);
         return;
@@ -211,7 +211,7 @@ impl State {
 
     fn ask_to_save(&mut self, doing: &'static str, save: impl FnOnce(&mut State) -> bool + 'static, leave: impl FnOnce(&mut State) + 'static) {
         if self.waits_for_the_backup() {
-            self.after_the_backup("Backup running", "Kelvin goes on as soon as its backup of the project as it was is ready.", move |s| s.ask_to_save(doing, save, leave));
+            self.after_the_backup("Backup running", "Falcon goes on as soon as its backup of the project as it was is ready.", move |s| s.ask_to_save(doing, save, leave));
             return;
         }
         self.finish_saving();
@@ -262,7 +262,7 @@ mod tests {
         asked(&mut s, &mut Tx::default());
         form_export::poll(&mut s);
         assert_eq!(quits.get(), 0);
-        assert!(s.ui.toasts.iter().any(|toast| toast.title == "Kelvin quits when the export is done" && toast.detail == "Export VRML is still writing board.wrl."));
+        assert!(s.ui.toasts.iter().any(|toast| toast.title == "Falcon quits when the export is done" && toast.detail == "Export VRML is still writing board.wrl."));
         release.send(()).unwrap();
         let started = std::time::Instant::now();
         while !s.palette.exports.is_empty() {
@@ -270,7 +270,7 @@ mod tests {
             assert!(started.elapsed().as_secs() < 30, "the export did not end");
             std::thread::sleep(std::time::Duration::from_millis(1));
         }
-        assert_eq!(quits.get(), 1, "Kelvin quits by itself after the export");
+        assert_eq!(quits.get(), 1, "Falcon quits by itself after the export");
     }
 
     #[test]
@@ -301,7 +301,7 @@ mod tests {
     }
 
     fn retitle(s: &mut State) {
-        let call = kelvin_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": "not saved" }) };
+        let call = falcon_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": "not saved" }) };
         s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
     }
 
@@ -374,9 +374,9 @@ mod tests {
         let folder = directory.join("window");
         std::fs::create_dir_all(&folder).unwrap();
         let (script_name, script) = if cfg!(windows) {
-            ("runner.cmd", "@echo off\r\npowershell -NoProfile -Command \"$d='%~dp0'; [IO.File]::WriteAllText($d+'pid.txt', [string][Diagnostics.Process]::GetCurrentProcess().Id); [Console]::Error.WriteLine('KELVIN-PLUGIN-RETURNED'); Start-Sleep 3600\"\r\n")
+            ("runner.cmd", "@echo off\r\npowershell -NoProfile -Command \"$d='%~dp0'; [IO.File]::WriteAllText($d+'pid.txt', [string][Diagnostics.Process]::GetCurrentProcess().Id); [Console]::Error.WriteLine('FALCON-PLUGIN-RETURNED'); Start-Sleep 3600\"\r\n")
         } else {
-            ("runner.sh", "#!/bin/sh\necho $$ > \"$(dirname \"$0\")/pid.txt\"\necho KELVIN-PLUGIN-RETURNED >&2\nsleep 3600\n")
+            ("runner.sh", "#!/bin/sh\necho $$ > \"$(dirname \"$0\")/pid.txt\"\necho FALCON-PLUGIN-RETURNED >&2\nsleep 3600\n")
         };
         let script_path = folder.join(script_name);
         std::fs::write(&script_path, script).unwrap();

@@ -3,9 +3,9 @@
 pub mod scenes;
 mod view;
 
-use kelvin_engine::project::advanced_config::AdvancedConfig;
-use kelvin_engine::project::advanced_entries::{AdvancedEntries, ENTRIES, Kind};
-use kelvin_engine::project::user_settings_dir;
+use falcon_engine::project::advanced_config::AdvancedConfig;
+use falcon_engine::project::advanced_entries::{AdvancedEntries, ENTRIES, Kind};
+use falcon_engine::project::user_settings_dir;
 use std::path::PathBuf;
 use rune::TextEdit;
 use rune_kit::Kit;

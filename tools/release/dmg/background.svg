@@ -37,5 +37,5 @@
   </g>
   <path fill="none" stroke="url(#copper)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M292 192H388 M372 176L388 192L372 208"/>
   <use xlink:href="#via" transform="translate(292 192) scale(1.4)"/>
-  <text x="340" y="342" font-family="Helvetica Neue" font-size="18" font-weight="500" text-anchor="middle" fill="#393530">Drag Kelvin to Applications</text>
+  <text x="340" y="342" font-family="Helvetica Neue" font-size="18" font-weight="500" text-anchor="middle" fill="#393530">Drag Falcon to Applications</text>
 </svg>

@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_sim_format_value.cpp (the units of a range, the range choices, TransferDataFromWindow).
 
-use kelvin_engine::sim::spice_value::{PFX_NONE, SpiceValueFormat, parse_si_prefix};
+use falcon_engine::sim::spice_value::{PFX_NONE, SpiceValueFormat, parse_si_prefix};
 use rune::TextEdit;
 
 use super::{TITLE, sim};

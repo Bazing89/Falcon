@@ -25,7 +25,7 @@ mod tests;
 
 use std::fmt;
 
-use kelvin_engine::jobs::{Export3dFormat, Job};
+use falcon_engine::jobs::{Export3dFormat, Job};
 
 use argparse::{Action, Arg, Command, Parsed};
 pub use common::{Args, Failure};
@@ -35,41 +35,41 @@ pub type JobBuilder = fn(&mut Args) -> Result<Job, Failure>;
 
 pub const PROGRAM_NAME: &str = "kicad-cli";
 
-pub const KELVIN_COMMANDS: &[(&str, &str)] = &[
-    ("mcp", "MCP server for agents: kelvin mcp [PROJECT], or --attach [PORT] for a running app"),
-    ("do", "run one script on one project without MCP, preview or checked save: kelvin do PROJECT CODE [--save] [--json]"),
+pub const FALCON_COMMANDS: &[(&str, &str)] = &[
+    ("mcp", "MCP server for agents: falcon mcp [PROJECT], or --attach [PORT] for a running app"),
+    ("do", "run one script on one project without MCP, preview or checked save: falcon do PROJECT CODE [--save] [--json]"),
     ("ax", "run agent tool calls from the shell"),
-    ("api", "KiCad IPC API server: kelvin api serve FILE"),
-    ("lib", "deprecated alias for kelvin parts. Use kelvin parts --help"),
-    ("parts", "check and create local parts or search and import LCSC parts. See kelvin parts --help"),
-    ("parts check", "check local files and pin to pad mapping: kelvin parts check [LIBRARY.kicad_sym] [FOOTPRINT.kicad_mod] [--symbol NAME] [--json]"),
-    ("plugin", "list, scaffold, test and run plugins: kelvin plugin --help"),
-    ("render", "render a symbol or footprint to PNG: kelvin render --snap OUT.png"),
-    ("pcb fab", "board-house fab package: kelvin pcb fab BOARD --preset ..."),
-    ("pcb ibom", "interactive HTML BOM: kelvin pcb ibom BOARD"),
-    ("pcb stitch", "stitching vias along an edge or zone: kelvin pcb stitch BOARD --net NAME"),
-    ("pcb autoroute", "route the open connections: kelvin pcb autoroute BOARD --help"),
-    ("pcb update", "update the board from its schematic: kelvin pcb update BOARD"),
-    ("pcb diff", "compare two board versions: kelvin pcb diff --help"),
-    ("pcb place", "placement file with options: kelvin pcb place BOARD"),
-    ("pcb plot", "plot layers to one image file: kelvin pcb plot BOARD"),
-    ("pcb models", "3D models: fetch and cache status: kelvin pcb models BOARD"),
-    ("pcb stackup", "house stackups and impedance widths: kelvin pcb stackup --list"),
-    ("pcb vrml", "export VRML: kelvin pcb vrml BOARD"),
-    ("pcb jobfile", "write a Gerber job file: kelvin pcb jobfile BOARD"),
-    ("pcb drill", "drill export with an offset: kelvin pcb drill BOARD"),
-    ("pcb export pcb3d", "export for the pcb2blender Blender importer: kelvin pcb export pcb3d BOARD"),
-    ("pcb export glb --studio", "glb with studio materials and synthesized parts: kelvin pcb export glb --studio BOARD"),
-    ("pcb render --studio", "studio-lit board picture or turntable: kelvin pcb render --studio BOARD"),
-    ("sch diff", "compare two schematic versions: kelvin sch diff --help"),
-    ("sch sim", "measure with ngspice: kelvin sch sim SCHEMATIC --signal 'V(/out)' --brief [--json]"),
-    ("fab check", "verify a fab folder against the saved board, read only: kelvin fab check PROJECT FOLDER"),
-    ("sim netlist", "measure a SPICE file: kelvin sim netlist FILE --signal 'V(out)' [--brief] [--json] [--at VALUE] [--cross LEVEL]"),
+    ("api", "KiCad IPC API server: falcon api serve FILE"),
+    ("lib", "deprecated alias for falcon parts. Use falcon parts --help"),
+    ("parts", "check and create local parts or search and import LCSC parts. See falcon parts --help"),
+    ("parts check", "check local files and pin to pad mapping: falcon parts check [LIBRARY.kicad_sym] [FOOTPRINT.kicad_mod] [--symbol NAME] [--json]"),
+    ("plugin", "list, scaffold, test and run plugins: falcon plugin --help"),
+    ("render", "render a symbol or footprint to PNG: falcon render --snap OUT.png"),
+    ("pcb fab", "board-house fab package: falcon pcb fab BOARD --preset ..."),
+    ("pcb ibom", "interactive HTML BOM: falcon pcb ibom BOARD"),
+    ("pcb stitch", "stitching vias along an edge or zone: falcon pcb stitch BOARD --net NAME"),
+    ("pcb autoroute", "route the open connections: falcon pcb autoroute BOARD --help"),
+    ("pcb update", "update the board from its schematic: falcon pcb update BOARD"),
+    ("pcb diff", "compare two board versions: falcon pcb diff --help"),
+    ("pcb place", "placement file with options: falcon pcb place BOARD"),
+    ("pcb plot", "plot layers to one image file: falcon pcb plot BOARD"),
+    ("pcb models", "3D models: fetch and cache status: falcon pcb models BOARD"),
+    ("pcb stackup", "house stackups and impedance widths: falcon pcb stackup --list"),
+    ("pcb vrml", "export VRML: falcon pcb vrml BOARD"),
+    ("pcb jobfile", "write a Gerber job file: falcon pcb jobfile BOARD"),
+    ("pcb drill", "drill export with an offset: falcon pcb drill BOARD"),
+    ("pcb export pcb3d", "export for the pcb2blender Blender importer: falcon pcb export pcb3d BOARD"),
+    ("pcb export glb --studio", "glb with studio materials and synthesized parts: falcon pcb export glb --studio BOARD"),
+    ("pcb render --studio", "studio-lit board picture or turntable: falcon pcb render --studio BOARD"),
+    ("sch diff", "compare two schematic versions: falcon sch diff --help"),
+    ("sch sim", "measure with ngspice: falcon sch sim SCHEMATIC --signal 'V(/out)' --brief [--json]"),
+    ("fab check", "verify a fab folder against the saved board, read only: falcon fab check PROJECT FOLDER"),
+    ("sim netlist", "measure a SPICE file: falcon sim netlist FILE --signal 'V(out)' [--brief] [--json] [--at VALUE] [--cross LEVEL]"),
 ];
 
-fn kelvin_commands_text() -> String {
-    let mut text = String::from("Kelvin commands:\n");
-    for (name, about) in KELVIN_COMMANDS {
+fn falcon_commands_text() -> String {
+    let mut text = String::from("Falcon commands:\n");
+    for (name, about) in FALCON_COMMANDS {
         text.push_str(&format!("  {name:<24}{about}\n"));
     }
     text.trim_end().to_string()
@@ -162,11 +162,11 @@ pub fn command_path(job: &Job) -> &'static str {
         Job::ExportSchNetlist(_) => "sch export netlist",
         Job::ExportSchPythonBom(_) => "sch export python-bom",
         Job::ExportSchPlot(job) => match job.plot.plot_format {
-            kelvin_engine::jobs::SchPlotFormat::Dxf => "sch export dxf",
-            kelvin_engine::jobs::SchPlotFormat::Hpgl => "sch export hpgl",
-            kelvin_engine::jobs::SchPlotFormat::Pdf => "sch export pdf",
-            kelvin_engine::jobs::SchPlotFormat::Post => "sch export ps",
-            kelvin_engine::jobs::SchPlotFormat::Svg => "sch export svg",
+            falcon_engine::jobs::SchPlotFormat::Dxf => "sch export dxf",
+            falcon_engine::jobs::SchPlotFormat::Hpgl => "sch export hpgl",
+            falcon_engine::jobs::SchPlotFormat::Pdf => "sch export pdf",
+            falcon_engine::jobs::SchPlotFormat::Post => "sch export ps",
+            falcon_engine::jobs::SchPlotFormat::Svg => "sch export svg",
         },
         Job::FpExportSvg(_) => "fp export svg",
         Job::FpUpgrade(_) => "fp upgrade",
@@ -185,11 +185,11 @@ pub fn run(job: &Job, out: &mut Outcome) -> Result<i32, CliError> {
         Job::ExportSchPlot(plot)
             if matches!(
                 plot.plot.plot_format,
-                kelvin_engine::jobs::SchPlotFormat::Svg | kelvin_engine::jobs::SchPlotFormat::Post | kelvin_engine::jobs::SchPlotFormat::Dxf
-                    | kelvin_engine::jobs::SchPlotFormat::Pdf
+                falcon_engine::jobs::SchPlotFormat::Svg | falcon_engine::jobs::SchPlotFormat::Post | falcon_engine::jobs::SchPlotFormat::Dxf
+                    | falcon_engine::jobs::SchPlotFormat::Pdf
             ) =>
         {
-            use kelvin_engine::sch::plot::job::{SchPlotError, run_export};
+            use falcon_engine::sch::plot::job::{SchPlotError, run_export};
             match run_export(plot) {
                 Ok((plotted, errors)) => {
                     for path in plotted {
@@ -203,7 +203,7 @@ pub fn run(job: &Job, out: &mut Outcome) -> Result<i32, CliError> {
             }
         }
         Job::SymExportSvg(svg) => {
-            use kelvin_engine::sch::plot::sym_export::{SymExportError, run_sym_export_svg};
+            use falcon_engine::sch::plot::sym_export::{SymExportError, run_sym_export_svg};
             match run_sym_export_svg(svg) {
                 Ok(_) => Ok(EXIT_OK),
                 Err(error @ SymExportError::NoSymbol) => Err(CliError::Failed(common::ERR_ARGS, error.to_string())),
@@ -239,7 +239,7 @@ pub fn tree() -> Command {
     let jobset = Command::group("jobset", "Jobset", misc::jobset_commands());
     Command {
         name: PROGRAM_NAME,
-        description: kelvin_commands_text(),
+        description: falcon_commands_text(),
         arguments: vec![
             Arg::flag(&["-v", "--version"], "prints version information and exits"),
             Arg::flag(&["-h", "--help"], HELP_DESCRIPTION),
@@ -283,9 +283,9 @@ fn is_used(command: &Command, parsed: &Parsed, name: &str) -> bool {
 fn print_version(format: &str, out: &mut Outcome) {
     match format {
         "plain" => out.out(env!("CARGO_PKG_VERSION")),
-        "commit" => out.out(option_env!("KELVIN_COMMIT_HASH").unwrap_or("unknown")),
+        "commit" => out.out(option_env!("FALCON_COMMIT_HASH").unwrap_or("unknown")),
         "about" => out.out(&format!(
-            "Application: kelvin\nVersion: {}\nPort of: KiCad 10.0.8\nLicence: GPL-3.0-or-later",
+            "Application: falcon\nVersion: {}\nPort of: KiCad 10.0.8\nLicence: GPL-3.0-or-later",
             env!("CARGO_PKG_VERSION")
         )),
         _ => {
@@ -358,11 +358,11 @@ pub fn finish(mut out: Outcome, job: &Job) -> Outcome {
         return out;
     }
     let mut job = job.clone();
-    if let Some(input) = kelvin_engine::jobs::project_files::input_file(&job).map(str::to_string) {
-        kelvin_engine::jobs::project_files::open_project(&input);
+    if let Some(input) = falcon_engine::jobs::project_files::input_file(&job).map(str::to_string) {
+        falcon_engine::jobs::project_files::open_project(&input);
         let project = std::path::absolute(&input).unwrap_or_else(|_| input.into());
         if let Some(base) = job.base_mut() {
-            base.path_variables = kelvin_engine::jobs::project_path_variables(&project, &base.var_overrides);
+            base.path_variables = falcon_engine::jobs::project_path_variables(&project, &base.var_overrides);
         }
     }
     out.code = run_job(&job, &mut out);
@@ -370,17 +370,17 @@ pub fn finish(mut out: Outcome, job: &Job) -> Outcome {
 }
 
 fn run_job(job: &Job, out: &mut Outcome) -> i32 {
-    if let Some(result) = kelvin_engine::pcb::export::jobs::run(job)
-        .or_else(|| kelvin_engine::pcb::plot::jobs::run(job))
-        .or_else(|| kelvin_engine::pcb::drc::job::run(job))
-        .or_else(|| kelvin_engine::import::common::pcbnew_jobs_handler::run(job))
-        .or_else(|| kelvin_engine::import::common::eeschema_jobs_handler::run(job))
-        .or_else(|| kelvin_engine::jobs::upgrade::run(job))
-        .or_else(|| kelvin_engine::jobs::sch_bom::run(job))
+    if let Some(result) = falcon_engine::pcb::export::jobs::run(job)
+        .or_else(|| falcon_engine::pcb::plot::jobs::run(job))
+        .or_else(|| falcon_engine::pcb::drc::job::run(job))
+        .or_else(|| falcon_engine::import::common::pcbnew_jobs_handler::run(job))
+        .or_else(|| falcon_engine::import::common::eeschema_jobs_handler::run(job))
+        .or_else(|| falcon_engine::jobs::upgrade::run(job))
+        .or_else(|| falcon_engine::jobs::sch_bom::run(job))
         .or_else(|| pcb_render::run(job))
     {
         for (severity, message) in &result.reporter.messages {
-            let target = if *severity == kelvin_engine::pcb::export::Severity::Error { &mut out.stderr } else { &mut out.stdout };
+            let target = if *severity == falcon_engine::pcb::export::Severity::Error { &mut out.stderr } else { &mut out.stdout };
             target.push_str(message);
             if !message.ends_with('\n') {
                 target.push('\n');
@@ -454,16 +454,16 @@ pub fn job_from_argv(argv: &[String]) -> Result<Job, Failure> {
     job.ok_or_else(|| Failure { code: out.code, message: Some(format!("{}{}", out.stdout, out.stderr).trim_end().to_string()) })
 }
 
-pub fn shell_docs() -> Vec<kelvin_engine::ax::Doc> {
-    fn doc(name: String, about: &str, args: Vec<kelvin_engine::ax::DocArg>) -> kelvin_engine::ax::Doc {
+pub fn shell_docs() -> Vec<falcon_engine::ax::Doc> {
+    fn doc(name: String, about: &str, args: Vec<falcon_engine::ax::DocArg>) -> falcon_engine::ax::Doc {
         let about = format!("{}. A shell command: `{name} --help` lists its options.", about.trim_end_matches('.'));
-        kelvin_engine::ax::Doc { about, name, via: "shell", args }
+        falcon_engine::ax::Doc { about, name, via: "shell", args }
     }
-    fn walk(command: &Command, prefix: &mut Vec<&'static str>, docs: &mut Vec<kelvin_engine::ax::Doc>) {
+    fn walk(command: &Command, prefix: &mut Vec<&'static str>, docs: &mut Vec<falcon_engine::ax::Doc>) {
         for sub in &command.subcommands {
             prefix.push(sub.name);
             if matches!(sub.action, Action::Job(_)) && sub.name != "hpgl" {
-                let line = format!("kelvin {}", prefix.join(" "));
+                let line = format!("falcon {}", prefix.join(" "));
                 let args = doc_args::of_command(&line, sub);
                 docs.push(doc(line, &sub.description, args));
             }
@@ -473,8 +473,8 @@ pub fn shell_docs() -> Vec<kelvin_engine::ax::Doc> {
     }
     let mut docs = Vec::new();
     walk(&tree(), &mut Vec::new(), &mut docs);
-    for (name, about) in KELVIN_COMMANDS.iter().filter(|(name, _)| *name != "ax") {
-        docs.push(doc(format!("kelvin {name}"), about, doc_args::of_kelvin(name)));
+    for (name, about) in FALCON_COMMANDS.iter().filter(|(name, _)| *name != "ax") {
+        docs.push(doc(format!("falcon {name}"), about, doc_args::of_falcon(name)));
     }
     docs
 }

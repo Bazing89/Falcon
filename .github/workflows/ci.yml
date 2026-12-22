@@ -49,7 +49,7 @@ jobs:
       - run: rustup update stable --no-self-update
       - name: Test parsing, file integrity, fonts and text evaluation
         run: |
-          cargo +stable test --locked -p kelvin-engine \
+          cargo +stable test --locked -p falcon-engine \
             --test barcode_load_save --test kill_mid_save --test pcb_text_vars \
             --test 'font_*' --test 'text_eval_*' --test 'weird*'
 

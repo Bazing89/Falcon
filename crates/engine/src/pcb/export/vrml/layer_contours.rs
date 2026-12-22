@@ -20,7 +20,7 @@ use crate::pcb::track_geom::is_solder_mask_layer;
 use super::super::ExportError;
 
 fn unported(what: &str, board: &Board, layer: PcbLayerId) -> ExportError {
-    ExportError { message: format!("{what} on layer {} is not ported to Kelvin's 3D export", board.layer_name(layer)) }
+    ExportError { message: format!("{what} on layer {} is not ported to Falcon's 3D export", board.layer_name(layer)) }
 }
 
 pub(crate) fn transform_pads_to_poly_set(

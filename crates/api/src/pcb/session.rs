@@ -5,9 +5,9 @@
 
 use std::collections::BTreeSet;
 
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::layer::{
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::layer::{
     parse_hex_bits, Lset, PcbLayerId, B_ADHES, B_CRTYD, B_CU, B_FAB, B_MASK, B_PASTE, B_SILKS, CMTS_USER, DWGS_USER, ECO1_USER, ECO2_USER, EDGE_CUTS,
     F_ADHES, F_CRTYD, F_CU, F_FAB, F_MASK, F_PASTE, F_SILKS, IN1_CU, IN30_CU, MARGIN, RESCUE, USER_1,
 };
@@ -47,7 +47,7 @@ pub struct Session {
     appearance: Option<Appearance>,
 }
 
-fn local_board_settings(engine: &Engine) -> Option<kelvin_engine::project::local_settings::BoardLocalSettings> {
+fn local_board_settings(engine: &Engine) -> Option<falcon_engine::project::local_settings::BoardLocalSettings> {
     engine.project.as_ref().and_then(|project| project.local_settings.as_ref()).map(|local| local.board())
 }
 

@@ -5,28 +5,28 @@ use std::sync::mpsc::{Receiver, channel};
 use std::thread::JoinHandle;
 use std::time::Instant;
 
-use kelvin_app::canvas::fit_scale;
-use kelvin_engine::core::{DocId, Engine, PickGeometry};
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::board_bbox::document_extents;
-use kelvin_engine::pcb::connectivity::algo::ReadOnly;
-use kelvin_engine::pcb::connectivity::{ConnectivityData, UnconnectedEdge};
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::footprint_bbox::BoardVisibility;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::item_bbox::footprint_bbox;
-use kelvin_engine::pcb::layer::{B_CU, F_CU, Lset, PcbLayerId};
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::project::drawing_sheet::DrawingSheet;
-use kelvin_engine::project::read_drawing_sheet;
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::layer_ids::{LAYER_DRC_ERROR, LAYER_DRC_EXCLUSION, LAYER_DRC_SHAPES, LAYER_DRC_WARNING, LAYER_MARKER_SHADOWS, LAYER_PCB_BACKGROUND, LAYER_RATSNEST};
-use kelvin_render::pcb::paint::board_outline_loops;
-use kelvin_render::pcb::{BoardScene, DisplayOptions, HighContrastMode, Inputs, ItemClass, ItemId, Opacities, Paint, Palette, ViewOptions, Visibility, board_item_iter, flash_reads_connectivity, footprint_items};
-use kelvin_render::{Emphasis, Handle, LayerId, LayerStyle, Scene, Shape, Stager, fit_margin_px};
+use falcon_app::canvas::fit_scale;
+use falcon_engine::core::{DocId, Engine, PickGeometry};
+use falcon_engine::geom::V2;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::board_bbox::document_extents;
+use falcon_engine::pcb::connectivity::algo::ReadOnly;
+use falcon_engine::pcb::connectivity::{ConnectivityData, UnconnectedEdge};
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::footprint_bbox::BoardVisibility;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::item_bbox::footprint_bbox;
+use falcon_engine::pcb::layer::{B_CU, F_CU, Lset, PcbLayerId};
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::project::drawing_sheet::DrawingSheet;
+use falcon_engine::project::read_drawing_sheet;
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::layer_ids::{LAYER_DRC_ERROR, LAYER_DRC_EXCLUSION, LAYER_DRC_SHAPES, LAYER_DRC_WARNING, LAYER_MARKER_SHADOWS, LAYER_PCB_BACKGROUND, LAYER_RATSNEST};
+use falcon_render::pcb::paint::board_outline_loops;
+use falcon_render::pcb::{BoardScene, DisplayOptions, HighContrastMode, Inputs, ItemClass, ItemId, Opacities, Paint, Palette, ViewOptions, Visibility, board_item_iter, flash_reads_connectivity, footprint_items};
+use falcon_render::{Emphasis, Handle, LayerId, LayerStyle, Scene, Shape, Stager, fit_margin_px};
 use rune::Waker;
 
 use super::POINTS_PER_INCH;
@@ -186,7 +186,7 @@ impl Pcb {
 
     fn built(snapshot: &Arc<Board>, view: ViewOptions, viewport: [f64; 2], carry: Option<Carry>, indexed: bool) -> (Pcb, Scene) {
         let board: &Board = snapshot;
-        kelvin_engine::trace::mark("Pcb::built: start");
+        falcon_engine::trace::mark("Pcb::built: start");
         let outline = outline_box(board);
         let zoom = outline.map_or(1e-5, |(lo, hi)| fit_scale(lo, hi, viewport, fit_margin_px(viewport)));
         let outline = outline.map(|(lo, hi)| if view.flipped { (V2::new(-hi.x, lo.y), V2::new(-lo.x, hi.y)) } else { (lo, hi) });
@@ -203,7 +203,7 @@ impl Pcb {
             Some((builder, inputs, layers)) => (builder, inputs, Some(layers)),
             None => (BoardScene::build(board, &Inputs::default(), view, zoom), Inputs::default(), None),
         };
-        kelvin_engine::trace::mark("Pcb::built: board scene built");
+        falcon_engine::trace::mark("Pcb::built: board scene built");
         let extent = outline.or(builder.bounds()).unwrap_or((V2::ZERO, V2::ZERO));
         let mut scene = std::mem::replace(&mut builder.scene, Scene::new([0.0; 3]));
         let restyle = kept.is_some();
@@ -211,7 +211,7 @@ impl Pcb {
             let (ratsnest, marker_layers) = add_view_layers(&builder, &mut scene);
             (ratsnest, marker_layers, Vec::new())
         });
-        kelvin_engine::trace::mark("Pcb::built: view layers added");
+        falcon_engine::trace::mark("Pcb::built: view layers added");
         if indexed {
             scene.build_hit_index();
         }
@@ -248,7 +248,7 @@ impl Pcb {
         if restyle {
             pcb.style_view_layers(&mut scene);
         }
-        kelvin_engine::trace::mark("Pcb::built: done");
+        falcon_engine::trace::mark("Pcb::built: done");
         (pcb, scene)
     }
 
@@ -543,7 +543,7 @@ impl Pcb {
     }
 
     pub fn toggle_local_ratsnest(&mut self, scene: &mut Scene, board: &Board, ids: &[Kiid]) {
-        let pads = |footprint: &kelvin_engine::pcb::footprint::Footprint| footprint.pads.iter().map(|pad| pad.uuid).collect::<Vec<_>>();
+        let pads = |footprint: &falcon_engine::pcb::footprint::Footprint| footprint.pads.iter().map(|pad| pad.uuid).collect::<Vec<_>>();
         let pad = board.footprints.iter().flat_map(|footprint| footprint.pads.iter()).find(|pad| ids.contains(&pad.uuid)).map(|pad| pad.uuid);
         let footprint = board.footprints.iter().find(|footprint| ids.contains(&footprint.uuid));
         if let Some(pad) = pad {

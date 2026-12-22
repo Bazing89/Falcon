@@ -1,4 +1,4 @@
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 
 use crate::shell::State;
 
@@ -66,7 +66,7 @@ pub(super) fn send_checked(s: &mut State, call: Call, then_steps: impl FnOnce(&m
 
 fn silk_preview(s: &mut State, mut call: Call) {
     use crate::shell::confirm::{self, Dialog, Reply};
-    use kelvin_engine::pcb::units::{IU_PER_MM, format_g};
+    use falcon_engine::pcb::units::{IU_PER_MM, format_g};
     let moves = s.last_output["moves"].as_array().map(Vec::as_slice).unwrap_or_default();
     let mut lines = Vec::new();
     for row in moves {

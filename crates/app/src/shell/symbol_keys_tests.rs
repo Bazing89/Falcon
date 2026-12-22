@@ -1,5 +1,5 @@
-use kelvin_engine::action::find_action;
-use kelvin_engine::action::hotkeys_basic::*;
+use falcon_engine::action::find_action;
+use falcon_engine::action::hotkeys_basic::*;
 use rune::{Key, KeyEvent, Mods, Tx};
 
 use super::keymap::{Area, Keymap, Preset};

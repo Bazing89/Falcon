@@ -2,11 +2,11 @@
 // pcbnew/board_stackup_manager/dielectric_material.cpp and pcbnew/board_stackup_manager/stackup_predefined_prms.cpp.
 
 use crate::shell::chrome::Cut;
-use kelvin_engine::libeval::units::{EdaDataType, EdaUnits, PCB_IU_SCALE, ui_double_2_str};
-use kelvin_engine::pcb::export::step::colors::color_from_stackup;
-use kelvin_engine::pcb::setup::StackupItemType;
-use kelvin_engine::properties::units::string_from_value;
-use kelvin_engine::settings::color4d::Color4d;
+use falcon_engine::libeval::units::{EdaDataType, EdaUnits, PCB_IU_SCALE, ui_double_2_str};
+use falcon_engine::pcb::export::step::colors::color_from_stackup;
+use falcon_engine::pcb::setup::StackupItemType;
+use falcon_engine::properties::units::string_from_value;
+use falcon_engine::settings::color4d::Color4d;
 
 use crate::shell::inspector::color::{self, Host, Picker};
 use rune::{Color, El, TextEdit, col, el, icon, row, text};
@@ -526,7 +526,7 @@ impl Draft {
         let menu = s.setup.as_ref().and_then(|d| d.menu.clone());
         let is_open = |key: &str| menu.as_deref() == Some(key);
         let invalid = |key: &str| fault.is_some_and(|f| f.field == key);
-        let name = if item.dielectric() && item.subs.len() > 1 { format!("{}  ({}/{})", item.name, j + 1, item.subs.len()) } else if let Some(layer) = item.layer.as_deref().and_then(kelvin_engine::pcb::layer::PcbLayerId::name_to_layer) {
+        let name = if item.dielectric() && item.subs.len() > 1 { format!("{}  ({}/{})", item.name, j + 1, item.subs.len()) } else if let Some(layer) = item.layer.as_deref().and_then(falcon_engine::pcb::layer::PcbLayerId::name_to_layer) {
             s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).map_or_else(|| layer.standard_name(), |(_, board)| crate::shell::names::layer_name(board, layer))
         } else {
             item.name.clone()

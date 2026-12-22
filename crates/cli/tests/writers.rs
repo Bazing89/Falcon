@@ -4,20 +4,20 @@ use std::process::Command;
 use serde_json::{Value, json};
 
 fn folder(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelvin-writers-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-writers-{name}-{}", std::process::id()));
     std::fs::remove_dir_all(&dir).ok();
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }
 
-fn kelvin(dir: &Path, args: &[&str]) -> (i32, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_kelvin"))
+fn falcon(dir: &Path, args: &[&str]) -> (i32, String, String) {
+    let output = Command::new(env!("CARGO_BIN_EXE_falcon"))
         .current_dir(dir)
         .args(args)
         .env("KELVIN_OFFLINE", "1")
-        .env("KELVIN_PARTS_CACHE", dir.join("cache"))
+        .env("FALCON_PARTS_CACHE", dir.join("cache"))
         .env("KICAD_CONFIG_HOME", dir.join("config"))
-        .env_remove("KELVIN_LEVEL")
+        .env_remove("FALCON_LEVEL")
         .output()
         .unwrap();
     (output.status.code().unwrap_or(-1), String::from_utf8(output.stdout).unwrap(), String::from_utf8(output.stderr).unwrap())
@@ -39,11 +39,11 @@ fn two_nets() -> String {
 }
 
 fn track_plugin(dir: &Path, id: &str, end: [i64; 2]) {
-    let (code, out, err) = kelvin(dir, &["plugin", "scaffold", id, "--dir", "."]);
+    let (code, out, err) = falcon(dir, &["plugin", "scaffold", id, "--dir", "."]);
     assert_eq!(code, 0, "{out}{err}");
-    let script = format!("kelvin.apply(\"board.add_track\", {{layer: \"F.Cu\", start: [105000000, 105000000], end: {end:?}, width: 250000}});\nreturn {{}};\n");
+    let script = format!("falcon.apply(\"board.add_track\", {{layer: \"F.Cu\", start: [105000000, 105000000], end: {end:?}, width: 250000}});\nreturn {{}};\n");
     std::fs::write(dir.join(id).join("index.js"), script).unwrap();
-    let (code, out, err) = kelvin(dir, &["plugin", "trust", id]);
+    let (code, out, err) = falcon(dir, &["plugin", "trust", id]);
     assert_eq!(code, 0, "{out}{err}");
 }
 
@@ -56,13 +56,13 @@ fn contract_plugin_test_exits_three_on_new_errors_and_run_if_clean_does_not_save
     track_plugin(&dir, "bridge", [125_000_000, 120_000_000]);
     track_plugin(&dir, "link", [125_000_000, 105_000_000]);
 
-    let (code, out, err) = kelvin(&dir, &["plugin", "test", "bridge", "--board", "b.kicad_pcb", "--png", "strip.png"]);
+    let (code, out, err) = falcon(&dir, &["plugin", "test", "bridge", "--board", "b.kicad_pcb", "--png", "strip.png"]);
     assert_eq!(code, 3, "{out}{err}");
     assert_eq!(serde_json::from_str::<Value>(&out).unwrap()["passed"], json!(true), "{out}");
 
     for last in ["--if-clean", "--json"] {
         let args = ["plugin", "run", "bridge", "--board", "b.kicad_pcb", last];
-        let (code, out, err) = kelvin(&dir, &args);
+        let (code, out, err) = falcon(&dir, &args);
         assert_eq!(code, 3, "{out}{err}");
         let report: Value = serde_json::from_str(&out).unwrap();
         assert!(report.get("saved").is_none(), "{out}");
@@ -76,7 +76,7 @@ fn contract_plugin_test_exits_three_on_new_errors_and_run_if_clean_does_not_save
         assert_eq!(std::fs::read_to_string(&board).unwrap(), before, "the board is byte-identical");
     }
 
-    let (code, out, err) = kelvin(&dir, &["plugin", "run", "link", "--board", "b.kicad_pcb", "--if-clean"]);
+    let (code, out, err) = falcon(&dir, &["plugin", "run", "link", "--board", "b.kicad_pcb", "--if-clean"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(std::fs::read_to_string(&board).unwrap().contains("(segment"), "{out}");
     std::fs::remove_dir_all(dir).unwrap();
@@ -93,7 +93,7 @@ fn contract_parts_import_json_names_the_failed_numbers_beside_the_imported_ones(
         std::fs::create_dir_all(dir.join(name).parent().unwrap()).unwrap();
         std::fs::write(dir.join(name), bytes).unwrap();
     }
-    let (code, out, err) = kelvin(&dir, &["parts", "import", "banana", "C900001", "--project", "project", "--json"]);
+    let (code, out, err) = falcon(&dir, &["parts", "import", "banana", "C900001", "--project", "project", "--json"]);
     assert_ne!(code, 0, "{out}{err}");
     let report: Value = serde_json::from_str(&out).unwrap();
     assert_eq!(report["imported"][0]["number"], "C900001", "{out}");
@@ -101,10 +101,10 @@ fn contract_parts_import_json_names_the_failed_numbers_beside_the_imported_ones(
     assert_eq!(report["failed"][0]["code"], json!(code), "{out}");
     assert!(report["failed"][0]["error"].as_str().is_some_and(|error| !error.is_empty()), "{out}");
 
-    let (code, out, err) = kelvin(&dir, &["lib", "import", "C900001", "--project", "project", "--json"]);
+    let (code, out, err) = falcon(&dir, &["lib", "import", "C900001", "--project", "project", "--json"]);
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(serde_json::from_str::<Value>(&out).unwrap()["failed"], json!([]), "{out}");
-    let (_, help, _) = kelvin(&dir, &["--help"]);
+    let (_, help, _) = falcon(&dir, &["--help"]);
     assert!(help.lines().any(|line| line.trim_start().starts_with("parts ") && line.contains("LCSC")), "{help}");
     std::fs::remove_dir_all(dir).unwrap();
 }
@@ -114,21 +114,21 @@ fn contract_pcb_place_output_holds_the_text_of_the_json_and_never_replaces_a_des
     let dir = folder("place");
     let board = two_nets().replacen(r#"(footprint "P" (layer "F.Cu")"#, r#"(footprint "P" (layer "B.Cu")"#, 1);
     std::fs::write(dir.join("b.kicad_pcb"), &board).unwrap();
-    let (code, out, err) = kelvin(&dir, &["pcb", "place", "--csv", "b.kicad_pcb"]);
+    let (code, out, err) = falcon(&dir, &["pcb", "place", "--csv", "b.kicad_pcb"]);
     assert_eq!(code, 0, "{out}{err}");
     let text = serde_json::from_str::<Value>(&out).unwrap()["text"].as_str().unwrap().to_string();
     assert!(text.contains("U1") && text.contains("U4"), "{text}");
     for (side, count, included, excluded) in [("--top", 3, "U4", "U1"), ("--bottom", 1, "U1", "U4")] {
-        let (code, out, err) = kelvin(&dir, &["pcb", "place", side, "--csv", "b.kicad_pcb"]);
+        let (code, out, err) = falcon(&dir, &["pcb", "place", side, "--csv", "b.kicad_pcb"]);
         assert_eq!(code, 0, "{out}{err}");
         let report = serde_json::from_str::<Value>(&out).unwrap();
         assert_eq!(report["count"], count, "{out}");
         assert!(out.contains(included) && !out.contains(excluded), "{out}");
     }
-    let (code, out, err) = kelvin(&dir, &["pcb", "place", "--csv", "b.kicad_pcb", "-o", "pos.csv"]);
+    let (code, out, err) = falcon(&dir, &["pcb", "place", "--csv", "b.kicad_pcb", "-o", "pos.csv"]);
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(std::fs::read_to_string(dir.join("pos.csv")).unwrap(), text);
-    let (code, out, err) = kelvin(&dir, &["pcb", "place", "--csv", "b.kicad_pcb", "--output", "b.kicad_pcb"]);
+    let (code, out, err) = falcon(&dir, &["pcb", "place", "--csv", "b.kicad_pcb", "--output", "b.kicad_pcb"]);
     assert_ne!(code, 0, "{out}{err}");
     assert_eq!(std::fs::read_to_string(dir.join("b.kicad_pcb")).unwrap(), board);
     std::fs::remove_dir_all(dir).unwrap();

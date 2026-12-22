@@ -29,7 +29,7 @@ class _Stub(types.ModuleType):
 
 class _WithoutKipy(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     def find_spec(self, name, path=None, target=None):
-        if name == "kipy" or name.startswith("kipy.") or name in ("pcbnew._kelvin", "pcbnew._table_proto"):
+        if name == "kipy" or name.startswith("kipy.") or name in ("pcbnew._falcon", "pcbnew._table_proto"):
             return importlib.machinery.ModuleSpec(name, self, is_package=True)
 
     def create_module(self, spec):
@@ -82,7 +82,7 @@ class Scratch(unittest.TestCase):
         environment = mock.patch.dict(os.environ)
         environment.start()
         self.addCleanup(environment.stop)
-        for name in ("KELVIN_BINARY", "KELVIN_RUN_DEADLINE", "KICAD_API_SOCKET"):
+        for name in ("FALCON_BINARY", "FALCON_RUN_DEADLINE", "KICAD_API_SOCKET"):
             os.environ.pop(name, None)
         _files._changes.clear()
         _host._said.clear()
@@ -99,10 +99,10 @@ class Scratch(unittest.TestCase):
         with open(self.path(*parts), "rb") as handle:
             return handle.read()
 
-    def fake_kelvin(self, verb, body):
+    def fake_falcon(self, verb, body):
         self.put(verb, ("import os, sys, time\n" + body).encode())
         os.chdir(self.folder)
-        os.environ["KELVIN_BINARY"] = sys.executable
+        os.environ["FALCON_BINARY"] = sys.executable
 
 
 class _DiskFull(io.TextIOWrapper):
@@ -248,7 +248,7 @@ class Report(Scratch):
 
     def test_contract_an_output_that_a_child_wrote_is_listed_and_an_untouched_one_is_not(self):
         self.put("kept", b"kept")
-        self.fake_kelvin("pcb", "open(sys.argv[sys.argv.index('--output') + 1], 'w').write('net')\n")
+        self.fake_falcon("pcb", "open(sys.argv[sys.argv.index('--output') + 1], 'w').write('net')\n")
         heard = []
         _files.listen(lambda kind, path: heard.append((kind, path)))
         self.addCleanup(_files._listeners.clear)
@@ -261,13 +261,13 @@ class Report(Scratch):
 
 class Serve(Scratch):
     def test_contract_a_server_that_does_not_start_says_why(self):
-        self.fake_kelvin("api", "print('kelvin api serve: cannot open b: expecting )', file=sys.stderr)\nsys.exit(3)\n")
-        with self.assertRaisesRegex(RuntimeError, r"exit 3\):\nkelvin api serve: cannot open b: expecting \)"):
+        self.fake_falcon("api", "print('falcon api serve: cannot open b: expecting )', file=sys.stderr)\nsys.exit(3)\n")
+        with self.assertRaisesRegex(RuntimeError, r"exit 3\):\nfalcon api serve: cannot open b: expecting \)"):
             _session.Session.serve(self.path("b.kicad_pcb"))
 
     def test_contract_a_server_that_never_answers_ends_with_the_run(self):
-        self.fake_kelvin("api", "time.sleep(30)\n")
-        os.environ["KELVIN_RUN_DEADLINE"] = str(time.time() + 1)
+        self.fake_falcon("api", "time.sleep(30)\n")
+        os.environ["FALCON_RUN_DEADLINE"] = str(time.time() + 1)
         started = time.monotonic()
         with self.assertRaisesRegex(RuntimeError, "did not print its socket"):
             _session.Session.serve(self.path("b.kicad_pcb"))
@@ -294,7 +294,7 @@ class Program(Scratch):
         return path
 
     def test_contract_the_program_comes_from_the_variable_then_path_then_beside_the_package(self):
-        name = "kelvin.exe" if os.name == "nt" else "kelvin"
+        name = "falcon.exe" if os.name == "nt" else "falcon"
         on_path = self.executable("on-path", name)
         beside = self.executable("install", name)
         os.environ["PATH"] = self.path("on-path")
@@ -304,11 +304,11 @@ class Program(Scratch):
             os.environ["PATH"] = ""
             with mock.patch.object(_host.shutil, "which", return_value=os.path.join(".", name)):
                 self.assertEqual(_host.program(), beside)
-            os.environ["KELVIN_BINARY"] = "chosen"
+            os.environ["FALCON_BINARY"] = "chosen"
             self.assertEqual(_host.program(), "chosen")
-            os.environ.pop("KELVIN_BINARY")
+            os.environ.pop("FALCON_BINARY")
             os.remove(beside)
-            with self.assertRaisesRegex(RuntimeError, "KELVIN_BINARY.*on PATH.*beside"):
+            with self.assertRaisesRegex(RuntimeError, "FALCON_BINARY.*on PATH.*beside"):
                 _host.program()
         self.assertIn(beside, said.getvalue())
 
@@ -398,7 +398,7 @@ class Exports(Scratch):
         self.assertEqual(self.quietly(lambda: pcbnew.FocusOnItem(None))[1], "")
 
     def report(self, script):
-        self.fake_kelvin("pcb", script)
+        self.fake_falcon("pcb", script)
         scratch = tempfile.mkdtemp(dir=self.folder)
         target = self.put("drc.rpt")
         board = pcbnew.BOARD()
@@ -420,13 +420,13 @@ class Exports(Scratch):
         self.assertRegex(report, rb"^\*\* Drc report for  \*\*\n\*\* Created on .* \*\*\nc\n$")
 
     def test_contract_a_child_that_hangs_raises_with_its_command_and_error_output(self):
-        self.fake_kelvin("pcb", "print('stuck on layer F.Cu', file=sys.stderr, flush=True)\ntime.sleep(30)\n")
-        os.environ["KELVIN_RUN_DEADLINE"] = str(time.time() + 3)
+        self.fake_falcon("pcb", "print('stuck on layer F.Cu', file=sys.stderr, flush=True)\ntime.sleep(30)\n")
+        os.environ["FALCON_RUN_DEADLINE"] = str(time.time() + 3)
         started = time.monotonic()
         with self.assertRaisesRegex(TimeoutError, r"(?s)pcb export ipcd356.*stuck on layer F\.Cu"):
             pcbnew.IPC356D_WRITER(FakeExportBoard("b.kicad_pcb")).Write(self.path("out.d356"))
         self.assertLess(time.monotonic() - started, 15)
-        os.environ["KELVIN_RUN_DEADLINE"] = str(time.time() - 1)
+        os.environ["FALCON_RUN_DEADLINE"] = str(time.time() - 1)
         with self.assertRaisesRegex(TimeoutError, "no time left"):
             _host.run([sys.executable, "-c", "raise SystemExit(0)"])
 

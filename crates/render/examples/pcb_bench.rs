@@ -1,9 +1,9 @@
 use std::time::Instant;
 
-use kelvin_engine::geom::V2;
-use kelvin_render::pcb::paint::board_outline_loops;
-use kelvin_render::pcb::{footprint_items, BoardScene, Inputs, ItemId, ViewOptions};
-use kelvin_render::{render_timings, Camera, Scene};
+use falcon_engine::geom::V2;
+use falcon_render::pcb::paint::board_outline_loops;
+use falcon_render::pcb::{footprint_items, BoardScene, Inputs, ItemId, ViewOptions};
+use falcon_render::{render_timings, Camera, Scene};
 
 const USAGE: &str = "usage: pcb_bench <board.kicad_pcb> [--size WxH] [--frames N] [--zoom F (fit zoom times F, centred)] [--pan PX (camera moves by PX on every other frame; 0 draws a still view)] [--builds N] [--digest out.txt (write the scene digest and skip the GPU)] [--zoom-steps N (a zoom gesture of N frames, then the rest)] [--resize N (a resize of N frames, then the rest)] [--grow (with --resize: the window grows by 6 x 4 px each frame)] [--split (spread a full draw that is over the frame budget over frames)] [--select x0,y0,x1,y1 (mm; the shapes in the box are highlighted and normal on alternate frames)] [--move x0,y0,x1,y1 (mm; the shapes in the box move by 0.1 mm and back on alternate frames)] [--dim (dim the shapes that are not highlighted, as with a selection)] [--keep x0,y0,x1,y1 (mm; the shapes in the box stay highlighted, as an item selected before)] [--trace (print the GPU time of every frame)] [--first (with --select: dimming turns on and off with the selection, as a first selection and a deselection)] [--rebuild REF,dx,dy (mm; move footprint REF and the first track, then delete REF, and compare BoardScene::patched with a whole build: drawn digests and times, no GPU)] [--connect (with --digest: build without connectivity, then repaint the vias and pads whose flashing follows the connectivity marks, as the app's open does)]";
 
@@ -12,8 +12,8 @@ fn mm_box(value: &str) -> (V2, V2) {
     (V2::new(v[0].min(v[2]), v[1].min(v[3])), V2::new(v[0].max(v[2]), v[1].max(v[3])))
 }
 
-fn rebuild_bench(board: &kelvin_engine::pcb::board::Board, spec: &str, options: ViewOptions, zoom: f64, rounds: usize) {
-    use kelvin_engine::core::pcb_item::{move_item, BoardItem};
+fn rebuild_bench(board: &falcon_engine::pcb::board::Board, spec: &str, options: ViewOptions, zoom: f64, rounds: usize) {
+    use falcon_engine::core::pcb_item::{move_item, BoardItem};
     let parts: Vec<&str> = spec.split(',').collect();
     let mm = |v: &str| (v.parse::<f64>().expect("--rebuild number") * 1e6).round() as i32;
     let delta = V2::new(mm(parts[1]), mm(parts[2]));
@@ -164,14 +164,14 @@ fn main() {
         i += 2;
     }
     if digest_path.is_none() {
-        println!("adapters: {}", kelvin_render::adapter_names().join("; "));
+        println!("adapters: {}", falcon_render::adapter_names().join("; "));
     }
     let started = Instant::now();
     let text = std::fs::read_to_string(input).expect("read board");
-    let mut board = kelvin_engine::pcb::parse_board(&text).expect("parse board");
+    let mut board = falcon_engine::pcb::parse_board(&text).expect("parse board");
     let parse_ms = started.elapsed().as_secs_f64() * 1e3;
     let started = Instant::now();
-    let connectivity = kelvin_engine::pcb::connectivity::build_connectivity(&mut board);
+    let connectivity = falcon_engine::pcb::connectivity::build_connectivity(&mut board);
     let connectivity_ms = started.elapsed().as_secs_f64() * 1e3;
     let started = Instant::now();
     let inputs = Inputs::from_connectivity(&board, &connectivity);
@@ -189,18 +189,18 @@ fn main() {
     let mut builds = Vec::new();
     let mut built = None;
     let marked: Vec<ItemId> = if connect {
-        let uuids: std::collections::HashSet<kelvin_engine::kiid::Kiid> = inputs.unconnected.iter().map(|&(uuid, _)| uuid).collect();
+        let uuids: std::collections::HashSet<falcon_engine::kiid::Kiid> = inputs.unconnected.iter().map(|&(uuid, _)| uuid).collect();
         let flashed = |item: ItemId| match item {
             ItemId::Track(t) => match &board.tracks[t] {
-                kelvin_engine::pcb::track::BoardTrack::Via(via) => Some(via.uuid),
-                kelvin_engine::pcb::track::BoardTrack::Track(_) => None,
+                falcon_engine::pcb::track::BoardTrack::Via(via) => Some(via.uuid),
+                falcon_engine::pcb::track::BoardTrack::Track(_) => None,
             },
             ItemId::FpPad(f, p) => Some(board.footprints[f].pads[p].uuid),
             _ => None,
         };
-        kelvin_render::pcb::board_items(&board)
+        falcon_render::pcb::board_items(&board)
             .into_iter()
-            .filter(|&item| flashed(item).is_some_and(|uuid| uuids.contains(&uuid)) && kelvin_render::pcb::flash_reads_connectivity(&board, item))
+            .filter(|&item| flashed(item).is_some_and(|uuid| uuids.contains(&uuid)) && falcon_render::pcb::flash_reads_connectivity(&board, item))
             .collect()
     } else {
         Vec::new()
@@ -246,22 +246,22 @@ fn main() {
     let rest_frames = 64;
     let warm = 3;
     scene.scene.dim_normal = dim;
-    let pick = |area: Option<(V2, V2)>| -> Vec<kelvin_render::Handle> {
+    let pick = |area: Option<(V2, V2)>| -> Vec<falcon_render::Handle> {
         area.map_or(Vec::new(), |(lo, hi)| {
-            let inside = |h: &kelvin_render::Handle| scene.scene.bounds(*h).is_some_and(|(a, b)| a.x >= lo.x && a.y >= lo.y && b.x <= hi.x && b.y <= hi.y);
+            let inside = |h: &falcon_render::Handle| scene.scene.bounds(*h).is_some_and(|(a, b)| a.x >= lo.x && a.y >= lo.y && b.x <= hi.x && b.y <= hi.y);
             scene.scene.query(lo, hi).into_iter().filter(inside).collect()
         })
     };
     let picked = pick(select.or(moved));
     for h in pick(keep) {
-        scene.scene.set_emphasis(h, kelvin_render::Emphasis::Highlight);
+        scene.scene.set_emphasis(h, falcon_render::Emphasis::Highlight);
     }
     let editing = select.is_some() || moved.is_some();
     if editing {
         pan = 0.0;
     }
     let mut edit_ms: Vec<f64> = Vec::new();
-    let mut edit = |frame: usize, s: &mut kelvin_render::Scene| {
+    let mut edit = |frame: usize, s: &mut falcon_render::Scene| {
         if frame < warm {
             return;
         }
@@ -276,7 +276,7 @@ fn main() {
         }
         if select.is_some() {
             for &h in &picked {
-                s.set_emphasis(h, if on { kelvin_render::Emphasis::Highlight } else { kelvin_render::Emphasis::Normal });
+                s.set_emphasis(h, if on { falcon_render::Emphasis::Highlight } else { falcon_render::Emphasis::Normal });
             }
         } else {
             s.translate_all(&picked, V2::new(if on { 100_000 } else { -100_000 }, 0));
@@ -354,7 +354,7 @@ fn main() {
         return;
     }
     times.remove(0);
-    let median = |pick: &dyn Fn(&kelvin_render::FrameTiming) -> Option<f64>| {
+    let median = |pick: &dyn Fn(&falcon_render::FrameTiming) -> Option<f64>| {
         let mut values: Vec<f64> = times.iter().filter_map(pick).collect();
         values.sort_by(f64::total_cmp);
         values.get(values.len() / 2).copied()

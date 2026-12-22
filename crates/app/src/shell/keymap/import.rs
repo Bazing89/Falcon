@@ -1,17 +1,17 @@
 use std::{collections::HashMap, path::Path};
 
-use kelvin_engine::action::hotkey_store::HotkeyStore;
-use kelvin_engine::action::hotkeys_basic::*;
-use kelvin_engine::action::action_manager::FrameType;
-use kelvin_engine::action::{BoundAction, default_bindings};
+use falcon_engine::action::hotkey_store::HotkeyStore;
+use falcon_engine::action::hotkeys_basic::*;
+use falcon_engine::action::action_manager::FrameType;
+use falcon_engine::action::{BoundAction, default_bindings};
 
 use super::{Area, Scope};
 
 pub(super) fn command_of(id: &str) -> Option<&'static str> {
-    kelvin_engine::core::COMMANDS.iter().find(|def| def.kicad_actions.contains(&id)).map(|def| def.name)
+    falcon_engine::core::COMMANDS.iter().find(|def| def.kicad_actions.contains(&id)).map(|def| def.name)
 }
 
-pub fn command_scope(def: &kelvin_engine::core::CommandDef) -> Scope {
+pub fn command_scope(def: &falcon_engine::core::CommandDef) -> Scope {
     let all = |app: &str| !def.kicad_actions.is_empty() && def.kicad_actions.iter().all(|id| id.starts_with(app));
     if all("pcbnew.") {
         Scope::Board

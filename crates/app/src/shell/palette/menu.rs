@@ -3,8 +3,8 @@
 // eeschema/tools/sch_edit_tool.cpp, gerbview/tools/gerbview_selection_tool.cpp, 3d-viewer/3d_viewer/tools/eda_3d_controller.cpp,
 // common/tool/grid_menu.cpp and EDA_DRAW_FRAME::AddStandardSubMenus.
 
-use kelvin_engine::action::find_action;
-use kelvin_engine::core::{COMMANDS, DocId};
+use falcon_engine::action::find_action;
+use falcon_engine::core::{COMMANDS, DocId};
 use rune::{Color, Cursor, El, ScrollSpec, col, el, icon, row, spacer, text};
 
 use super::super::chrome::{Cut, caps};
@@ -298,7 +298,7 @@ fn symbol_stacked_pins(s: &State) -> bool {
 
 fn symbol_explodable_pin(s: &State) -> bool {
     let [only] = symbol_selected(s)[..] else { return false };
-    s.symbol_editor.pin_rows.iter().find(|r| r.id == only.id).is_some_and(|r| kelvin_engine::sch::connectivity::items::expand_stacked_pin_notation(&r.number).0.len() > 1)
+    s.symbol_editor.pin_rows.iter().find(|r| r.id == only.id).is_some_and(|r| falcon_engine::sch::connectivity::items::expand_stacked_pin_notation(&r.number).0.len() > 1)
 }
 
 fn symbol_menu() -> Vec<Entry> {
@@ -347,11 +347,11 @@ fn symbol_menu() -> Vec<Entry> {
     e
 }
 
-pub(crate) fn is_connected_item(s: &State, id: kelvin_engine::kiid::Kiid) -> bool {
-    use kelvin_engine::sch::items::LineLayer;
-    use kelvin_engine::sch::screen::SchItem;
+pub(crate) fn is_connected_item(s: &State, id: falcon_engine::kiid::Kiid) -> bool {
+    use falcon_engine::sch::items::LineLayer;
+    use falcon_engine::sch::screen::SchItem;
     let Some(design) = s.engine.as_ref().map(|engine| engine.design()) else { return false };
-    design.documents().into_iter().filter(|doc| matches!(doc, kelvin_engine::core::DocId::Screen(_))).any(|doc| {
+    design.documents().into_iter().filter(|doc| matches!(doc, falcon_engine::core::DocId::Screen(_))).any(|doc| {
         design.screen(doc).items.iter().any(|item| match item {
             SchItem::Symbol(symbol) => symbol.pins.iter().any(|pin| pin.uuid == id),
             SchItem::Sheet(sheet) => sheet.pins.iter().any(|pin| pin.uuid == id),
@@ -374,7 +374,7 @@ pub enum Pick {
     Simulator(crate::simulator::menu::SimPick),
     Check(crate::shell::checks::CheckPick),
     CancelTool,
-    RoutePad(kelvin_engine::kiid::Kiid),
+    RoutePad(falcon_engine::kiid::Kiid),
     View(Action),
     Layer(crate::shell::layers_panel::layer_menu::LayerPick),
     Net(crate::shell::layers_panel::nets::NetPick),
@@ -382,11 +382,11 @@ pub enum Pick {
     ZonePriority(&'static str),
     SelectSheetOnBoard(String),
     LibraryFile(crate::shell::library_open::Open, std::path::PathBuf),
-    PinLibrary(kelvin_engine::library::LibraryKind, String, bool),
-    SymbolUnit(kelvin_engine::kiid::Kiid, i32),
-    PlaceUnit(kelvin_engine::kiid::Kiid, i32),
-    SymbolBodyStyle(kelvin_engine::kiid::Kiid, i32),
-    PinAlt(kelvin_engine::kiid::Kiid, String, String),
+    PinLibrary(falcon_engine::library::LibraryKind, String, bool),
+    SymbolUnit(falcon_engine::kiid::Kiid, i32),
+    PlaceUnit(falcon_engine::kiid::Kiid, i32),
+    SymbolBodyStyle(falcon_engine::kiid::Kiid, i32),
+    PinAlt(falcon_engine::kiid::Kiid, String, String),
     PinHelper(&'static str),
     OpenRecent(std::path::PathBuf),
     Branch,
@@ -428,7 +428,7 @@ pub(crate) fn target_of(s: &State, name: &str) -> Option<Target> {
 
 fn zone_priority_item(s: &State, name: &str, direction: &'static str) -> Option<Row> {
     let label = s.tr(find_action(name)?.get_menu_label()).to_owned();
-    let room = tools::selected_zone(s).zip(s.engine.as_ref().and_then(|engine| engine.design().board.as_ref())).map(|(id, (_, board))| kelvin_engine::core::zone_priority_room(board, id));
+    let room = tools::selected_zone(s).zip(s.engine.as_ref().and_then(|engine| engine.design().board.as_ref())).map(|(id, (_, board))| falcon_engine::core::zone_priority_room(board, id));
     let (can_raise, can_lower) = room.unwrap_or_default();
     let (allowed, reason) = if matches!(direction, "top" | "raise") { (can_raise, "No overlapping zone has a higher priority.") } else { (can_lower, "No overlapping zone has a lower priority.") };
     Some(Row::Item { label, keys: Vec::new(), pick: Pick::ZonePriority(direction), disabled: (!allowed).then_some(reason), checked: None })
@@ -729,7 +729,7 @@ fn node_rows(s: &State, nodes: &[Node]) -> Vec<Row> {
         .collect()
 }
 
-pub(crate) fn open_tree_menu(s: &mut State, at: [f32; 2], file: Option<std::path::PathBuf>, library: Option<(kelvin_engine::library::LibraryKind, String)>) {
+pub(crate) fn open_tree_menu(s: &mut State, at: [f32; 2], file: Option<std::path::PathBuf>, library: Option<(falcon_engine::library::LibraryKind, String)>) {
     use crate::shell::library_open::Open;
     let item = |label: &str, pick: Pick| Row::Item { label: s.tr(label).to_owned(), keys: Vec::new(), pick, disabled: None, checked: None };
     let mut rows = Vec::new();
@@ -963,7 +963,7 @@ pub(crate) fn pick(s: &mut State, choice: &Pick, tx: &mut rune::Tx) {
         Pick::Run(Target::Engine("lib_item.duplicate")) => s.symbol_duplicate(),
         Pick::Run(Target::Engine("symbol.swap_unit_labels")) if s.ui.view == View::Schematic => {
             let ids: Vec<String> = sch_tools::same_symbol_multi_unit_selection(s).iter().map(ToString::to_string).collect();
-            s.engine_call(kelvin_engine::core::Call { command: "symbol.swap_unit_labels".into(), args: serde_json::json!({ "ids": ids }) });
+            s.engine_call(falcon_engine::core::Call { command: "symbol.swap_unit_labels".into(), args: serde_json::json!({ "ids": ids }) });
         }
         Pick::Run(Target::Engine("symbol_library.add")) => s.choose_library_file(false, tx),
         Pick::Run(Target::Engine("symbol_library.create")) => s.choose_library_file(true, tx),
@@ -992,16 +992,16 @@ pub(crate) fn pick(s: &mut State, choice: &Pick, tx: &mut rune::Tx) {
         Pick::ZoomPreset(index) => s.zoom_preset(*index),
         Pick::ZonePriority(direction) => {
             if let Some(zone) = tools::selected_zone(s) {
-                s.engine_call(kelvin_engine::core::Call { command: "zone.move_priority".into(), args: serde_json::json!({ "zone": zone.to_string(), "direction": direction }) });
+                s.engine_call(falcon_engine::core::Call { command: "zone.move_priority".into(), args: serde_json::json!({ "zone": zone.to_string(), "direction": direction }) });
             }
         }
         Pick::SelectSheetOnBoard(path) => tools::select_sheet_on_board(s, path),
         Pick::LibraryFile(open, file) => crate::shell::library_open::run(s, *open, file),
         Pick::PinLibrary(kind, nickname, pinned) => s.set_library_pinned(*kind, nickname, *pinned),
         Pick::SymbolUnit(id, unit) => sch_tools::select_unit(s, *id, *unit),
-        Pick::SymbolBodyStyle(id, body_style) => s.engine_call(kelvin_engine::core::Call { command: "symbol.set_body_style".into(), args: serde_json::json!({ "id": id.to_string(), "body_style": body_style }) }),
+        Pick::SymbolBodyStyle(id, body_style) => s.engine_call(falcon_engine::core::Call { command: "symbol.set_body_style".into(), args: serde_json::json!({ "id": id.to_string(), "body_style": body_style }) }),
         Pick::PlaceUnit(id, unit) => tools::start_unit_of(s, *id, *unit),
-        Pick::PinAlt(id, number, alt) => s.engine_call(kelvin_engine::core::Call { command: "symbol.pin_alt".into(), args: serde_json::json!({ "id": id.to_string(), "number": number, "alt": alt }) }),
+        Pick::PinAlt(id, number, alt) => s.engine_call(falcon_engine::core::Call { command: "symbol.pin_alt".into(), args: serde_json::json!({ "id": id.to_string(), "number": number, "alt": alt }) }),
         Pick::OpenRecent(file) => {
             s.manager.shown = false;
             crate::project_manager::open(s, file, false);
@@ -1015,10 +1015,10 @@ pub(crate) fn pick(s: &mut State, choice: &Pick, tx: &mut rune::Tx) {
         }
         Pick::PinHelper(kind) => {
             let pins: Vec<String> = s.shown_selection().iter().map(ToString::to_string).collect();
-            let grid = tools::grid::grid_size(s, kelvin_engine::action::grid_helper::GridHelperGrids::Wires);
-            let call = kelvin_engine::core::Call { command: "pin.helper".into(), args: serde_json::json!({ "kind": kind, "pins": pins, "grid": grid }) };
+            let grid = tools::grid::grid_size(s, falcon_engine::action::grid_helper::GridHelperGrids::Wires);
+            let call = falcon_engine::core::Call { command: "pin.helper".into(), args: serde_json::json!({ "kind": kind, "pins": pins, "grid": grid }) };
             s.engine_call(call.clone());
-            let made: Vec<kelvin_engine::kiid::Kiid> = s.last_output["added"].as_array().into_iter().flatten().filter_map(|id| kelvin_engine::kiid::Kiid::parse(id.as_str()?)).collect();
+            let made: Vec<falcon_engine::kiid::Kiid> = s.last_output["added"].as_array().into_iter().flatten().filter_map(|id| falcon_engine::kiid::Kiid::parse(id.as_str()?)).collect();
             let first_end = made.first().and_then(|id| tools::wire_end(s, *id));
             s.set_selection(if *kind == "no_connect" { std::collections::HashSet::new() } else { made.into_iter().collect() });
             if let (true, Some(end)) = (*kind == "wire", first_end) {

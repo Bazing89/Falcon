@@ -2,8 +2,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use kelvin_engine::project::pcm::{ContentManager, platform, repository_id};
-use kelvin_engine::project::pcm_data::VersionStatus;
+use falcon_engine::project::pcm::{ContentManager, platform, repository_id};
+use falcon_engine::project::pcm_data::VersionStatus;
 
 const REPOSITORY: &str = "https://repository.kicad.org/repository.json";
 

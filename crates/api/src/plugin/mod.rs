@@ -11,10 +11,10 @@ use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
-use kelvin_engine::json_schema::JsonSchemaValidator;
-use kelvin_engine::project::env_vars::Environment;
-use kelvin_engine::project::pcm::{third_party_path, user_cache_path};
-use kelvin_engine::project::platform::user_document_path;
+use falcon_engine::json_schema::JsonSchemaValidator;
+use falcon_engine::project::env_vars::Environment;
+use falcon_engine::project::pcm::{third_party_path, user_cache_path};
+use falcon_engine::project::platform::user_document_path;
 
 use jobs::{State, lock, system_root};
 
@@ -111,7 +111,7 @@ fn process_environment() -> Vec<(String, String)> {
 }
 
 impl PluginManager {
-    pub fn new(schema_file: &Path, interpreter: &Path, environments: &Path) -> Result<PluginManager, kelvin_engine::json_schema::SchemaError> {
+    pub fn new(schema_file: &Path, interpreter: &Path, environments: &Path) -> Result<PluginManager, falcon_engine::json_schema::SchemaError> {
         Ok(PluginManager {
             validator: JsonSchemaValidator::from_file(schema_file)?,
             plugins: BTreeMap::new(),
@@ -271,7 +271,7 @@ impl PluginManager {
                 }
                 let mut command = Command::new(&entrypoint);
                 command.args(&action.args).env_clear().envs(environment).stdout(Stdio::piped()).stderr(Stdio::piped());
-                kelvin_engine::offline::tell_child(&mut command);
+                falcon_engine::offline::tell_child(&mut command);
                 if let Some(directory) = entrypoint.parent() {
                     command.current_dir(directory);
                 }

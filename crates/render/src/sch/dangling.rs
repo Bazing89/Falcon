@@ -4,15 +4,15 @@
 
 use std::collections::{HashMap, HashSet};
 
-use kelvin_engine::geom::trigo::test_segment_hit;
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::connectivity::grid::SegmentGrid;
-use kelvin_engine::sch::items::LineLayer;
-use kelvin_engine::sch::lib_symbol::LibItem;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::sch::symbol::{Symbol, Transform};
-use kelvin_engine::sch::LibSymbol;
+use falcon_engine::geom::trigo::test_segment_hit;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::connectivity::grid::SegmentGrid;
+use falcon_engine::sch::items::LineLayer;
+use falcon_engine::sch::lib_symbol::LibItem;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::sch::symbol::{Symbol, Transform};
+use falcon_engine::sch::LibSymbol;
 
 use super::context::SheetContext;
 
@@ -45,7 +45,7 @@ pub fn transform_coordinate(t: &Transform, p: V2) -> V2 {
     V2::new(t.x1 * p.x + t.y1 * p.y, t.x2 * p.x + t.y2 * p.y)
 }
 
-pub fn symbol_pins<'l>(symbol: &Symbol, lib: &'l LibSymbol) -> impl Iterator<Item = (usize, &'l kelvin_engine::sch::lib_symbol::Pin)> + 'l {
+pub fn symbol_pins<'l>(symbol: &Symbol, lib: &'l LibSymbol) -> impl Iterator<Item = (usize, &'l falcon_engine::sch::lib_symbol::Pin)> + 'l {
     let body_style = symbol.body_style;
     lib.items.iter().enumerate().filter_map(move |(k, item)| match item {
         LibItem::Pin(pin) if !(pin.body_style != 0 && body_style != 0 && body_style != pin.body_style) => Some((k, pin)),
@@ -209,7 +209,7 @@ mod tests {
         let mut checked = 0;
         for name in ["vme-wren", "jetson-agx-thor-baseboard", "pic_programmer", "complex_hierarchy"] {
             let file = corpus(name);
-            let loaded = kelvin_engine::sch::eeschema_helpers::load_schematic(&file).unwrap();
+            let loaded = falcon_engine::sch::eeschema_helpers::load_schematic(&file).unwrap();
             let (mut grid_time, mut scan_time) = (0.0, 0.0);
             for sheet in 0..loaded.schematic.hierarchy.len() {
                 let context = SheetContext::new(&loaded.schematic, sheet, &[]);

@@ -1,26 +1,26 @@
-# Kelvin MCP server: cancel, progress, annotations
+# Falcon MCP server: cancel, progress, annotations
 
-The `kelvin mcp` server speaks MCP 2025-06-18 over stdio: JSON-RPC 2.0 messages, one JSON object per line, ended by a line feed, on stdin and stdout. Start it in the project folder: `do {path:"."}` opens the project there. One call runs at a time. Up to 16 requests can wait in arrival order. The server handles `ping`, `tools/list` and cancellation immediately. An overflow returns `-32000` and the request does no work.
+The `falcon mcp` server speaks MCP 2025-06-18 over stdio: JSON-RPC 2.0 messages, one JSON object per line, ended by a line feed, on stdin and stdout. Start it in the project folder: `do {path:"."}` opens the project there. One call runs at a time. Up to 16 requests can wait in arrival order. The server handles `ping`, `tools/list` and cancellation immediately. An overflow returns `-32000` and the request does no work.
 
 Send independent reads together. For edits that depend on earlier results, batch them in one script or wait for each result. A failed edit can leave a queued save pending. Cancelling a waiting request removes it. Cancelling an active edit also refuses queued calls that could write. When a call returns a running job, poll or stop that job before sending more edits.
 
 ## Editing a title block
 
-`kelvin.apply("board.set_title_block", {revision:"E"})` updates the revision and preserves the title, date, company and comments. Use an empty string to clear a field. Scripts that previously relied on omitted fields being erased must now pass `replace:true`. KiCad's `SetTitleBlockInfo` IPC message still supplies all fields and replaces the entire block.
+`falcon.apply("board.set_title_block", {revision:"E"})` updates the revision and preserves the title, date, company and comments. Use an empty string to clear a field. Scripts that previously relied on omitted fields being erased must now pass `replace:true`. KiCad's `SetTitleBlockInfo` IPC message still supplies all fields and replaces the entire block.
 
 ## Reading only what you need
 
 For a picture after an edit, include `look:"R1"` to see a part or `look:true` for the design. A failed picture appears under `look_failed`. Read the edit and save status before deciding whether to retry.
 
-Use `search {query:"kelvin.find; type:Footprint; item.properties"}` to look up several names at once. Use `from` with the returned `next_from` to continue a long lookup. Use `do {code:"return kelvin.footprints()",select:"/*/reference"}` to get just the references. Use `job` with the returned result ID to read other columns from the same snapshot.
+Use `search {query:"falcon.find; type:Footprint; item.properties"}` to look up several names at once. Use `from` with the returned `next_from` to continue a long lookup. Use `do {code:"return falcon.footprints()",select:"/*/reference"}` to get just the references. Use `job` with the returned result ID to read other columns from the same snapshot.
 
-In a shell, `kelvin ax search 'items; item.properties'` works without a project. Run `kelvin ax query setup --args '{"page":"constraints"}' --project path/to/board.kicad_pro --json` to read project settings. For `items` and `footprint.candidates`, `--from` and `--limit` count rows. Pass `next_offset` as `--from` on the next call. Keep the same project and filters. Avoid specifying different bounds inside `--args` and on the command line.
+In a shell, `falcon ax search 'items; item.properties'` works without a project. Run `falcon ax query setup --args '{"page":"constraints"}' --project path/to/board.kicad_pro --json` to read project settings. For `items` and `footprint.candidates`, `--from` and `--limit` count rows. Pass `next_offset` as `--from` on the next call. Keep the same project and filters. Avoid specifying different bounds inside `--args` and on the command line.
 
-For library names only, use `kelvin.lib.libraries({kind:"footprint", counts:false})`. This reads the tables without opening each catalog. Each page lists up to 40 libraries. Pass `next_from` as `from` to continue. Omit `counts` to get the size of each library or the reason it could not be read.
+For library names only, use `falcon.lib.libraries({kind:"footprint", counts:false})`. This reads the tables without opening each catalog. Each page lists up to 40 libraries. Pass `next_from` as `from` to continue. Omit `counts` to get the size of each library or the reason it could not be read.
 
-If you know the library, pass its exact nickname. For example, `kelvin.lib.find("0603", {kind:"footprint", library:"Resistor_SMD"})` limits both the search and the count. A missing or hidden library gives zero hits and a reason in `unread`. Omit `library` to search every visible library.
+If you know the library, pass its exact nickname. For example, `falcon.lib.find("0603", {kind:"footprint", library:"Resistor_SMD"})` limits both the search and the count. A missing or hidden library gives zero hits and a reason in `unread`. Omit `library` to search every visible library.
 
-For a single footprint library, use `kelvin.query("footprint.candidates", {by_library:true, library:"Resistor_SMD", limit:5})`. The shell also accepts that query. Use `kelvin.query("library.items", {kind:"footprint", library:"Resistor_SMD", limit:5})` for a library's own list. The read-only shell excludes operations such as `library.items` that can contact a library server. In scripts, pass `next_offset` back as `offset`.
+For a single footprint library, use `falcon.query("footprint.candidates", {by_library:true, library:"Resistor_SMD", limit:5})`. The shell also accepts that query. Use `falcon.query("library.items", {kind:"footprint", library:"Resistor_SMD", limit:5})` for a library's own list. The read-only shell excludes operations such as `library.items` that can contact a library server. In scripts, pass `next_offset` back as `offset`.
 
 ## Cancelling a call
 
@@ -29,7 +29,7 @@ A client sends `notifications/cancelled` with the `requestId` of the running cal
 What stops today:
 
 - `board.autoroute` through the agent tools. The router checks the job between connections and stages, and a discarded run keeps none of its tracks, so the design is as it was before the call. `max_seconds` still applies on top, through the same job.
-- A script stops between `kelvin.*` calls only where the call it makes checks the job. JavaScript itself runs to its next `kelvin.*` call.
+- A script stops between `falcon.*` calls only where the call it makes checks the job. JavaScript itself runs to its next `falcon.*` call.
 
 What does not stop: every other command runs to the end, including zone fill and DRC until their owners add the job check. If such a call had already changed the design when the cancel arrived, the change stays. The next `do` or `open` reply then starts with a line naming the cancelled call, for example `call 3 was cancelled after it had changed the design; the change is still there. do {undo: "undo"} takes it back`. The server never undoes by itself, because a person attached to the app may have edited in between.
 
@@ -39,9 +39,9 @@ Attached calls (the app holds the design) cancel differently: the cancel withdra
 
 ## The attach wire
 
-`kelvin mcp --attach [PORT]` is one client of this wire. A script that holds the token can be another. The app listens on TCP at `127.0.0.1`, port 47913 unless `KELVIN_ATTACH_PORT` says otherwise. It listens only while AI is on and the first-run steps are done.
+`falcon mcp --attach [PORT]` is one client of this wire. A script that holds the token can be another. The app listens on TCP at `127.0.0.1`, port 47913 unless `FALCON_ATTACH_PORT` says otherwise. It listens only while AI is on and the first-run steps are done.
 
-The app writes a new token, 64 hex digits, to `attach-<port>.token` in the KiCad settings folder each time it starts to listen. On Unix only the owner can read the file. `kelvin mcp --attach` takes `KELVIN_ATTACH_TOKEN` when it is set and reads the file otherwise. A headless app takes its token from that variable too.
+The app writes a new token, 64 hex digits, to `attach-<port>.token` in the KiCad settings folder each time it starts to listen. On Unix only the owner can read the file. `falcon mcp --attach` takes `FALCON_ATTACH_TOKEN` when it is set and reads the file otherwise. A headless app takes its token from that variable too.
 
 Each message is one JSON object on one line, ended by a line feed. A line that a client sends holds at most 4,194,304 bytes, and a longer one closes the connection.
 
@@ -51,13 +51,13 @@ Each message is one JSON object on one line, ended by a line feed. A line that a
 | --- | --- | --- |
 | `hello` | first | the agent's name, a string |
 | `token` | first | the token, a string |
-| `run` | first | the run ID that the app gave an agent it started (`KELVIN_AGENT_RUN`); `null` or absent otherwise |
+| `run` | first | the run ID that the app gave an agent it started (`FALCON_AGENT_RUN`); `null` or absent otherwise |
 | `level` | first | `read`, `design`, `project` or `all`; lowers the level the person set and never raises it. A value that is not a string counts as none |
 | `tool` | call | a name from the lists below |
 | `args` | call | the tool's arguments, an object. `args.why` is shown to the person as the activity |
 | `cancel` | cancel | `true` |
 
-The first line must arrive within 5 s. The app sends nothing back for a good one. A tokenless line with a `hello` is answered with `this MCP client is older than the Kelvin app: it sent no attach token. Use the kelvin binary that ships with this app`, then the app closes its side. A wrong token, an unknown level word or any other first line closes the connection with no answer. At most 16 clients are attached at a time, and the next one is closed with no answer. At most 8 connections wait to send their first line; a ninth closes the oldest.
+The first line must arrive within 5 s. The app sends nothing back for a good one. A tokenless line with a `hello` is answered with `this MCP client is older than the Falcon app: it sent no attach token. Use the falcon binary that ships with this app`, then the app closes its side. A wrong token, an unknown level word or any other first line closes the connection with no answer. At most 16 clients are attached at a time, and the next one is closed with no answer. At most 8 connections wait to send their first line; a ninth closes the oldest.
 
 ### Replies and cancel
 
@@ -65,13 +65,13 @@ Each call gets one line back: `{"ok": value}` or `{"error": "message"}`. For mos
 
 One call runs at a time on a connection. During a call, any line but a cancel is dropped and answered with `a call is already waiting; cancel it first`, ahead of the first call's reply. `{"cancel": true}` has no reply of its own. A call that waits for review, waits its turn or runs beside the frame is answered with `{"error": "cancelled by the client"}`. A change that was already applied stays. While no call is waiting, a line that is not JSON ends the session.
 
-Other errors a client can meet: `the app closed`, `the app has no project open`, `the user stopped this agent in Kelvin; it can do nothing more` and `unknown tool: <name>`.
+Other errors a client can meet: `the app closed`, `the app has no project open`, `the user stopped this agent in Falcon; it can do nothing more` and `unknown tool: <name>`.
 
 ### Names the app answers
 
 The app answers more names than `tools/list` shows. They are part of the wire, and each call passes the session level before it runs.
 
-| Name | `--attach` sends it | `--attach` with `KELVIN_MCP_TOOLS=legacy` sends it |
+| Name | `--attach` sends it | `--attach` with `FALCON_MCP_TOOLS=legacy` sends it |
 | --- | --- | --- |
 | `summary` | yes | yes |
 | `check` | yes | yes |
@@ -123,4 +123,4 @@ A call that carries `params._meta.progressToken` gets `notifications/progress` a
 
 The attached surface marks its `open` read-only instead: it only reads the digest of the design the app has open, and has no `discard`. The legacy surface carries titles. In `--full-tools`, queries with no declared effects or output paths have a read-only hint. Clients should treat annotations as untrusted.
 
-In `--full-tools`, `tools/list` returns 32 tools by default. Send the returned `nextCursor` as `cursor` until the server omits it. The first request can supply `_meta["dev.trykelvin/tools"]` with a name `prefix` or a `limit` from 1 to 500. Clients that fetch all pages still load the entire catalogue.
+In `--full-tools`, `tools/list` returns 32 tools by default. Send the returned `nextCursor` as `cursor` until the server omits it. The first request can supply `_meta["dev.tryfalcon/tools"]` with a name `prefix` or a `limit` from 1 to 500. Clients that fetch all pages still load the entire catalogue.

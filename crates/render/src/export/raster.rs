@@ -1,5 +1,5 @@
-use kelvin_engine::geom::shape_poly_set::ShapePolySet;
-use kelvin_engine::geom::V2;
+use falcon_engine::geom::shape_poly_set::ShapePolySet;
+use falcon_engine::geom::V2;
 use rayon::prelude::*;
 
 const BAND_ROWS: usize = 32;
@@ -136,7 +136,7 @@ pub fn coverage(set: &ShapePolySet, grid: &Grid) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kelvin_engine::geom::shape_line_chain::ShapeLineChain;
+    use falcon_engine::geom::shape_line_chain::ShapeLineChain;
 
     fn area(pixels: &[u8]) -> f32 {
         pixels.iter().map(|&value| f32::from(value) / 255.0).sum()

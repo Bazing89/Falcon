@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::mpsc::channel;
 
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use serde_json::{Value, json};
 
 use super::super::{State, open};
@@ -23,13 +23,13 @@ const BOARD: &str = r#"(kicad_pcb
 )
 "#;
 
-const MOVE: &str = "const r = kelvin.footprint('R1'); kelvin.apply('item.move', {ids: [r.id], dx: mm(1)}); return r.reference";
+const MOVE: &str = "const r = falcon.footprint('R1'); falcon.apply('item.move', {ids: [r.id], dx: mm(1)}); return r.reference";
 
 pub(super) fn opened(name: &str, script: &str) -> (State, PathBuf) {
     let dir = crate::test_ref::scratch(name);
     let board = dir.join("t.kicad_pcb");
     std::fs::write(&board, BOARD).unwrap();
-    let plugin = kelvin_plugins::scaffold(&kelvin_plugins::project_plugins(&dir), "mover", None, "", kelvin_plugins::Runtime::Js).unwrap().dir;
+    let plugin = falcon_plugins::scaffold(&falcon_plugins::project_plugins(&dir), "mover", None, "", falcon_plugins::Runtime::Js).unwrap().dir;
     std::fs::write(plugin.join("index.js"), script).unwrap();
     let mut s = State::blank();
     s.install(open::open(&board, s.look(), None).unwrap());
@@ -82,7 +82,7 @@ fn an_edit_drops_a_proposal_that_no_longer_fits() {
 
 #[test]
 fn a_running_script_refuses_edits_and_cancel_leaves_the_design() {
-    let (mut s, _) = opened("cancel", "const r = kelvin.footprint('R1'); kelvin.apply('item.move', {ids: [r.id], dx: mm(1)}); for (;;) {}");
+    let (mut s, _) = opened("cancel", "const r = falcon.footprint('R1'); falcon.apply('item.move', {ids: [r.id], dx: mm(1)}); for (;;) {}");
     s.native.panel = Some(Panel::of(&s.native, "mover", None));
     s.native.panel.as_mut().unwrap().fields[0].text = rune::TextEdit::new("R1");
     s.run_panel_plugin();
@@ -107,7 +107,7 @@ fn an_attached_agent_script_applies_without_approval() {
     let report: Value = serde_json::from_str(answer.recv().unwrap().unwrap()["text"].as_str().unwrap()).unwrap();
     assert_eq!((report["result"].as_str(), report["applied"].as_bool()), (Some("R1"), Some(true)));
     let (reply, answer) = channel();
-    s.plugin_agent_call(1, "execute", &json!({ "code": "return kelvin.footprint('R1').x" }), reply);
+    s.plugin_agent_call(1, "execute", &json!({ "code": "return falcon.footprint('R1').x" }), reply);
     finish(&mut s);
     let text = answer.recv().unwrap().unwrap()["text"].as_str().unwrap().to_string();
     assert!(text.contains("result: 111130000"), "{text}");
@@ -119,12 +119,12 @@ fn an_attached_agent_script_applies_without_approval() {
 fn an_accepted_script_answers_within_the_reply_budget() {
     let (mut s, _) = opened("budget", MOVE);
     s.agents.sessions.push((1, "Probe".into(), 0.0));
-    let code = "const r = kelvin.footprint('R1'); kelvin.apply('item.move', {ids: [r.id], dx: mm(1)}); return Array.from({length: 500}, (_, n) => ({reference: 'R' + n}))";
+    let code = "const r = falcon.footprint('R1'); falcon.apply('item.move', {ids: [r.id], dx: mm(1)}); return Array.from({length: 500}, (_, n) => ({reference: 'R' + n}))";
     let (reply, answer) = channel();
     s.plugin_agent_call(1, "execute", &json!({ "code": code, "format": "json" }), reply);
     finish(&mut s);
     let report: Value = serde_json::from_str(answer.recv().unwrap().unwrap()["text"].as_str().unwrap()).unwrap();
-    assert!(report["result"].to_string().len() <= kelvin_plugins::REPLY_RESULT_BYTES, "{report}");
+    assert!(report["result"].to_string().len() <= falcon_plugins::REPLY_RESULT_BYTES, "{report}");
     assert!(report["result_bytes"].as_u64().is_some_and(|bytes| bytes > 8_000) && report.get("result_start").is_none(), "{report}");
     assert_eq!(report["applied"], json!(true));
 }
@@ -134,9 +134,9 @@ fn an_edited_plugin_reaches_the_open_panel() {
     let (mut s, plugin) = opened("reload", MOVE);
     s.native.panel = Some(Panel::of(&s.native, "mover", None));
     s.native.panel.as_mut().unwrap().fields[0].text = rune::TextEdit::new("R1");
-    let manifest = std::fs::read_to_string(plugin.join("kelvin-plugin.toml")).unwrap();
-    std::fs::write(plugin.join("kelvin-plugin.toml"), format!("{manifest}\n[[params]]\nname = \"extra\"\nkind = \"bool\"\n")).unwrap();
-    let registry = kelvin_plugins::Registry::new(Some(plugin.parent().unwrap().parent().unwrap().parent().unwrap()));
+    let manifest = std::fs::read_to_string(plugin.join("falcon-plugin.toml")).unwrap();
+    std::fs::write(plugin.join("falcon-plugin.toml"), format!("{manifest}\n[[params]]\nname = \"extra\"\nkind = \"bool\"\n")).unwrap();
+    let registry = falcon_plugins::Registry::new(Some(plugin.parent().unwrap().parent().unwrap().parent().unwrap()));
     s.native.adopt(super::watch::Found::of(&registry, vec!["mover".into()], Vec::new()));
     let panel = s.native.panel.as_ref().unwrap();
     assert_eq!((panel.fields.len(), panel.fields[0].text.text.as_str()), (2, "R1"));
@@ -164,7 +164,7 @@ fn an_attached_agent_uses_the_shared_plugin_tool() {
     let made = ask(&mut s, json!({ "action": "scaffold", "id": "py-tool", "runtime": "python" }));
     let made = settled(&mut s, made).unwrap();
     let made = made["text"].as_str().unwrap();
-    assert!(made.contains("next") && made.contains("kelvin plugin trust"), "{made}");
+    assert!(made.contains("next") && made.contains("falcon plugin trust"), "{made}");
     let refused = ask(&mut s, json!({ "action": "test", "id": "py-tool" }));
     let refused = settled(&mut s, refused).unwrap_err();
     assert!(refused.contains("not trusted") && refused.contains("changed: nothing"), "{refused}");
@@ -182,14 +182,14 @@ fn an_attached_agent_uses_the_shared_plugin_tool() {
     assert_eq!(settled(&mut s, unchanged).unwrap()["png_base64"].as_array().map(Vec::len), Some(0));
 }
 
-const MOVE_THEN_BOM: &str = "kelvin.apply('item.move', {ids: ['R1'], dx: mm(1)}); return kelvin.export.ibom().file";
+const MOVE_THEN_BOM: &str = "falcon.apply('item.move', {ids: ['R1'], dx: mm(1)}); return falcon.export.ibom().file";
 
 fn writes_files(s: &mut State, plugin: &std::path::Path) -> PathBuf {
-    let manifest = std::fs::read_to_string(plugin.join("kelvin-plugin.toml")).unwrap();
-    std::fs::write(plugin.join("kelvin-plugin.toml"), manifest.replace("\"board.write\"]", "\"board.write\", \"files.write\"]")).unwrap();
-    kelvin_plugins::trust(plugin).unwrap();
+    let manifest = std::fs::read_to_string(plugin.join("falcon-plugin.toml")).unwrap();
+    std::fs::write(plugin.join("falcon-plugin.toml"), manifest.replace("\"board.write\"]", "\"board.write\", \"files.write\"]")).unwrap();
+    falcon_plugins::trust(plugin).unwrap();
     let project = plugin.parent().unwrap().parent().unwrap().parent().unwrap().to_path_buf();
-    let registry = kelvin_plugins::Registry::new(Some(&project));
+    let registry = falcon_plugins::Registry::new(Some(&project));
     s.native.adopt(super::watch::Found::of(&registry, vec!["mover".into()], Vec::new()));
     project.join("t-bom.html")
 }
@@ -211,9 +211,9 @@ fn an_attached_agent_exports_in_one_call_but_not_beside_its_own_uncommitted_chan
         assert!(refused.contains("not committed") && refused.contains("call execute again") && refused.contains("changed: nothing"), "{tool}: {refused}");
         assert!(!bom.exists() && s.agents.pending.is_none() && x(&s) == 110_130_000, "{tool}");
     }
-    let previewed = attached(&mut s, "execute", json!({ "code": "return kelvin.export.ibom().would_write", "preview": true })).unwrap();
+    let previewed = attached(&mut s, "execute", json!({ "code": "return falcon.export.ibom().would_write", "preview": true })).unwrap();
     assert!(previewed["text"].as_str().unwrap().contains("t-bom.html") && !bom.exists(), "{previewed}");
-    let written = attached(&mut s, "execute", json!({ "code": "return kelvin.export.ibom().file" })).unwrap();
+    let written = attached(&mut s, "execute", json!({ "code": "return falcon.export.ibom().file" })).unwrap();
     assert!(written["text"].as_str().unwrap().contains("t-bom.html") && bom.is_file(), "{written}");
 
     s.doc.agent.mode = crate::shell::model::AgentMode::ApplyThenReview;
@@ -225,7 +225,7 @@ fn an_attached_agent_exports_in_one_call_but_not_beside_its_own_uncommitted_chan
     assert!(answer.try_recv().unwrap().unwrap_err().contains("not committed"));
     assert_eq!(x(&s), 110_130_000);
 
-    let (mut s, plugin) = opened("review-export", &format!("kelvin.export.ibom(); {MOVE}"));
+    let (mut s, plugin) = opened("review-export", &format!("falcon.export.ibom(); {MOVE}"));
     let bom = writes_files(&mut s, &plugin);
     s.agents.sessions.push((1, "Probe".into(), 0.0));
     s.doc.agent.mode = crate::shell::model::AgentMode::ApplyThenReview;
@@ -249,11 +249,11 @@ fn a_run_the_user_starts_writes_its_files_while_its_change_waits_for_review() {
 fn a_proposal_that_cannot_be_inspected_answers_its_agent() {
     let (mut s, _) = opened("unseen", MOVE);
     let engine = s.engine.as_mut().unwrap();
-    let parked = kelvin_plugins::run(engine, kelvin_plugins::Script::agent(MOVE, kelvin_plugins::Permissions::all()), kelvin_plugins::Mode::Park).parked.unwrap();
+    let parked = falcon_plugins::run(engine, falcon_plugins::Script::agent(MOVE, falcon_plugins::Permissions::all()), falcon_plugins::Mode::Park).parked.unwrap();
     let edit = Call { command: "item.move".into(), args: json!({ "ids": ["22222222-2222-2222-2222-222222222222"], "dy": 1_000_000 }) };
     engine.apply_batch(&[edit]).unwrap();
     let (reply, answer) = channel();
-    let author = kelvin_engine::core::Author::Agent { name: "Probe".into() };
+    let author = falcon_engine::core::Author::Agent { name: "Probe".into() };
     s.propose_parked(parked, None, "Agent script".into(), author, 1, Some(reply), None, Vec::new(), json!({}));
     let said = answer.try_recv().expect("the agent is answered").unwrap_err();
     assert!(said.contains("could not be inspected"), "{said}");
@@ -261,10 +261,10 @@ fn a_proposal_that_cannot_be_inspected_answers_its_agent() {
 }
 
 fn tested(s: &mut State, plugin: &std::path::Path, script: &str) -> String {
-    let manifest = std::fs::read_to_string(plugin.join("kelvin-plugin.toml")).unwrap();
-    std::fs::write(plugin.join("kelvin-plugin.toml"), manifest.replace("\"board.write\"]", "\"board.write\", \"files.write\", \"programs.open\"]")).unwrap();
+    let manifest = std::fs::read_to_string(plugin.join("falcon-plugin.toml")).unwrap();
+    std::fs::write(plugin.join("falcon-plugin.toml"), manifest.replace("\"board.write\"]", "\"board.write\", \"files.write\", \"programs.open\"]")).unwrap();
     std::fs::write(plugin.join("index.js"), script).unwrap();
-    kelvin_plugins::trust(plugin).unwrap();
+    falcon_plugins::trust(plugin).unwrap();
     let (reply, answer) = channel();
     s.plugin_agent_call(1, "plugin", &json!({ "action": "test", "dir": plugin, "params": { "refs": "R1" } }), reply);
     while !s.native.tests.is_empty() {
@@ -279,9 +279,9 @@ fn a_test_an_attached_agent_asks_for_goes_through_the_gate_of_its_runs() {
     let (mut s, plugin) = opened("test-gate", MOVE);
     s.agents.sessions.push((1, "Probe".into(), 0.0));
     crate::shell::attach::level::allow_every_level(&mut s);
-    let said = tested(&mut s, &plugin, "kelvin.export.model({format: 'glb'}); return kelvin.blender.open({model: '3d/t.glb', render: true}).script");
+    let said = tested(&mut s, &plugin, "falcon.export.model({format: 'glb'}); return falcon.blender.open({model: '3d/t.glb', render: true}).script");
     assert!(said.contains("not allowed for an attached agent"), "{said}");
-    let said = tested(&mut s, &plugin, "const r = kelvin.footprint('R1'); kelvin.apply('item.move', {ids: [r.id], dx: mm(1)}); return kelvin.export.ibom().file");
+    let said = tested(&mut s, &plugin, "const r = falcon.footprint('R1'); falcon.apply('item.move', {ids: [r.id], dx: mm(1)}); return falcon.export.ibom().file");
     assert!(said.contains("not committed"), "{said}");
     let ask = |s: &mut State, args: Value| {
         let (reply, answer) = channel();
@@ -295,7 +295,7 @@ fn a_test_an_attached_agent_asks_for_goes_through_the_gate_of_its_runs() {
     let said = ask(&mut s, json!({ "action": "test", "id": "blender", "params": { "render": true, "open": false }, "preview": true }));
     assert!(said.contains("not allowed for an attached agent"), "{said}");
     let elsewhere = crate::test_ref::scratch("test-gate-elsewhere");
-    let stray = kelvin_plugins::scaffold(&elsewhere, "stray", None, "", kelvin_plugins::Runtime::Js).unwrap().dir;
+    let stray = falcon_plugins::scaffold(&elsewhere, "stray", None, "", falcon_plugins::Runtime::Js).unwrap().dir;
     std::fs::write(stray.join("index.js"), "return 'ran the stray plugin'").unwrap();
     let said = ask(&mut s, json!({ "action": "test", "dir": stray, "params": { "refs": "R1" } }));
     assert!(said.contains("no installed plugin is in this folder") && !said.contains("ran the stray plugin"), "{said}");
@@ -303,7 +303,7 @@ fn a_test_an_attached_agent_asks_for_goes_through_the_gate_of_its_runs() {
 
 #[test]
 fn an_attached_agent_names_only_files_of_the_project_and_the_user_names_any() {
-    let (mut s, plugin) = opened("file-params", "return kelvin.panel.plan({columns: 2, also: params.other}).boards.length");
+    let (mut s, plugin) = opened("file-params", "return falcon.panel.plan({columns: 2, also: params.other}).boards.length");
     let project = plugin.parent().unwrap().parent().unwrap().parent().unwrap().to_path_buf();
     let outside = crate::test_ref::scratch("file-params-outside");
     std::fs::write(outside.join("secret.kicad_pcb"), BOARD).unwrap();
@@ -312,11 +312,11 @@ fn an_attached_agent_names_only_files_of_the_project_and_the_user_names_any() {
     std::os::unix::fs::symlink(outside.join("secret.kicad_pcb"), project.join("link.kicad_pcb")).unwrap();
     #[cfg(windows)]
     std::os::windows::fs::symlink_file(outside.join("secret.kicad_pcb"), project.join("link.kicad_pcb")).unwrap();
-    let manifest = std::fs::read_to_string(plugin.join("kelvin-plugin.toml")).unwrap();
+    let manifest = std::fs::read_to_string(plugin.join("falcon-plugin.toml")).unwrap();
     let manifest = manifest.split("[[params]]").next().unwrap().replace("\"board.write\"]", "\"board.write\", \"files.read\"]");
-    std::fs::write(plugin.join("kelvin-plugin.toml"), format!("{manifest}[[params]]\nname = \"other\"\nkind = \"file\"\n")).unwrap();
-    kelvin_plugins::trust(&plugin).unwrap();
-    let registry = kelvin_plugins::Registry::new(Some(&project));
+    std::fs::write(plugin.join("falcon-plugin.toml"), format!("{manifest}[[params]]\nname = \"other\"\nkind = \"file\"\n")).unwrap();
+    falcon_plugins::trust(&plugin).unwrap();
+    let registry = falcon_plugins::Registry::new(Some(&project));
     s.native.adopt(super::watch::Found::of(&registry, vec!["mover".into()], Vec::new()));
     s.agents.sessions.push((1, "Probe".into(), 0.0));
     let ask = |s: &mut State, action: &str, named: &str| {
@@ -386,15 +386,15 @@ fn a_plugin_step_asks_for_no_frame_of_its_own_while_the_engine_is_away() {
 
 fn reread(s: &mut State, plugin: &std::path::Path, removed: Vec<String>) {
     let project = plugin.parent().unwrap().parent().unwrap().parent().unwrap();
-    let registry = kelvin_plugins::Registry::new(Some(project));
+    let registry = falcon_plugins::Registry::new(Some(project));
     s.native.adopt(super::watch::Found::of(&registry, Vec::new(), removed));
 }
 
 #[test]
 fn opening_the_panel_of_a_project_plugin_with_no_fields_does_not_run_it() {
     let (mut s, plugin) = opened("no-auto-run", MOVE);
-    let manifest = std::fs::read_to_string(plugin.join("kelvin-plugin.toml")).unwrap();
-    std::fs::write(plugin.join("kelvin-plugin.toml"), manifest.split("[[params]]").next().unwrap()).unwrap();
+    let manifest = std::fs::read_to_string(plugin.join("falcon-plugin.toml")).unwrap();
+    std::fs::write(plugin.join("falcon-plugin.toml"), manifest.split("[[params]]").next().unwrap()).unwrap();
     reread(&mut s, &plugin, Vec::new());
     s.open_plugin("mover", &mut rune::Tx::default());
     let panel = s.native.panel.as_ref().expect("the panel is open");
@@ -418,8 +418,8 @@ fn cancel_during_a_long_call_ends_the_run_promptly() {
     let dir = crate::test_ref::scratch("slow-cancel");
     let board = dir.join("slow-t.kicad_pcb");
     std::fs::write(&board, BOARD).unwrap();
-    let plugin = kelvin_plugins::scaffold(&kelvin_plugins::project_plugins(&dir), "mover", None, "", kelvin_plugins::Runtime::Js).unwrap().dir;
-    std::fs::write(plugin.join("index.js"), "kelvin.drc(); return 1").unwrap();
+    let plugin = falcon_plugins::scaffold(&falcon_plugins::project_plugins(&dir), "mover", None, "", falcon_plugins::Runtime::Js).unwrap().dir;
+    std::fs::write(plugin.join("index.js"), "falcon.drc(); return 1").unwrap();
     let mut s = State::blank();
     s.install(open::open(&board, s.look(), None).unwrap());
     s.set_view(crate::shell::View::Board);
@@ -428,7 +428,7 @@ fn cancel_during_a_long_call_ends_the_run_promptly() {
     let mut panel = Panel::of(&s.native, "mover", None);
     panel.fields[0].text = rune::TextEdit::new("R1");
     s.native.panel = Some(panel);
-    unsafe { std::env::set_var("KELVIN_SLOW_BOARD", "slow-t.kicad_pcb") };
+    unsafe { std::env::set_var("FALCON_SLOW_BOARD", "slow-t.kicad_pcb") };
     s.run_panel_plugin();
     let started = std::time::Instant::now();
     loop {
@@ -447,7 +447,7 @@ fn cancel_during_a_long_call_ends_the_run_promptly() {
         s.step_plugin();
     }
     let elapsed = pressed.elapsed();
-    unsafe { std::env::remove_var("KELVIN_SLOW_BOARD") };
+    unsafe { std::env::remove_var("FALCON_SLOW_BOARD") };
     assert!(elapsed < std::time::Duration::from_secs(1), "the run ended {elapsed:?} after Cancel");
     assert!(s.native.panel.as_ref().unwrap().said.as_ref().unwrap().cancelled, "the panel must say Stopped");
 }

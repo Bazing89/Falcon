@@ -1,5 +1,5 @@
 // Port of KiCad 10.0.8 pcbnew/footprint_viewer_frame.cpp (the library list, the footprint list, the two filters, the
-// canvas and the toolbar of FOOTPRINT_VIEWER_FRAME) in Kelvin's look.
+// canvas and the toolbar of FOOTPRINT_VIEWER_FRAME) in Falcon's look.
 
 use std::borrow::Cow;
 
@@ -11,7 +11,7 @@ use crate::shell::chrome::{Cut, group_label};
 use crate::shell::dialog_shell;
 use crate::shell::{PREVIEW, State};
 use crate::theme::{Colors, motion, radius, space, text as ty};
-use kelvin_app::canvas::CANVAS_MARK;
+use falcon_app::canvas::CANVAS_MARK;
 
 const WIDTH: f32 = 1240.0;
 const HEIGHT: f32 = 760.0;

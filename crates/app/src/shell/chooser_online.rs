@@ -2,9 +2,9 @@ use crate::shell::chrome::Cut;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use kelvin_engine::background_jobs::BackgroundJob;
-use kelvin_engine::library::search::SearchHit;
-use kelvin_engine::parts::{
+use falcon_engine::background_jobs::BackgroundJob;
+use falcon_engine::library::search::SearchHit;
+use falcon_engine::parts::{
     Fetcher, ImportOptions, ImportReport, PartData, PartError, PartLibrary, PartNumber, Prepared, SearchResult, commit_import, prepare_import, search,
 };
 use rune::{Cursor, El, col, el, icon, row, text};
@@ -155,7 +155,7 @@ pub fn activate(s: &mut State, at: usize) {
 fn project_library(s: &State) -> Result<PartLibrary, String> {
     let engine = s.engine.as_ref().ok_or("Open a project first.")?;
     if engine.parts_library_has_unsaved_edits() {
-        return Err("The kelvin-parts library has unsaved edits. Save it in the symbol editor, then import again.".to_owned());
+        return Err("The falcon-parts library has unsaved edits. Save it in the symbol editor, then import again.".to_owned());
     }
     PartLibrary::open(&engine.design().dir).map_err(|error| error.to_string())
 }
@@ -202,7 +202,7 @@ fn start(s: &mut State, request: Request) {
     });
     let (send, reply) = channel();
     std::thread::Builder::new()
-        .name("kelvin-parts".into())
+        .name("falcon-parts".into())
         .spawn(move || {
             if send.send(work(&fetcher, request)).is_ok() {
                 waker();
@@ -264,7 +264,7 @@ fn show_imported(s: &mut State, report: &ImportReport) {
         }
         chooser::search_again(s);
     }
-    let mut summary = format!("Imported {} as {} into the project library kelvin-parts.", report.number, report.mpn);
+    let mut summary = format!("Imported {} as {} into the project library falcon-parts.", report.number, report.mpn);
     if let Some(found) = &report.supply {
         summary.push_str(&format!(" {}.", supply(found.stock, found.price)));
     }
@@ -388,7 +388,7 @@ pub fn preview(s: &State, chooser: &Chooser, width: f32, height: f32) -> Option<
     let note = match stage {
         Stage::Found(_) if part.is_some() => "Import the part to see its symbol, footprint and 3D model.",
         Stage::Failed(..) => "Nothing was written to the project.",
-        _ => "An import adds the symbol, footprint and 3D model to the project library kelvin-parts.",
+        _ => "An import adds the symbol, footprint and 3D model to the project library falcon-parts.",
     };
     let well = col().key("chooser-online-well").w(width).h(height).px(24.0).radius(radius::ROW).fill(c.well).justify_center().child(text(note).font(ty::LABEL).color(c.ink_muted).wrap());
     let fact = |label: &'static str, value: String| col().gap(1.0).child(text(label).font(ty::LABEL).color(c.ink_muted)).child(text(value).font(ty::LABEL).color(c.ink).wrap());

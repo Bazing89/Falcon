@@ -8,7 +8,7 @@ MB = ledger.MB
 
 
 def site(frames):
-    own = [f for f in frames if "kelvin" in f and "kprobe" not in f and "bigalloc" not in f]
+    own = [f for f in frames if "falcon" in f and "kprobe" not in f and "bigalloc" not in f]
     return " <- ".join(f[:70] for f in own[:3]) if own else (frames[0][:70] if frames else "?")
 
 

@@ -3,7 +3,7 @@ import math
 import os
 import sys
 
-package_path = os.environ.get("KELVIN_PCBNEW_PATH")
+package_path = os.environ.get("FALCON_PCBNEW_PATH")
 if package_path:
     sys.path.insert(0, package_path)
 
@@ -15,7 +15,7 @@ import re as _re
 SOURCE_TEXT = open(BOARD_PATH, encoding="utf-8", errors="replace").read()
 SOURCE_UUIDS = set(_re.findall(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", SOURCE_TEXT))
 RANDOM_SAVE_ORDER = any("(uuid" not in block.split("(polygon")[0] for block in _re.split(r"\n(?=\t\(zone\b)", SOURCE_TEXT)[1:])
-SAMPLE = int(os.environ.get("KELVIN_PCBNEW_SAMPLE", "12"))
+SAMPLE = int(os.environ.get("FALCON_PCBNEW_SAMPLE", "12"))
 
 
 NETCLASS_MEMBERS = ["Clearance", "TrackWidth", "ViaDiameter", "ViaDrill", "DiffPairWidth", "DiffPairGap", "DiffPairViaGap", "WireWidth", "BusWidth"]
@@ -1877,9 +1877,9 @@ call("SetOpenGLBackendInfo", lambda: pcbnew.SetOpenGLBackendInfo("backend"))
 call("wxGetDefaultPyEncoding", lambda: pcbnew.wxGetDefaultPyEncoding())
 call("wxSetDefaultPyEncoding", lambda: (pcbnew.wxSetDefaultPyEncoding("utf-8"), pcbnew.wxGetDefaultPyEncoding()))
 call("GetCurrentSelection", lambda: len(list(pcbnew.GetCurrentSelection())))
-os.environ["KELVIN_PCBNEW_VAR"] = "abc"
-os.environ["KELVIN_PCBNEW_PATHVAR"] = "C:/x/y"
-PATH_TEXTS = ["", "plain", "a${KELVIN_PCBNEW_VAR}b", "$KELVIN_PCBNEW_VAR", "a${KELVIN_PCBNEW_VAR", "a$(KELVIN_PCBNEW_VAR)b", "${KELVIN_PCBNEW_PATHVAR}/z", "x\${KELVIN_PCBNEW_VAR}y", "${NO_SUCH_KELVIN_VAR}", "$NO_SUCH_KELVIN_VAR", "a$", "$", "${", "$(", "${}", "${KELVIN_PCBNEW_VAR}${KELVIN_PCBNEW_VAR}", "~", "~/q", "~\q", "~x", "%KELVIN_PCBNEW_VAR%", "100%", "a b ${KELVIN_PCBNEW_VAR} c", "${KICAD_SYMBOL_DIR}", "${KICAD9_SYMBOL_DIR}", "${KICAD9_3RD_PARTY}/a", "${KISYS3DMOD}", "${KICAD9_FOOTPRINT_DIR}", "\$KELVIN_PCBNEW_VAR", "${A:B}", "${KELVIN_PCBNEW_VAR:x}"]
+os.environ["FALCON_PCBNEW_VAR"] = "abc"
+os.environ["FALCON_PCBNEW_PATHVAR"] = "C:/x/y"
+PATH_TEXTS = ["", "plain", "a${FALCON_PCBNEW_VAR}b", "$FALCON_PCBNEW_VAR", "a${FALCON_PCBNEW_VAR", "a$(FALCON_PCBNEW_VAR)b", "${FALCON_PCBNEW_PATHVAR}/z", "x\${FALCON_PCBNEW_VAR}y", "${NO_SUCH_FALCON_VAR}", "$NO_SUCH_FALCON_VAR", "a$", "$", "${", "$(", "${}", "${FALCON_PCBNEW_VAR}${FALCON_PCBNEW_VAR}", "~", "~/q", "~\q", "~x", "%FALCON_PCBNEW_VAR%", "100%", "a b ${FALCON_PCBNEW_VAR} c", "${KICAD_SYMBOL_DIR}", "${KICAD9_SYMBOL_DIR}", "${KICAD9_3RD_PARTY}/a", "${KISYS3DMOD}", "${KICAD9_FOOTPRINT_DIR}", "\$FALCON_PCBNEW_VAR", "${A:B}", "${FALCON_PCBNEW_VAR:x}"]
 for text in PATH_TEXTS:
     call(f"ExpandEnvVarSubstitutions({text!r})", lambda: pcbnew.ExpandEnvVarSubstitutions(text, None))
     call(f"ExpandEnvVarSubstitutions.noescape({text!r})", lambda: pcbnew.ExpandEnvVarSubstitutions(text, None, False))
@@ -2962,7 +2962,7 @@ call("BOX2I_NEW.ctor_origin_only", lambda: box_state(BOXB(BOXV(3, 4))))
 
 import tempfile
 
-RD_DIR = tempfile.mkdtemp(prefix="kelvin_rd_")
+RD_DIR = tempfile.mkdtemp(prefix="falcon_rd_")
 RD_S = pcbnew.STRING_LINE_READER
 RD_F = pcbnew.FILE_LINE_READER
 RD_O = pcbnew.FILE_OUTPUTFORMATTER

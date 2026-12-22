@@ -2,9 +2,9 @@ use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::Path;
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::pcb::board_matches_after_reload;
-use kelvin_engine::pcb::export::archive;
+use falcon_engine::core::Engine;
+use falcon_engine::pcb::board_matches_after_reload;
+use falcon_engine::pcb::export::archive;
 use serde_json::Value;
 
 use super::super::delivery;
@@ -160,7 +160,7 @@ pub(super) fn unsaved_problem(engine: &Engine, board_path: &Path, sources: &[std
     if matches_saved(engine, board_path) {
         return None;
     }
-    let pending = engine.modified().contains(&kelvin_engine::core::DocId::Board) || engine.settings_modified();
+    let pending = engine.modified().contains(&falcon_engine::core::DocId::Board) || engine.settings_modified();
     let changed = !pending || engine.disk_changes().iter().any(|path| sources.contains(path));
     Some(if changed {
         problem("changed_on_disk", "the board, project or rules file on disk changed and differs from the open design".to_string(), "open the project again, then run the fab export again".to_string())
@@ -223,7 +223,7 @@ mod tests {
     }
 
     fn checked(engine: &mut Engine) -> Value {
-        value(go(engine, "return kelvin.fab.check({folder: 'fab'})", Mode::Apply))
+        value(go(engine, "return falcon.fab.check({folder: 'fab'})", Mode::Apply))
     }
 
     fn found(reply: &Value) -> Vec<&str> {
@@ -263,7 +263,7 @@ mod tests {
     #[test]
     fn a_rewritten_report_cannot_claim_a_passed_preflight() {
         let (mut engine, dir) = project("receipt-report", &with(SHORT), true);
-        value(go(&mut engine, "return kelvin.fab({folder: 'fab', house: 'jlcpcb', refill: false, view3d: false})", Mode::Apply));
+        value(go(&mut engine, "return falcon.fab({folder: 'fab', house: 'jlcpcb', refill: false, view3d: false})", Mode::Apply));
         let report = dir.join("fab/t-jlcpcb-report.json");
         let mut claimed: Value = serde_json::from_slice(&std::fs::read(&report).unwrap()).unwrap();
         claimed["board_preflight"] = json!("passed");
@@ -283,7 +283,7 @@ mod tests {
         std::fs::write(&copper, &text).unwrap();
         let record = folder.join("delivery.json");
         let mut manifest: Value = serde_json::from_slice(&std::fs::read(&record).unwrap()).unwrap();
-        manifest["files"]["t-F_Cu.gtl"] = json!(kelvin_engine::project::backup::sha256_hex(text.as_bytes()));
+        manifest["files"]["t-F_Cu.gtl"] = json!(falcon_engine::project::backup::sha256_hex(text.as_bytes()));
         std::fs::write(&record, manifest.to_string()).unwrap();
         let reply = checked(&mut engine);
         assert_eq!((&reply["ok"], &reply["board_preflight"]), (&json!(false), &json!("unchecked")), "{reply:#}");
@@ -299,7 +299,7 @@ mod tests {
             ("receipt-board-only", BOARD.to_owned(), false, "unchecked", "preflight_incomplete"),
         ] {
             let (mut engine, dir) = project(name, &board, schematic);
-            value(go(&mut engine, "return kelvin.fab({folder: 'fab', refill: false})", Mode::Apply));
+            value(go(&mut engine, "return falcon.fab({folder: 'fab', refill: false})", Mode::Apply));
             recorded(&dir.join("fab"));
             let reply = checked(&mut engine);
             assert_eq!((&reply["ok"], &reply["board_preflight"]), (&json!(false), &json!(status)), "{name}: {reply:#}");

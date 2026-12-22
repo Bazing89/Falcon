@@ -86,14 +86,14 @@ export function buildViews(): HTMLElement {
     select(next, true);
     pick(next);
   });
-  const pick = (i: number) => sec.dispatchEvent(new CustomEvent('kelvin:pick', { detail: i }));
+  const pick = (i: number) => sec.dispatchEvent(new CustomEvent('falcon:pick', { detail: i }));
   tabs.forEach((b, i) =>
     b.addEventListener('click', () => {
       select(i);
       pick(i);
     }),
   );
-  sec.addEventListener('kelvin:view', (e) => {
+  sec.addEventListener('falcon:view', (e) => {
     const i = (e as CustomEvent<number>).detail;
     if (i !== current) select(i);
   });

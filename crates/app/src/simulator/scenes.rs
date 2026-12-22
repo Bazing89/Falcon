@@ -39,7 +39,7 @@ pub fn tran(s: &mut State) {
 pub fn power(s: &mut State) {
     opened(s);
     if s.simulator.is_some() {
-        sim(s).options |= kelvin_engine::sch::netlist::spice::OPTION_SAVE_ALL_DISSIPATIONS;
+        sim(s).options |= falcon_engine::sch::netlist::spice::OPTION_SAVE_ALL_DISSIPATIONS;
         sim(s).command = rune::TextEdit::new(".tran 1u 10m");
         s.simulator_probe("V(Net-_C1-Pad1_)");
         s.simulator_probe("I(R1)");
@@ -157,7 +157,7 @@ pub fn op_zoom(s: &mut State) {
     op(s);
     let Some(ids) = s.engine.as_ref().and_then(|engine| engine.design().schematic.as_ref()).map(|schematic| {
         schematic.screens[0].screen.items.iter().filter_map(|item| match item {
-            kelvin_engine::sch::screen::SchItem::Symbol(symbol) if symbol.fields.iter().any(|field| field.text.text.starts_with(['R', 'C'])) => Some(symbol.uuid),
+            falcon_engine::sch::screen::SchItem::Symbol(symbol) if symbol.fields.iter().any(|field| field.text.text.starts_with(['R', 'C'])) => Some(symbol.uuid),
             _ => None,
         }).collect::<std::collections::HashSet<_>>()
     }) else { return };
@@ -170,7 +170,7 @@ pub fn op_pins(s: &mut State) {
     op(s);
     let Some(ids) = s.engine.as_ref().and_then(|engine| engine.design().schematic.as_ref()).map(|schematic| {
         schematic.screens[0].screen.items.iter().filter_map(|item| match item {
-            kelvin_engine::sch::screen::SchItem::Symbol(symbol) if symbol.fields.iter().any(|field| field.text.text.starts_with('V')) => Some(symbol.uuid),
+            falcon_engine::sch::screen::SchItem::Symbol(symbol) if symbol.fields.iter().any(|field| field.text.text.starts_with('V')) => Some(symbol.uuid),
             _ => None,
         }).collect::<std::collections::HashSet<_>>()
     }) else { return };

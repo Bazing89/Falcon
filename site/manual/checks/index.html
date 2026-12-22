@@ -4,15 +4,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Checks | Kelvin</title>
-    <meta name="description" content="This page shows how to run KiCad&amp;#39;s three design checks in Kelvin (DRC for the board, ERC for the schematic, and Parity between the two), work through..." />
+    <title>Checks | Falcon</title>
+    <meta name="description" content="This page shows how to run KiCad&amp;#39;s three design checks in Falcon (DRC for the board, ERC for the schematic, and Parity between the two), work through..." />
     <style>html { background: #ededee; }</style>
     <script type="module" src="/src/docs/main.ts"></script>
   </head>
   <body>
     <main id="doc" class="doc">
 <h1>Checks</h1>
-<p class="doc-lead">This page shows how to run KiCad&#39;s three design checks in Kelvin (<strong>DRC</strong> for the board, <strong>ERC</strong> for the schematic, and <strong>Parity</strong> between the two), work through findings on the canvas, manage exclusions and rule severities, and export reports.</p>
+<p class="doc-lead">This page shows how to run KiCad&#39;s three design checks in Falcon (<strong>DRC</strong> for the board, <strong>ERC</strong> for the schematic, and <strong>Parity</strong> between the two), work through findings on the canvas, manage exclusions and rule severities, and export reports.</p>
 <p>All three checks live in the <strong>Checks</strong> panel on the right side of the window. You can also run the same checks headlessly from the shell; see <a href="/manual/command-line/#run-checks-and-exports-without-the-app">Command line</a>.</p>
 <h2 id="open-checks">Open Checks</h2>
 <p>Press <code>Alt+C</code> or click <strong>Checks</strong> in the title bar. The button displays the error and warning counts from the last run, and its tooltip reports the current state: <strong>Running</strong>, <strong>Incomplete</strong>, <strong>Cancelled</strong>, <strong>Out of date</strong>, or <strong>Not checked yet</strong>. A result becomes <strong>Out of date</strong> whenever the design changes after a check finishes.</p>
@@ -20,7 +20,7 @@
 <p><figure class="shot"><div class="shot-frame"><img src="/manual/images/checks-drc.png" alt="Checks open on the right after a DRC run: the DRC, ERC, and Parity tabs, the error and warning counts, the list of violations, and the detail of the selected one." width="1440" height="900" loading="lazy" /></div><figcaption>Checks open on the right after a DRC run: the DRC, ERC, and Parity tabs, the error and warning counts, the list of violations, and the detail of the selected one.</figcaption></figure></p>
 <h2 id="run-a-check">Run a check</h2>
 <p>Click <strong>Run DRC</strong> or <strong>Run ERC</strong> at the bottom of the panel. You can also start them from <strong>Inspect &gt; Design Rules Checker</strong> in the board editor, <strong>Inspect &gt; Electrical Rules Checker</strong> in the schematic editor, or the command palette.</p>
-<p>While a check runs, the panel displays the current phase and a <strong>Cancel</strong> button. If you edit the design while a check is running, Kelvin discards the result and prompts you to run it again.</p>
+<p>While a check runs, the panel displays the current phase and a <strong>Cancel</strong> button. If you edit the design while a check is running, Falcon discards the result and prompts you to run it again.</p>
 <p>Click the options button at the bottom right (<strong>Options, reports, rules and markers</strong>) to configure the check, save a report, clear markers, or edit design rules:</p>
 <div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Option</th><th scope="col">Applies to</th><th scope="col">What it does</th></tr></thead><tbody>
 <tr><th scope="row"><strong>Refill all zones before performing DRC</strong></th><td>DRC</td><td>Refills zones first so checks match the copper that will be fabricated</td></tr>
@@ -44,7 +44,7 @@
 <li>To search findings from anywhere in the window, open the command palette and type <code>!</code> (see <a href="/manual/window/#search-and-the-command-palette">Search and the command palette</a>).</li>
 </ul>
 <h2 id="exclusions-and-severities">Exclusions and severities</h2>
-<p>Right-click a finding for its context menu, or use the buttons below the selected finding. Kelvin saves severities and exclusions in the project files so KiCad 10 reads them.</p>
+<p>Right-click a finding for its context menu, or use the buttons below the selected finding. Falcon saves severities and exclusions in the project files so KiCad 10 reads them.</p>
 <ul class="dots">
 <li><strong>Exclude or restore one finding:</strong> Click <strong>Exclude</strong> under the finding, or choose <strong>Exclude this violation</strong> in the menu, so it no longer counts. Use <strong>Exclude with comment</strong> to record a reason, and <strong>Add comment</strong> or <strong>Edit comment</strong> to update the note later. Choose <strong>Remove exclusion</strong> to restore an excluded finding.</li>
 <li><strong>Exclude or restore in bulk:</strong> Choose <strong>Exclude every &#39;<rule>&#39; violation</strong> or <strong>Remove every exclusion of &#39;<rule>&#39;</strong> to change an entire rule at once. To act on a subset, select several findings and choose <strong>Exclude N violations</strong> or <strong>Remove N exclusions</strong>.</li>
@@ -56,7 +56,7 @@
 <h2 id="other-inspections">Other inspections</h2>
 <p>To see why a clearance or rule applies to the current selection, open <strong>Inspect &gt; Clearance Resolution</strong> or <strong>Inspect &gt; Constraints Resolution</strong>. Run <strong>Compare Footprint with Library</strong> or <strong>Compare Symbol with Library</strong> to see how a placed part differs from its library entry. Open <strong>Inspect &gt; Show Board Statistics</strong> to count the items on the board.</p>
 <h2 id="checks-and-agents">Checks and agents</h2>
-<p>When an agent saves through the MCP server or <code>kelvin do --save</code>, Kelvin refuses the save if the checks find new errors, changed rules, or unchecked files. See <a href="/manual/ai/">Working with AI</a>.</p>
+<p>When an agent saves through the MCP server or <code>falcon do --save</code>, Falcon refuses the save if the checks find new errors, changed rules, or unchecked files. See <a href="/manual/ai/">Working with AI</a>.</p>
     </main>
   </body>
 </html>

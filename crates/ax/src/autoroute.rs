@@ -4,15 +4,15 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::core::job::Job;
-use kelvin_engine::core::{Call, Engine, autoroute_digest};
+use falcon_engine::core::job::Job;
+use falcon_engine::core::{Call, Engine, autoroute_digest};
 use serde_json::{Map, Value, json};
 
 use crate::cli::{Outcome, gate};
 use crate::fab::failure;
 use crate::stitch::{nanometres, save};
 
-const USAGE: &str = "usage: kelvin pcb autoroute BOARD [--net NAME]... [--pairs] [--shove] [--no-vias] [--via-cost MM]\n\
+const USAGE: &str = "usage: falcon pcb autoroute BOARD [--net NAME]... [--pairs] [--shove] [--no-vias] [--via-cost MM]\n\
                                               [--max-seconds N] [--retry] [--check fast|full] [--explain]\n\
                                               [-o FILE.kicad_pcb] [--dry-run] [--json] [--require-complete] [--force]\n\
 \n\
@@ -299,11 +299,11 @@ mod tests {
         let original = if backups.is_dir() {
             let archive = std::fs::read_dir(backups).unwrap().map(|e| e.unwrap().path())
                 .find(|p| p.extension().is_some_and(|ext| ext == "zip")).unwrap();
-            kelvin_engine::gerber::zip_entries(&std::fs::read(archive).unwrap()).unwrap().into_iter()
+            falcon_engine::gerber::zip_entries(&std::fs::read(archive).unwrap()).unwrap().into_iter()
                 .find(|entry| entry.name == "b.kicad_pcb").unwrap().data
         } else {
             let show = std::process::Command::new("git").arg("-C").arg(dir.join(".history"))
-                .args(["show", "Save_before-kelvin_1:b.kicad_pcb"]).output().unwrap();
+                .args(["show", "Save_before-falcon_1:b.kicad_pcb"]).output().unwrap();
             assert!(show.status.success(), "{}", String::from_utf8_lossy(&show.stderr));
             show.stdout
         };

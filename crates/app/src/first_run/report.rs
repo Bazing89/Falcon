@@ -1,4 +1,4 @@
-use kelvin_engine::project::platform::LocalTime;
+use falcon_engine::project::platform::LocalTime;
 use rune::{FileDialogOptions, Tx};
 
 use crate::ledger::{self, Ledger};
@@ -18,8 +18,8 @@ fn report(ledger: &Ledger) -> String {
         os => os,
     };
     let mut lines = vec![
-        "Kelvin setup report".to_owned(),
-        format!("Kelvin {version}, {os}, {:04}-{:02}-{:02}", today.year, today.month, today.day),
+        "Falcon setup report".to_owned(),
+        format!("Falcon {version}, {os}, {:04}-{:02}-{:02}", today.year, today.month, today.day),
     ];
     let versions = ledger.found.iter().flat_map(|found| &found.versions).filter_map(|v| {
         let (major, minor) = v.split_once('.')?;
@@ -34,7 +34,7 @@ fn report(ledger: &Ledger) -> String {
     lines.push(format!("Brought over: {parts}"));
     lines.push(format!("Failed: {}", imported.map_or(0, |rec| rec.failed)));
     if let Some(keys) = &ledger.keymap {
-        let preset = if keys.preset == "kicad" { "KiCad" } else { "Kelvin" };
+        let preset = if keys.preset == "kicad" { "KiCad" } else { "Falcon" };
         lines.push(format!("Keys: {preset} keys, {} custom", keys.custom_keys));
     } else {
         lines.push("Keys: not chosen".into());
@@ -57,7 +57,7 @@ fn report(ledger: &Ledger) -> String {
 }
 
 pub fn save(tx: &mut Tx) {
-    let options = FileDialogOptions { title: "Save my setup report".into(), file_name: Some("kelvin-setup-report.txt".into()), ..Default::default() }.filter("Text files", &["txt"]);
+    let options = FileDialogOptions { title: "Save my setup report".into(), file_name: Some("falcon-setup-report.txt".into()), ..Default::default() }.filter("Text files", &["txt"]);
     tx.save_file(options, |s: &mut State, result, _| {
         let path = match result {
             Ok(None) => return,
@@ -70,7 +70,7 @@ pub fn save(tx: &mut Tx) {
             }),
         };
         let target = path.clone();
-        let work = move || kelvin_engine::atomic_file::write_text(&target, &report(&ledger::read()))
+        let work = move || falcon_engine::atomic_file::write_text(&target, &report(&ledger::read()))
             .map_err(|error| explain(ErrorKind::CannotWrite, &error.to_string(), Some(&target)))
             .map(|()| target);
         let finish = |s: &mut State, written: Result<std::path::PathBuf, Explained>| match written {

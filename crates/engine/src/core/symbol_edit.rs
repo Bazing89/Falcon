@@ -92,7 +92,7 @@ pub(super) const LIB_SYMBOL_FROM_PINS: CommandDef = CommandDef {
     name: "lib_symbol.from_pins",
     effects: &[],
     title: "Create symbol from pins",
-    description: "Draws a new symbol and links it to an open footprint. The pin and pad numbers must match. For both at once use kelvin.lib.create.",
+    description: "Draws a new symbol and links it to an open footprint. The pin and pad numbers must match. For both at once use falcon.lib.create.",
     args: &[
         LIBRARY,
         ArgDef::new("name", ArgKind::Text, "Unused symbol name without spaces.").required(),

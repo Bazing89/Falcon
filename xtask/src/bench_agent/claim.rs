@@ -17,7 +17,7 @@ pub(crate) enum Outcome {
 
 fn check_versions(records: &[Value]) -> Result<(), String> {
     let Some(first) = records.first() else { return Ok(()) };
-    for field in ["model", "kicad_version", "kelvin_commit", "claude_code", "model_requested"] {
+    for field in ["model", "kicad_version", "falcon_commit", "claude_code", "model_requested"] {
         if !matches!(field, "model" | "kicad_version") && records.iter().all(|r| r.get(field).is_none()) {
             continue;
         }
@@ -243,7 +243,7 @@ mod tests {
         for family in families {
             for seed in 1..=per_family {
                 records.push(json!({"arm": "kicad-skill", "family": family, "variant": "generated", "seed": seed, "cost_usd": 2.0, "shell_calls": 5, "errors": 1, "tool_calls": {"total": 10}, "wall_s": 20.0, "model": "claude-sonnet-5-5", "kicad_version": "10.0.8", "grade": {"pass": true, "clean_strict": true}}));
-                records.push(json!({"arm": "kelvin", "family": family, "variant": "generated", "seed": seed, "cost_usd": 1.0, "shell_calls": 3, "errors": 0, "tool_calls": {"total": 5}, "wall_s": 10.0, "model": "claude-sonnet-5-5", "kicad_version": "10.0.8", "grade": {"pass": candidate_clean, "clean_strict": candidate_clean}}));
+                records.push(json!({"arm": "falcon", "family": family, "variant": "generated", "seed": seed, "cost_usd": 1.0, "shell_calls": 3, "errors": 0, "tool_calls": {"total": 5}, "wall_s": 10.0, "model": "claude-sonnet-5-5", "kicad_version": "10.0.8", "grade": {"pass": candidate_clean, "clean_strict": candidate_clean}}));
             }
         }
         records
@@ -252,7 +252,7 @@ mod tests {
     #[test]
     fn a_complete_control_cannot_hide_bad_runs_or_count_a_repeat_as_another_design() {
         let control = table(&["design", "route", "review"], 12, true);
-        let refuse = |rows: &[Value], reason: &str| match evaluate(rows, "kicad-skill", "kelvin") {
+        let refuse = |rows: &[Value], reason: &str| match evaluate(rows, "kicad-skill", "falcon") {
             Outcome::Refused(reasons) => assert!(reasons.iter().any(|text| text.contains(reason)), "{reasons:?}"),
             Outcome::Allowed(_) => panic!("accepted {reason}"),
         };
@@ -270,7 +270,7 @@ mod tests {
         for (field, value, reason) in [
             ("model", json!("other"), "mismatched model"),
             ("kicad_version", Value::Null, "mismatched kicad_version"),
-            ("kelvin_commit", json!("other"), "mismatched kelvin_commit"),
+            ("falcon_commit", json!("other"), "mismatched falcon_commit"),
             ("cost_usd", Value::Null, "invalid cost_usd"),
             ("seed", Value::Null, "invalid family, seed or repeat"),
         ] {
@@ -282,16 +282,16 @@ mod tests {
 
     #[test]
     fn the_claim_is_refused_with_eleven_jobs_and_with_two_families() {
-        match evaluate(&table(&["design", "route", "review"], 11, true), "kicad-skill", "kelvin") {
+        match evaluate(&table(&["design", "route", "review"], 11, true), "kicad-skill", "falcon") {
             Outcome::Refused(reasons) => assert!(reasons.join(" ").contains("at least 12 paired"), "{reasons:?}"),
             Outcome::Allowed(sentence) => panic!("eleven paired jobs per family must not allow a claim: {sentence}"),
         }
-        match evaluate(&table(&["design", "route"], 12, true), "kicad-skill", "kelvin") {
+        match evaluate(&table(&["design", "route"], 12, true), "kicad-skill", "falcon") {
             Outcome::Refused(reasons) => assert!(reasons.join(" ").contains("at least 3 families"), "{reasons:?}"),
             Outcome::Allowed(sentence) => panic!("two families must not allow a claim: {sentence}"),
         }
-        match evaluate(&table(&["design", "route", "review"], 12, true), "kicad-skill", "kelvin") {
-            Outcome::Allowed(sentence) => assert!(sentence.contains("kelvin finished clean on 36 of 36") && sentence.contains("kicad-skill on 36 of 36"), "{sentence}"),
+        match evaluate(&table(&["design", "route", "review"], 12, true), "kicad-skill", "falcon") {
+            Outcome::Allowed(sentence) => assert!(sentence.contains("falcon finished clean on 36 of 36") && sentence.contains("kicad-skill on 36 of 36"), "{sentence}"),
             Outcome::Refused(reasons) => panic!("twelve paired jobs in three families must allow a claim: {reasons:?}"),
         }
         for ((b, c), reference) in [((0, 0), 0.0236), ((0, 1), 0.1126), ((0, 2), 0.2879), ((4, 0), 0.0027)] {
@@ -299,16 +299,16 @@ mod tests {
             assert!((p - reference).abs() < 0.002, "noninf_p(36, {b}, {c}) = {p}, reference {reference}");
         }
         let mut one_loss = table(&["design", "route", "review"], 12, true);
-        let first = one_loss.iter_mut().find(|record| record["arm"] == "kelvin").unwrap();
+        let first = one_loss.iter_mut().find(|record| record["arm"] == "falcon").unwrap();
         first["grade"]["pass"] = json!(false);
         first["grade"]["clean_strict"] = json!(false);
-        match evaluate(&one_loss, "kicad-skill", "kelvin") {
+        match evaluate(&one_loss, "kicad-skill", "falcon") {
             Outcome::Refused(reasons) => assert!(reasons.join(" ").contains("non-inferiority"), "{reasons:?}"),
             Outcome::Allowed(sentence) => panic!("one loss in 36 must be refused: {sentence}"),
         }
         let mut ungraded = table(&["design", "route", "review"], 12, true);
-        ungraded.push(json!({"arm": "kelvin", "family": "design", "variant": "generated", "seed": 99, "cost_usd": 1.0, "grade": Value::Null}));
-        match evaluate(&ungraded, "kicad-skill", "kelvin") {
+        ungraded.push(json!({"arm": "falcon", "family": "design", "variant": "generated", "seed": 99, "cost_usd": 1.0, "grade": Value::Null}));
+        match evaluate(&ungraded, "kicad-skill", "falcon") {
             Outcome::Refused(reasons) => assert!(reasons.join(" ").contains("re-run these first"), "{reasons:?}"),
             Outcome::Allowed(sentence) => panic!("a candidate record without a grade must be refused: {sentence}"),
         }

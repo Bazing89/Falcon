@@ -1,12 +1,12 @@
 // Port of KiCad 10.0.8 pcbnew/widgets/pcb_properties_panel.cpp and eeschema/widgets/sch_properties_panel.cpp (valueChanging, valueChanged) and common/widgets/properties_panel.cpp (onCharHook).
 
-use kelvin_engine::core::{Author, Call, CommandError, Transaction};
-use kelvin_engine::font::strings::{EscapeContext, escape_string};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::libeval::units::EdaUnits;
-use kelvin_engine::properties::value::Rgba;
-use kelvin_engine::properties::{self, ItemRef, Property as Prop, Value};
-use kelvin_engine::settings::color4d::Color4d;
+use falcon_engine::core::{Author, Call, CommandError, Transaction};
+use falcon_engine::font::strings::{EscapeContext, escape_string};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::libeval::units::EdaUnits;
+use falcon_engine::properties::value::Rgba;
+use falcon_engine::properties::{self, ItemRef, Property as Prop, Value};
+use falcon_engine::settings::color4d::Color4d;
 use rune::{TextEdit, Tx};
 use serde_json::{Value as Json, json};
 
@@ -180,7 +180,7 @@ impl State {
         engine.set_autoplace_options(self.ui.eeschema.autoplace_fields_allow_rejustify, self.ui.eeschema.autoplace_fields_align_to_grid);
         let started = std::time::Instant::now();
         let applied = engine.apply(tx).map_err(|error| refused(&error.error));
-        eprintln!("kelvin: engine command {:.1} ms on the frame (inspector)", started.elapsed().as_secs_f64() * 1000.0);
+        eprintln!("falcon: engine command {:.1} ms on the frame (inspector)", started.elapsed().as_secs_f64() * 1000.0);
         let applied = applied?;
         if !applied.diff.is_empty() {
             self.refresh_after(&applied.diff);
@@ -345,7 +345,7 @@ impl State {
         let Some(name) = self.ui.inspect.row.clone() else { return };
         let ids = self.ui.inspect.ids.clone();
         self.ui.inspect.popup = None;
-        let font = (name == props::PIN_FONT).then(|| kelvin_engine::font::font_choices(true).get(value as usize).cloned().unwrap_or_default());
+        let font = (name == props::PIN_FONT).then(|| falcon_engine::font::font_choices(true).get(value as usize).cloned().unwrap_or_default());
         let result = if self.is_pin_row(&ids) { self.write_pin(&name, &ids, font.as_deref().unwrap_or(""), Some(value)) } else { self.write(&name, &ids, |_| Ok(Value::Enum(value))) };
         self.settle(&name, result, tx);
         tx.focus(cell_key(&name), tx.by_keys());

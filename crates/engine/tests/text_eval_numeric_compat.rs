@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 qa/tests/common/text_eval/test_text_eval_numeric_compat.cpp (suite TextEvalNumericCompat).
-use kelvin_engine::libeval::units::EdaUnits;
-use kelvin_engine::text_eval::{ExpressionEvaluator, NumericEvaluatorCompat, Value};
+use falcon_engine::libeval::units::EdaUnits;
+use falcon_engine::text_eval::{ExpressionEvaluator, NumericEvaluatorCompat, Value};
 
 fn close(text: &str, expected: f64, percent: f64) {
     let actual: f64 = text.parse().unwrap_or(0.0);

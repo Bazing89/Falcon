@@ -5,9 +5,9 @@ use std::process::{ExitCode, Stdio};
 use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
-use kelvin_ax::cli;
-use kelvin_engine::jobs::jobset::Jobset;
-use kelvin_engine::project::json;
+use falcon_ax::cli;
+use falcon_engine::jobs::jobset::Jobset;
+use falcon_engine::project::json;
 use serde_json::Value;
 
 use super::corpus;
@@ -109,7 +109,7 @@ fn help_parity() -> usize {
         paths.iter().filter(|words| !words.is_empty() && !reference.keys().any(|k| k.len() > words.len() && k.starts_with(words))).count()
     };
     println!(
-        "commands: kicad-cli {}, kelvin {}; leaf commands: kicad-cli {}",
+        "commands: kicad-cli {}, falcon {}; leaf commands: kicad-cli {}",
         reference.len(),
         ours.len(),
         leaves(reference.keys().collect())

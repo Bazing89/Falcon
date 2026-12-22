@@ -31,8 +31,8 @@ fn the_default_fade_of_every_mounted_element_and_dialog_runs_on_the_motion_token
 #[test]
 fn pull_request_strips_draw_sheets_in_the_app_colours() {
     for appearance in super::Appearance::ALL {
-        let app: std::collections::HashMap<_, _> = super::schematic::sheet_colors(super::LayerPalette::Kelvin, &appearance.colors(), None).into_iter().collect();
-        let strip = kelvin_render::sch::kelvin_sheet_theme(appearance == super::Appearance::Cold);
+        let app: std::collections::HashMap<_, _> = super::schematic::sheet_colors(super::LayerPalette::Falcon, &appearance.colors(), None).into_iter().collect();
+        let strip = falcon_render::sch::falcon_sheet_theme(appearance == super::Appearance::Cold);
         assert_eq!(strip.len(), app.len());
         for (layer, color) in strip {
             let own = &app[&layer];

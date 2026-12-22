@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 common/dialogs/git/dialog_git_commit.cpp, dialog_git_switch.cpp and dialog_git_repository.cpp and
-// kicad/local_history_pane.cpp: their fields, labels and checks, laid out as Kelvin's version control panel.
+// kicad/local_history_pane.cpp: their fields, labels and checks, laid out as Falcon's version control panel.
 
 use rune::{Cursor, El, TextEdit, GrowthSpec, col, el, icon, row, spacer, text};
-use kelvin_engine::vcs::{Repository, UPDATE_INTERVAL_MAX};
+use falcon_engine::vcs::{Repository, UPDATE_INTERVAL_MAX};
 use rune_kit::{Button, ButtonVariant, Checkbox, Kit, SegmentedControl, Switch, TextArea, TextInput};
 use serde_json::json;
 
@@ -335,7 +335,7 @@ fn snapshot_row(s: &State, snapshot: &Snapshot, index: usize, c: &Colors) -> El 
 
 fn history(s: &State, info: &Info, k: &Kit, c: &Colors) -> El {
     let body = if info.snapshots.is_empty() {
-        col().px(PAD).pb(PAD).child(quiet("No snapshots yet. Kelvin takes one each time the project is saved.", c))
+        col().px(PAD).pb(PAD).child(quiet("No snapshots yet. Falcon takes one each time the project is saved.", c))
     } else {
         let rows = col().children(info.snapshots.iter().enumerate().map(|(i, snapshot)| snapshot_row(s, snapshot, i, c)));
         let tall = info.snapshots.len() as f32 > VISIBLE_SNAPSHOTS;
@@ -488,7 +488,7 @@ fn remote(s: &State, info: &Info, k: &Kit, c: &Colors) -> El {
         })
         .build(k)
         .key("vcs-remote-kind");
-    let same_address = typed == kelvin_engine::vcs::address_without_user(&info.remote_url);
+    let same_address = typed == falcon_engine::vcs::address_without_user(&info.remote_url);
     let user_matches = v.remote_user.text.trim() == info.remote_user;
     let user = TextInput::new(&v.remote_user)
         .label("User name")
@@ -557,9 +557,9 @@ fn remote(s: &State, info: &Info, k: &Kit, c: &Colors) -> El {
             .gap(8.0)
             .child(labelled("User name", user, c))
             .child(labelled("Password or token", password, c))
-            .child(quiet("The password stays in the system credential store. Kelvin never writes it to a file.", c)),
+            .child(quiet("The password stays in the system credential store. Falcon never writes it to a file.", c)),
         1 => {
-            let encrypted = v.key.encrypted.then(|| col().gap(8.0).child(labelled("Key password", key_password, c)).child(quiet("A key password stays in the system credential store. Kelvin never writes it to a file.", c)));
+            let encrypted = v.key.encrypted.then(|| col().gap(8.0).child(labelled("Key password", key_password, c)).child(quiet("A key password stays in the system credential store. Falcon never writes it to a file.", c)));
             let missing = key_missing.then(|| text("This file is missing or is not a private key.").font(ty::LABEL).color(c.error).wrap());
             col()
                 .gap(8.0)
@@ -749,9 +749,9 @@ fn repository_form(form: &RepositoryForm, k: &Kit, c: &Colors) -> El {
 
 fn git_off(s: &State, info: &Info, k: &Kit, c: &Colors) -> El {
     let (title, line, label, key): (&str, &str, &str, &str) = if info.integration_disabled {
-        ("Git is off for this project", "Kelvin shows no Git status for this project and runs no remote checks. The repository is not changed.", "Turn on Git for this project", "vcs-integration-on")
+        ("Git is off for this project", "Falcon shows no Git status for this project and runs no remote checks. The repository is not changed.", "Turn on Git for this project", "vcs-integration-on")
     } else {
-        ("Git tracking is off", "Kelvin shows no Git status and runs no remote checks. No repository is changed.", "Turn on Git tracking", "vcs-tracking-on")
+        ("Git tracking is off", "Falcon shows no Git status and runs no remote checks. No repository is changed.", "Turn on Git tracking", "vcs-tracking-on")
     };
     let integration = info.integration_disabled;
     col().child(note(title, line, c)).child(

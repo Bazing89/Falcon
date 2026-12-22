@@ -1,13 +1,13 @@
 use std::fmt::Write as _;
 use std::sync::OnceLock;
 
-pub use kelvin_engine::kprobe::{Counting, first_full_frame, start};
+pub use falcon_engine::kprobe::{Counting, first_full_frame, start};
 
 static DEVICE: OnceLock<wgpu::Device> = OnceLock::new();
 
 pub fn frame(device: &wgpu::Device) {
     if DEVICE.set(device.clone()).is_ok() {
-        kelvin_engine::kprobe::gpu_report(gpu_text);
+        falcon_engine::kprobe::gpu_report(gpu_text);
     }
 }
 

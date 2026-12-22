@@ -2,18 +2,18 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::project::drawing_sheet::DrawingSheet;
-use kelvin_engine::project::project_file::ProjectFile;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::hierarchy::Schematic;
-use kelvin_engine::sch::items::LineLayer;
-use kelvin_engine::sch::bus_aliases::schematic_bus_aliases;
-use kelvin_engine::sch::load_schematic;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::settings::layer_ids::{LAYER_ERC_ERR, LAYER_ERC_EXCLUSION, LAYER_ERC_WARN};
-use kelvin_render::sch::{build_sheet_scene, net_highlights, sheet_nets, Connectivity, ErcMarker, SchRenderSettings, SchematicSettings, SheetContext};
-use kelvin_render::{render_png, render_rgba, Camera};
+use falcon_engine::geom::V2;
+use falcon_engine::project::drawing_sheet::DrawingSheet;
+use falcon_engine::project::project_file::ProjectFile;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::hierarchy::Schematic;
+use falcon_engine::sch::items::LineLayer;
+use falcon_engine::sch::bus_aliases::schematic_bus_aliases;
+use falcon_engine::sch::load_schematic;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::settings::layer_ids::{LAYER_ERC_ERR, LAYER_ERC_EXCLUSION, LAYER_ERC_WARN};
+use falcon_render::sch::{build_sheet_scene, net_highlights, sheet_nets, Connectivity, ErcMarker, SchRenderSettings, SchematicSettings, SheetContext};
+use falcon_render::{render_png, render_rgba, Camera};
 
 const USAGE: &str = "usage: sch_snap <file.kicad_sch> <sheet path | page number> <width>x<height> <scale> <out.png | out.pbm> [--view x0,y0,x1,y1 (mm)] [--plot-bw] [--time] \
 [--nets] [--hop <choice>] [--netclass-highlight] [--highlight <net name>] [--select <uuid>] [--brighten <uuid>] [--op] \
@@ -150,7 +150,7 @@ fn project_settings(file: &Path, schematic: &Schematic) -> (SchematicSettings, O
     let drawing_sheet = (!sheet_file.is_empty())
         .then(|| {
             let dir = file.parent().unwrap_or(Path::new("."));
-            let embedded = kelvin_engine::project::embedded_sheet::embedded_sheet_path(&sheet_file, |name| {
+            let embedded = falcon_engine::project::embedded_sheet::embedded_sheet_path(&sheet_file, |name| {
                 schematic.embedded_files.0.get(name).map(|file| (file.data_hash.clone(), file.compressed_encoded_data.clone()))
             });
             let path = match embedded {

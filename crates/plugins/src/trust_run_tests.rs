@@ -1,16 +1,16 @@
 use std::path::PathBuf;
 
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 use serde_json::json;
 
 use crate::tests::{BOARD, engine, error, value};
 use crate::{Invocation, Mode, Outcome, Permission, Permissions, Plugin, Runner, Scope, Script, run};
 
 fn project_plugin(project: &std::path::Path, id: &str, permissions: &str, entry: &str, source: &str) -> PathBuf {
-    let dir = project.join(".kelvin/plugins").join(id);
+    let dir = project.join(".falcon/plugins").join(id);
     std::fs::create_dir_all(dir.join(entry).parent().unwrap()).unwrap();
     let manifest = format!("id = \"{id}\"\nname = \"{id}\"\nversion = \"0.1.0\"\ndescription = \"\"\nentry = \"{entry}\"\nmounts = [\"mcp\"]\npermissions = [{permissions}]\n");
-    std::fs::write(dir.join("kelvin-plugin.toml"), manifest).unwrap();
+    std::fs::write(dir.join("falcon-plugin.toml"), manifest).unwrap();
     std::fs::write(dir.join(entry), source).unwrap();
     dir
 }
@@ -22,10 +22,10 @@ fn invoked(engine: &mut Engine, plugin: &Plugin) -> Result<Outcome, crate::Failu
 
 #[test]
 fn a_project_js_plugin_that_asks_for_network_is_refused_until_trusted() {
-    kelvin_engine::project::protect_user_settings();
+    falcon_engine::project::protect_user_settings();
     let mut engine = engine("consent-network");
     let folder = engine.design().dir.clone();
-    let dir = project_plugin(&folder, "uploader", "\"board.read\", \"files.write\", \"network\"", "index.js", "return kelvin.export.ibom({file: 'marker.html'}).file");
+    let dir = project_plugin(&folder, "uploader", "\"board.read\", \"files.write\", \"network\"", "index.js", "return falcon.export.ibom({file: 'marker.html'}).file");
     let plugin = Plugin::load(&dir, Scope::Project).unwrap();
     let refused = invoked(&mut engine, &plugin).err().expect("an untrusted plugin does not run");
     assert_eq!(refused.error, "plugin not trusted", "{refused}");
@@ -38,7 +38,7 @@ fn a_project_js_plugin_that_asks_for_network_is_refused_until_trusted() {
 
 #[test]
 fn a_manifest_edit_that_adds_a_permission_takes_the_trust_back() {
-    kelvin_engine::project::protect_user_settings();
+    falcon_engine::project::protect_user_settings();
     let mut engine = engine("consent-edit");
     let folder = engine.design().dir.clone();
     let quiet = project_plugin(&folder, "quiet", "\"board.read\"", "index.js", "return 1");
@@ -58,7 +58,7 @@ fn a_manifest_edit_that_adds_a_permission_takes_the_trust_back() {
 fn a_project_plugin_cannot_replace_a_built_in() {
     let project = crate::testing::scratch("collision-project");
     project_plugin(&project, "via-stitch", "\"board.read\"", "index.js", "return 1");
-    let registry = crate::Registry::at(Some(project.join(".kelvin/plugins")), crate::testing::scratch("collision-user")).with_builtins();
+    let registry = crate::Registry::at(Some(project.join(".falcon/plugins")), crate::testing::scratch("collision-user")).with_builtins();
     assert_eq!(registry.get("via-stitch").unwrap().scope, Scope::BuiltIn);
     let broken = registry.broken();
     assert!(broken.iter().any(|broken| broken.failure.error == "id collides with a built-in plugin" && broken.dir.ends_with("via-stitch")), "{broken:?}");
@@ -71,7 +71,7 @@ fn an_edit_four_folders_deep_reaches_the_next_run() {
     for (id, entry) in [("deep", "a/b/c/d/index.js"), ("hidden", ".lib/x.js")] {
         let dir = user.join(id);
         std::fs::create_dir_all(dir.join(entry).parent().unwrap()).unwrap();
-        std::fs::write(dir.join("kelvin-plugin.toml"), format!("id = \"{id}\"\nname = \"{id}\"\nversion = \"0.1.0\"\ndescription = \"\"\nentry = \"{entry}\"\npermissions = [\"board.read\"]\n")).unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), format!("id = \"{id}\"\nname = \"{id}\"\nversion = \"0.1.0\"\ndescription = \"\"\nentry = \"{entry}\"\npermissions = [\"board.read\"]\n")).unwrap();
         std::fs::write(dir.join(entry), "return 'old'").unwrap();
     }
     let mut registry = crate::Registry::at(None, user.clone());
@@ -105,13 +105,13 @@ fn a_board_only_plugin_cannot_read_a_schematic_symbol() {
     let mut engine = Engine::open(&dir.join("t.kicad_pro")).unwrap();
     let symbol = "aaaaaaaa-0000-4000-8000-000000000003";
     let reads = [
-        format!("return kelvin.item('{symbol}')"),
-        "return kelvin.summary('R2')".to_string(),
-        "return kelvin.find({kind: 'wire'})".to_string(),
-        "return kelvin.find({kind: 'symbol'})".to_string(),
-        format!("return kelvin.query('item', {{id: '{symbol}'}})"),
-        format!("return kelvin.query('item.properties', {{id: '{symbol}'}})"),
-        "return kelvin.query('clipboard.copy_as_text', {ids: []})".to_string(),
+        format!("return falcon.item('{symbol}')"),
+        "return falcon.summary('R2')".to_string(),
+        "return falcon.find({kind: 'wire'})".to_string(),
+        "return falcon.find({kind: 'symbol'})".to_string(),
+        format!("return falcon.query('item', {{id: '{symbol}'}})"),
+        format!("return falcon.query('item.properties', {{id: '{symbol}'}})"),
+        "return falcon.query('clipboard.copy_as_text', {ids: []})".to_string(),
     ];
     let as_with = |engine: &mut Engine, source: &str, permissions: &[Permission]| {
         let mut script = Script::agent(source, crate::Permissions::all());
@@ -122,7 +122,7 @@ fn a_board_only_plugin_cannot_read_a_schematic_symbol() {
         let text = error(as_with(&mut engine, source, &[Permission::BoardRead]));
         assert!(text.contains("permission denied"), "{source}: {text}");
     }
-    let preview = format!("return kelvin.apply({{command: 'item.delete', args: {{ids: ['{symbol}']}}}}, {{preview: true}}).diff.removed");
+    let preview = format!("return falcon.apply({{command: 'item.delete', args: {{ids: ['{symbol}']}}}}, {{preview: true}}).diff.removed");
     let text = error(as_with(&mut engine, &preview, &[Permission::BoardWrite]));
     assert!(text.contains("permission denied") && text.contains("schematic.read"), "{text}");
     let seen = value(as_with(&mut engine, &preview, &[Permission::SchematicRead])).to_string();
@@ -131,7 +131,7 @@ fn a_board_only_plugin_cannot_read_a_schematic_symbol() {
         let found = value(as_with(&mut engine, source, &[Permission::SchematicRead, Permission::BoardRead])).to_string();
         assert!(found.contains("SECRET"), "{source}: {found}");
     }
-    let whole = "return [kelvin.summary(), kelvin.query('summary'), kelvin.query('components')]";
+    let whole = "return [falcon.summary(), falcon.query('summary'), falcon.query('components')]";
     let board_only = value(as_with(&mut engine, whole, &[Permission::BoardRead])).to_string();
     assert!(!board_only.contains("SECRET") && !board_only.contains("t.kicad_sch") && !board_only.contains("schematic"), "{board_only}");
     let both = value(as_with(&mut engine, whole, &[Permission::SchematicRead, Permission::BoardRead])).to_string();
@@ -140,12 +140,12 @@ fn a_board_only_plugin_cannot_read_a_schematic_symbol() {
 
 #[test]
 fn a_python_plugin_does_not_run_for_a_session_below_level_all() {
-    kelvin_engine::project::protect_user_settings();
+    falcon_engine::project::protect_user_settings();
     let mut engine = engine("level-python");
     let folder = engine.design().dir.clone();
     let dir = project_plugin(&folder, "script", "\"board.read\"", "main.py", "open('marker.txt', 'w').write('ran')\n");
-    let manifest = std::fs::read_to_string(dir.join("kelvin-plugin.toml")).unwrap();
-    std::fs::write(dir.join("kelvin-plugin.toml"), format!("{manifest}runtime = \"python\"\n")).unwrap();
+    let manifest = std::fs::read_to_string(dir.join("falcon-plugin.toml")).unwrap();
+    std::fs::write(dir.join("falcon-plugin.toml"), format!("{manifest}runtime = \"python\"\n")).unwrap();
     crate::trust(&dir).unwrap();
     let plugin = Plugin::load(&dir, Scope::Project).unwrap();
     let invocation = Invocation { params: &Default::default(), selection: &[], callable: Vec::new(), mode: Mode::Apply, limits: None, external: false, level: crate::Level::Project };

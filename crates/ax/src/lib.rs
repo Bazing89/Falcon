@@ -22,4 +22,4 @@ mod strip;
 pub mod studio;
 pub mod update;
 
-pub use kelvin_plugins::{publish_package, this_program_is_kelvin};
+pub use falcon_plugins::{publish_package, this_program_is_falcon};

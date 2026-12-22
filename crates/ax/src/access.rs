@@ -1,12 +1,12 @@
 use std::path::{Component, Path, PathBuf};
 
-use kelvin_engine::core::{Call, Engine};
-pub use kelvin_plugins::Level;
-pub use kelvin_plugins::project_needs;
-use kelvin_plugins::{Failure, level_for, operation};
+use falcon_engine::core::{Call, Engine};
+pub use falcon_plugins::Level;
+pub use falcon_plugins::project_needs;
+use falcon_plugins::{Failure, level_for, operation};
 use serde_json::Value;
 
-const PIN: &str = ".kelvin/agent-level";
+const PIN: &str = ".falcon/agent-level";
 
 #[derive(Debug, Clone, Default)]
 pub struct Access {
@@ -20,9 +20,9 @@ pub fn asked_level(flag: Option<&str>, variable: Option<&str>) -> Result<Option<
 }
 
 pub fn shell_allows_programs(target: &str) -> Result<(), String> {
-    let word = std::env::var("KELVIN_LEVEL").ok().filter(|word| !word.is_empty());
+    let word = std::env::var("FALCON_LEVEL").ok().filter(|word| !word.is_empty());
     match asked_level(None, word.as_deref())? {
-        Some(level) if level < Level::All => Err(Failure::new("needs level all", target, format!("KELVIN_LEVEL is {}", level.name()), "run it in a shell without KELVIN_LEVEL, or with KELVIN_LEVEL=all").to_string()),
+        Some(level) if level < Level::All => Err(Failure::new("needs level all", target, format!("FALCON_LEVEL is {}", level.name()), "run it in a shell without FALCON_LEVEL, or with FALCON_LEVEL=all").to_string()),
         _ => Ok(()),
     }
 }
@@ -55,7 +55,7 @@ impl Access {
         for (index, step) in plan.iter().enumerate() {
             let Some(name) = step["command"].as_str() else { continue };
             let args = &step["args"];
-            let needed = if kelvin_engine::core::project::find_project_op(name).is_some() {
+            let needed = if falcon_engine::core::project::find_project_op(name).is_some() {
                 project_needs(name, args, project)
             } else if let Some(op) = operation(name) {
                 let level = level_for(&op, args);
@@ -98,7 +98,7 @@ impl Access {
     }
 
     fn inside(&self, engine: &Engine, calls: &mut [Call]) -> Result<(), Failure> {
-        kelvin_plugins::admit(engine, calls).map_err(|failure| Failure { hint: format!("{}; only level all reaches outside the project folder", failure.hint), ..failure })
+        falcon_plugins::admit(engine, calls).map_err(|failure| Failure { hint: format!("{}; only level all reaches outside the project folder", failure.hint), ..failure })
     }
 
     pub fn admit(&self, engine: Option<&mut Engine>, tool: &str, args: &mut Value) -> Result<(), Failure> {
@@ -167,14 +167,14 @@ mod tests {
 
     #[test]
     fn the_pin_of_a_project_lowers_the_level_and_never_raises_it() {
-        let dir = std::env::temp_dir().join(format!("kelvin-pin-{}", std::process::id()));
-        std::fs::create_dir_all(dir.join(".kelvin")).unwrap();
+        let dir = std::env::temp_dir().join(format!("falcon-pin-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join(".falcon")).unwrap();
         let design = dir.join("t.kicad_pro");
         for (asked, pin, expected) in [(Level::All, "read", Level::Read), (Level::Design, "all", Level::Design), (Level::Project, "design\n", Level::Design)] {
-            std::fs::write(dir.join(".kelvin/agent-level"), pin).unwrap();
+            std::fs::write(dir.join(".falcon/agent-level"), pin).unwrap();
             assert_eq!(Access::new(asked).entering(&design).unwrap().level(), expected, "pin {pin} under {}", asked.name());
         }
-        std::fs::write(dir.join(".kelvin/agent-level"), "everything").unwrap();
+        std::fs::write(dir.join(".falcon/agent-level"), "everything").unwrap();
         let refused = Access::new(Level::All).entering(&design).unwrap_err();
         assert!(refused.cause.contains("read, design, project and all"), "{refused}");
         std::fs::remove_dir_all(dir).unwrap();

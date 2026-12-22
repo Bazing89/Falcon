@@ -50,9 +50,9 @@ fn notches(rt: &mut rune::Runtime<State>, at: (f32, f32), deltas: &[f32]) -> f64
 }
 
 #[test]
-fn kelvin_navigation_zooms_one_step_per_line_however_the_scroll_arrives_and_returns_when_reversed() {
+fn falcon_navigation_zooms_one_step_per_line_however_the_scroll_arrives_and_returns_when_reversed() {
     let (mut rt, at) = board();
-    let line = kelvin_app::canvas::STEP_POINTS as f32;
+    let line = falcon_app::canvas::STEP_POINTS as f32;
     for deltas in [vec![-line], vec![-line / 2.0; 2], vec![-line / 4.0; 4]] {
         let ratio = notches(&mut rt, at, &deltas);
         assert!((ratio - 1.0 / 1.2).abs() < 1e-9, "{deltas:?}: {ratio}");
@@ -62,9 +62,9 @@ fn kelvin_navigation_zooms_one_step_per_line_however_the_scroll_arrives_and_retu
 }
 
 #[test]
-fn kelvin_navigation_ignores_acceleration_and_scales_with_the_manual_zoom_speed_while_a_pinch_does_not() {
+fn falcon_navigation_ignores_acceleration_and_scales_with_the_manual_zoom_speed_while_a_pinch_does_not() {
     let (mut rt, at) = board();
-    let line = kelvin_app::canvas::STEP_POINTS as f32;
+    let line = falcon_app::canvas::STEP_POINTS as f32;
     rt.update(|s: &mut State, _| s.ui.common.input_zoom_acceleration = true);
     let ratio = notches(&mut rt, at, &[line, line]);
     assert!((ratio - 1.44).abs() < 1e-9, "two notches are two steps, no acceleration: {ratio}");
@@ -81,7 +81,7 @@ fn kelvin_navigation_ignores_acceleration_and_scales_with_the_manual_zoom_speed_
 }
 
 #[test]
-fn kelvin_navigation_holds_the_point_under_the_pointer_while_zooming() {
+fn falcon_navigation_holds_the_point_under_the_pointer_while_zooming() {
     let (mut rt, at) = board();
     let canvas = super::layout_tests::rect_of(&rt, &format!("canvas{}", BOARD));
     let pointer = (at.0 + canvas[2] / 4.0, at.1 - canvas[3] / 4.0);

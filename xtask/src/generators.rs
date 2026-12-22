@@ -4,19 +4,19 @@ use std::process::ExitCode;
 use std::time::Instant;
 use std::{env, fs};
 
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::generator::{Generator, MinOptMax, TuningMode, TuningPattern};
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::project::project_file::ProjectFile;
-use kelvin_engine::router::pns_item::{BoardItemKind, BoardItemRef, ItemId, ARC_T, SEGMENT_T};
-use kelvin_engine::router::pns_kicad_iface::{net_code, net_handle, BoardRules, KicadIface};
-use kelvin_engine::router::pns_meander_placer_base::pad_to_die;
-use kelvin_engine::router::pns_node::World;
-use kelvin_engine::router::pns_router::{Router, RouterIface};
-use kelvin_engine::router::pns_routing_settings::RoutingSettings;
-use kelvin_engine::router::pns_topology::Topology;
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::generator::{Generator, MinOptMax, TuningMode, TuningPattern};
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::project::project_file::ProjectFile;
+use falcon_engine::router::pns_item::{BoardItemKind, BoardItemRef, ItemId, ARC_T, SEGMENT_T};
+use falcon_engine::router::pns_kicad_iface::{net_code, net_handle, BoardRules, KicadIface};
+use falcon_engine::router::pns_meander_placer_base::pad_to_die;
+use falcon_engine::router::pns_node::World;
+use falcon_engine::router::pns_router::{Router, RouterIface};
+use falcon_engine::router::pns_routing_settings::RoutingSettings;
+use falcon_engine::router::pns_topology::Topology;
 use serde_json::json;
 
 fn boards(dir: &Path, found: &mut Vec<PathBuf>) {
@@ -87,7 +87,7 @@ fn members<'a>(generator: &Generator, by_uuid: &HashMap<Kiid, &'a BoardTrack>) -
 }
 
 fn differences(before: &TuningPattern, after: &TuningPattern) -> Vec<&'static str> {
-    let points = |chain: &Option<kelvin_engine::pcb::polyline::LineChain>| chain.as_ref().map(|c| c.points.clone());
+    let points = |chain: &Option<falcon_engine::pcb::polyline::LineChain>| chain.as_ref().map(|c| c.points.clone());
     let near = |a: [i64; 3], b: [i64; 3]| a.iter().zip(b).all(|(x, y)| (0..=1).contains(&(y - x)));
     let range = |r: &MinOptMax<i64>| [r.min, r.opt, r.max];
     let skew = |r: &MinOptMax<i32>| [r.min as i64, r.opt as i64, r.max as i64];
@@ -377,7 +377,7 @@ pub fn gui_oracle(args: &[&str]) -> ExitCode {
         let mut equal = 0;
         for generator in theirs.generators.iter().filter(|g| args.get(1).is_none_or(|prefix| g.uuid.to_string().starts_with(prefix))) {
             let Some(rebuilt) = ours.generators.iter().find(|g| g.uuid == generator.uuid) else {
-                println!("  {}: Kelvin's board has no such generator", generator.uuid);
+                println!("  {}: Falcon's board has no such generator", generator.uuid);
                 continue;
             };
             let mut differing = differences(&generator.pattern, &rebuilt.pattern);
@@ -396,7 +396,7 @@ pub fn gui_oracle(args: &[&str]) -> ExitCode {
         let (kicad_joined, our_joined) = (tracks(theirs.tracks.iter(), true, &theirs.nets), tracks(ours.tracks.iter(), true, &ours.nets));
         let (missing, extra) = (surplus(&kicad_joined, &our_joined), surplus(&our_joined, &kicad_joined));
         if args.len() == 1 {
-            for (label, a, b) in [("KiCad only", &kicad_joined, &our_joined), ("Kelvin only", &our_joined, &kicad_joined)] {
+            for (label, a, b) in [("KiCad only", &kicad_joined, &our_joined), ("Falcon only", &our_joined, &kicad_joined)] {
                 for (key, count) in a.iter().filter(|(key, count)| **count > b.get(*key).copied().unwrap_or(0)).take(12) {
                     println!("  {label} x{count}: {key}");
                 }
@@ -413,7 +413,7 @@ pub fn gui_oracle(args: &[&str]) -> ExitCode {
         }
         generators += theirs.generators.len();
         equal_patterns += equal;
-        println!("{name}: generators {}, equal {equal}; tracks KiCad {} Kelvin {}, joined missing {missing} extra {extra}", theirs.generators.len(), theirs.tracks.len(), ours.tracks.len());
+        println!("{name}: generators {}, equal {equal}; tracks KiCad {} Falcon {}, joined missing {missing} extra {extra}", theirs.generators.len(), theirs.tracks.len(), ours.tracks.len());
     }
     for (field, count) in &fields {
         println!("differs {count}: {field}");
@@ -477,11 +477,11 @@ struct Measured {
 fn measure_board(path: &Path, work: &Path, script: &Path, tolerance: i64) -> Result<Measured, String> {
     let original = private_copy(path, &work.join("original")).map_err(|error| error.to_string())?;
     let rebuilt = private_copy(path, &work.join("rebuilt")).map_err(|error| error.to_string())?;
-    let mut engine = Engine::open(&rebuilt).map_err(|error| format!("Kelvin does not open it: {error}"))?;
+    let mut engine = Engine::open(&rebuilt).map_err(|error| format!("Falcon does not open it: {error}"))?;
     let tuned: Vec<String> = engine.design().pcb().generators.iter().map(|generator| generator.pattern.last_net_name.clone()).collect();
     let call = Call { command: "board.regenerate_generators".into(), args: json!({}) };
-    engine.apply_batch(&[call]).map_err(|error| format!("Kelvin refuses the rebuild: {}", error.error))?;
-    engine.save().map_err(|error| format!("Kelvin does not save it: {error}"))?;
+    engine.apply_batch(&[call]).map_err(|error| format!("Falcon refuses the rebuild: {}", error.error))?;
+    engine.save().map_err(|error| format!("Falcon does not save it: {error}"))?;
     let (before, after) = (pcbnew_lengths(&original, script)?, pcbnew_lengths(&rebuilt, script)?);
     let mut measured = Measured { pattern: (0, 0), other: (0, 0), differing: Vec::new() };
     for name in before.keys().chain(after.keys()).collect::<std::collections::BTreeSet<_>>() {
@@ -504,7 +504,7 @@ pub fn pcbnew_compare(args: &[&str]) -> ExitCode {
     boards(&root.join("demos"), &mut found);
     boards(&root.join("qa/data"), &mut found);
     found.retain(|path| args.first().is_none_or(|filter| path.to_string_lossy().contains(filter)));
-    let work = env::temp_dir().join(format!("kelvin-generators-pcbnew-{}", std::process::id()));
+    let work = env::temp_dir().join(format!("falcon-generators-pcbnew-{}", std::process::id()));
     let script = work.join("generators_pcbnew.py");
     if fs::create_dir_all(&work).and_then(|()| fs::write(&script, PCBNEW_LENGTHS)).is_err() {
         println!("generators-pcbnew: cannot write {}", script.display());

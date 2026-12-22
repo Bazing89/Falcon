@@ -63,7 +63,7 @@ fn the_distance_of_a_footprint_is_the_distance_to_its_hull_and_nothing_beyond_th
     let mut beyond = 0;
     for (f, footprint) in board.footprints.iter().enumerate() {
         let Some((lo, hi)) = s.pcb.as_ref().unwrap().footprint_box(f, false) else { continue };
-        let Some(hull) = kelvin_engine::pcb::footprint_hull::bounding_hull(board, footprint) else { continue };
+        let Some(hull) = falcon_engine::pcb::footprint_hull::bounding_hull(board, footprint) else { continue };
         let (stepx, stepy) = ((hi.x - lo.x) / 8 + 1, (hi.y - lo.y) / 8 + 1);
         let mut at = V2::new(lo.x, lo.y);
         while at.y <= hi.y {
@@ -87,16 +87,16 @@ fn the_distance_of_a_footprint_is_the_distance_to_its_hull_and_nothing_beyond_th
 
 #[test]
 fn a_footprint_is_hit_in_a_rectangle_only_where_one_of_its_items_on_the_layer_lies() {
-    use kelvin_engine::geom::box2::Box2I;
-    use kelvin_engine::pcb::footprint_layers::hit_test_on_layer_rect;
-    use kelvin_engine::pcb::layer::F_CU;
+    use falcon_engine::geom::box2::Box2I;
+    use falcon_engine::pcb::footprint_layers::hit_test_on_layer_rect;
+    use falcon_engine::pcb::layer::F_CU;
     let path = std::path::Path::new(pic_path());
     let mut s = State::blank();
     s.install(crate::shell::open::open(path, s.look(), None).unwrap());
     let board = &s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1;
     let footprint = board.footprints.iter().find(|footprint| footprint.pads.iter().any(|pad| pad.padstack.layer_set.contains(F_CU))).expect("a footprint with a pad on F.Cu");
     let pad = footprint.pads.iter().find(|pad| pad.padstack.layer_set.contains(F_CU)).unwrap();
-    let bbox = kelvin_engine::pcb::item_bbox::pad_bbox(pad, board.design.max_error);
+    let bbox = falcon_engine::pcb::item_bbox::pad_bbox(pad, board.design.max_error);
     let middle = bbox.center();
     let near = bbox;
     let far = Box2I::by_corners(V2::new(middle.x + 500_000_000, middle.y), V2::new(middle.x + 500_001_000, middle.y + 1000));
@@ -106,7 +106,7 @@ fn a_footprint_is_hit_in_a_rectangle_only_where_one_of_its_items_on_the_layer_li
 
 #[test]
 fn a_footprint_whose_layer_is_hidden_is_hit_only_where_an_item_on_a_visible_layer_is() {
-    use kelvin_engine::pcb::layer::{B_ADHES, B_CU, Lset};
+    use falcon_engine::pcb::layer::{B_ADHES, B_CU, Lset};
     let path = std::path::Path::new(pic_path());
     let mut s = State::blank();
     s.install(crate::shell::open::open(path, s.look(), None).unwrap());
@@ -115,7 +115,7 @@ fn a_footprint_whose_layer_is_hidden_is_hit_only_where_an_item_on_a_visible_laye
     let none = Modifiers::default();
     let (id, at) = {
         let board = &s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1;
-        let footprint = board.footprints.iter().find(|footprint| footprint.layer != B_CU && !footprint.pads.is_empty() && kelvin_engine::pcb::footprint_layers::layer_bounding_box(board, footprint, Lset::of(&[B_ADHES])).is_none()).expect("a front footprint with nothing on the back adhesive layer");
+        let footprint = board.footprints.iter().find(|footprint| footprint.layer != B_CU && !footprint.pads.is_empty() && falcon_engine::pcb::footprint_layers::layer_bounding_box(board, footprint, Lset::of(&[B_ADHES])).is_none()).expect("a front footprint with nothing on the back adhesive layer");
         (footprint.uuid, footprint.pads[0].pos)
     };
     let hit = |s: &State| {
@@ -156,11 +156,11 @@ fn a_drag_in_a_table_selects_the_block_of_cells_shift_click_extends_it_and_merge
     s.install(crate::shell::open::open(path, s.look(), None).unwrap());
     s.set_view(View::Board);
     let layer = s.doc.layer(s.doc.active_layer).map(|row| row.name.clone()).unwrap();
-    s.engine_call(kelvin_engine::core::Call { command: "board.add_table".into(), args: serde_json::json!({ "layer": layer, "start": [0, 0], "end": [90_000_000, 20_000_000] }) });
-    let table = s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.drawings.iter().position(|d| matches!(d, kelvin_engine::pcb::item::Drawing::Table(_))).expect("the table is drawn");
+    s.engine_call(falcon_engine::core::Call { command: "board.add_table".into(), args: serde_json::json!({ "layer": layer, "start": [0, 0], "end": [90_000_000, 20_000_000] }) });
+    let table = s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.drawings.iter().position(|d| matches!(d, falcon_engine::pcb::item::Drawing::Table(_))).expect("the table is drawn");
     let cells = board::table_cell_ids(&s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1, table);
     let columns = match &s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.drawings[table] {
-        kelvin_engine::pcb::item::Drawing::Table(table) => table.col_count as usize,
+        falcon_engine::pcb::item::Drawing::Table(table) => table.col_count as usize,
         _ => 0,
     };
     assert!(columns >= 2 && cells.len() >= 2 * columns, "the table has at least two rows and two columns: {} cells in {columns} columns", cells.len());
@@ -186,9 +186,9 @@ fn a_drag_in_a_table_selects_the_block_of_cells_shift_click_extends_it_and_merge
 
     s.set_selection([cells[0], cells[1]].into_iter().collect());
     let ids: Vec<String> = [cells[0], cells[1]].iter().map(ToString::to_string).collect();
-    s.engine_call(kelvin_engine::core::Call { command: "board.table_merge_cells".into(), args: serde_json::json!({ "ids": ids }) });
+    s.engine_call(falcon_engine::core::Call { command: "board.table_merge_cells".into(), args: serde_json::json!({ "ids": ids }) });
     let merged = match &s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.drawings[table] {
-        kelvin_engine::pcb::item::Drawing::Table(table) => table.cells[0].col_span,
+        falcon_engine::pcb::item::Drawing::Table(table) => table.cells[0].col_span,
         _ => 0,
     };
     assert_eq!(merged, 2, "Merge Cells joins the two selected cells");
@@ -201,14 +201,14 @@ fn copy_and_paste_on_selected_cells_fill_the_block_that_the_paste_selection_star
     s.install(crate::shell::open::open(path, s.look(), None).unwrap());
     s.set_view(View::Board);
     let layer = s.doc.layer(s.doc.active_layer).map(|row| row.name.clone()).unwrap();
-    s.engine_call(kelvin_engine::core::Call { command: "board.add_table".into(), args: serde_json::json!({ "layer": layer, "start": [0, 0], "end": [90_000_000, 20_000_000] }) });
-    let table = |s: &State| match s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.drawings.iter().rev().find_map(|d| if let kelvin_engine::pcb::item::Drawing::Table(t) = d { Some(t.clone()) } else { None }) {
+    s.engine_call(falcon_engine::core::Call { command: "board.add_table".into(), args: serde_json::json!({ "layer": layer, "start": [0, 0], "end": [90_000_000, 20_000_000] }) });
+    let table = |s: &State| match s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.drawings.iter().rev().find_map(|d| if let falcon_engine::pcb::item::Drawing::Table(t) = d { Some(t.clone()) } else { None }) {
         Some(found) => found,
         None => panic!("the table is drawn"),
     };
     let found = table(&s);
     let texts: Vec<String> = (0..found.cells.len()).map(|k| format!("c{k}")).collect();
-    s.engine_call(kelvin_engine::core::Call { command: "board.edit_table".into(), args: serde_json::json!({ "id": found.uuid.to_string(), "cells": texts }) });
+    s.engine_call(falcon_engine::core::Call { command: "board.edit_table".into(), args: serde_json::json!({ "id": found.uuid.to_string(), "cells": texts }) });
     let found = table(&s);
     let columns = found.col_count as usize;
     let ids: Vec<Kiid> = found.cells.iter().map(|cell| cell.textbox.uuid).collect();

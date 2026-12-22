@@ -45,7 +45,7 @@ const scenes: Record<string, Scene> = {
     slab.attachDirect();
     const total = end + 0.55;
     const tween = run(slab, gsap.fromTo(slab, { time: 0 }, { time: total, duration: total / 1.3, ease: 'none' }));
-    tween.eventCallback('onComplete', () => window.dispatchEvent(new Event('kelvin:intro-done')));
+    tween.eventCallback('onComplete', () => window.dispatchEvent(new Event('falcon:intro-done')));
     const mo = new MutationObserver(() => {
       if (!document.documentElement.classList.contains('is-live')) return;
       mo.disconnect();
@@ -69,19 +69,19 @@ const scenes: Record<string, Scene> = {
   },
 
   speed(slab, reduced) {
-    const m = slab.manifest as unknown as { t0: number; dur: number; chart_end: number; ends: number[]; rows: { kelvin: number; kicad: number }[] };
+    const m = slab.manifest as unknown as { t0: number; dur: number; chart_end: number; ends: number[]; rows: { falcon: number; kicad: number }[] };
     slab.hold[13] = HOLD;
     slab.done[13] = m.chart_end;
     m.rows.forEach((r, i) => {
       slab.hold[1 + 2 * i] = HOLD;
       slab.hold[2 + 2 * i] = HOLD;
-      slab.done[1 + 2 * i] = r.kelvin;
+      slab.done[1 + 2 * i] = r.falcon;
       slab.done[2 + 2 * i] = r.kicad;
     });
     const sec = slab.canvas.closest('section')!;
     const rows = m.rows.map((r, i) => {
       const q = (s: string) => sec.querySelector<HTMLElement>(`${s}[data-row="${i}"]`);
-      const kel = q('.lab--kelvin')?.querySelector<HTMLElement>('.t') ?? null;
+      const kel = q('.lab--falcon')?.querySelector<HTMLElement>('.t') ?? null;
       const kic = q('.lab--kicad')?.querySelector<HTMLElement>('.t') ?? null;
       return {
         r,
@@ -150,11 +150,11 @@ const scenes: Record<string, Scene> = {
   },
 
   memory(slab, reduced) {
-    const m = slab.manifest as unknown as { kicad_done: number; kelvin_done: number };
+    const m = slab.manifest as unknown as { kicad_done: number; falcon_done: number };
     slab.hold[1] = HOLD;
     slab.hold[2] = HOLD;
     slab.done[1] = m.kicad_done;
-    slab.done[2] = m.kelvin_done;
+    slab.done[2] = m.falcon_done;
     if (reduced) {
       slab.time = 30;
       return;
@@ -162,16 +162,16 @@ const scenes: Record<string, Scene> = {
     slab.time = 0;
     const end = m.kicad_done + 2.4;
     const sec = slab.canvas.closest('section')!;
-    const kelvin = sec.querySelector('.pair-mb')!;
+    const falcon = sec.querySelector('.pair-mb')!;
     const kicad = sec.querySelector('.pair-big span:last-child')!;
     sec.classList.add('is-armed');
     let kOn = false;
     let cOn = false;
     const onUpdate = () => {
-      const nextK = slab.time >= m.kelvin_done;
+      const nextK = slab.time >= m.falcon_done;
       if (nextK !== kOn) {
         kOn = nextK;
-        kelvin.classList.toggle('is-on', nextK);
+        falcon.classList.toggle('is-on', nextK);
       }
       const nextC = slab.time >= m.kicad_done;
       if (nextC !== cOn) {
@@ -258,7 +258,7 @@ const scenes: Record<string, Scene> = {
     slab.time = 30;
     if (reduced) return;
     const m = slab.manifest as unknown as { ends: number[] };
-    window.addEventListener('kelvin:fire', (e) => {
+    window.addEventListener('falcon:fire', (e) => {
       const d = (e as CustomEvent<{ slab: string; group: number }>).detail;
       if (d.slab !== 'palette') return;
       const g = Math.max(1, Math.min(8, d.group));
@@ -313,7 +313,7 @@ export async function mountSlabs(): Promise<void> {
       slab = new Slab(canvas, key === 'intro' && portrait ? 'intro-m' : key);
     } catch {
       canvas.classList.add('is-off');
-      if (key === 'intro') window.dispatchEvent(new Event('kelvin:intro-done'));
+      if (key === 'intro') window.dispatchEvent(new Event('falcon:intro-done'));
       return;
     }
     slabs.push(slab);
@@ -325,7 +325,7 @@ export async function mountSlabs(): Promise<void> {
       if (idx >= 0) slabs.splice(idx, 1);
       slab.dispose();
       canvas.classList.add('is-off');
-      if (key === 'intro') window.dispatchEvent(new Event('kelvin:intro-done'));
+      if (key === 'intro') window.dispatchEvent(new Event('falcon:intro-done'));
       return;
     }
     const focus = slab.manifest.focus as [number, number] | undefined;

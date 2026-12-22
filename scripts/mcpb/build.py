@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build one MCP bundle (.mcpb) per platform from an unpacked Kelvin release.
+"""Build one MCP bundle (.mcpb) per platform from an unpacked Falcon release.
 
 usage: python3 -I scripts/mcpb/build.py PLATFORM RELEASE_ROOT OUT_DIR [--version X.Y.Z] [--mcpb PATH]
 
 PLATFORM      macos-arm64 | linux-x86_64 | windows-x64
-RELEASE_ROOT  macos-arm64: Kelvin.app/Contents of the mounted dmg
-              linux-x86_64 and windows-x64: the Kelvin folder of the unpacked archive
-OUT_DIR       receives Kelvin-<PLATFORM>.mcpb and the staged folder
+RELEASE_ROOT  macos-arm64: Falcon.app/Contents of the mounted dmg
+              linux-x86_64 and windows-x64: the Falcon folder of the unpacked archive
+OUT_DIR       receives Falcon-<PLATFORM>.mcpb and the staged folder
 """
 import argparse
 import json
@@ -20,9 +20,9 @@ STOCK_FOLDERS = ["demos", "footprints", "schemas", "scripting", "symbols", "temp
 PLATFORMS = {
     "macos-arm64": {
         "node": "darwin",
-        "binary": "server/Contents/MacOS/kelvin",
+        "binary": "server/Contents/MacOS/falcon",
         "copy": [
-            ("MacOS/kelvin", "server/Contents/MacOS/kelvin"),
+            ("MacOS/falcon", "server/Contents/MacOS/falcon"),
             ("MacOS/libngspice.dylib", "server/Contents/MacOS/libngspice.dylib"),
             ("lib/ngspice", "server/Contents/lib/ngspice"),
             ("Resources/licenses", "licenses"),
@@ -31,19 +31,19 @@ PLATFORMS = {
     },
     "linux-x86_64": {
         "node": "linux",
-        "binary": "server/bin/kelvin",
-        "copy": [("bin/kelvin", "server/bin/kelvin"), ("share/doc/kelvin/licenses", "licenses")]
+        "binary": "server/bin/falcon",
+        "copy": [("bin/falcon", "server/bin/falcon"), ("share/doc/falcon/licenses", "licenses")]
         + [(f"share/kicad/{name}", f"server/share/kicad/{name}") for name in STOCK_FOLDERS],
     },
     "windows-x64": {
         "node": "win32",
-        "binary": "server/bin/kelvin.exe",
+        "binary": "server/bin/falcon.exe",
         "copy": [
-            ("bin/kelvin.exe", "server/bin/kelvin.exe"),
+            ("bin/falcon.exe", "server/bin/falcon.exe"),
             ("bin/ngspice.dll", "server/bin/ngspice.dll"),
             ("bin/scripting", "server/bin/scripting"),
             ("lib/ngspice", "server/lib/ngspice"),
-            ("share/doc/kelvin/licenses", "licenses"),
+            ("share/doc/falcon/licenses", "licenses"),
         ]
         + [(f"share/kicad/{name}", f"server/share/kicad/{name}") for name in STOCK_FOLDERS],
     },
@@ -61,15 +61,15 @@ def manifest(name, version, platform):
     spec = PLATFORMS[platform]
     return {
         "manifest_version": "0.3",
-        "name": "kelvin",
-        "display_name": "Kelvin",
+        "name": "falcon",
+        "display_name": "Falcon",
         "version": version,
         "description": "Open, edit, check and render KiCad 10 schematics and PCBs from an agent.",
         "long_description": (
-            "Kelvin is a PCB editor for KiCad 10 files with an MCP server for agents. "
-            "This bundle runs `kelvin mcp` over stdio on the projects an agent names, with KiCad's stock symbol, footprint "
+            "Falcon is a PCB editor for KiCad 10 files with an MCP server for agents. "
+            "This bundle runs `falcon mcp` over stdio on the projects an agent names, with KiCad's stock symbol, footprint "
             "and template libraries included. Four tools: open, search, do and render. "
-            "It does not need KiCad or the Kelvin app to be installed."
+            "It does not need KiCad or the Falcon app to be installed."
         ),
         "author": {"name": "hridaya423", "url": "https://github.com/hridaya423"},
         "repository": {"type": "git", "url": "https://github.com/hridaya423/kelvin"},
@@ -113,9 +113,9 @@ def main():
             shutil.copy2(source_path, target_path)
     shutil.copy2(arguments.icon, stage / "icon.png")
     shutil.copy2(arguments.license, stage / "LICENSE")
-    (stage / "manifest.json").write_text(json.dumps(manifest("kelvin", arguments.version, arguments.platform), indent=2) + "\n")
+    (stage / "manifest.json").write_text(json.dumps(manifest("falcon", arguments.version, arguments.platform), indent=2) + "\n")
 
-    bundle = arguments.out_dir / f"Kelvin-{arguments.platform}.mcpb"
+    bundle = arguments.out_dir / f"Falcon-{arguments.platform}.mcpb"
     subprocess.run([arguments.mcpb, "validate", str(stage / "manifest.json")], check=True)
     subprocess.run([arguments.mcpb, "pack", str(stage), str(bundle)], check=True)
     print(bundle)

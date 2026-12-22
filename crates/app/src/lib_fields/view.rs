@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 eeschema/dialogs/dialog_lib_fields_table_base.cpp: the fields list, the toolbar, the grid and the buttons of the dialog in Kelvin's look.
+// Port of KiCad 10.0.8 eeschema/dialogs/dialog_lib_fields_table_base.cpp: the fields list, the toolbar, the grid and the buttons of the dialog in Falcon's look.
 
 use std::borrow::Cow;
 

@@ -17,7 +17,7 @@ impl Client {
     }
 
     fn start_with(project: &Path, flags: &[&str], variables: &[(&str, &Path)]) -> Client {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_kelvin"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_falcon"))
             .envs(variables.iter().copied())
             .arg("mcp")
             .args(flags)
@@ -25,7 +25,7 @@ impl Client {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
-            .expect("kelvin starts");
+            .expect("falcon starts");
         let input = child.stdin.take().unwrap();
         let output = BufReader::new(child.stdout.take().unwrap());
         Client { child, input, output, next_id: 1 }
@@ -135,7 +135,7 @@ fn an_agent_opens_changes_undoes_and_saves_a_demo_project() {
     files.sort_unstable();
     assert_eq!(files, ["ampli_ht.kicad_sch", "complex_hierarchy.kicad_sch"], "a sheet change writes every sheet, as eeschema's SaveProject does");
     let original_text = String::from_utf8_lossy(&original).replace("\r\n", "\n");
-    let platform_line_ends = kelvin_engine::richio::text_mode(&original_text);
+    let platform_line_ends = falcon_engine::richio::text_mode(&original_text);
     assert_eq!(std::fs::read_to_string(&root).unwrap(), platform_line_ends);
 
     let child = dir.join("ampli_ht.kicad_sch");
@@ -146,7 +146,7 @@ fn an_agent_opens_changes_undoes_and_saves_a_demo_project() {
     client.call("save", json!({})).unwrap();
     assert_eq!(std::fs::read_to_string(&root).unwrap(), platform_line_ends, "the unchanged sheet is written with the same content");
     let ampli_ht = String::from_utf8_lossy(&std::fs::read(reference_file("ampli_ht.kicad_sch")).unwrap()).replace("\r\n", "\n");
-    assert_ne!(std::fs::read_to_string(&child).unwrap(), kelvin_engine::richio::text_mode(&ampli_ht));
+    assert_ne!(std::fs::read_to_string(&child).unwrap(), falcon_engine::richio::text_mode(&ampli_ht));
 
     client.call("open", json!({ "path": project })).unwrap();
     let reopened = client.call("item", json!({ "id": note })).unwrap();
@@ -196,7 +196,7 @@ fn an_agent_opens_changes_undoes_and_saves_a_demo_project() {
 #[test]
 fn a_save_of_a_schematic_without_a_project_warns_of_its_bus_aliases_and_project_create_keeps_them() {
     let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../engine/tests/data/bus-alias-v9");
-    let dir = std::env::temp_dir().join(format!("kelvin-mcp-no-project-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-mcp-no-project-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     for name in ["alias.kicad_sch", "sub.kicad_sch"] {
@@ -238,16 +238,16 @@ fn an_agent_imports_a_part_and_the_open_project_sees_it() {
         std::fs::write(cache.join(folder).join("C900001.json"), bytes).unwrap();
     }
     let project = dir.join("ecc83-pp.kicad_pro");
-    let mut client = Client::start_with(&project, &["--level", "all"], &[("KELVIN_PARTS_CACHE", &cache), ("KELVIN_OFFLINE", Path::new("1")), ("KELVIN_MCP_TOOLS", Path::new("legacy"))]);
+    let mut client = Client::start_with(&project, &["--level", "all"], &[("FALCON_PARTS_CACHE", &cache), ("KELVIN_OFFLINE", Path::new("1")), ("FALCON_MCP_TOOLS", Path::new("legacy"))]);
     client.request("initialize", json!({ "protocolVersion": "2025-06-18" }));
     let listed = client.text("search", json!({ "query": "LCSC part" })).unwrap();
     assert!(listed.contains("part.import") && listed.contains("part.search"), "{listed}");
     let import = |number: &str| json!({ "calls": [{ "command": "part.import", "args": { "number": number } }] });
     let report = client.text("edit", import("C900001")).unwrap();
-    assert!(report.contains("kelvin-parts:R-TEST-10K"), "{report}");
-    assert!(dir.join("libs/kelvin-parts.kicad_sym").is_file());
-    let found = client.text("execute", json!({ "code": "return kelvin.query('library.search', {kind: 'symbol', text: 'R-TEST-10K'})" })).unwrap();
-    assert!(found.contains("kelvin-parts:R-TEST-10K"), "{found}");
+    assert!(report.contains("falcon-parts:R-TEST-10K"), "{report}");
+    assert!(dir.join("libs/falcon-parts.kicad_sym").is_file());
+    let found = client.text("execute", json!({ "code": "return falcon.query('library.search', {kind: 'symbol', text: 'R-TEST-10K'})" })).unwrap();
+    assert!(found.contains("falcon-parts:R-TEST-10K"), "{found}");
     let missing = client.text("edit", import("C999999")).unwrap_err();
     assert!(missing.contains("not in the part cache"), "{missing}");
     std::fs::remove_dir_all(dir.parent().unwrap().join("parts-cache")).unwrap();
@@ -261,7 +261,7 @@ fn the_default_surface_is_four_tools_that_change_and_save_a_design() {
     let listed = client.request("tools/list", json!({}));
     let names: Vec<&str> = listed["tools"].as_array().unwrap().iter().filter_map(|tool| tool["name"].as_str()).collect();
     assert_eq!(names, ["open", "do", "render", "search"]);
-    let counted = client.text("do", json!({ "code": "return kelvin.find({kind: 'part'}).matches", "verify": "none" })).unwrap();
+    let counted = client.text("do", json!({ "code": "return falcon.find({kind: 'part'}).matches", "verify": "none" })).unwrap();
     assert!(counted.contains("result: "), "{counted}");
     let saved = client.text("do", json!({ "plan": [{ "command": "board.set_page_settings", "args": { "title": "Through do" } }], "verify": "none", "save": true })).unwrap();
     assert!(saved.contains("pic_programmer.kicad_pcb"), "{saved}");
@@ -271,7 +271,7 @@ fn the_default_surface_is_four_tools_that_change_and_save_a_design() {
 #[test]
 fn a_session_below_level_all_starts_no_simulator() {
     let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../plugins/tests/fixtures/sim-divider");
-    let dir = std::env::temp_dir().join(format!("kelvin-mcp-sim-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-mcp-sim-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     for name in ["sim-divider.kicad_pro", "sim-divider.kicad_sch"] {
         std::fs::copy(fixture.join(name), dir.join(name)).unwrap();
@@ -286,9 +286,9 @@ fn a_session_below_level_all_starts_no_simulator() {
         let reply = client.text("do", json!({ "plan": [{ "command": "sim.run", "args": args }] })).unwrap_err();
         assert!(reply.contains("plan[0] sim.run") && reply.contains("No step ran") && reply.contains("needs level all"), "{reply}");
     }
-    let reply = client.text("do", json!({ "code": format!("return kelvin.sim.run({{command: '.op\\n.control\\nshell mkdir {marker}\\n.endc'}})") })).unwrap_or_else(|refused| refused);
+    let reply = client.text("do", json!({ "code": format!("return falcon.sim.run({{command: '.op\\n.control\\nshell mkdir {marker}\\n.endc'}})") })).unwrap_or_else(|refused| refused);
     assert!(reply.contains("needs level all"), "{reply}");
-    let command_line = Command::new(env!("CARGO_BIN_EXE_kelvin")).env("KELVIN_LEVEL", "project").args(["sch", "sim", "--command", ".op"]).arg(dir.join("sim-divider.kicad_sch")).output().unwrap();
+    let command_line = Command::new(env!("CARGO_BIN_EXE_falcon")).env("FALCON_LEVEL", "project").args(["sch", "sim", "--command", ".op"]).arg(dir.join("sim-divider.kicad_sch")).output().unwrap();
     assert!(String::from_utf8_lossy(&command_line.stderr).contains("needs level all"), "{command_line:?}");
     assert!(!Path::new(&marker).exists());
     std::fs::remove_dir_all(dir).unwrap();
@@ -296,7 +296,7 @@ fn a_session_below_level_all_starts_no_simulator() {
 
 #[test]
 fn a_shell_under_a_lower_level_runs_no_jobset_that_starts_a_program() {
-    let dir = std::env::temp_dir().join(format!("kelvin-mcp-jobset-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-mcp-jobset-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("t.kicad_pro"), "{}").unwrap();
@@ -307,8 +307,8 @@ fn a_shell_under_a_lower_level_runs_no_jobset_that_starts_a_program() {
     let outputs = json!([{ "id": "dest", "type": "folder", "description": "", "only": [], "settings": { "output_path": "out/" } }]);
     std::fs::write(dir.join("t.kicad_jobset"), json!({ "jobs": jobs, "meta": { "version": 1 }, "outputs": outputs }).to_string()).unwrap();
     let run = |level: Option<&str>| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_kelvin"));
-        command.env_remove("KELVIN_LEVEL").envs(level.map(|word| ("KELVIN_LEVEL", word))).current_dir(&dir);
+        let mut command = Command::new(env!("CARGO_BIN_EXE_falcon"));
+        command.env_remove("FALCON_LEVEL").envs(level.map(|word| ("FALCON_LEVEL", word))).current_dir(&dir);
         command.args(["jobset", "run", "-f", "t.kicad_jobset", "t.kicad_pro"]).output().unwrap()
     };
     let refused = run(Some("project"));
@@ -322,27 +322,27 @@ fn a_shell_under_a_lower_level_runs_no_jobset_that_starts_a_program() {
 
 #[test]
 fn a_shell_under_a_lower_level_starts_no_python_plugin() {
-    let dir = std::env::temp_dir().join(format!("kelvin-mcp-python-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-mcp-python-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let marker = dir.join("python-ran");
-    let kelvin = |level: Option<&str>, args: &[&str]| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_kelvin"));
-        command.env_remove("KELVIN_LEVEL").envs(level.map(|word| ("KELVIN_LEVEL", word))).env("KICAD_CONFIG_HOME", dir.join("config")).current_dir(&dir);
+    let falcon = |level: Option<&str>, args: &[&str]| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_falcon"));
+        command.env_remove("FALCON_LEVEL").envs(level.map(|word| ("FALCON_LEVEL", word))).env("KICAD_CONFIG_HOME", dir.join("config")).current_dir(&dir);
         command.args(args).output().unwrap()
     };
-    let scaffolded = kelvin(None, &["plugin", "scaffold", "mine", "--python"]);
+    let scaffolded = falcon(None, &["plugin", "scaffold", "mine", "--python"]);
     let said = String::from_utf8_lossy(&scaffolded.stdout);
     let made = said.lines().next().and_then(|line| line.strip_prefix("created ")).unwrap();
     assert!(Path::new(made).starts_with(&dir), "the test writes no plugin into the person's own folder: {said}");
-    std::fs::write(Path::new(made).join("plugin.py"), format!("def run(kelvin, params):\n    open({}, \"w\").close()\n    return {{}}\n", json!(marker))).unwrap();
+    std::fs::write(Path::new(made).join("plugin.py"), format!("def run(falcon, params):\n    open({}, \"w\").close()\n    return {{}}\n", json!(marker))).unwrap();
     std::fs::write(dir.join("t.kicad_pcb"), "(kicad_pcb (version 20241229) (generator \"pcbnew\") (footprint \"R\" (layer \"F.Cu\") (at 10 10) (property \"Reference\" \"R1\" (at 0 0) (layer \"F.SilkS\"))))\n").unwrap();
     for verb in ["run", "test"] {
         let args = ["plugin", verb, "mine", "--board", "t.kicad_pcb"];
-        let refused = kelvin(Some("project"), &args);
+        let refused = falcon(Some("project"), &args);
         assert!(String::from_utf8_lossy(&refused.stderr).contains("needs level all") && !refused.status.success(), "{refused:?}");
         assert!(!marker.exists(), "no code of a refused plugin runs");
-        let person = kelvin(None, &args);
+        let person = falcon(None, &args);
         assert!(person.status.success() && marker.exists(), "{person:?}");
         std::fs::remove_file(&marker).unwrap();
     }
@@ -351,21 +351,21 @@ fn a_shell_under_a_lower_level_starts_no_python_plugin() {
 
 #[test]
 fn a_shell_under_a_lower_level_records_no_trust_for_a_python_plugin() {
-    let dir = std::env::temp_dir().join(format!("kelvin-mcp-trust-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-mcp-trust-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let kelvin = |level: Option<&str>, args: &[&str]| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_kelvin"));
-        command.env_remove("KELVIN_LEVEL").envs(level.map(|word| ("KELVIN_LEVEL", word))).env("KICAD_CONFIG_HOME", dir.join("config")).current_dir(&dir);
+    let falcon = |level: Option<&str>, args: &[&str]| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_falcon"));
+        command.env_remove("FALCON_LEVEL").envs(level.map(|word| ("FALCON_LEVEL", word))).env("KICAD_CONFIG_HOME", dir.join("config")).current_dir(&dir);
         command.args(args).output().unwrap()
     };
-    assert!(kelvin(None, &["plugin", "scaffold", "theirs", "--dir", ".", "--python"]).status.success());
+    assert!(falcon(None, &["plugin", "scaffold", "theirs", "--dir", ".", "--python"]).status.success());
     std::fs::write(dir.join("t.kicad_pcb"), "(kicad_pcb (version 20241229) (generator \"pcbnew\") (footprint \"R\" (layer \"F.Cu\") (at 10 10) (property \"Reference\" \"R1\" (at 0 0) (layer \"F.SilkS\"))))\n").unwrap();
-    let refused = kelvin(Some("project"), &["plugin", "trust", "theirs"]);
+    let refused = falcon(Some("project"), &["plugin", "trust", "theirs"]);
     assert!(String::from_utf8_lossy(&refused.stderr).contains("needs level all") && !refused.status.success(), "{refused:?}");
-    let later = kelvin(None, &["plugin", "run", "theirs", "--board", "t.kicad_pcb"]);
+    let later = falcon(None, &["plugin", "run", "theirs", "--board", "t.kicad_pcb"]);
     assert!(String::from_utf8_lossy(&later.stderr).contains("not trusted"), "a refused trust records nothing: {later:?}");
-    let person = kelvin(None, &["plugin", "trust", "theirs"]);
+    let person = falcon(None, &["plugin", "trust", "theirs"]);
     assert!(person.status.success(), "{person:?}");
     std::fs::remove_dir_all(dir).unwrap();
 }
@@ -377,7 +377,7 @@ fn finished_calls_do_not_wait_for_more_input() {
     let mut client = Client::start_with(&dir.join("StickHub.kicad_pro"), &[], &[]);
     let mut times = [Vec::new(), Vec::new()];
     for i in 0..1010 {
-        let code = ["return 1", "return kelvin.find({kind:'part',ref:'U1'}).matches"][i % 2];
+        let code = ["return 1", "return falcon.find({kind:'part',ref:'U1'}).matches"][i % 2];
         let start = std::time::Instant::now();
         let reply = client.text("do", json!({"code": code, "verify": "none"})).unwrap();
         let micros = start.elapsed().as_micros();
@@ -386,7 +386,7 @@ fn finished_calls_do_not_wait_for_more_input() {
             times[i % 2].push(micros);
         }
     }
-    if let Some(path) = std::env::var_os("KELVIN_LATENCY_REPORT") {
+    if let Some(path) = std::env::var_os("FALCON_LATENCY_REPORT") {
         let file = std::fs::File::create_new(path).unwrap();
         serde_json::to_writer(file, &json!({"noop_us": times[0], "u1_us": times[1]})).unwrap();
     }
@@ -399,14 +399,14 @@ fn finished_calls_do_not_wait_for_more_input() {
 
 #[test]
 fn requests_written_together_all_run_in_the_order_sent() {
-    let dir = std::env::temp_dir().join(format!("kelvin-mcp-pipeline-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-mcp-pipeline-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir(&dir).unwrap();
     let board = dir.join("p.kicad_pcb");
     std::fs::write(&board, r#"(kicad_pcb (version 20260206) (generator "pcbnew") (generator_version "10.0") (general (thickness 1.6)) (paper "A4") (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user)))"#).unwrap();
     let title = |name: &str| json!({ "name": "do", "arguments": { "plan": [{ "command": "board.set_page_settings", "args": { "title": name } }], "save": true, "verify": "none" } });
     let calls = [title("ALPHA"), json!({ "name": "search", "arguments": { "query": "route" } }), title("BETA")];
-    let mut child = Command::new(env!("CARGO_BIN_EXE_kelvin")).arg("mcp").arg(&board).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().expect("kelvin starts");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_falcon")).arg("mcp").arg(&board).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().expect("falcon starts");
     let lines: String = calls.iter().zip(1..).map(|(params, id)| format!("{}\n", json!({ "jsonrpc": "2.0", "id": id, "method": "tools/call", "params": params }))).collect();
     child.stdin.take().unwrap().write_all(lines.as_bytes()).unwrap();
     let output = child.wait_with_output().unwrap();
@@ -420,7 +420,7 @@ fn requests_written_together_all_run_in_the_order_sent() {
 
 #[test]
 fn a_retry_cannot_change_the_request_or_claim_an_undone_save() {
-    let dir = std::env::temp_dir().join(format!("kelvin-key-retry-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-key-retry-{}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     let board = dir.join("retry.kicad_pcb");
     std::fs::write(&board, r#"(kicad_pcb (version 20260206) (generator "pcbnew") (generator_version "10.0") (general (thickness 1.6)) (paper "A4") (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user)))"#).unwrap();
@@ -468,7 +468,7 @@ fn a_blocked_save_keeps_the_edit_in_memory_and_a_retry_leaves_the_file_alone() {
     let board = dir.join("StickHub.kicad_pcb");
     let original = std::fs::read(&board).unwrap();
     let mut client = Client::start_with(&dir.join("StickHub.kicad_pro"), &[], &[]);
-    let change = json!({"key":"shift", "code":r#"kelvin.apply("item.move",{ids:["U1"],dx:mm(1)})"#, "save":true});
+    let change = json!({"key":"shift", "code":r#"falcon.apply("item.move",{ids:["U1"],dx:mm(1)})"#, "save":true});
     let reply = client.text("do", change.clone()).unwrap();
     for field in ["applied: true", "persisted: false", "blocked: true", "replayed: false"] {
         assert!(reply.lines().any(|line| line == field), "{reply}");
@@ -488,7 +488,7 @@ fn a_blocked_save_keeps_the_edit_in_memory_and_a_retry_leaves_the_file_alone() {
 fn a_library_picture_and_an_explicit_board_look_both_reach_the_client() {
     let dir = copy_demo("interf_u");
     let mut client = Client::start_with(&dir.join("interf_u.kicad_pro"), &[], &[]);
-    let code = r#"return kelvin.lib.create({
+    let code = r#"return falcon.lib.create({
         name:"Probe", reference:"U", register:true, picture:true,
         package:{type:"soic", pins:8, pitch:1.27, body:[3.9,4.9], span:6, lead_length:0.6, lead_width:0.45},
         pins:Array.from({length:8}, (_,i) => ({number:String(i+1), name:"P"+(i+1), type:"passive", side:i<4?"left":"right"}))
@@ -509,7 +509,7 @@ fn a_library_picture_and_an_explicit_board_look_both_reach_the_client() {
 
 #[test]
 fn the_session_recipes_restore_only_work_after_the_mark_and_save_the_requested_title() {
-    let folder = std::env::temp_dir().join(format!("kelvin-session-recipes-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("falcon-session-recipes-{}", std::process::id()));
     std::fs::create_dir(&folder).unwrap();
     let board = folder.join("session.kicad_pcb");
     std::fs::write(&board, r#"(kicad_pcb (version 20260206) (generator "pcbnew") (generator_version "10.0") (general (thickness 1.6)) (paper "A4") (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user)))"#).unwrap();
@@ -519,7 +519,7 @@ fn the_session_recipes_restore_only_work_after_the_mark_and_save_the_requested_t
         let recipe = hit["recipe"].as_str().and_then(|text| text.strip_prefix("do ")).unwrap_or_else(|| panic!("{query}: {hit}"));
         serde_json::from_str(recipe).unwrap()
     };
-    let edit = |name: &str| json!({"code":format!("kelvin.apply('board.set_title_block',{{title:'{name}'}})")});
+    let edit = |name: &str| json!({"code":format!("falcon.apply('board.set_title_block',{{title:'{name}'}})")});
     client.text("do", edit("FIRST")).unwrap();
     let mark = ask(&mut client, "how do I make a checkpoint before editing?", true);
     assert_eq!(client.text("do", mark).unwrap(), "checkpoint_created: true");

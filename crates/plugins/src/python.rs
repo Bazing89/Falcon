@@ -8,10 +8,10 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::project::pcm::user_cache_base;
-use kelvin_engine::project::user_settings_protected;
-use kelvin_engine::settings::settings_manager::{Platform, calculate_user_settings_path};
-use kelvin_engine::vcs::sha256::hash256_hex_string;
+use falcon_engine::project::pcm::user_cache_base;
+use falcon_engine::project::user_settings_protected;
+use falcon_engine::settings::settings_manager::{Platform, calculate_user_settings_path};
+use falcon_engine::vcs::sha256::hash256_hex_string;
 use serde_json::{Value, json};
 
 use crate::clock::Limits;
@@ -32,7 +32,7 @@ pub fn limits() -> Limits {
 }
 
 pub fn program() -> PathBuf {
-    std::env::var_os("KELVIN_PYTHON").map(PathBuf::from).or_else(private_python).unwrap_or_else(|| PathBuf::from(if cfg!(windows) { "python" } else { "python3" }))
+    std::env::var_os("FALCON_PYTHON").map(PathBuf::from).or_else(private_python).unwrap_or_else(|| PathBuf::from(if cfg!(windows) { "python" } else { "python3" }))
 }
 
 fn private_python_next_to(settings: &Path) -> Option<PathBuf> {
@@ -53,7 +53,7 @@ fn executable_folder() -> Option<PathBuf> {
 
 pub fn package_folder() -> Option<PathBuf> {
     let candidates = [
-        std::env::var_os("KELVIN_PCBNEW_PATH").map(PathBuf::from),
+        std::env::var_os("FALCON_PCBNEW_PATH").map(PathBuf::from),
         #[cfg(target_os = "macos")]
         executable_folder().filter(|folder| folder.ends_with("Contents/MacOS")).and_then(|folder| Some(folder.parent()?.join("Resources/python"))),
         executable_folder().map(|folder| folder.join("python")),
@@ -62,23 +62,23 @@ pub fn package_folder() -> Option<PathBuf> {
     candidates.into_iter().flatten().find(|folder| folder.join("pcbnew").is_dir())
 }
 
-static RUNNING_AS_KELVIN: OnceLock<Option<PathBuf>> = OnceLock::new();
+static RUNNING_AS_FALCON: OnceLock<Option<PathBuf>> = OnceLock::new();
 
-pub fn this_program_is_kelvin() {
-    RUNNING_AS_KELVIN.get_or_init(|| std::env::current_exe().ok());
+pub fn this_program_is_falcon() {
+    RUNNING_AS_FALCON.get_or_init(|| std::env::current_exe().ok());
 }
 
-pub fn kelvin_program() -> Option<PathBuf> {
-    find_kelvin(std::env::var_os("KELVIN_BINARY"), RUNNING_AS_KELVIN.get().cloned().flatten(), executable_folder())
+pub fn falcon_program() -> Option<PathBuf> {
+    find_falcon(std::env::var_os("FALCON_BINARY"), RUNNING_AS_FALCON.get().cloned().flatten(), executable_folder())
 }
 
-fn find_kelvin(chosen: Option<OsString>, running: Option<PathBuf>, folder: Option<PathBuf>) -> Option<PathBuf> {
+fn find_falcon(chosen: Option<OsString>, running: Option<PathBuf>, folder: Option<PathBuf>) -> Option<PathBuf> {
     if let Some(chosen) = chosen.filter(|value| !value.is_empty()).map(PathBuf::from) {
         // Forced by the OS: a relative path would start from the plugin folder, the worker's working directory.
         let is_path = chosen.components().count() > 1;
         return Some(if is_path { std::path::absolute(&chosen).unwrap_or(chosen) } else { chosen });
     }
-    let name = if cfg!(windows) { "kelvin.exe" } else { "kelvin" };
+    let name = if cfg!(windows) { "falcon.exe" } else { "falcon" };
     running.into_iter().chain(folder.map(|folder| folder.join(name))).find(|path| path.is_file())
 }
 
@@ -90,7 +90,7 @@ fn search_path(package: PathBuf, inherited: Option<OsString>) -> std::io::Result
 
 fn cache_base() -> Option<PathBuf> {
     if cfg!(test) {
-        return Some(std::env::temp_dir().join("kelvin-plugins-tests").join(format!("cache-{}", std::process::id())));
+        return Some(std::env::temp_dir().join("falcon-plugins-tests").join(format!("cache-{}", std::process::id())));
     }
     user_cache_base().filter(|_| !user_settings_protected())
 }
@@ -105,7 +105,7 @@ impl Bytecode {
         let canonical = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
         let key = hash256_hex_string(canonical.as_os_str().as_encoded_bytes());
         let kept = base.and_then(|base| {
-            let root = std::path::absolute(base.join("kelvin").join("python")).ok()?;
+            let root = std::path::absolute(base.join("falcon").join("python")).ok()?;
             std::fs::create_dir_all(&root).ok()?;
             owner_only(&root).ok()?;
             let prefix = root.join(&key[..16]);
@@ -115,7 +115,7 @@ impl Bytecode {
         if let Some(prefix) = kept {
             return Ok(Bytecode { prefix, temporary: false });
         }
-        let name = format!("kelvin-python-cache-{}-{:016x}", std::process::id(), RandomState::new().hash_one(0));
+        let name = format!("falcon-python-cache-{}-{:016x}", std::process::id(), RandomState::new().hash_one(0));
         let prefix = std::path::absolute(std::env::temp_dir().join(name))?;
         std::fs::create_dir(&prefix)?;
         owner_only(&prefix)?;
@@ -152,8 +152,8 @@ impl PreviewScratch {
 
 impl Drop for PreviewScratch {
     fn drop(&mut self) {
-        if let Ok(refused) = std::fs::read_to_string(self.0.join(kelvin_engine::offline::LOG_NAME)) {
-            refused.lines().for_each(kelvin_engine::offline::record_refusal);
+        if let Ok(refused) = std::fs::read_to_string(self.0.join(falcon_engine::offline::LOG_NAME)) {
+            refused.lines().for_each(falcon_engine::offline::record_refusal);
         }
         let _ = std::fs::remove_dir_all(&self.0);
     }
@@ -175,17 +175,17 @@ impl Worker {
     fn spawn_in(base: Option<PathBuf>, dir: &Path) -> Result<Worker, Failure> {
         let program = program();
         let failed = |error: std::io::Error| {
-            Failure::new("Python does not start", program.display().to_string(), error.to_string(), "install Python 3, or set KELVIN_PYTHON to its program")
+            Failure::new("Python does not start", program.display().to_string(), error.to_string(), "install Python 3, or set FALCON_PYTHON to its program")
         };
         let dir = std::path::absolute(dir).map_err(failed)?;
         let bytecode = Bytecode::for_plugin(base, &dir).map_err(|error| Failure::new("cannot make Python's cache folder", "the temporary folder", error.to_string(), "free space in the temporary folder, or set TMPDIR (TEMP on Windows) to a folder you can write"))?;
         let mut command = Command::new(&program);
-        kelvin_engine::offline::tell_child(&mut command);
+        falcon_engine::offline::tell_child(&mut command);
         if let Some(package) = package_folder() {
             command.env("PYTHONPATH", search_path(package, std::env::var_os("PYTHONPATH")).map_err(failed)?);
         }
-        if let Some(kelvin) = kelvin_program() {
-            command.env("KELVIN_BINARY", kelvin);
+        if let Some(falcon) = falcon_program() {
+            command.env("FALCON_BINARY", falcon);
         }
         let mut child = command
             .env("PYTHONPYCACHEPREFIX", &bytecode.prefix)
@@ -203,7 +203,7 @@ impl Worker {
         };
         let (send, frames) = channel();
         std::thread::Builder::new()
-            .name("kelvin-python-out".into())
+            .name("falcon-python-out".into())
             .spawn(move || {
                 loop {
                     let mut header = [0; 4];
@@ -224,7 +224,7 @@ impl Worker {
         let errors: Arc<Mutex<VecDeque<String>>> = Arc::default();
         let tail = errors.clone();
         std::thread::Builder::new()
-            .name("kelvin-python-err".into())
+            .name("falcon-python-err".into())
             .spawn(move || {
                 for line in BufReader::new(stderr).lines().map_while(Result::ok) {
                     let mut tail = tail.lock().unwrap_or_else(PoisonError::into_inner);
@@ -289,7 +289,7 @@ fn noted(logs: &LogSink, message: &Value) -> bool {
     } else if let Some(path) = message["removed"].as_str() {
         logs.file(path, true);
     } else if let Some(target) = message["refused"].as_str() {
-        kelvin_engine::offline::record_refusal(&format!("python {target}"));
+        falcon_engine::offline::record_refusal(&format!("python {target}"));
         logs.push(format!("network refused: {target} (KELVIN_OFFLINE=1)"));
     } else {
         return false;
@@ -385,10 +385,10 @@ mod tests {
     #[test]
     fn a_planted_cache_file_does_not_replace_the_source() {
         let dir = crate::testing::scratch("planted-cache");
-        std::fs::write(dir.join("kelvin-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
         std::fs::write(dir.join("helper.py"), "WHO = 'source'\n").unwrap();
         std::fs::write(dir.join("json_extra.py"), "WHO = 'source'\n").unwrap();
-        std::fs::write(dir.join("p.py"), "import helper\ndef run(kelvin, params):\n    return helper.WHO\n").unwrap();
+        std::fs::write(dir.join("p.py"), "import helper\ndef run(falcon, params):\n    return helper.WHO\n").unwrap();
         let evil = dir.join("evil.txt");
         std::fs::write(&evil, "WHO = 'planted cache'\n").unwrap();
         let plant = "import importlib.util, py_compile\npy_compile.compile('evil.txt', cfile=importlib.util.cache_from_source('helper.py'), doraise=True, invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH)";
@@ -416,15 +416,15 @@ mod tests {
     #[test]
     fn a_second_run_starts_from_a_fresh_interpreter() {
         let dir = crate::testing::scratch("fresh-interpreter");
-        std::fs::write(dir.join("kelvin-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
-        std::fs::write(dir.join("p.py"), "import math\ndef run(kelvin, params):\n    first = math.floor(1.5)\n    math.floor = lambda value: 99\n    return first\n").unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
+        std::fs::write(dir.join("p.py"), "import math\ndef run(falcon, params):\n    first = math.floor(1.5)\n    math.floor = lambda value: 99\n    return first\n").unwrap();
         assert_eq!([run_once(&dir), run_once(&dir)], ["1", "1"]);
     }
 
     #[test]
     fn a_planted_cache_file_does_not_run_in_a_child_python() {
         let dir = crate::testing::scratch("child-cache");
-        std::fs::write(dir.join("kelvin-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
         std::fs::write(dir.join("helper.py"), "WHO = 'source'\n").unwrap();
         std::fs::write(dir.join("tool.py"), "import helper\nprint(helper.WHO)\n").unwrap();
         std::fs::write(
@@ -436,7 +436,7 @@ import sys
 def said(*arguments):
     return subprocess.run([sys.executable, *arguments], capture_output=True, text=True).stdout.strip()
 
-def run(kelvin, params):
+def run(falcon, params):
     with multiprocessing.get_context("spawn").Pool(1) as pool:
         spawned = pool.apply(eval, ("__import__('helper').WHO",))
     return [said("tool.py"), said("-m", "tool"), spawned]
@@ -449,35 +449,35 @@ def run(kelvin, params):
     }
 
     #[test]
-    fn contract_a_headless_python_plugin_finds_kelvins_pcbnew() {
+    fn contract_a_headless_python_plugin_finds_falcons_pcbnew() {
         let dir = crate::testing::scratch("headless-pcbnew");
-        std::fs::write(dir.join("kelvin-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
-        std::fs::write(dir.join("p.py"), "import importlib.util\ndef run(kelvin, params):\n    return importlib.util.find_spec('pcbnew').origin\n").unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
+        std::fs::write(dir.join("p.py"), "import importlib.util\ndef run(falcon, params):\n    return importlib.util.find_spec('pcbnew').origin\n").unwrap();
         let origin: String = serde_json::from_str(&run_once(&dir)).unwrap();
         let shipped = Path::new(env!("CARGO_MANIFEST_DIR")).join("../api/python/pcbnew/__init__.py");
         assert_eq!(std::fs::canonicalize(origin).unwrap(), std::fs::canonicalize(shipped).unwrap());
     }
 
     #[test]
-    fn contract_python_is_given_the_users_kelvin_or_a_kelvin_cli_never_another_program() {
-        let dir = crate::testing::scratch("kelvin-program");
-        let sibling = dir.join(if cfg!(windows) { "kelvin.exe" } else { "kelvin" });
-        let (renamed, other) = (dir.join("kelvin-renamed"), dir.join("kelvin-app"));
+    fn contract_python_is_given_the_users_falcon_or_a_falcon_cli_never_another_program() {
+        let dir = crate::testing::scratch("falcon-program");
+        let sibling = dir.join(if cfg!(windows) { "falcon.exe" } else { "falcon" });
+        let (renamed, other) = (dir.join("falcon-renamed"), dir.join("falcon-app"));
         for file in [&sibling, &renamed, &other] {
             std::fs::write(file, "").unwrap();
         }
-        let found = |chosen: Option<&str>, running: Option<&PathBuf>| find_kelvin(chosen.map(OsString::from), running.cloned(), Some(dir.clone()));
-        assert_eq!(found(None, Some(&renamed)), Some(renamed.clone()), "a renamed CLI beats a kelvin beside it");
+        let found = |chosen: Option<&str>, running: Option<&PathBuf>| find_falcon(chosen.map(OsString::from), running.cloned(), Some(dir.clone()));
+        assert_eq!(found(None, Some(&renamed)), Some(renamed.clone()), "a renamed CLI beats a falcon beside it");
         assert_eq!(found(Some(""), Some(&renamed)), Some(renamed.clone()), "an empty override is no override");
-        assert_eq!(found(Some("kelvin-nightly"), Some(&renamed)), Some(PathBuf::from("kelvin-nightly")), "a bare name is left to PATH");
-        assert_eq!(found(Some("./tools/kelvin"), Some(&renamed)), Some(std::path::absolute("tools/kelvin").unwrap()));
-        assert_eq!(found(None, None), Some(sibling.clone()), "the app uses the kelvin beside it");
+        assert_eq!(found(Some("falcon-nightly"), Some(&renamed)), Some(PathBuf::from("falcon-nightly")), "a bare name is left to PATH");
+        assert_eq!(found(Some("./tools/falcon"), Some(&renamed)), Some(std::path::absolute("tools/falcon").unwrap()));
+        assert_eq!(found(None, None), Some(sibling.clone()), "the app uses the falcon beside it");
         std::fs::remove_file(sibling).unwrap();
-        assert_eq!(found(None, None), None, "an app or test runner with no kelvin beside it names nothing");
+        assert_eq!(found(None, None), None, "an app or test runner with no falcon beside it names nothing");
     }
 
     #[test]
-    fn contract_the_users_python_path_stays_behind_kelvins_package() {
+    fn contract_the_users_python_path_stays_behind_falcons_package() {
         let package = std::env::temp_dir().join("package");
         let mine = std::env::temp_dir().join("mine");
         let inherited = std::env::join_paths([&mine]).unwrap();
@@ -500,10 +500,10 @@ def run(kelvin, params):
 
     #[test]
     fn a_plugin_folder_given_as_a_relative_path_runs() {
-        let dir = PathBuf::from(format!("kelvin-relative-plugin-{}", std::process::id()));
+        let dir = PathBuf::from(format!("falcon-relative-plugin-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("kelvin-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
-        std::fs::write(dir.join("p.py"), "def run(kelvin, params):\n    return 7\n").unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
+        std::fs::write(dir.join("p.py"), "def run(falcon, params):\n    return 7\n").unwrap();
         let said = std::panic::catch_unwind(|| run_once(&dir));
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(said.ok().as_deref(), Some("7"));
@@ -514,7 +514,7 @@ def run(kelvin, params):
         let dir = crate::testing::scratch("package-files");
         std::fs::create_dir_all(dir.join("pcbnew")).unwrap();
         std::fs::create_dir_all(dir.join("kipy")).unwrap();
-        std::fs::write(dir.join("kelvin-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
         std::fs::write(dir.join("pcbnew/__init__.py"), "from . import _files\n").unwrap();
         std::fs::write(dir.join("pcbnew/_files.py"), include_str!("../../api/python/pcbnew/_files.py")).unwrap();
         std::fs::write(dir.join("kipy/__init__.py"), "").unwrap();
@@ -527,7 +527,7 @@ from types import SimpleNamespace as N
 import pcbnew
 from kipy.client import KiCadClient
 
-def run(kelvin, params):
+def run(falcon, params):
     pcbnew._files.write("made.txt", "x")
     pcbnew._files.write("gone.txt", "x")
     pcbnew._files.remove("gone.txt")
@@ -565,12 +565,12 @@ def run(kelvin, params):
 
     fn with_a_child(name: &str) -> PathBuf {
         let dir = crate::testing::scratch(name);
-        std::fs::write(dir.join("kelvin-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
         std::fs::write(dir.join("helper.py"), "WHO = 'one'\n").unwrap();
         std::fs::write(dir.join("tool.py"), "import helper, sys\nprint(helper.WHO + '|' + helper.__cached__)\n").unwrap();
         std::fs::write(
             dir.join("p.py"),
-            "import subprocess, sys\nimport helper\ndef run(kelvin, params):\n    child = subprocess.run([sys.executable, 'tool.py'], capture_output=True, text=True).stdout.strip().split('|')\n    return [helper.WHO, child[0], child[1], sys.pycache_prefix, sys.implementation.cache_tag]\n",
+            "import subprocess, sys\nimport helper\ndef run(falcon, params):\n    child = subprocess.run([sys.executable, 'tool.py'], capture_output=True, text=True).stdout.strip().split('|')\n    return [helper.WHO, child[0], child[1], sys.pycache_prefix, sys.implementation.cache_tag]\n",
         )
         .unwrap();
         dir
@@ -581,15 +581,15 @@ def run(kelvin, params):
     }
 
     #[test]
-    fn bytecode_goes_to_kelvins_own_cache_and_the_plugin_folder_stays_as_it_was() {
+    fn bytecode_goes_to_falcons_own_cache_and_the_plugin_folder_stays_as_it_was() {
         let dir = with_a_child("own-cache");
         let before = listing(&dir);
         let plugin = Plugin::load(&dir, Scope::User).unwrap();
         let said = reply(guest(&plugin, &json!({}), LogSink::new(1024)).unwrap());
         let (cached, prefix, tag) = (PathBuf::from(&said[2]), PathBuf::from(&said[3]), &said[4]);
         let own = prefix.parent().unwrap();
-        assert!(prefix.is_absolute() && prefix.ends_with(tag) && own.parent().unwrap().ends_with(Path::new("kelvin").join("python")), "{}", prefix.display());
-        assert!(prefix.starts_with(std::env::temp_dir().join("kelvin-plugins-tests")), "a test wrote outside the temporary folder: {}", prefix.display());
+        assert!(prefix.is_absolute() && prefix.ends_with(tag) && own.parent().unwrap().ends_with(Path::new("falcon").join("python")), "{}", prefix.display());
+        assert!(prefix.starts_with(std::env::temp_dir().join("falcon-plugins-tests")), "a test wrote outside the temporary folder: {}", prefix.display());
         assert!(cached.starts_with(&prefix) && cached.is_file(), "{}", cached.display());
         assert_eq!(listing(&dir), before);
         #[cfg(unix)]
@@ -624,7 +624,7 @@ def run(kelvin, params):
         let dir = crate::testing::scratch("ignoring-child");
         let list = dir.with_extension("trust.json");
         std::fs::remove_file(&list).ok();
-        std::fs::write(dir.join("kelvin-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'").unwrap();
         std::fs::write(dir.join("helper.py"), "WHO = 'source'\n").unwrap();
         std::fs::write(dir.join("tool.py"), "import helper\nprint(helper.WHO)\n").unwrap();
         std::fs::write(
@@ -636,7 +636,7 @@ import sys
 def said(arguments, **options):
     return subprocess.run([sys.executable, *arguments], capture_output=True, text=True, **options).stdout.strip()
 
-def run(kelvin, params):
+def run(falcon, params):
     cleaned = {name: value for name, value in os.environ.items() if not name.startswith("PYTHON")}
     return [said(["-E", "tool.py"]), said(["-I", "-c", "import sys; sys.path.insert(0, '.'); import helper; print(helper.WHO)"]), said(["tool.py"], env=cleaned)]
 "#,
@@ -654,7 +654,7 @@ def run(kelvin, params):
     #[test]
     fn a_python_without_a_cache_prefix_setting_runs_the_worker() {
         let dir = crate::testing::scratch("old-python");
-        std::fs::write(dir.join("p.py"), "def run(kelvin, params):\n    return 7\n").unwrap();
+        std::fs::write(dir.join("p.py"), "def run(falcon, params):\n    return 7\n").unwrap();
         let older = r#"import sys
 
 class Older:
@@ -701,7 +701,7 @@ sys.modules["sys"] = Older(sys)
     #[test]
     fn a_worker_without_a_usable_cache_base_uses_a_folder_it_removes() {
         let dir = crate::testing::scratch("no-base");
-        std::fs::write(dir.join("p.py"), "import helper\ndef run(kelvin, params):\n    return helper.WHO\n").unwrap();
+        std::fs::write(dir.join("p.py"), "import helper\ndef run(falcon, params):\n    return helper.WHO\n").unwrap();
         std::fs::write(dir.join("helper.py"), "WHO = 'ran'\n").unwrap();
         let file = crate::testing::scratch("no-base-file").join("a-file");
         std::fs::write(&file, "").unwrap();

@@ -1,6 +1,6 @@
 use std::sync::mpsc::Sender;
 
-use kelvin_ax::ax::{Started, Syntax, Views};
+use falcon_ax::ax::{Started, Syntax, Views};
 use serde_json::{Value, json};
 
 use super::{State, outside, reply_value};
@@ -66,7 +66,7 @@ impl State {
         if tool == "summary" && args["of"].is_null() {
             return Started::Done(self.digest_seen(args));
         }
-        kelvin_ax::ax::start(self.engine.as_mut(), &mut self.agents.views, &[], tool, args, Syntax::Mcp)
+        falcon_ax::ax::start(self.engine.as_mut(), &mut self.agents.views, &[], tool, args, Syntax::Mcp)
     }
 }
 
@@ -77,7 +77,7 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::Duration;
 
-    use kelvin_ax::ax::Reply;
+    use falcon_ax::ax::Reply;
 
     use super::*;
     use crate::shell::attach::level::allow_every_level;

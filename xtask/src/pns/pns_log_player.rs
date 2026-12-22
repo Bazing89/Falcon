@@ -1,12 +1,12 @@
 // Port of KiCad 10.0.8 qa/tools/pns/pns_log_player.cpp.
 
-use kelvin_engine::geom::vector2d::V2D;
-use kelvin_engine::router::pns_itemset::ItemSet;
-use kelvin_engine::router::pns_kicad_iface::KicadIface;
-use kelvin_engine::router::pns_logger::EventType;
-use kelvin_engine::router::pns_node::World;
-use kelvin_engine::router::pns_router::Router;
-use kelvin_engine::router::pns_routing_settings::{PnsMode, RoutingSettings};
+use falcon_engine::geom::vector2d::V2D;
+use falcon_engine::router::pns_itemset::ItemSet;
+use falcon_engine::router::pns_kicad_iface::KicadIface;
+use falcon_engine::router::pns_logger::EventType;
+use falcon_engine::router::pns_node::World;
+use falcon_engine::router::pns_router::Router;
+use falcon_engine::router::pns_routing_settings::{PnsMode, RoutingSettings};
 
 use super::pns_log_file::{CommitState, PnsLogFile};
 
@@ -121,7 +121,7 @@ pub fn compare_results(router: &mut Router<'_>, log: &PnsLogFile) -> Comparison 
         Ok(()) => println!("  strict check: the commit equals the log"),
         Err(difference) => {
             println!("  strict check: FAIL: {difference}");
-            if std::env::var_os("KELVIN_PNS_VERBOSE").is_some() {
+            if std::env::var_os("FALCON_PNS_VERBOSE").is_some() {
                 for item in &cstate.added_items {
                     println!("    router added {}", crate::pns::pns_log_file::format_item(*item));
                 }

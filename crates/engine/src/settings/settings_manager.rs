@@ -9,7 +9,7 @@ use super::color_settings::{create_builtin_color_settings, new_color_settings, s
 use super::json_settings::SettingsLoc;
 
 pub const KICAD_CONFIG_DIR: &str = "kicad";
-pub const KELVIN_CONFIG_DIR: &str = "kelvin";
+pub const FALCON_CONFIG_DIR: &str = "kelvin";
 pub const SETTINGS_VERSION: &str = "10.0";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,8 +51,8 @@ pub fn calculate_user_settings_path(platform: Platform, env: &dyn Fn(&str) -> Op
 fn settings_path(platform: Platform, env: &dyn Fn(&str) -> Option<String>, include_version: bool, use_env: bool, protected: bool) -> PathBuf {
     let mut path = match env("KICAD_CONFIG_HOME").filter(|dir| use_env && !dir.is_empty()) {
         Some(dir) => PathBuf::from(dir),
-        None if use_env && protected => std::env::temp_dir().join("kelvin-protected-settings"),
-        None => user_config_path(platform, env).join(KELVIN_CONFIG_DIR),
+        None if use_env && protected => std::env::temp_dir().join("falcon-protected-settings"),
+        None => user_config_path(platform, env).join(FALCON_CONFIG_DIR),
     };
     if include_version {
         path.push(SETTINGS_VERSION);
@@ -336,7 +336,7 @@ mod tests {
         assert_eq!(settings_path(Platform::Windows, &env, true, true, false), PathBuf::from("C:\\Users\\a\\AppData\\Roaming").join("kelvin").join("10.0"));
         assert_eq!(settings_path(Platform::Unix, &env, true, true, false), PathBuf::from("/xdg/kelvin/10.0"));
         assert_eq!(settings_path(Platform::Mac, &env, false, true, false), PathBuf::from("/home/a/Library/Preferences/kelvin"));
-        assert_eq!(settings_path(Platform::Mac, &env, true, true, true), std::env::temp_dir().join("kelvin-protected-settings/10.0"));
+        assert_eq!(settings_path(Platform::Mac, &env, true, true, true), std::env::temp_dir().join("falcon-protected-settings/10.0"));
         assert_eq!(kicad_user_settings_path(Platform::Mac, &env), PathBuf::from("/home/a/Library/Preferences/kicad"));
         let override_env = |name: &str| if name == "KICAD_CONFIG_HOME" { Some("/cfg".to_string()) } else { env(name) };
         assert_eq!(calculate_user_settings_path(Platform::Unix, &override_env, true, true), PathBuf::from("/cfg/10.0"));

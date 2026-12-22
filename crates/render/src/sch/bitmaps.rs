@@ -4,11 +4,11 @@
 
 use std::io::Cursor;
 
-use kelvin_engine::drawing_sheet::{DrawBitmap, PngHeader};
-use kelvin_engine::geom::V2D;
-use kelvin_engine::project::drawing_sheet::DsItemKind;
-use kelvin_engine::sch::items::Bitmap;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::drawing_sheet::{DrawBitmap, PngHeader};
+use falcon_engine::geom::V2D;
+use falcon_engine::project::drawing_sheet::DsItemKind;
+use falcon_engine::sch::items::Bitmap;
+use falcon_engine::settings::layer_ids::*;
 
 use crate::scene::Image;
 
@@ -18,7 +18,7 @@ use super::painter::{ColorKey, Painter};
 const IU_PER_INCH: f64 = 254_000.0;
 
 fn decode_other(data: &[u8], greyscale: bool) -> Option<Image> {
-    let image = kelvin_engine::sch::wx_image::decode(data)?;
+    let image = falcon_engine::sch::wx_image::decode(data)?;
     let mut rgba = Vec::with_capacity(image.width * image.height * 4);
     for at in 0..image.width * image.height {
         let [r, g, b] = [image.rgb[at * 3], image.rgb[at * 3 + 1], image.rgb[at * 3 + 2]];

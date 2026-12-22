@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 
-use kelvin_engine::settings::builtin_color_themes::{classic_theme, default_theme};
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::settings::builtin_color_themes::{classic_theme, default_theme};
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::layer_ids::*;
 use rune::{Color, color, oklch};
 
 use super::{Appearance, Colors, LayerPalette};
@@ -25,7 +25,7 @@ pub fn sheet_colors(palette: LayerPalette, c: &Colors, user: Option<&HashMap<i32
             theme
         }
         LayerPalette::KiCadClassic => classic_theme(),
-        LayerPalette::Kelvin => kelvin(c),
+        LayerPalette::Falcon => falcon(c),
     }
 }
 
@@ -77,7 +77,7 @@ fn sheet(c: &Colors) -> Sheet {
     }
 }
 
-fn kelvin(c: &Colors) -> Vec<(i32, Color4d)> {
+fn falcon(c: &Colors) -> Vec<(i32, Color4d)> {
     let Sheet { body, body_fill, quiet, global, hierarchical, frame, notes, private_notes, drawing_sheet, page_limits, hidden, selection } = sheet(c);
     let severity = if c.appearance == Appearance::Cold { 1.0 } else { 0.8 };
     let muted = if c.appearance == Appearance::Cold { oklch(0.715, 0.014, 258.0) } else { c.ink_muted };

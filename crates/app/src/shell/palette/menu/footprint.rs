@@ -2,8 +2,8 @@
 // submenus), pad_tool.cpp (PAD_TOOL::Init), align_distribute_tool.cpp, convert_tool.cpp and pcb_point_editor.cpp (the entries of
 // the context menu of the selection tool, as the footprint editor registers its tools in FOOTPRINT_EDIT_FRAME::setupTools).
 
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::shape::ShapeType;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::shape::ShapeType;
 
 use super::super::super::State;
 use super::{Condition, Entry, Kind, add, always, have_highlight, more_than_one, not_empty, one};
@@ -42,7 +42,7 @@ const OUTSET: [Type; 7] = [Pad, Segment, Rectangle, Circle, Arc, Bezier, Polygon
 const SHAPES: [Type; 8] = [Segment, Rectangle, Circle, Arc, Bezier, Field, Text, Barcode];
 const POLYS: [Type; 3] = [Zone, Polygon, Rectangle];
 
-fn shape_type(shape: &kelvin_engine::pcb::shape::Shape) -> Type {
+fn shape_type(shape: &falcon_engine::pcb::shape::Shape) -> Type {
     match shape.base.shape {
         ShapeType::Segment => Segment,
         ShapeType::Rectangle => Rectangle,

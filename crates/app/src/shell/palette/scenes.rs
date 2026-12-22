@@ -77,7 +77,7 @@ pub fn show_context_menu_action(s: &mut State) {
     use super::super::{SHEET, View, keymap::Action, tools};
     s.set_view(View::Schematic);
     let Some((lo, hi)) = s.sheets.as_ref().and_then(|sheets| sheets.bounds_of(&s.canvases[SHEET].scene, 0)) else { return };
-    let local = tools::screen(s, kelvin_engine::geom::V2::new((lo.x + hi.x) / 2, (lo.y + hi.y) / 2));
+    let local = tools::screen(s, falcon_engine::geom::V2::new((lo.x + hi.x) / 2, (lo.y + hi.y) / 2));
     s.ui.pointer = Some(local);
     s.ui.pointer_window = Some([local[0] + 40.0, local[1] + 30.0]);
     s.run(Action::ShowContextMenu);
@@ -147,7 +147,7 @@ pub fn context_symbol(s: &mut State) {
     let symbol = s.sheets.as_ref().zip(s.engine.as_ref().and_then(|engine| engine.design().schematic.as_ref())).and_then(|(sheets, schematic)| {
         let screen = sheets.screen(schematic);
         screen.items.iter().find_map(|item| match item {
-            kelvin_engine::sch::screen::SchItem::Symbol(symbol) if screen.lib_symbols.get(&symbol.sch_symbol_library_name()).is_some_and(|lib| lib.power == kelvin_engine::sch::lib_symbol::PowerKind::Normal) => Some(symbol.uuid),
+            falcon_engine::sch::screen::SchItem::Symbol(symbol) if screen.lib_symbols.get(&symbol.sch_symbol_library_name()).is_some_and(|lib| lib.power == falcon_engine::sch::lib_symbol::PowerKind::Normal) => Some(symbol.uuid),
             _ => None,
         })
     });
@@ -168,7 +168,7 @@ pub fn context_symbol_units(s: &mut State) {
         let symbol = s.sheets.as_ref().zip(s.engine.as_ref().and_then(|engine| engine.design().schematic.as_ref())).and_then(|(sheets, schematic)| {
             let screen = sheets.screen(schematic);
             screen.items.iter().find_map(|item| match item {
-                kelvin_engine::sch::screen::SchItem::Symbol(symbol) if screen.lib_symbols.get(&symbol.sch_symbol_library_name()).is_some_and(|lib| lib.unit_count >= 2) => Some(symbol.uuid),
+                falcon_engine::sch::screen::SchItem::Symbol(symbol) if screen.lib_symbols.get(&symbol.sch_symbol_library_name()).is_some_and(|lib| lib.unit_count >= 2) => Some(symbol.uuid),
                 _ => None,
             })
         });
@@ -190,20 +190,20 @@ pub fn context_table_cell(s: &mut State) {
         schematic.screens[schematic.hierarchy[0].screen].file.file_name().unwrap_or_default().to_string_lossy().into_owned()
     });
     let Some(document) = document else { return };
-    s.engine_call(kelvin_engine::core::Call {
+    s.engine_call(falcon_engine::core::Call {
         command: "table.add".into(),
         args: serde_json::json!({ "document": document, "start": [20_000_000, 20_000_000], "end": [140_000_000, 60_000_000], "cells": (0..40).map(|k| format!("c{k}")).collect::<Vec<_>>() }),
     });
     let table = s.engine.as_ref().and_then(|engine| engine.design().schematic.as_ref()).and_then(|schematic| {
         s.sheets.as_ref()?.screen(schematic).items.iter().find_map(|item| match item {
-            kelvin_engine::sch::screen::SchItem::Table(table) => Some((table.column_count as usize, table.cells.iter().map(|cell| cell.uuid).collect::<Vec<_>>())),
+            falcon_engine::sch::screen::SchItem::Table(table) => Some((table.column_count as usize, table.cells.iter().map(|cell| cell.uuid).collect::<Vec<_>>())),
             _ => None,
         })
     });
     if let Some((columns, ids)) = table {
         s.set_selection([ids[0], ids[1], ids[columns], ids[columns + 1]].into_iter().collect());
     }
-    s.probe_to(kelvin_engine::geom::V2::new(200_000, 200_000), kelvin_engine::geom::V2::new(1_400_000, 600_000), false);
+    s.probe_to(falcon_engine::geom::V2::new(200_000, 200_000), falcon_engine::geom::V2::new(1_400_000, 600_000), false);
     super::menu::open(s, [720.0, 60.0]);
 }
 
@@ -211,7 +211,7 @@ pub fn edit_symbol_copy(s: &mut State) {
     s.set_view(super::super::View::Schematic);
     let id = s.engine.as_ref().and_then(|engine| engine.design().schematic.as_ref()).and_then(|schematic| {
         schematic.screens.iter().flat_map(|loaded| &loaded.screen.items).find_map(|item| match item {
-            kelvin_engine::sch::screen::SchItem::Symbol(symbol) if symbol.lib_id.is_valid() && !symbol.lib_id.lib_nickname.is_empty() => Some(symbol.uuid),
+            falcon_engine::sch::screen::SchItem::Symbol(symbol) if symbol.lib_id.is_valid() && !symbol.lib_id.lib_nickname.is_empty() => Some(symbol.uuid),
             _ => None,
         })
     });
@@ -240,7 +240,7 @@ pub fn context_pins(s: &mut State) {
         let pins = s.sheets.as_ref().zip(s.engine.as_ref().and_then(|engine| engine.design().schematic.as_ref())).and_then(|(sheets, schematic)| {
             let screen = sheets.screen(schematic);
             screen.items.iter().find_map(|item| match item {
-                kelvin_engine::sch::screen::SchItem::Symbol(symbol) if symbol.pins.len() >= 2 && screen.lib_symbols.get(&symbol.sch_symbol_library_name()).is_some_and(|lib| lib.power == kelvin_engine::sch::lib_symbol::PowerKind::Normal) => {
+                falcon_engine::sch::screen::SchItem::Symbol(symbol) if symbol.pins.len() >= 2 && screen.lib_symbols.get(&symbol.sch_symbol_library_name()).is_some_and(|lib| lib.power == falcon_engine::sch::lib_symbol::PowerKind::Normal) => {
                     Some(symbol.pins.iter().take(2).map(|pin| pin.uuid).collect::<std::collections::HashSet<_>>())
                 }
                 _ => None,

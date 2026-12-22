@@ -1,6 +1,6 @@
 # Schematic editing
 
-This page covers drawing and editing `.kicad_sch` schematic sheets in Kelvin: placing symbols, wiring connections, organizing sub-sheets, running electrical rules checks (ERC), updating the PCB, running SPICE simulations, and generating a bill of materials.
+This page covers drawing and editing `.kicad_sch` schematic sheets in Falcon: placing symbols, wiring connections, organizing sub-sheets, running electrical rules checks (ERC), updating the PCB, running SPICE simulations, and generating a bill of materials.
 
 Open the **Schematic** view to edit a project's sheets. Placing tools sit in the tool strip at the bottom of the canvas, the **Sheets** tree sits in the left sidebar, and **Checks** opens on the right for ERC. All of KiCad's schematic menus (**File**, **Edit**, **View**, **Place**, **Inspect**, **Tools**, and **Preferences**) and commands are present, and you can run any command named here from the [command palette](window.md#search-and-the-command-palette).
 
@@ -44,7 +44,7 @@ To navigate a hierarchy from the keyboard, select a sheet symbol and press `Ente
 
 ## Libraries and symbols
 
-Kelvin includes KiCad's stock symbol and footprint libraries.
+Falcon includes KiCad's stock symbol and footprint libraries.
 
 - To edit library symbols, open **Tools > Symbol Editor** to switch to the **Symbol** view.
 - To open the library entry for a symbol already on the sheet, select it and run **Edit Library Symbol...** (`Ctrl+Shift+E`).
@@ -57,9 +57,9 @@ Before moving to layout, run **Inspect > Electrical Rules Checker** or click **R
 
 ## Send the schematic to the board
 
-Run **Tools > Update PCB from Schematic...** (`F8` in the schematic editor, and also available in the board editor) to transfer schematic changes to the board. Kelvin adds new footprints, replaces changed ones, and deletes footprints that have no matching symbol when that option is enabled. Existing placement and routing stay in place; new footprints arrive beside the board, unrouted.
+Run **Tools > Update PCB from Schematic...** (`F8` in the schematic editor, and also available in the board editor) to transfer schematic changes to the board. Falcon adds new footprints, replaces changed ones, and deletes footprints that have no matching symbol when that option is enabled. Existing placement and routing stay in place; new footprints arrive beside the board, unrouted.
 
-If you open the schematic and board side by side in [split view](window.md#split-view), Kelvin compares the board with the schematic after each edit and displays **Update board (N)** whenever they differ. Turn off **Check the board after each edit** to stop automatic comparisons, or click **Check now** to compare on demand.
+If you open the schematic and board side by side in [split view](window.md#split-view), Falcon compares the board with the schematic after each edit and displays **Update board (N)** whenever they differ. Turn off **Check the board after each edit** to stop automatic comparisons, or click **Check now** to compare on demand.
 
 To reuse a circuit together with its PCB layout, select it in the schematic and run **Copy the selected circuit with its board layout** (`Ctrl+Alt+C`). Then run **Paste the copied circuit with its board layout** (`Ctrl+Alt+V`) inside a project that has both a schematic and a board.
 

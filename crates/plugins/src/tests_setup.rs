@@ -1,4 +1,4 @@
-use kelvin_engine::core::{Call, Engine};
+use falcon_engine::core::{Call, Engine};
 use serde_json::{Value, json};
 
 use crate::Outcome;
@@ -41,14 +41,14 @@ fn class<'a>(classes: &'a Value, name: &str) -> &'a Value {
 #[test]
 fn constraints_and_title_share_one_atomic_edit() {
     let mut engine = project("setup-constraints");
-    let pages = returned(&go(&mut engine, "return kelvin.query('setup').pages"));
+    let pages = returned(&go(&mut engine, "return falcon.query('setup').pages"));
     assert!(pages.as_array().unwrap().iter().any(|page| page == "constraints"));
     let before = page(&engine, "constraints");
-    let bad = r#"return kelvin.setup({title_block:{title:"Lost"},constraints:{min_clearance:100000,min_clearance_mm:0.2}})"#;
+    let bad = r#"return falcon.setup({title_block:{title:"Lost"},constraints:{min_clearance:100000,min_clearance_mm:0.2}})"#;
     assert!(go(&mut engine, bad).result.is_err());
     assert_eq!(page(&engine, "title_block")["title"], "Amp");
     assert_eq!(page(&engine, "constraints"), before);
-    let changed = returned(&go(&mut engine, r#"return kelvin.setup({title_block:{title:"New"},constraints:{min_clearance_mm:0.35}})"#));
+    let changed = returned(&go(&mut engine, r#"return falcon.setup({title_block:{title:"New"},constraints:{min_clearance_mm:0.35}})"#));
     assert_eq!(changed["title_block"]["title"], "New");
     assert_eq!(changed["constraints"]["min_clearance"], 350000);
     assert_eq!(changed["constraints"], page(&engine, "constraints"));
@@ -58,41 +58,41 @@ fn constraints_and_title_share_one_atomic_edit() {
 fn enabling_artwork_layers_preserves_copper_and_refuses_an_invalid_batch() {
     let mut engine = project("setup-layers");
     let before = page(&engine, "board_layers");
-    let invalid = r#"return kelvin.setup({title_block:{title:"Lost"},board_layers:{enable:["F.Mask","Imaginary"]}})"#;
+    let invalid = r#"return falcon.setup({title_block:{title:"Lost"},board_layers:{enable:["F.Mask","Imaginary"]}})"#;
     assert!(go(&mut engine, invalid).result.is_err());
     assert_eq!(page(&engine, "board_layers"), before);
     assert_eq!(page(&engine, "title_block")["title"], "Amp");
-    let out = returned(&go(&mut engine, r#"return kelvin.setup({board_layers:{enable:["F.Mask","B.SilkS"]}})"#));
+    let out = returned(&go(&mut engine, r#"return falcon.setup({board_layers:{enable:["F.Mask","B.SilkS"]}})"#));
     let layers = out["board_layers"]["enable"].as_array().unwrap();
     for id in ["F.Mask","B.SilkS","F.Cu","B.Cu"] {
         assert!(layers.contains(&json!(id)), "{out}");
     }
-    let again = returned(&go(&mut engine, r#"return kelvin.setup(kelvin.setup(["board_layers"]))"#));
+    let again = returned(&go(&mut engine, r#"return falcon.setup(falcon.setup(["board_layers"]))"#));
     assert_eq!(again, out);
 }
 
 #[test]
 fn reading_only_requested_setup_pages_leaves_the_title_and_omits_the_stack() {
     let mut engine = project("setup-select");
-    let reply = returned(&go(&mut engine, r#"return kelvin.setup(["title_block","text_variables"])"#));
+    let reply = returned(&go(&mut engine, r#"return falcon.setup(["title_block","text_variables"])"#));
     assert_eq!(reply.as_object().unwrap().len(), 2);
     assert_eq!(reply["title_block"]["title"], "Amp");
     assert_eq!(reply["text_variables"]["KEEP"], "1");
-    assert!(go(&mut engine, r#"return kelvin.setup(["title_block","constructor"])"#).result.is_err());
+    assert!(go(&mut engine, r#"return falcon.setup(["title_block","constructor"])"#).result.is_err());
 }
 
 #[test]
 fn raw_setup_pages_can_be_read_beside_a_patchable_page_but_never_written_as_a_patch() {
     let mut engine = project("setup-more");
-    let reply = returned(&go(&mut engine, r#"return kelvin.setup(["predefined_sizes","title_block","predefined_sizes","board_severities"])"#));
+    let reply = returned(&go(&mut engine, r#"return falcon.setup(["predefined_sizes","title_block","predefined_sizes","board_severities"])"#));
     assert_eq!(reply["title_block"]["title"], "Amp");
     assert_eq!(reply["predefined_sizes"], page(&engine, "predefined_sizes"));
     assert_eq!(reply["board_severities"], page(&engine, "board_severities"));
-    let single = returned(&go(&mut engine, r#"return kelvin.setup("predefined_sizes")"#));
+    let single = returned(&go(&mut engine, r#"return falcon.setup("predefined_sizes")"#));
     assert_eq!(single, json!({"predefined_sizes": reply["predefined_sizes"]}));
-    let err = returned(&go(&mut engine, r#"try { kelvin.setup({title_block:{title:"lost"}, predefined_sizes:{}}) } catch(e) { return [e.cause, e.hint] }"#));
-    assert_eq!(err[0], "predefined_sizes is read-only in kelvin.setup");
-    assert_eq!(err[1], r#"Read with kelvin.setup("predefined_sizes"). For edits use kelvin.help("predefined_sizes.set")."#);
+    let err = returned(&go(&mut engine, r#"try { falcon.setup({title_block:{title:"lost"}, predefined_sizes:{}}) } catch(e) { return [e.cause, e.hint] }"#));
+    assert_eq!(err[0], "predefined_sizes is read-only in falcon.setup");
+    assert_eq!(err[1], r#"Read with falcon.setup("predefined_sizes"). For edits use falcon.help("predefined_sizes.set")."#);
     assert_eq!(page(&engine, "title_block")["title"], "Amp");
 }
 
@@ -101,7 +101,7 @@ fn a_setup_patch_changes_what_it_names_and_keeps_the_rest() {
     let mut engine = project("setup-patch");
     let out = returned(&go(
         &mut engine,
-        r#"return kelvin.setup({
+        r#"return falcon.setup({
             text_variables: {OLD: null, NEW: "3", KEEP: undefined},
             title_block: {revision: "B", company: undefined},
             net_classes: {classes: [{name: "Power", clearance_mm: 0.3}, {name: "Signal", track_width: mm(0.15)}], patterns: [{pattern: "GND", netclass: "Signal"}]},
@@ -125,7 +125,7 @@ fn a_setup_patch_changes_what_it_names_and_keeps_the_rest() {
 #[test]
 fn the_setup_snapshot_written_back_changes_nothing() {
     let mut engine = project("setup-roundtrip");
-    let outcome = go(&mut engine, "const now = kelvin.setup(); return [now, kelvin.setup(now)]");
+    let outcome = go(&mut engine, "const now = falcon.setup(); return [now, falcon.setup(now)]");
     let out = returned(&outcome);
     assert_eq!(out[0]["constraints"]["min_clearance"], page(&engine, "constraints")["min_clearance"].as_i64().unwrap());
     assert!(out[0]["board_layers"]["enable"].as_array().unwrap().contains(&json!("F.Cu")));
@@ -143,7 +143,7 @@ fn a_refused_setup_patch_leaves_no_edit_when_the_script_catches_the_refusal() {
     let outcome = go(
         &mut engine,
         r#"const valid = {text_variables: {NEW: "3"}, title_block: {title: "Other"}};
-        const refused = (patch) => { try { kelvin.setup(patch); return "applied"; } catch (error) { return error.message; } };
+        const refused = (patch) => { try { falcon.setup(patch); return "applied"; } catch (error) { return error.message; } };
         return [
             refused({...valid, net_classes: {classes: [{name: "Power", track_width: mm(1)}]}, board_stackup: {copper_layers: 3}}),
             refused({...valid, net_classes: {patterns: [{pattern: "VCC", netclass: "Nope"}]}}),
@@ -166,7 +166,7 @@ fn replacing_lists_removes_old_assignments_but_preserves_the_retained_class_widt
     let mut engine = project("setup-replace");
     returned(&go(
         &mut engine,
-        r#"return kelvin.setup({
+        r#"return falcon.setup({
             net_classes: {replace: true, classes: [{name: "Default"}, {name: "Clock", track_mm: 0.4}, {name: "Power"}], patterns: []},
             text_variables: {replace: true, variables: {SITE: "Lab"}},
         })"#,
@@ -203,14 +203,14 @@ fn expected(rows: &[(&str, &[i64])]) -> Vec<(String, Vec<i64>)> {
 #[test]
 fn a_compact_stackup_sets_thicknesses_front_to_back_through_layer_changes_and_keeps_the_material() {
     let mut engine = project("setup-compact");
-    returned(&go(&mut engine, r#"return kelvin.setup({board_stackup: {items: [{dielectric_id: 1, sublayers: [{material: "RO4350B", epsilon_r: 3.48, loss_tangent: 0.0037}]}]}})"#));
-    returned(&go(&mut engine, "return kelvin.setup({board_stackup: {copper_mm: [0.035, 0.018, 0.017, 0.07], dielectric_mm: [0.1, 1.2, 0.21], impedance_controlled: true}})"));
+    returned(&go(&mut engine, r#"return falcon.setup({board_stackup: {items: [{dielectric_id: 1, sublayers: [{material: "RO4350B", epsilon_r: 3.48, loss_tangent: 0.0037}]}]}})"#));
+    returned(&go(&mut engine, "return falcon.setup({board_stackup: {copper_mm: [0.035, 0.018, 0.017, 0.07], dielectric_mm: [0.1, 1.2, 0.21], impedance_controlled: true}})"));
     assert_eq!(
         thicknesses(&engine),
         expected(&[("F.Cu", &[35_000]), ("D1", &[100_000]), ("In1.Cu", &[18_000]), ("D2", &[1_200_000]), ("In2.Cu", &[17_000]), ("D3", &[210_000]), ("B.Cu", &[70_000])])
     );
     assert_eq!(page(&engine, "board_stackup")["impedance_controlled"], json!(true));
-    returned(&go(&mut engine, "return kelvin.setup({board_stackup: {copper_layers: 2, copper_mm: [0.035, 0.05], dielectric_mm: [1.5]}})"));
+    returned(&go(&mut engine, "return falcon.setup({board_stackup: {copper_layers: 2, copper_mm: [0.035, 0.05], dielectric_mm: [1.5]}})"));
     assert_eq!(thicknesses(&engine), expected(&[("F.Cu", &[35_000]), ("D1", &[1_500_000]), ("B.Cu", &[50_000])]));
     let after = page(&engine, "board_stackup");
     assert_eq!((&after["copper_layers"], &after["impedance_controlled"]), (&json!(2), &json!(true)), "{after}");
@@ -235,7 +235,7 @@ fn an_invalid_or_mixed_compact_stackup_edits_no_page() {
     for (patch, cause) in cases {
         let outcome = go(
             &mut engine,
-            &format!(r#"try {{ kelvin.setup({{text_variables: {{NEW: "3"}}, board_stackup: {patch}}}); return "applied"; }} catch (error) {{ return error.message; }}"#),
+            &format!(r#"try {{ falcon.setup({{text_variables: {{NEW: "3"}}, board_stackup: {patch}}}); return "applied"; }} catch (error) {{ return error.message; }}"#),
         );
         let out = returned(&outcome);
         assert!(out.as_str().unwrap().contains(cause), "{patch}: {out}");
@@ -247,13 +247,13 @@ fn an_invalid_or_mixed_compact_stackup_edits_no_page() {
 #[test]
 fn a_compact_thickness_never_merges_the_sublayers_of_a_dielectric() {
     let mut engine = project("setup-compact-sublayers");
-    returned(&go(&mut engine, "return kelvin.setup({board_stackup: {items: [{dielectric_id: 1, sublayers: [{thickness_mm: 0.5}, {thickness_mm: 0.7}]}]}})"));
-    returned(&go(&mut engine, "return kelvin.setup({board_stackup: {copper_mm: [0.05, 0.05], dielectric_mm: [1.2]}})"));
+    returned(&go(&mut engine, "return falcon.setup({board_stackup: {items: [{dielectric_id: 1, sublayers: [{thickness_mm: 0.5}, {thickness_mm: 0.7}]}]}})"));
+    returned(&go(&mut engine, "return falcon.setup({board_stackup: {copper_mm: [0.05, 0.05], dielectric_mm: [1.2]}})"));
     let kept = expected(&[("F.Cu", &[50_000]), ("D1", &[500_000, 700_000]), ("B.Cu", &[50_000])]);
     assert_eq!(thicknesses(&engine), kept);
     let out = returned(&go(
         &mut engine,
-        r#"try { kelvin.setup({board_stackup: {copper_mm: [0.07, 0.07], dielectric_mm: [1.5]}}); return "applied"; } catch (error) { return error.message; }"#,
+        r#"try { falcon.setup({board_stackup: {copper_mm: [0.07, 0.07], dielectric_mm: [1.5]}}); return "applied"; } catch (error) { return error.message; }"#,
     ));
     assert!(out.as_str().unwrap().contains("dielectric 1 has 2 sublayers"), "{out}");
     assert_eq!(thicknesses(&engine), kept);
@@ -271,7 +271,7 @@ fn one_patch_solves_impedance_on_the_preset_and_classes_it_also_sets_in_any_key_
     let title = page(&engine, "title_block");
     let out = returned(&go(
         &mut engine,
-        r#"return kelvin.setup({
+        r#"return falcon.setup({
             impedance_targets: [{netclass: "Bus", ohms: 50}],
             net_classes: {classes: [{name: "Bus"}]},
             board_stackup: {preset: "jlcpcb-4-7628"},
@@ -297,10 +297,10 @@ fn one_patch_solves_impedance_on_the_preset_and_classes_it_also_sets_in_any_key_
 #[test]
 fn targets_alone_keep_the_stackup_and_report_a_class_that_keeps_its_own_width() {
     let mut engine = project("setup-impedance-alone");
-    returned(&go(&mut engine, r#"return kelvin.setup({board_stackup: {preset: "jlcpcb-4-7628"}})"#));
+    returned(&go(&mut engine, r#"return falcon.setup({board_stackup: {preset: "jlcpcb-4-7628"}})"#));
     let board = page(&engine, "board_stackup");
     let (_, power, patterns) = classes_and_patterns(&engine);
-    let out = returned(&go(&mut engine, r#"return kelvin.setup({impedance_targets: [{netclass: "Default", ohms: 50}, {netclass: "Power", ohms: 50}]})"#));
+    let out = returned(&go(&mut engine, r#"return falcon.setup({impedance_targets: [{netclass: "Default", ohms: 50}, {netclass: "Power", ohms: 50}]})"#));
     assert_eq!(out.as_object().unwrap().keys().collect::<Vec<_>>(), ["impedance_report"], "{out}");
     assert_eq!(page(&engine, "board_stackup"), board);
     let (default, after, kept) = classes_and_patterns(&engine);
@@ -328,7 +328,7 @@ fn a_refused_impedance_or_preset_patch_edits_no_page() {
     for (change, cause) in cases {
         let source = format!(
             r#"const valid = {{text_variables: {{NEW: "3"}}, board_stackup: {{preset: "jlcpcb-4-7628"}}, net_classes: {{classes: [{{name: "Bus"}}]}}, impedance_targets: [{{netclass: "Bus", ohms: 50}}]}};
-            try {{ kelvin.setup({{...valid, ...{change}}}); return "applied"; }} catch (error) {{ return error.message; }}"#
+            try {{ falcon.setup({{...valid, ...{change}}}); return "applied"; }} catch (error) {{ return error.message; }}"#
         );
         let outcome = go(&mut engine, &source);
         let out = returned(&outcome);
@@ -343,18 +343,18 @@ fn synthesis_never_rewrites_a_profile_another_class_uses_or_erases_its_via_delay
     let mut engine = project("setup-impedance-shared");
     returned(&go(
         &mut engine,
-        r#"return kelvin.setup({board_stackup: {preset: "jlcpcb-4-7628"}, net_classes: {classes: [{name: "Bus"}, {name: "Link"}]},
+        r#"return falcon.setup({board_stackup: {preset: "jlcpcb-4-7628"}, net_classes: {classes: [{name: "Bus"}, {name: "Link"}]},
             impedance_targets: [{netclass: "Bus", ohms: 90, type: "differential", gap: mm(0.15)}]})"#,
     ));
     let names = ["net_classes", "tuning_profiles"];
     let before = names.map(|name| page(&engine, name));
     let out = returned(&go(
         &mut engine,
-        r#"try { kelvin.setup({impedance_targets: [{netclass: "Link", ohms: 90, type: "differential", gap: mm(0.25)}]}); return "applied"; } catch (error) { return error.message; }"#,
+        r#"try { falcon.setup({impedance_targets: [{netclass: "Link", ohms: 90, type: "differential", gap: mm(0.25)}]}); return "applied"; } catch (error) { return error.message; }"#,
     ));
     assert!(out.as_str().unwrap().contains("also used by Bus"), "{out}");
     assert_eq!(names.map(|name| page(&engine, name)), before);
-    returned(&go(&mut engine, r#"return kelvin.setup({impedance_targets: [{netclass: "Link", ohms: 90, type: "differential", gap: mm(0.15)}]})"#));
+    returned(&go(&mut engine, r#"return falcon.setup({impedance_targets: [{netclass: "Link", ohms: 90, type: "differential", gap: mm(0.15)}]})"#));
     let classes = page(&engine, "net_classes");
     assert_eq!((&class(&classes, "Bus")["tuning_profile"], &class(&classes, "Link")["tuning_profile"]), (&json!("90 ohm differential"), &json!("90 ohm differential")), "{classes}");
 
@@ -364,7 +364,7 @@ fn synthesis_never_rewrites_a_profile_another_class_uses_or_erases_its_via_delay
     let before = names.map(|name| page(&engine, name));
     let out = returned(&go(
         &mut engine,
-        r#"try { kelvin.setup({impedance_targets: [{netclass: "Bus", ohms: 90, type: "differential", gap: mm(0.15)}]}); return "applied"; } catch (error) { return error.message; }"#,
+        r#"try { falcon.setup({impedance_targets: [{netclass: "Bus", ohms: 90, type: "differential", gap: mm(0.15)}]}); return "applied"; } catch (error) { return error.message; }"#,
     ));
     assert!(out.as_str().unwrap().contains("holds via delays"), "{out}");
     assert_eq!(names.map(|name| page(&engine, name)), before);
@@ -374,7 +374,7 @@ fn synthesis_never_rewrites_a_profile_another_class_uses_or_erases_its_via_delay
 fn a_misspelled_title_block_field_names_the_real_one_and_edits_no_page() {
     let mut engine = project("setup-title-key");
     let before = ["text_variables", "title_block"].map(|name| page(&engine, name));
-    let outcome = go(&mut engine, r#"try { kelvin.setup({text_variables: {NEW: "3"}, title_block: {title: "Other", rev: "B"}}); return "applied"; } catch (error) { return error.message; }"#);
+    let outcome = go(&mut engine, r#"try { falcon.setup({text_variables: {NEW: "3"}, title_block: {title: "Other", rev: "B"}}); return "applied"; } catch (error) { return error.message; }"#);
     let out = returned(&outcome);
     let message = out.as_str().unwrap();
     assert!(message.contains("title_block has no field rev (did you mean revision?); it takes "), "{out}");
@@ -388,7 +388,7 @@ fn a_class_name_that_differs_only_in_case_never_reaches_or_copies_the_existing_c
     let before = page(&engine, "net_classes");
     let outcome = go(
         &mut engine,
-        r#"const refused = (classes) => { try { kelvin.setup({net_classes: {classes}}); return "applied"; } catch (error) { return error.message; } };
+        r#"const refused = (classes) => { try { falcon.setup({net_classes: {classes}}); return "applied"; } catch (error) { return error.message; } };
         return [refused([{name: "POWER", track_mm: 0.1}]), refused([{name: "Bus"}, {name: "BUS"}]), refused([{name: "default", track_mm: 0.1}])];"#,
     );
     let out = returned(&outcome);
@@ -402,7 +402,7 @@ fn a_class_name_that_differs_only_in_case_never_reaches_or_copies_the_existing_c
 #[test]
 fn a_replacement_that_recases_a_class_keeps_its_settings() {
     let mut engine = project("setup-recase");
-    returned(&go(&mut engine, r#"return kelvin.setup({net_classes: {replace: true, classes: [{name: "Default"}, {name: "POWER"}], patterns: []}})"#));
+    returned(&go(&mut engine, r#"return falcon.setup({net_classes: {replace: true, classes: [{name: "Default"}, {name: "POWER"}], patterns: []}})"#));
     let classes = page(&engine, "net_classes");
     assert_eq!(classes["classes"].as_array().map(Vec::len), Some(2), "{classes}");
     let power = class(&classes, "POWER");
@@ -412,7 +412,7 @@ fn a_replacement_that_recases_a_class_keeps_its_settings() {
 #[test]
 fn a_small_setup_reply_is_inline_and_a_large_one_gives_the_named_minima_in_the_units_sent() {
     let mut engine = project("setup-brief");
-    let brief = |engine: &mut Engine, patch: &str| returned(&go(engine, &format!("return globalThis.__kelvinSetupBrief({patch})")));
+    let brief = |engine: &mut Engine, patch: &str| returned(&go(engine, &format!("return globalThis.__falconSetupBrief({patch})")));
     let small = brief(&mut engine, r#"{text_variables: {NEW: "3"}}"#);
     assert_eq!(small, json!({ "text_variables": { "KEEP": "1", "OLD": "2", "NEW": "3" } }));
     let exact = brief(&mut engine, "{constraints: {min_track_width_mm: 0.25, min_clearance: 270000}}");
@@ -430,11 +430,11 @@ fn a_small_setup_reply_is_inline_and_a_large_one_gives_the_named_minima_in_the_u
 fn replacing_classes_can_keep_assignments_but_never_orphan_them() {
     let mut engine = project("setup-assignments");
     let before = page(&engine, "net_classes");
-    let refused = go(&mut engine, r#"return kelvin.setup({net_classes:{replace:true,classes:[{name:"Default"}],patterns:"keep"}})"#);
+    let refused = go(&mut engine, r#"return falcon.setup({net_classes:{replace:true,classes:[{name:"Default"}],patterns:"keep"}})"#);
     let error = refused.result.as_ref().err().unwrap().to_string();
     assert!(error.contains("Power") && error.contains("VCC"), "{error}");
     assert_eq!(page(&engine, "net_classes"), before);
-    returned(&go(&mut engine, r#"return kelvin.setup({net_classes:{replace:true,classes:[{name:"Default"},{name:"POWER",track_mm:0.75}],patterns:"keep"}})"#));
+    returned(&go(&mut engine, r#"return falcon.setup({net_classes:{replace:true,classes:[{name:"Default"},{name:"POWER",track_mm:0.75}],patterns:"keep"}})"#));
     let after = page(&engine, "net_classes");
     assert_eq!(class(&after, "POWER")["track_width"], 750_000);
     assert_eq!(after["patterns"], json!([{"pattern":"VCC","netclass":"POWER"},{"pattern":"GND","netclass":"POWER"}]));

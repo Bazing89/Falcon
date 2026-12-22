@@ -4,15 +4,15 @@ use std::process::{ExitCode, Stdio};
 use std::time::{Duration, Instant};
 use std::{env, fs};
 
-use kelvin_engine::project::json;
-use kelvin_engine::settings::common_settings::{new_common_settings, CommonSettings};
-use kelvin_engine::settings::eda_3d_viewer_settings::new_eda_3d_viewer_settings;
-use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
-use kelvin_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
-use kelvin_engine::settings::json_settings::{JsonSettings, SettingsError};
-use kelvin_engine::settings::params::Params;
-use kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings;
-use kelvin_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
+use falcon_engine::project::json;
+use falcon_engine::settings::common_settings::{new_common_settings, CommonSettings};
+use falcon_engine::settings::eda_3d_viewer_settings::new_eda_3d_viewer_settings;
+use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
+use falcon_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
+use falcon_engine::settings::json_settings::{JsonSettings, SettingsError};
+use falcon_engine::settings::params::Params;
+use falcon_engine::settings::pcbnew_settings::new_pcbnew_settings;
+use falcon_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
 use serde_json::Value;
 
 const KICAD_CLI_TIMEOUT: Duration = Duration::from_secs(120);
@@ -337,7 +337,7 @@ fn run_kicad(home: &Path, probe: &[&str]) -> bool {
     }
 }
 
-fn kelvin_migrate<T: Params + Default>(make: &dyn Fn() -> JsonSettings<T>, dir: &Path, file: &str, before_save: &dyn Fn(&mut T)) -> Result<(), String> {
+fn falcon_migrate<T: Params + Default>(make: &dyn Fn() -> JsonSettings<T>, dir: &Path, file: &str, before_save: &dyn Fn(&mut T)) -> Result<(), String> {
     let mut settings = make();
     let settings_dir = dir.join(SETTINGS_VERSION_DIR);
     match settings.load_from_file(Some(&settings_dir)) {
@@ -367,14 +367,14 @@ fn compare(case: &Case, expected: &Value, actual: &Value) -> Vec<String> {
     let mut differences = Vec::new();
     for (path, value) in &want {
         match got.get(path) {
-            None => differences.push(format!("{}: {path} is {value} in KiCad and missing in Kelvin", case.name)),
-            Some(other) if other != value => differences.push(format!("{}: {path} is {value} in KiCad and {other} in Kelvin", case.name)),
+            None => differences.push(format!("{}: {path} is {value} in KiCad and missing in Falcon", case.name)),
+            Some(other) if other != value => differences.push(format!("{}: {path} is {value} in KiCad and {other} in Falcon", case.name)),
             Some(_) => {}
         }
     }
     for (path, value) in &got {
         if !want.contains_key(path) {
-            differences.push(format!("{}: {path} is {value} in Kelvin and missing in KiCad", case.name));
+            differences.push(format!("{}: {path} is {value} in Falcon and missing in KiCad", case.name));
         }
     }
     differences
@@ -389,30 +389,30 @@ pub fn compare_all(filter: Option<&str>) -> ExitCode {
     let mut open = 0;
     for case in CASES.iter().filter(|case| filter.is_none_or(|text| case.name.contains(text))) {
         ran += 1;
-        let (kicad_dir, kelvin_dir) = (root.join(case.name).join("kicad"), root.join(case.name).join("kelvin"));
+        let (kicad_dir, falcon_dir) = (root.join(case.name).join("kicad"), root.join(case.name).join("falcon"));
         write_case(&kicad_dir, case);
-        write_case(&kelvin_dir, case);
+        write_case(&falcon_dir, case);
         if !run_kicad(&kicad_dir, case.probe) {
             println!("FAIL {}: the KiCad command line tool did not finish", case.name);
             failed += 1;
             continue;
         }
         let migrated = match case.file {
-            "kicad_common" => kelvin_migrate(&new_common_settings, &kelvin_dir, case.file, &CommonSettings::fill_session_values),
-            "eeschema" => kelvin_migrate(&new_eeschema_settings, &kelvin_dir, case.file, &|_| {}),
-            "pcbnew" => kelvin_migrate(&new_pcbnew_settings, &kelvin_dir, case.file, &|_| {}),
-            "symbol_editor" => kelvin_migrate(&new_symbol_editor_settings, &kelvin_dir, case.file, &|_| {}),
-            "fpedit" => kelvin_migrate(&new_footprint_editor_settings, &kelvin_dir, case.file, &|_| {}),
-            "3d_viewer" => kelvin_migrate(&new_eda_3d_viewer_settings, &kelvin_dir, case.file, &|_| {}),
-            other => Err(format!("no Kelvin settings class for {other}")),
+            "kicad_common" => falcon_migrate(&new_common_settings, &falcon_dir, case.file, &CommonSettings::fill_session_values),
+            "eeschema" => falcon_migrate(&new_eeschema_settings, &falcon_dir, case.file, &|_| {}),
+            "pcbnew" => falcon_migrate(&new_pcbnew_settings, &falcon_dir, case.file, &|_| {}),
+            "symbol_editor" => falcon_migrate(&new_symbol_editor_settings, &falcon_dir, case.file, &|_| {}),
+            "fpedit" => falcon_migrate(&new_footprint_editor_settings, &falcon_dir, case.file, &|_| {}),
+            "3d_viewer" => falcon_migrate(&new_eda_3d_viewer_settings, &falcon_dir, case.file, &|_| {}),
+            other => Err(format!("no Falcon settings class for {other}")),
         };
         if let Err(error) = migrated {
-            println!("FAIL {}: Kelvin: {error}", case.name);
+            println!("FAIL {}: Falcon: {error}", case.name);
             failed += 1;
             continue;
         }
         let file = format!("{}.json", case.file);
-        let (expected, actual) = match (read_json(&kicad_dir.join(SETTINGS_VERSION_DIR).join(&file)), read_json(&kelvin_dir.join(SETTINGS_VERSION_DIR).join(&file))) {
+        let (expected, actual) = match (read_json(&kicad_dir.join(SETTINGS_VERSION_DIR).join(&file)), read_json(&falcon_dir.join(SETTINGS_VERSION_DIR).join(&file))) {
             (Ok(expected), Ok(actual)) => (expected, actual),
             (Err(error), _) | (_, Err(error)) => {
                 println!("FAIL {}: {error}", case.name);

@@ -5,18 +5,18 @@
 
 use std::collections::HashMap;
 
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::geom::eda_angle::ANGLE_90;
-use kelvin_engine::geom::trigo::rotate_point_around;
-use kelvin_engine::geom::{V2, V2D};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::common::{EdaText, HAlign, VAlign, flip_h, flip_v};
-use kelvin_engine::sch::format::mils_to_iu;
-use kelvin_engine::sch::lib_symbol::{LibItem, LibSymbol, Pin, PowerKind};
-use kelvin_engine::sch::shape::{Shape, ShapeKind};
-use kelvin_engine::sch::symbol::Symbol;
-use kelvin_engine::sch::text::{Text, TextBox};
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::geom::eda_angle::ANGLE_90;
+use falcon_engine::geom::trigo::rotate_point_around;
+use falcon_engine::geom::{V2, V2D};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::common::{EdaText, HAlign, VAlign, flip_h, flip_v};
+use falcon_engine::sch::format::mils_to_iu;
+use falcon_engine::sch::lib_symbol::{LibItem, LibSymbol, Pin, PowerKind};
+use falcon_engine::sch::shape::{Shape, ShapeKind};
+use falcon_engine::sch::symbol::Symbol;
+use falcon_engine::sch::text::{Text, TextBox};
+use falcon_engine::settings::layer_ids::*;
 
 use super::context::Owner;
 use super::dangling::transform_coordinate;
@@ -42,7 +42,7 @@ pub const SYMBOL_LAYERS: [i32; 10] = [
 ];
 
 fn orient_mirror(orientation: i32) -> (u32, bool, bool) {
-    use kelvin_engine::sch::symbol::{SYM_MIRROR_X as MX, SYM_MIRROR_Y as MY, SYM_ORIENT_0 as O0, SYM_ORIENT_180 as O180, SYM_ORIENT_270 as O270, SYM_ORIENT_90 as O90};
+    use falcon_engine::sch::symbol::{SYM_MIRROR_X as MX, SYM_MIRROR_Y as MY, SYM_ORIENT_0 as O0, SYM_ORIENT_180 as O180, SYM_ORIENT_270 as O270, SYM_ORIENT_90 as O90};
     const LIST: [(i32, u32, bool, bool); 12] = [
         (O0, 0, false, false),
         (O90, 1, false, false),
@@ -214,7 +214,7 @@ fn lib_pin_bounding_box(painter: &Painter, pin: &Pin) -> Box2I {
     } else {
         pin.number_text_size / 2
     };
-    use kelvin_engine::sch::lib_symbol::{PinOrientation, PinShape, PinType};
+    use falcon_engine::sch::lib_symbol::{PinOrientation, PinShape, PinType};
     let mut bbox = Box2I::by_corners(V2::ZERO, V2::new(pin.length, 0));
     let invert = || Box2I::by_center(V2::new(-deco, 0), V2::new(deco * 2, deco * 2).to_v2l());
     let low = || Box2I::by_corners(V2::new(-deco * 2, -deco * 2), V2::ZERO);

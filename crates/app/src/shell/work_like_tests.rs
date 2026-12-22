@@ -1,7 +1,7 @@
 use std::fs;
 
-use kelvin_app::canvas::Gesture;
-use kelvin_engine::project::{carry_over, env_vars::Environment};
+use falcon_app::canvas::Gesture;
+use falcon_engine::project::{carry_over, env_vars::Environment};
 use rune::{Key, KeyEvent, Tx, WheelEvent};
 
 use super::habits::Habits;
@@ -13,7 +13,7 @@ use crate::connect_agents::Agents;
 const HOTKEYS: &str = "pcbnew.InteractiveRouter.SingleTrack\tQ\t\n";
 
 #[test]
-fn work_like_kicad_sets_keys_scroll_and_motion_and_work_like_kelvin_restores_them() {
+fn work_like_kicad_sets_keys_scroll_and_motion_and_work_like_falcon_restores_them() {
     let dir = crate::test_ref::scratch("work-like");
     let common = b"{\"meta\":{\"version\":4}}\n";
     fs::write(dir.join("kicad_common.json"), common).unwrap();
@@ -22,10 +22,10 @@ fn work_like_kicad_sets_keys_scroll_and_motion_and_work_like_kelvin_restores_the
     s.open_preferences();
     s.run(Action::WorkLikeKicad);
     s.close_preferences();
-    assert_eq!((s.keymap.preset, s.ui.habits), (Preset::Kelvin, Habits::KELVIN));
+    assert_eq!((s.keymap.preset, s.ui.habits), (Preset::Falcon, Habits::FALCON));
     for (action, preset, name, on) in [
         (Action::WorkLikeKicad, Preset::KiCad, "kicad", false),
-        (Action::WorkLikeKelvin, Preset::Kelvin, "kelvin", true),
+        (Action::WorkLikeFalcon, Preset::Falcon, "falcon", true),
     ] {
         s.open_preferences();
         s.run(action);
@@ -54,7 +54,7 @@ fn work_like_kicad_sets_keys_scroll_and_motion_and_work_like_kelvin_restores_the
 #[test]
 fn the_two_commands_are_disabled_when_nothing_would_change() {
     let mut s = State::blank();
-    for (current, other) in [(Action::WorkLikeKicad, Action::WorkLikeKelvin), (Action::WorkLikeKelvin, Action::WorkLikeKicad)] {
+    for (current, other) in [(Action::WorkLikeKicad, Action::WorkLikeFalcon), (Action::WorkLikeFalcon, Action::WorkLikeKicad)] {
         s.run(current);
         assert_eq!(palette::reason_for_action(&s, current), Some("Already on."));
         assert_eq!(palette::reason_for_action(&s, other), None);
@@ -80,7 +80,7 @@ fn a_precise_scroll_zooms_after_work_like_kicad() {
 fn the_first_run_import_with_keys_applies_the_whole_switch() {
     let base = crate::test_ref::scratch("work-like-import");
     let source = base.join("kicad/10.0");
-    let dir = base.join("kelvin/10.0");
+    let dir = base.join("falcon/10.0");
     fs::create_dir_all(&source).unwrap();
     fs::write(source.join("kicad_common.json"), r#"{"meta":{"version":4}}"#).unwrap();
     fs::write(source.join("user.hotkeys"), HOTKEYS).unwrap();
@@ -114,7 +114,7 @@ fn steady_zoom_follows_the_work_like_switch_and_the_zoom_speed_scales_its_step()
     assert_eq!(stage::scroll(&s).steady, Some(1.0));
     s.run(Action::WorkLikeKicad);
     assert_eq!(stage::scroll(&s).steady, None, "KiCad's controller keeps the zoom after Work like KiCad");
-    s.run(Action::WorkLikeKelvin);
+    s.run(Action::WorkLikeFalcon);
     assert_eq!(stage::scroll(&s).steady, Some(1.0));
 }
 

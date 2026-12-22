@@ -4,8 +4,8 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant, SystemTime};
 use std::{env, fs};
 
-use kelvin_engine::core::{Call, DocId, Engine};
-use kelvin_engine::pcb::connectivity::ConnectivityData;
+use falcon_engine::core::{Call, DocId, Engine};
+use falcon_engine::pcb::connectivity::ConnectivityData;
 use serde_json::{Value, json};
 
 use crate::connectivity::{differences, differences_either_way, edges_of, expected_edges, ignored};
@@ -72,7 +72,7 @@ const ANCHORS_AFTER_A_MOVED_ZONE: &str = "KiCad's editor keeps outline anchors f
 const KNOWN_UNCONNECTED: [Known; 5] = [
     Known { board: "issue25521_zone_names", edit: None, reason: ANCHORS_AFTER_A_MOVED_ZONE },
     Known { board: "pic_programmer", edit: Some("item.move"), reason: ANCHORS_AFTER_A_MOVED_ZONE },
-    Known { board: "teardrop_arc_anchor", edit: None, reason: "KiCad's own order dependence of the teardrop anchors, not a Kelvin defect (docs/progress/pcb-edit.md, checked 2026-11-19)" },
+    Known { board: "teardrop_arc_anchor", edit: None, reason: "KiCad's own order dependence of the teardrop anchors, not a Falcon defect (docs/progress/pcb-edit.md, checked 2026-11-19)" },
     Known { board: "diff_pair_uncoupled_tuning_drc", edit: Some("board_item.flip"), reason: LONE_MEMBER_FLIP },
     Known { board: "drc_skew", edit: Some("board_item.flip"), reason: LONE_MEMBER_FLIP },
 ];
@@ -114,7 +114,7 @@ fn first_line_difference(want: &str, got: &str) -> Option<String> {
     let (want, got): (Vec<&str>, Vec<&str>) = (want.split('\n').collect(), got.split('\n').collect());
     let line = want.iter().zip(&got).position(|(a, b)| a != b).unwrap_or(want.len().min(got.len()));
     let shown = |lines: &[&str]| lines.get(line).map_or("<end>".to_string(), |l| format!("{l:?}"));
-    Some(format!("line {}: kicad {} kelvin {}", line + 1, shown(&want), shown(&got)))
+    Some(format!("line {}: kicad {} falcon {}", line + 1, shown(&want), shown(&got)))
 }
 
 enum Resaved {
@@ -126,7 +126,7 @@ enum Resaved {
 }
 
 fn mixed_pattern_layers(text: &str) -> bool {
-    let Ok(board) = kelvin_engine::pcb::parse_board(text) else { return false };
+    let Ok(board) = falcon_engine::pcb::parse_board(text) else { return false };
     let layers: HashMap<_, _> = board.tracks.iter().map(|track| (track.uuid(), track.layer())).collect();
     board.generators.iter().any(|generator| {
         let mut on: Vec<_> = generator.members.iter().filter_map(|member| layers.get(member).copied()).collect();
@@ -164,12 +164,12 @@ fn lines_apart(want: &str, got: &str) -> String {
         }
     }
     let shown = |lines: &[&str]| format!("{} {:?}", lines.len(), &lines[..lines.len().min(6)]);
-    format!("lines only in kicad {}, only in kelvin {}", shown(&only_want), shown(&only_got))
+    format!("lines only in kicad {}, only in falcon {}", shown(&only_want), shown(&only_got))
 }
 
 fn reload_order(saved: &str, theirs: &str) -> bool {
     sorted_lines(saved) == sorted_lines(theirs)
-        && kelvin_engine::pcb::parse_board(saved).is_ok_and(|board| kelvin_engine::pcb::write_board(&board) == theirs)
+        && falcon_engine::pcb::parse_board(saved).is_ok_and(|board| falcon_engine::pcb::write_board(&board) == theirs)
 }
 
 fn uuidless_zones_apart(text: &str) -> (Vec<String>, Vec<String>) {
@@ -229,14 +229,14 @@ fn check_saved(engine: &Engine, board: &Path, drc: bool, oracle: Oracle) -> (Opt
         if reload_order(&text, &theirs) || uuidless_zones_apart(&text) == uuidless_zones_apart(&theirs) {
             return Resaved::ReloadOrder;
         }
-        if kelvin_engine::pcb::parse_board(&text).is_ok_and(|board| {
-            let reloaded = kelvin_engine::pcb::write_board(&board);
+        if falcon_engine::pcb::parse_board(&text).is_ok_and(|board| {
+            let reloaded = falcon_engine::pcb::write_board(&board);
             reloaded == theirs || uuidless_zones_apart(&reloaded) == uuidless_zones_apart(&theirs)
         }) {
             return Resaved::Reloaded(format!("{difference}; {}", lines_apart(&theirs, &text)));
         }
         let _ = fs::write(board.with_extension("kicad"), &theirs);
-        let _ = fs::write(board.with_extension("kelvin"), &text);
+        let _ = fs::write(board.with_extension("falcon"), &text);
         Resaved::Different(difference)
     });
     (unconnected, upgraded)
@@ -585,12 +585,12 @@ fn parity_reason(action: &str, owner: &str) -> String {
 }
 
 pub fn parity() -> ExitCode {
-    use kelvin_engine::action::table::ACTIONS;
-    use kelvin_engine::action::tool_action::ActionSource;
+    use falcon_engine::action::table::ACTIONS;
+    use falcon_engine::action::tool_action::ActionSource;
     use std::collections::BTreeMap;
 
     let mut done: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
-    for def in kelvin_engine::core::COMMANDS {
+    for def in falcon_engine::core::COMMANDS {
         for &action in def.kicad_actions {
             done.entry(action).or_default().push(def.name);
         }

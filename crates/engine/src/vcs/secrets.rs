@@ -138,8 +138,8 @@ pub(super) fn login_arguments(url: &str) -> Option<(Vec<String>, Vec<(String, St
 }
 
 pub(super) fn login_helper(user: String, secret: String) -> (Vec<String>, Vec<(String, String)>) {
-    let helper = r#"credential.helper=!f() { test "$1" = get && printf 'username=%s\npassword=%s\n' "$KELVIN_GIT_USER" "$KELVIN_GIT_SECRET"; }; f"#;
-    (vec!["-c".into(), "credential.helper=".into(), "-c".into(), helper.into()], vec![("KELVIN_GIT_USER".into(), user), ("KELVIN_GIT_SECRET".into(), secret)])
+    let helper = r#"credential.helper=!f() { test "$1" = get && printf 'username=%s\npassword=%s\n' "$FALCON_GIT_USER" "$FALCON_GIT_SECRET"; }; f"#;
+    (vec!["-c".into(), "credential.helper=".into(), "-c".into(), helper.into()], vec![("FALCON_GIT_USER".into(), user), ("FALCON_GIT_SECRET".into(), secret)])
 }
 
 pub(super) fn address_of(git: &Git, args: &[&str]) -> Option<String> {
@@ -177,7 +177,7 @@ mod tests {
     #[test]
     #[ignore = "writes to the Credential Manager of the user who runs the tests"]
     fn a_secret_goes_to_the_credential_manager_and_back() {
-        let service = format!("kelvin-test-{}", std::process::id());
+        let service = format!("falcon-test-{}", std::process::id());
         assert_eq!(get_secret(&service, "alice"), None);
         assert!(!delete_secret(&service, "alice"));
         assert!(store_secret(&service, "alice", "p\u{e4}ssw\u{f6}rd \u{2713}"));

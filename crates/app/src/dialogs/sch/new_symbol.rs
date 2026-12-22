@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_lib_new_symbol.cpp (the name, the parent, the reference, the units and the options of a new library symbol).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::{ArgDef, ArgKind};
 use serde_json::{Value, json};
 
 use crate::dialogs::{Control, Dialog, Picker, Values, no_close, title_key};
@@ -100,7 +100,7 @@ fn check(values: &Values) -> Option<(&'static str, String)> {
 
 pub fn create(s: &mut State, args: Value) {
     let (library, name) = (args["library"].as_str().unwrap_or_default().to_owned(), args["name"].as_str().unwrap_or_default().to_owned());
-    let in_use = s.engine.as_ref().and_then(|engine| engine.design().library_view(&library).ok().map(|lib| kelvin_engine::sch::symbol_editor::symbol_name_in_use(&lib, &name.replace(' ', "_")))).unwrap_or(false);
+    let in_use = s.engine.as_ref().and_then(|engine| engine.design().library_view(&library).ok().map(|lib| falcon_engine::sch::symbol_editor::symbol_name_in_use(&lib, &name.replace(' ', "_")))).unwrap_or(false);
     if !in_use {
         return done(s, args);
     }

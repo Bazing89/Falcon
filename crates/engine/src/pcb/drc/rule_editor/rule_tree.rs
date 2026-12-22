@@ -124,7 +124,7 @@ impl RuleTree {
     pub fn load(entries: Vec<LoadedPanelEntry>, mode: Mode) -> RuleTree {
         let nodes = match mode {
             Mode::KiCad => load_existing_rules(entries),
-            Mode::Kelvin => load_rules_kept(entries),
+            Mode::Falcon => load_rules_kept(entries),
         };
         let next_id = nodes.len();
         RuleTree { mode, rules: nodes.into_iter().enumerate().collect(), next_id }

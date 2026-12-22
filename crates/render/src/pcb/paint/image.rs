@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::image::ReferenceImage;
-use kelvin_engine::sch::items::base64_decode;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::image::ReferenceImage;
+use falcon_engine::sch::items::base64_decode;
+use falcon_engine::settings::layer_ids::*;
 
 use super::{deps, Painter, LOD_SHOW};
 use crate::pcb::color::ItemClass;
@@ -24,7 +24,7 @@ impl Painter<'_> {
             return;
         }
         let Some(bytes) = base64_decode(&image.data) else { return };
-        let Some(header) = kelvin_engine::drawing_sheet::PngHeader::read(&bytes) else { return };
+        let Some(header) = falcon_engine::drawing_sheet::PngHeader::read(&bytes) else { return };
         let Some(decoded) = decode_png(&bytes, false) else { return };
         let scaling = IU_PER_INCH / f64::from(header.ppi) * image.scale;
         let half = (f64::from(header.width) * scaling / 2.0, f64::from(header.height) * scaling / 2.0);

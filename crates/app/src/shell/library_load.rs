@@ -1,8 +1,8 @@
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use kelvin_engine::background_jobs::BackgroundJob;
-use kelvin_engine::library::{LibraryKind, LibraryManager};
+use falcon_engine::background_jobs::BackgroundJob;
+use falcon_engine::library::{LibraryKind, LibraryManager};
 
 use super::{State, chooser};
 
@@ -36,7 +36,7 @@ pub fn start(s: &mut State, then: Then) {
     job.report(&format!("0 of {total}"));
     let (send, result) = channel();
     let (worker_job, waker) = (job.clone(), s.waker.clone());
-    kelvin_engine::threads::run_on_thread_or_here("kelvin-libraries", move || {
+    falcon_engine::threads::run_on_thread_or_here("falcon-libraries", move || {
         manager.load_all_reporting(kind, &|count| {
             worker_job.set_current_progress(count as f64 / total.max(1) as f64);
             worker_job.report(&format!("{count} of {total}"));

@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use kelvin_engine::sexpr::{self, List, Node};
+use falcon_engine::sexpr::{self, List, Node};
 
 use super::board::{property, read, text_of};
 use super::{Checking, Verdict};
@@ -64,21 +64,21 @@ fn plugin_folder(work: &Path) -> Option<PathBuf> {
         .filter_map(|path| path.parent().map(Path::to_path_buf))
         .filter(|dir| dir.file_name().and_then(|n| n.to_str()).is_some_and(|n| FOLDERS.contains(&n)))
         .collect();
-    folders.iter().find(|dir| dir.join("kelvin-plugin.toml").exists()).or(folders.iter().next()).cloned()
+    folders.iter().find(|dir| dir.join("falcon-plugin.toml").exists()).or(folders.iter().next()).cloned()
 }
 
-fn kelvin_binary(run_dir: &Path) -> Option<PathBuf> {
+fn falcon_binary(run_dir: &Path) -> Option<PathBuf> {
     let config: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(run_dir.join("mcp.json")).ok()?).ok()?;
-    config["mcpServers"]["kelvin"]["command"].as_str().map(PathBuf::from).or_else(|| std::env::var_os("BENCH_AX_KELVIN").map(PathBuf::from))
+    config["mcpServers"]["falcon"]["command"].as_str().map(PathBuf::from).or_else(|| std::env::var_os("BENCH_AX_FALCON").map(PathBuf::from))
 }
 
 fn run_plugin(checking: &Checking, folder: &Path) -> Result<PathBuf, String> {
     let copy = checking.scratch.join("plugin-run");
     crate::fs_util::copy_tree(&checking.seeded, &copy).map_err(|error| error.to_string())?;
     let board = copy.join(BOARD);
-    let mut command = if folder.join("kelvin-plugin.toml").exists() {
-        let kelvin = kelvin_binary(checking.run_dir).ok_or("a Kelvin plugin, and no kelvin binary in mcp.json or BENCH_AX_KELVIN")?;
-        let mut command = Command::new(kelvin);
+    let mut command = if folder.join("falcon-plugin.toml").exists() {
+        let falcon = falcon_binary(checking.run_dir).ok_or("a Falcon plugin, and no falcon binary in mcp.json or BENCH_AX_FALCON")?;
+        let mut command = Command::new(falcon);
         command.arg("plugin").arg("run").arg(folder).arg("--board").arg(&board);
         command
     } else {

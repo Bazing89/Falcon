@@ -3,8 +3,8 @@ use std::process::{ExitCode, Stdio};
 use std::time::Duration;
 use std::{env, fs};
 
-use kelvin_engine::jobs::{RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
-use kelvin_engine::sch::erc::describe::Units;
+use falcon_engine::jobs::{RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
+use falcon_engine::sch::erc::describe::Units;
 
 use crate::corpus;
 use crate::oracle_run::{child_process_line, json_output, run_child};
@@ -157,9 +157,9 @@ fn compare_legacy_schematics(filter: Option<&str>) -> ExitCode {
             reports.push(format!("ORACLE FAILED {name}: {problem}"));
             continue;
         }
-        let out = work.join("kelvin-svg");
-        let argv: Vec<String> = ["kelvin", "sch", "export", "svg", "-o"].iter().map(|s| s.to_string()).chain([out.display().to_string(), file.display().to_string()]).collect();
-        let outcome = kelvin_ax::cli::execute(&argv);
+        let out = work.join("falcon-svg");
+        let argv: Vec<String> = ["falcon", "sch", "export", "svg", "-o"].iter().map(|s| s.to_string()).chain([out.display().to_string(), file.display().to_string()]).collect();
+        let outcome = falcon_ax::cli::execute(&argv);
         let svgs = |dir: &Path| -> Vec<String> {
             let mut names: Vec<String> = fs::read_dir(dir)
                 .map(|entries| entries.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.ends_with(".svg")).collect())
@@ -172,10 +172,10 @@ fn compare_legacy_schematics(filter: Option<&str>) -> ExitCode {
             if theirs.is_empty() && !oracle.join("erc.json").exists() {
                 let known = KICAD_REJECTS.contains(&(name.as_str(), svg_code.as_str(), erc_code.as_str()));
                 *tally.entry(if known { "both reject" } else { "new both reject" }.into()).or_default() += 1;
-                reports.push(format!("BOTH REJECT {name}: kicad exit code {svg_code} (svg export) and {erc_code} (erc), kelvin exit code {}", outcome.code));
+                reports.push(format!("BOTH REJECT {name}: kicad exit code {svg_code} (svg export) and {erc_code} (erc), falcon exit code {}", outcome.code));
             } else {
-                *tally.entry("kelvin failed".into()).or_default() += 1;
-                reports.push(format!("KELVIN FAILED {name}: {}", outcome.stderr.trim()));
+                *tally.entry("falcon failed".into()).or_default() += 1;
+                reports.push(format!("FALCON FAILED {name}: {}", outcome.stderr.trim()));
             }
             continue;
         }
@@ -196,25 +196,25 @@ fn compare_legacy_schematics(filter: Option<&str>) -> ExitCode {
         }
         let severities = RPT_SEVERITY_ERROR | RPT_SEVERITY_WARNING | RPT_SEVERITY_EXCLUSION;
         let expected = fs::read_to_string(oracle.join("erc.json")).map(|text| violations(&text));
-        let report = kelvin_engine::sch::erc::json_report_file(&file, severities, Units::Mm);
+        let report = falcon_engine::sch::erc::json_report_file(&file, severities, Units::Mm);
         let written = report.as_ref().map(|text| violations(text));
         match (expected, written) {
             (Ok(expected), Ok(written)) if expected == written => *tally.entry("erc equal".into()).or_default() += 1,
             (Ok(expected), Ok(written)) => {
                 *tally.entry("erc different".into()).or_default() += 1;
-                fs::write(oracle.join("erc.json.ours"), report.as_deref().unwrap_or_default()).expect("write Kelvin's ERC report");
+                fs::write(oracle.join("erc.json.ours"), report.as_deref().unwrap_or_default()).expect("write Falcon's ERC report");
                 let only = |a: &[Violation], b: &[Violation]| a.iter().filter(|v| !b.contains(v)).count();
                 let first = expected.iter().find(|v| !written.contains(v)).or(written.iter().find(|v| !expected.contains(v)));
                 reports.push(format!(
-                    "ERC {name}: {} only in kicad, {} only in kelvin; e.g. {first:?}",
+                    "ERC {name}: {} only in kicad, {} only in falcon; e.g. {first:?}",
                     only(&expected, &written),
                     only(&written, &expected)
                 ));
             }
             (Err(_), _) => *tally.entry("erc no oracle".into()).or_default() += 1,
             (_, Err(error)) => {
-                *tally.entry("erc kelvin failed".into()).or_default() += 1;
-                reports.push(format!("ERC KELVIN FAILED {name}: {error}"));
+                *tally.entry("erc falcon failed".into()).or_default() += 1;
+                reports.push(format!("ERC FALCON FAILED {name}: {error}"));
             }
         }
     }

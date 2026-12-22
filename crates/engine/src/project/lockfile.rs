@@ -61,7 +61,7 @@ struct Hold {
 }
 
 impl Hold {
-    // Forced by Windows: an exclusive lock stops KiCad and Kelvin from reading the owner, so the holder shares the lock and a probe asks for it exclusively.
+    // Forced by Windows: an exclusive lock stops KiCad and Falcon from reading the owner, so the holder shares the lock and a probe asks for it exclusively.
     fn new(path: &Path) -> Hold {
         let key = held_key(path);
         *held_here().entry(key.clone()).or_default() += 1;

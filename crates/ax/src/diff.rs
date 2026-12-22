@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use kelvin_engine::vcs::diff::{diff_boards, diff_schematics, json_report, markdown_report, resolve_pair, text_report, Diff, DiffError, DocKind, Pair};
-use kelvin_render::diff::{board_strip, schematic_strip, StripOptions};
+use falcon_engine::vcs::diff::{diff_boards, diff_schematics, json_report, markdown_report, resolve_pair, text_report, Diff, DiffError, DocKind, Pair};
+use falcon_render::diff::{board_strip, schematic_strip, StripOptions};
 
 use crate::cli::Outcome;
 
@@ -42,7 +42,7 @@ struct Request {
 
 fn usage(kind: DocKind) -> String {
     let noun = if kind == DocKind::Board { "pcb" } else { "sch" };
-    format!("usage: kelvin {noun} diff [OLD] [NEW] FILE.{} [options]\n{OPTIONS}", kind.extension())
+    format!("usage: falcon {noun} diff [OLD] [NEW] FILE.{} [options]\n{OPTIONS}", kind.extension())
 }
 
 fn parse(kind: DocKind, args: &[String]) -> Result<Option<Request>, String> {

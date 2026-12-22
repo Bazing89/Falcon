@@ -3,23 +3,23 @@ use super::{Access, Asked, Need, STOP_WORDS, canonical, discovery, is_reference,
 const TERMS: &[(&str, &str)] = &[
     ("calc.track_width", "measure track width|measure track current|measure track ampacity|track width amp|track width current"),
     ("calc.via_size", "measure via current|measure via ampacity|measure via resistance"),
-    ("kelvin.symbols", "show schematic footprint sheet|show schematic symbol|show symbol sheet"),
+    ("falcon.symbols", "show schematic footprint sheet|show schematic symbol|show symbol sheet"),
     ("symbol.assign_footprints", "assign footprint schematic|assign footprint symbol"),
     ("symbol.library_links", "show schematic library link|show schematic library footprint"),
     ("zone.duplicate", "duplicate zone|duplicate pour"),
-    ("kelvin.lib.footprint", "show library footprint pad|show library package pad"),
-    ("kelvin.properties", "show object property|show item property|show editable property"),
-    ("kelvin.pads", "show pad location|show pad position|show pad coordinate|show pad signal|show pad net"),
-    ("kelvin.inspect", "review routing|check track angle|measure track length layer|review design|review board|check design|check board|check drc erc|review project|review schematic"),
-    ("kelvin.brief", "keep result|summarize result|filter result"),
-    ("kelvin.lib.create", "add library part|add library symbol footprint|add symbol footprint|add custom component|add library component|add pin pad|add footprint package|add qfn footprint|add bga footprint|add soic footprint|add header footprint|add footprint pitch|add project footprint|register project footprint"),
+    ("falcon.lib.footprint", "show library footprint pad|show library package pad"),
+    ("falcon.properties", "show object property|show item property|show editable property"),
+    ("falcon.pads", "show pad location|show pad position|show pad coordinate|show pad signal|show pad net"),
+    ("falcon.inspect", "review routing|check track angle|measure track length layer|review design|review board|check design|check board|check drc erc|review project|review schematic"),
+    ("falcon.brief", "keep result|summarize result|filter result"),
+    ("falcon.lib.create", "add library part|add library symbol footprint|add symbol footprint|add custom component|add library component|add pin pad|add footprint package|add qfn footprint|add bga footprint|add soic footprint|add header footprint|add footprint pitch|add project footprint|register project footprint"),
     ("footprint.edit_pads", "move library pad|move footprint pad|edit library pad|move pad number"),
     ("footprint.pad_table", "footprint pinout table|footprint pin table|show library pad|show footprint pad|list library pad|pad table"),
     ("text_variables.set", "text variable|change text variable|change project variable"),
     ("setup", "show text variable|show project variable|show board title|show title block|show board revision"),
-    ("kelvin.setup", "change setup|change board revision|change title block|change board company|change stackup class|change project setting|stackup preset|change stackup preset|fab preset|change fab preset|add fab preset|impedance target|change impedance|change impedance target|change impedance target class"),
-    ("kelvin.sim.run", "simulate|run spice|run simulation|sim netlist|frequency response|ac sweep"),
-    ("kelvin.changes", "show unsaved|show change|review unsaved|compare unsaved|show draft"),
+    ("falcon.setup", "change setup|change board revision|change title block|change board company|change stackup class|change project setting|stackup preset|change stackup preset|fab preset|change fab preset|add fab preset|impedance target|change impedance|change impedance target|change impedance target class"),
+    ("falcon.sim.run", "simulate|run spice|run simulation|sim netlist|frequency response|ac sweep"),
+    ("falcon.changes", "show unsaved|show change|review unsaved|compare unsaved|show draft"),
     ("board.patch_fields", "hide reference|hide value|hide field|hide label|unhide reference|unhide value|unhide field|unhide label|reference visible|value visible|field visible"),
     ("board.footprint_field_table", "show reference|show value|show footprint field|check reference|check value|show reference @ref|show value @ref|show field @ref"),
     ("board.edit_footprint_fields", "change footprint value|change footprint field|add footprint field|delete footprint field|change footprint reference|rename footprint reference|move footprint field|move footprint text"),
@@ -36,11 +36,11 @@ const TERMS: &[(&str, &str)] = &[
     ("board.autoroute", "route all track|route all net|route missing track|route missing net|automatic connect|connect ratsnest|autoroute|route board|finish board|finish route|automatic wire|automatic route|connect board|wire board|resume route|continue route|retry unrouted|retry route|continue id"),
     ("board.route_diff_pair", "route differential pair|route pair|route differential"),
     ("board.fanout", "fanout|fan out pad|power pad|connect pad plane|pad via plane|stitch via ground pad|drop via pad|pad ground plane"),
-    ("kelvin.tryCopper", "try copper|try track|try via|copper alternative|route alternative|test copper edit|track alternative"),
+    ("falcon.tryCopper", "try copper|try track|try via|copper alternative|route alternative|test copper edit|track alternative"),
     ("board.stitch_vias", "stitch via|stitch ground|add stitch via"),
     ("zone.fill", "fill zone|fill copper|fill pour"),
-    ("kelvin.tryLabels", "try label|place label collide|place label collision|try silk|silkscreen alternative|add silkscreen label|add silk label"),
-    ("kelvin.board.pour", "add ground copper board|pour ground board|pour layer ground|add ground plane|add zone outline|pour copper board"),
+    ("falcon.tryLabels", "try label|place label collide|place label collision|try silk|silkscreen alternative|add silkscreen label|add silk label"),
+    ("falcon.board.pour", "add ground copper board|pour ground board|pour layer ground|add ground plane|add zone outline|pour copper board"),
     ("board.add_zone", "add zone|add pour|pour copper|pour ground|add copper zone|add copper pour"),
     ("board.add_rule_area", "add keepout|add rule area"),
     ("board_item.lock", "lock|unlock|lock footprint|unlock footprint|lock track|unlock track|lock item|unlock item|lock @ref|unlock @ref"),
@@ -62,16 +62,16 @@ const TERMS: &[(&str, &str)] = &[
     ("drc.report", "show check rule violation|show rule violation|show check violation|run drc|check drc|show drc|show violation|check violation|run design rule|rule violation|check design rule|board violation|design rule violation|clearance violation"),
     ("erc.report", "run erc|check erc|show erc|show erc violation"),
     ("no_connect.add", "no connect|add no connect"),
-    ("kelvin.connections", "trace net|trace connection|show net endpoints|list pins on net|show connected pins|find connected pads|schematic connectivity"),
-    ("kelvin.board.opens", "show unrouted pads|show unconnected pads|open connection|find ratsnest|show ratsnest|open pad pairs|remaining pad pairs|unrouted pads|unconnected pads|missing connections by net"),
-    ("kelvin.board.setOutline", "change outline|add outline|change board outline"),
+    ("falcon.connections", "trace net|trace connection|show net endpoints|list pins on net|show connected pins|find connected pads|schematic connectivity"),
+    ("falcon.board.opens", "show unrouted pads|show unconnected pads|open connection|find ratsnest|show ratsnest|open pad pairs|remaining pad pairs|unrouted pads|unconnected pads|missing connections by net"),
+    ("falcon.board.setOutline", "change outline|add outline|change board outline"),
     ("board.add_rectangle", "add rectangle|change outline rectangle"),
-    ("kelvin.export.fab", "export fab|make fab|add fab|export drill|export bom"),
+    ("falcon.export.fab", "export fab|make fab|add fab|export drill|export bom"),
     ("board.export_idf", "idf export|idf model"),
-    ("kelvin.export.model", "export 3d|export model"),
-    ("kelvin.export.render3d", "render 3d"),
-    ("kelvin.panel.plan", "panel"),
-    ("kelvin.panel.write", "panel"),
+    ("falcon.export.model", "export 3d|export model"),
+    ("falcon.export.render3d", "render 3d"),
+    ("falcon.panel.plan", "panel"),
+    ("falcon.panel.write", "panel"),
     ("vcs.diff", "compare commit|show diff"),
     ("project.new", "add project"),
     ("symbol.place", "place symbol|add symbol"),
@@ -84,14 +84,14 @@ const TERMS: &[(&str, &str)] = &[
     ("board.ratsnest", "show unrouted|show unconnected|count unrouted|count unconnected"),
     ("library.search", "search library|search symbol library"),
     ("library.list", "show library|show footprint library|show symbol library"),
-    ("kelvin.lib.find", "find footprint|search footprint|find symbol"),
-    ("kelvin.lib.resolve", "match symbol footprint|check pin pad|resolve part|show library pin pad|match part number"),
-    ("kelvin.find", "find @ref|search @ref|show pad @ref|show pin @ref|power symbol|supply symbol|power flag|show footprint|show via|count via|show track|count track|show zone|count zone|show @ref"),
-    ("kelvin.footprint", "show @ref"),
+    ("falcon.lib.find", "find footprint|search footprint|find symbol"),
+    ("falcon.lib.resolve", "match symbol footprint|check pin pad|resolve part|show library pin pad|match part number"),
+    ("falcon.find", "find @ref|search @ref|show pad @ref|show pin @ref|power symbol|supply symbol|power flag|show footprint|show via|count via|show track|count track|show zone|count zone|show @ref"),
+    ("falcon.footprint", "show @ref"),
     ("board.statistics", "count via|count pad|count footprint|board statistics"),
-    ("kelvin.layers", "show layer"),
-    ("kelvin.fab.check", "check fab"),
-    ("kelvin.rules", "show rule|show minimum|show minimum track|show minimum via|show minimum drill|show constraint|show clearance rule|show net class|show class"),
+    ("falcon.layers", "show layer"),
+    ("falcon.fab.check", "check fab"),
+    ("falcon.rules", "show rule|show minimum|show minimum track|show minimum via|show minimum drill|show constraint|show clearance rule|show net class|show class"),
 ];
 
 pub(super) type Choices = &'static [(&'static str, &'static str)];
@@ -154,9 +154,9 @@ pub(super) fn guide_scores(asked: &Asked) -> Suggestions {
         }
     }
     if asked.has("@ref") && !asked.words.iter().any(|word| matches!(word.as_str(), "stock" | "library" | "libraries" | "catalog" | "catalogue")) {
-        scores.remove("kelvin.lib.find");
+        scores.remove("falcon.lib.find");
         if asked.access != Some(Access::Changes) && asked.words.is_empty() {
-            scores.insert("kelvin.find", 10);
+            scores.insert("falcon.find", 10);
         }
     }
     if asked.access == Some(Access::Reads) || asked.words.len() > 5 {
@@ -175,7 +175,7 @@ pub(super) fn guide_scores(asked: &Asked) -> Suggestions {
 
 impl Need<'_> {
     pub fn lookup_example(&self) -> Option<String> {
-        if self.limit || self.hits.first()?.name != "kelvin.find" {
+        if self.limit || self.hits.first()?.name != "falcon.find" {
             return None;
         }
         let mut refs = Vec::new();
@@ -203,6 +203,6 @@ impl Need<'_> {
                 _ => {}
             }
         }
-        (!refs.is_empty()).then(|| format!("return kelvin.find({{kind:{kind:?},ref:{refs:?}}})"))
+        (!refs.is_empty()).then(|| format!("return falcon.find({{kind:{kind:?},ref:{refs:?}}})"))
     }
 }

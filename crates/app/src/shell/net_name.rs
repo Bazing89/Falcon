@@ -1,5 +1,5 @@
 pub fn display_net(name: &str) -> String {
-    kelvin_engine::font::strings::unescape_string(name)
+    falcon_engine::font::strings::unescape_string(name)
 }
 
 #[cfg(test)]

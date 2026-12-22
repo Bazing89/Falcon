@@ -3,12 +3,12 @@
 
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::{Call, Engine, project_op};
-use kelvin_engine::fab::stackup::{PRESETS, Preset};
-use kelvin_engine::project::create::{new_project_file, overwritten_files};
-use kelvin_engine::project::env_vars::Environment;
-use kelvin_engine::project::history::ManagerSettings;
-use kelvin_engine::project::template::{ProjectTemplate, TemplateFolders};
+use falcon_engine::core::{Call, Engine, project_op};
+use falcon_engine::fab::stackup::{PRESETS, Preset};
+use falcon_engine::project::create::{new_project_file, overwritten_files};
+use falcon_engine::project::env_vars::Environment;
+use falcon_engine::project::history::ManagerSettings;
+use falcon_engine::project::template::{ProjectTemplate, TemplateFolders};
 use rune::{El, ScrollSpec, TextEdit, Tx, col, el, row, spacer, text, text_input};
 use rune_kit::{Checkbox, Select, SelectAppearance};
 use serde_json::{Value, json};
@@ -52,7 +52,7 @@ fn remember_fab(preset: Option<&Preset>) {
         return;
     }
     let mut settings = ManagerSettings::load();
-    settings.settings.values.kelvin_new_project_fab = preset.map_or_else(|| "none".to_string(), |preset| preset.id.to_string());
+    settings.settings.values.falcon_new_project_fab = preset.map_or_else(|| "none".to_string(), |preset| preset.id.to_string());
     settings.save();
 }
 
@@ -75,7 +75,7 @@ pub(super) fn create_files(file: &Path, template: &ProjectTemplate, approved: &[
     let args = json!({ "template": template.base_path, "path": file, "create_folder": false, "overwrite": !approved.is_empty() });
     project_op("project.from_template", &args).map_err(|error| error.to_string())?;
     if existing_board && (preset.is_some() || source.is_some()) {
-        return Ok(("Project made".to_string(), "The board already existed. Kelvin skipped the fab rules and setup copy.".to_string()));
+        return Ok(("Project made".to_string(), "The board already existed. Falcon skipped the fab rules and setup copy.".to_string()));
     }
     let mut title = "Project made".to_string();
     let mut sentences = Vec::new();
@@ -88,14 +88,14 @@ pub(super) fn create_files(file: &Path, template: &ProjectTemplate, approved: &[
                 title = format!("Rules set from {}", preset.name);
                 sentences.push("Change under Board Setup.".to_string());
             }
-            Err(reason) => sentences.push(format!("The project was made, but Kelvin could not set the fab rules. {reason}")),
+            Err(reason) => sentences.push(format!("The project was made, but Falcon could not set the fab rules. {reason}")),
         }
     }
     if let Some(source) = source {
         let args = json!({ "from": source.file, "replace_rules": replace_rules });
         match apply_setup(file, "project.copy_setup", args) {
             Ok(_) => sentences.push(format!("Setup copied from {}.", source.name)),
-            Err(reason) => sentences.push(format!("Kelvin could not copy the setup. {reason}")),
+            Err(reason) => sentences.push(format!("Falcon could not copy the setup. {reason}")),
         }
     }
     Ok((title, sentences.join(" ")))

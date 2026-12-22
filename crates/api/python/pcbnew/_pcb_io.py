@@ -267,7 +267,7 @@ class PCB_IO:
 
     def _kicad(self):
         if self._type != PCB_IO_MGR.KICAD_SEXP:
-            raise NotImplementedError(f"the {_PLUGIN_NAMES.get(self._type, 'unknown')} plugin has no library reader in Kelvin")
+            raise NotImplementedError(f"the {_PLUGIN_NAMES.get(self._type, 'unknown')} plugin has no library reader in Falcon")
 
     def GetBoardFileDesc(self):
         return SwigPyObject("IO_BASE::IO_FILE_DESC *")

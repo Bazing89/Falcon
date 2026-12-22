@@ -1,11 +1,11 @@
 use std::path::Path;
 
-use kelvin_engine::core::{Call, DocId, Engine};
+use falcon_engine::core::{Call, DocId, Engine};
 use serde_json::{Map, Value};
 
 use crate::cli::{Outcome, gate};
 
-pub const USAGE: &str = "usage: kelvin pcb update BOARD [--dry-run] [--relink-footprints] [--no-replace-footprints] \
+pub const USAGE: &str = "usage: falcon pcb update BOARD [--dry-run] [--relink-footprints] [--no-replace-footprints] \
                      [--delete-extra-footprints] [--override-locks] [--no-update-fields] [--remove-extra-fields] \
                      [--transfer-groups] [--force]\n\
 \n\

@@ -2,7 +2,7 @@ use std::fs;
 use std::path::Path;
 use std::process::ExitCode;
 
-use kelvin_engine::gerber::{self, Viewport};
+use falcon_engine::gerber::{self, Viewport};
 
 use super::compare::Regions;
 
@@ -111,7 +111,7 @@ pub fn run(args: &[&str]) -> ExitCode {
     let union = mine_ones + reference_ones - intersection;
     let result = hard.finish(view.width, view.height);
     println!(
-        "window {}x{} px at {pitch_um:.3} um/px: kelvin ink {mine_ones}, reference ink {reference_ones}, raw mismatch {raw} ({:.3} % of union), IoU {:.5}, mismatch beyond 1 px {hard_pixels} in {} regions, largest {:.1} um2",
+        "window {}x{} px at {pitch_um:.3} um/px: falcon ink {mine_ones}, reference ink {reference_ones}, raw mismatch {raw} ({:.3} % of union), IoU {:.5}, mismatch beyond 1 px {hard_pixels} in {} regions, largest {:.1} um2",
         view.width,
         view.height,
         100.0 * raw as f64 / union.max(1) as f64,

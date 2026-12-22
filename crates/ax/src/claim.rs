@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use kelvin_engine::project::lockfile::{Lockfile, project_lock_files};
+use falcon_engine::project::lockfile::{Lockfile, project_lock_files};
 
 #[derive(Debug)]
 pub struct Claim {
@@ -16,7 +16,7 @@ pub fn take(file: &Path) -> Result<Claim, String> {
         if !lock.valid() {
             let name = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
             if lock.held_by_other_process() {
-                return Err(format!("{name} is open in Kelvin (locked by {} on {}). Use `kelvin mcp --attach` to work in that window, or close it first.", lock.username, lock.hostname));
+                return Err(format!("{name} is open in Falcon (locked by {} on {}). Use `falcon mcp --attach` to work in that window, or close it first.", lock.username, lock.hostname));
             }
             if !lock.is_locked_by_me() {
                 return Err(format!("{name} is locked by {} on {}. Close it there, or delete {} if that program is no longer running.", lock.username, lock.hostname, lock.lock_filename.display()));
@@ -30,10 +30,10 @@ pub fn take(file: &Path) -> Result<Claim, String> {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::project::lockfile::{Lockfile, lock_path};
+    use falcon_engine::project::lockfile::{Lockfile, lock_path};
 
     #[test]
-    fn kelvin_ax_claim_refuses_a_project_whose_lock_a_live_process_holds_and_names_attach() {
+    fn falcon_ax_claim_refuses_a_project_whose_lock_a_live_process_holds_and_names_attach() {
         let dir = crate::ax::tests::scratch("claim-live");
         let (project, board) = (dir.join("p.kicad_pro"), dir.join("p.kicad_pcb"));
         std::fs::write(&project, "{}").unwrap();
@@ -46,7 +46,7 @@ mod tests {
         theirs.try_lock_shared().unwrap();
         for asked in [&project, &board] {
             let refused = super::take(asked).unwrap_err();
-            assert!(refused.contains("p.kicad_pcb is open in Kelvin") && refused.contains("kelvin mcp --attach"), "{refused}");
+            assert!(refused.contains("p.kicad_pcb is open in Falcon") && refused.contains("falcon mcp --attach"), "{refused}");
         }
         assert!(!lock_path(&project).exists(), "a refused claim leaves no lock behind");
         drop(theirs);

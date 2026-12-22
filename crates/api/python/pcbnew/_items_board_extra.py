@@ -305,9 +305,9 @@ class BOARD_CONNECTED_ITEM_EXTRA:
             self._local_teardrop = values
             return
         from ._items import _append_message
-        from ._kelvin import KelvinPadTeardropSettings
+        from ._falcon import FalconPadTeardropSettings
 
-        message = KelvinPadTeardropSettings()
+        message = FalconPadTeardropSettings()
         message.mode = 2 if values["enabled"] else 1
         message.curved_edges = values["curved"]
         message.allow_multiple_track_segments = values["allow_two_tracks"]

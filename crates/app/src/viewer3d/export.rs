@@ -2,8 +2,8 @@
 
 use std::path::PathBuf;
 
-use kelvin_engine::atomic_file;
-use kelvin_render::model3d::{Headless3d, encode_jpeg, encode_png};
+use falcon_engine::atomic_file;
+use falcon_render::model3d::{Headless3d, encode_jpeg, encode_png};
 use rune::{ClipboardContent, ClipboardImage, Tx};
 
 use crate::shell::{State, confirm};
@@ -54,7 +54,7 @@ impl State {
             if size == view && !chrome_background {
                 return viewer.tracing.finished().map(|(rgba, size)| Some((rgba.to_vec(), size))).ok_or("The ray traced picture is not finished yet.");
             }
-            if kelvin_render::model3d::raytrace_buffer::real_buffer((size[0] / 4, size[1] / 4)).is_none() {
+            if falcon_render::model3d::raytrace_buffer::real_buffer((size[0] / 4, size[1] / 4)).is_none() {
                 return Err("The ray traced picture needs at least 148 by 148 pixels.");
             }
             let mut camera = viewer.camera.clone();
@@ -73,7 +73,7 @@ impl State {
             let Some(gpu) = &viewer.studio_gpu else { return Ok(None) };
             camera.set_cur_window_size([size[0] as i32, size[1] as i32]);
             let (key, instances) = viewer.studio_instances(built, &highlighted);
-            let view = kelvin_render::model3d::pbr::View { camera: &camera, preset: viewer.look.preset, key, backdrop: kelvin_render::model3d::pbr::Backdrop::Studio, selection: viewer.selection_color() };
+            let view = falcon_render::model3d::pbr::View { camera: &camera, preset: viewer.look.preset, key, backdrop: falcon_render::model3d::pbr::Backdrop::Studio, selection: viewer.selection_color() };
             let mut headless = gpu.offscreen((size[0], size[1]));
             headless.draw(&built.studio, &view, &|| instances.clone());
             return Ok(Some((headless.rgba(), size)));
@@ -131,7 +131,7 @@ impl State {
                     });
                 }
                 Err(error) => {
-                    eprintln!("kelvin: {error}");
+                    eprintln!("falcon: {error}");
                     self.say(Kind::Refusal { near: None }, "3D image not saved", format!("Can’t check {}. Choose another destination.", path.display()));
                 }
             },
@@ -267,7 +267,7 @@ mod tests {
         assert_eq!([built.adapter.bg_color_top, built.adapter.bg_color_bot], screen, "the view keeps the chrome ground after the export");
         let swatches = crate::shell::viewer3d::appearance::colors_as_drawn(&built.adapter);
         let chrome = s.theme.c.ground.premul_srgb(1.0);
-        for (layer, drawn) in [(kelvin_engine::settings::layer_ids::LAYER_3D_BACKGROUND_TOP, chrome), (kelvin_engine::settings::layer_ids::LAYER_3D_BACKGROUND_BOTTOM, chrome)] {
+        for (layer, drawn) in [(falcon_engine::settings::layer_ids::LAYER_3D_BACKGROUND_TOP, chrome), (falcon_engine::settings::layer_ids::LAYER_3D_BACKGROUND_BOTTOM, chrome)] {
             let swatch = &swatches[&layer];
             assert_eq!([swatch.r as f32, swatch.g as f32, swatch.b as f32, swatch.a as f32], drawn, "the background swatch shows what the view shows");
         }

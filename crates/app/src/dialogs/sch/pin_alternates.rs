@@ -1,10 +1,10 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_symbol_properties.cpp (the pin table: the column Alternate with the choices of the library pin, SetValue and OnPinTableCellEdited).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::common::unescape_string;
-use kelvin_engine::sch::lib_symbol::LibItem;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::{ArgDef, ArgKind};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::common::unescape_string;
+use falcon_engine::sch::lib_symbol::LibItem;
+use falcon_engine::sch::screen::SchItem;
 use serde_json::{Value, json};
 
 use super::text;
@@ -59,7 +59,7 @@ pub fn rows(s: &State, id: Kiid) -> Vec<Value> {
             Some(json!({ "number": pin.number, "label": format!("{} ({base})", pin.number), "current": current, "choices": choices }))
         })
         .collect();
-    rows.sort_by(|a, b| kelvin_engine::sch::pin_numbers::compare(a["number"].as_str().unwrap_or_default(), b["number"].as_str().unwrap_or_default()).cmp(&0));
+    rows.sort_by(|a, b| falcon_engine::sch::pin_numbers::compare(a["number"].as_str().unwrap_or_default(), b["number"].as_str().unwrap_or_default()).cmp(&0));
     rows
 }
 
@@ -112,7 +112,7 @@ fn args(values: &Values, form: &Form) -> Values {
     if let Some(row) = chosen(form) {
         args.insert("number".into(), row["number"].clone());
     }
-    args.insert("alt".into(), json!(kelvin_engine::font::strings::escape_string(text(values, "alt"), kelvin_engine::font::strings::EscapeContext::QuotedStr)));
+    args.insert("alt".into(), json!(falcon_engine::font::strings::escape_string(text(values, "alt"), falcon_engine::font::strings::EscapeContext::QuotedStr)));
     args
 }
 
@@ -121,7 +121,7 @@ pub const SYMBOL: &str = "dddddddd-0000-4000-8000-000000000001";
 const FONT: &str = "(effects (font (size 1.27 1.27)))";
 
 pub fn sample_project(name: &str, with_alternates: bool) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelvin-pin-alt-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-pin-alt-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("t.kicad_pro"), "{}").unwrap();
     let alternate = if with_alternates { "(alternate \"SDA\" bidirectional line) (alternate \"MOSI\" output line)" } else { "" };

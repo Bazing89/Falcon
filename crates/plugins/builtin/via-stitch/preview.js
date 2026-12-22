@@ -2,8 +2,8 @@ const wanted = { net: params.net, spacing: mm(params.spacing_mm) };
 if (params.offset_mm > 0) wanted.offset = mm(params.offset_mm);
 if (params.diameter_mm > 0 && params.drill_mm > 0) Object.assign(wanted, { diameter: mm(params.diameter_mm), drill: mm(params.drill_mm) });
 
-const zones = params.along === "Zones" ? kelvin.board.pours(params.net) : [null];
-const plans = zones.map((zone) => kelvin.board.stitchPlan(zone ? { ...wanted, zone: zone.id } : wanted));
+const zones = params.along === "Zones" ? falcon.board.pours(params.net) : [null];
+const plans = zones.map((zone) => falcon.board.stitchPlan(zone ? { ...wanted, zone: zone.id } : wanted));
 const shapes = [];
 let fits = 0;
 let blocked = 0;

@@ -94,7 +94,7 @@ fn visual_diff(report: &inspect::Inspection, c: &Colors) -> Option<(El, El)> {
         .radius(radius::ROW)
         .fill(c.well)
         .clip_rounded(radius::ROW)
-        .children(visual.drawn.then(|| rune::effect(kelvin_app::canvas::CANVAS_MARK + super::PREVIEW as u32).w_full().h_full()));
+        .children(visual.drawn.then(|| rune::effect(falcon_app::canvas::CANVAS_MARK + super::PREVIEW as u32).w_full().h_full()));
     let caption = visual.caption();
     let caption_line = row()
         .key("checks-visual-caption")
@@ -231,8 +231,8 @@ pub fn scene(s: &mut State, name: &str) {
         "filtered" => {
             remove_power_flags(s);
             s.run(Action::RunErc);
-            s.toggle_severity(kelvin_engine::jobs::RPT_SEVERITY_ERROR);
-            s.toggle_severity(kelvin_engine::jobs::RPT_SEVERITY_WARNING);
+            s.toggle_severity(falcon_engine::jobs::RPT_SEVERITY_ERROR);
+            s.toggle_severity(falcon_engine::jobs::RPT_SEVERITY_WARNING);
         }
         "parity" => {
             s.set_view(super::View::Board);
@@ -261,7 +261,7 @@ pub fn scene(s: &mut State, name: &str) {
                 s.travel_to_violation(id);
                 let at = s.doc.violations.iter().find(|v| v.id == id).map(|v| v.at);
                 if let Some(at) = at {
-                    let reach = kelvin_engine::geom::V2::new(PATH_REACH_NM, PATH_REACH_NM);
+                    let reach = falcon_engine::geom::V2::new(PATH_REACH_NM, PATH_REACH_NM);
                     s.probe_to(at - reach, at + reach, false);
                 }
             }
@@ -284,7 +284,7 @@ pub fn scene(s: &mut State, name: &str) {
             s.set_view(super::View::Board);
             s.run(Action::RunDrc);
             s.wait_for_check();
-            s.engine_call(kelvin_engine::core::Call { command: "zone.unfill".into(), args: serde_json::json!({}) });
+            s.engine_call(falcon_engine::core::Call { command: "zone.unfill".into(), args: serde_json::json!({}) });
         }
         "problem" => {
             s.set_view(super::View::Board);
@@ -321,8 +321,8 @@ fn hole_clearance_board_path() -> &'static str {
 }
 const PATH_REACH_NM: i32 = 400_000;
 
-fn rival_tracks(s: &State) -> Option<(kelvin_engine::kiid::Kiid, kelvin_engine::kiid::Kiid)> {
-    use kelvin_engine::pcb::track::BoardTrack;
+fn rival_tracks(s: &State) -> Option<(falcon_engine::kiid::Kiid, falcon_engine::kiid::Kiid)> {
+    use falcon_engine::pcb::track::BoardTrack;
     let engine = s.engine.as_ref()?;
     let tracks: Vec<_> = engine.design().pcb().tracks.iter().filter_map(|t| if let BoardTrack::Track(t) = t { Some((t.uuid, t.net, t.layer)) } else { None }).collect();
     tracks.iter().find_map(|(a, net, layer)| tracks.iter().find(|(_, other, same)| other != net && same == layer).map(|(b, _, _)| (*a, *b)))
@@ -372,7 +372,7 @@ fn inspected(s: &mut State, name: &str) {
 }
 
 pub(super) fn break_traces(s: &mut State) {
-    use kelvin_engine::pcb::track::BoardTrack;
+    use falcon_engine::pcb::track::BoardTrack;
     let Some(engine) = &s.engine else { return };
     let mut nets = std::collections::HashSet::new();
     let ids: Vec<_> = engine.design().pcb().tracks.iter().filter_map(|track| match track {
@@ -380,14 +380,14 @@ pub(super) fn break_traces(s: &mut State) {
         _ => None,
     }).take(4).collect();
     if !ids.is_empty() {
-        s.engine_call(kelvin_engine::core::Call { command: "item.delete".into(), args: serde_json::json!({ "ids": ids }) });
+        s.engine_call(falcon_engine::core::Call { command: "item.delete".into(), args: serde_json::json!({ "ids": ids }) });
         s.ui.toasts.clear();
     }
 }
 
 pub(super) fn remove_power_flags(s: &mut State) {
-    use kelvin_engine::core::Call;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::core::Call;
+    use falcon_engine::sch::screen::SchItem;
     let Some(schematic) = s.engine.as_ref().and_then(|engine| engine.design().schematic.as_ref()) else { return };
     let flags: Vec<_> = schematic.screens.iter().flat_map(|loaded| loaded.screen.items.iter()).filter_map(|item| match item {
         SchItem::Symbol(symbol) if symbol.lib_id.item_name == "PWR_FLAG" => Some(symbol.uuid.to_string()),
@@ -400,7 +400,7 @@ pub(super) fn remove_power_flags(s: &mut State) {
 }
 
 fn power_flag(s: &mut State, added: bool) {
-    use kelvin_engine::sch::erc::item::ErcCode;
+    use falcon_engine::sch::erc::item::ErcCode;
     s.set_view(super::View::Schematic);
     remove_power_flags(s);
     s.run(Action::RunErc);
@@ -420,7 +420,7 @@ fn power_flag(s: &mut State, added: bool) {
 }
 
 pub(super) fn flag_direction(s: &mut State, dx: i32, dy: i32) {
-    use kelvin_engine::core::Call;
+    use falcon_engine::core::Call;
     use serde_json::json;
     s.set_view(super::View::Schematic);
     let Some(document) = super::palette::form::sheet_of(s).0 else { return };
@@ -438,9 +438,9 @@ pub(super) fn flag_direction(s: &mut State, dx: i32, dy: i32) {
 }
 
 pub(super) fn silk_scene(s: &mut State, apply: bool) {
-    use kelvin_engine::core::Call;
-    use kelvin_engine::pcb::layer::F_SILKS;
-    use kelvin_engine::pcb::text::FieldId;
+    use falcon_engine::core::Call;
+    use falcon_engine::pcb::layer::F_SILKS;
+    use falcon_engine::pcb::text::FieldId;
     use serde_json::json;
 
     s.set_view(super::View::Board);
@@ -478,7 +478,7 @@ fn marked(s: &mut State, name: &str) {
     match name {
         "comment" => edit::pick_now(s, CheckPick::Comment(id)),
         "excluded" => {
-            s.toggle_severity(kelvin_engine::jobs::RPT_SEVERITY_EXCLUSION);
+            s.toggle_severity(falcon_engine::jobs::RPT_SEVERITY_EXCLUSION);
             edit::exclude(s, id, "Checked by hand on the bench");
         }
         "menu" => edit::marker_menu(s, id, [1136.0, 199.0, 1424.0, 199.0 + space::ROW_H]),

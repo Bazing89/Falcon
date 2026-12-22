@@ -1,20 +1,20 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_symbol_chooser.cpp over the engine's library search: the dialog that
 // the Place Symbols and Place Power Symbols tools open first.
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::library::search::{SearchHit, chooser_search};
-use kelvin_engine::library::{LibraryKind, LibraryManager};
-use kelvin_engine::sch::lib_symbol::{PowerKind, str_num_cmp_ignore_case};
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_render::library::{board_preview, footprint_preview, schematic_preview, symbol_preview};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::library::search::{SearchHit, chooser_search};
+use falcon_engine::library::{LibraryKind, LibraryManager};
+use falcon_engine::sch::lib_symbol::{PowerKind, str_num_cmp_ignore_case};
+use falcon_engine::sch::screen::SchItem;
+use falcon_render::library::{board_preview, footprint_preview, schematic_preview, symbol_preview};
 use rune::{Cursor, El, Key, TextEdit, col, edit_access, el, icon, row, spacer, text, text_input};
 use rune_kit::glyphs;
 use serde_json::json;
 
 use super::palette::form::sheet_of;
 use super::{PREVIEW, PREVIEW_FOOTPRINT, State, View, feedback::Kind, tools};
-use kelvin_app::canvas::CANVAS_MARK;
+use falcon_app::canvas::CANVAS_MARK;
 use crate::theme::{motion, radius, schematic::sheet_colors, space, step as spacing, text as ty};
 
 mod footer;
@@ -325,10 +325,10 @@ fn footprint_hit(libraries: &LibraryManager, lib_id: &str) -> Option<SearchHit> 
     Some(SearchHit { lib_id: lib_id.to_owned(), library: library.to_owned(), name: name.to_owned(), description: footprint.lib_description.clone(), keywords: footprint.keywords.clone(), score: 0, exact: false, unit: 0, pins: footprint.pads.len() })
 }
 
-fn placed_ids(design: &kelvin_engine::core::Design) -> Vec<String> {
+fn placed_ids(design: &falcon_engine::core::Design) -> Vec<String> {
     let mut found: Vec<String> = Vec::new();
     for doc in design.documents() {
-        if !matches!(doc, kelvin_engine::core::DocId::Screen(_)) {
+        if !matches!(doc, falcon_engine::core::DocId::Screen(_)) {
             continue;
         }
         for item in &design.screen(doc).items {
@@ -343,7 +343,7 @@ fn placed_ids(design: &kelvin_engine::core::Design) -> Vec<String> {
     found
 }
 
-fn grouped_hits(engine: &kelvin_engine::core::Engine, history: &[String], power: bool, expanded: &[String]) -> Vec<SearchHit> {
+fn grouped_hits(engine: &falcon_engine::core::Engine, history: &[String], power: bool, expanded: &[String]) -> Vec<SearchHit> {
     let libraries = engine.libraries();
     let recent: Vec<SearchHit> = history.iter().filter_map(|id| symbol_hit(libraries, id, power)).collect();
     let mut placed: Vec<SearchHit> = placed_ids(engine.design()).iter().filter_map(|id| symbol_hit(libraries, id, power)).collect();
@@ -507,7 +507,7 @@ fn refresh_preview(s: &mut State) {
         let loaded = lib_id.zip(s.engine.as_ref()).and_then(|(lib_id, engine)| engine.libraries().footprint(&lib_id).ok());
         let shown = loaded.and_then(|mut footprint| {
             if !footprint.pads.is_empty() {
-                use kelvin_engine::pcb::{item::Drawing, text::FieldId};
+                use falcon_engine::pcb::{item::Drawing, text::FieldId};
                 footprint.drawings.retain(|d| !matches!(d, Drawing::Text(t) if matches!(t.base.text.as_str(), "${REFERENCE}" | "${VALUE}" | "%R" | "%V")));
                 for field in &mut footprint.fields {
                     if matches!(field.id, FieldId::Reference | FieldId::Value) {

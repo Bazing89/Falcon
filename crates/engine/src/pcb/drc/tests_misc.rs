@@ -127,9 +127,9 @@ fn silk_markers(rule: &str, subdir: &str) -> usize {
 
 #[test]
 fn a_silk_clearance_rule_on_a_copper_layer_still_tests_silk_against_copper() {
-    let plain = silk_markers("", "kelvin-silk-plain");
-    let copper = silk_markers("(rule \"silk_cu\" (layer \"F.Cu\") (constraint silk_clearance (min 2mm)))", "kelvin-silk-cu");
-    let ignored = silk_markers("(rule \"silk_cu\" (layer \"F.Cu\") (severity ignore) (constraint silk_clearance (min 2mm)))", "kelvin-silk-ignored");
+    let plain = silk_markers("", "falcon-silk-plain");
+    let copper = silk_markers("(rule \"silk_cu\" (layer \"F.Cu\") (constraint silk_clearance (min 2mm)))", "falcon-silk-cu");
+    let ignored = silk_markers("(rule \"silk_cu\" (layer \"F.Cu\") (severity ignore) (constraint silk_clearance (min 2mm)))", "falcon-silk-ignored");
     assert_eq!((plain, copper, ignored), (0, 36, 0));
 }
 

@@ -42,7 +42,7 @@ __all__ = [
     "NETINFO_LIST",
     "LoadBoard",
     "SaveBoard",
-    "KelvinCheckedSave",
+    "FalconCheckedSave",
     "GetBoard",
     "NewBoard",
     "CreateEmptyBoard",
@@ -1118,9 +1118,9 @@ def GetBoard():
             session = Session.attach()
         except Exception as error:
             if not os.environ.get("KICAD_API_SOCKET"):
-                error.kelvin_hint = "no editor runs and KICAD_API_SOCKET is not set: use pcbnew.LoadBoard(path) for a board file; in a `kelvin plugin run` script, `kelvin` reads and changes the board of the run"
+                error.falcon_hint = "no editor runs and KICAD_API_SOCKET is not set: use pcbnew.LoadBoard(path) for a board file; in a `falcon plugin run` script, `falcon` reads and changes the board of the run"
                 if hasattr(error, "add_note"):
-                    error.add_note(error.kelvin_hint)
+                    error.add_note(error.falcon_hint)
             raise
         _current["board"] = BOARD(session)
     return _current["board"]
@@ -1157,20 +1157,20 @@ def CreateEmptyBoard():
     return _new_board("")
 
 
-def KelvinCheckedSave(board, *, expected_rules=None, refill=False):
-    """Save the open design after checks. Inspect ApiError.gate for holds. pcbnew.KelvinCheckedSave(board, refill=True) updates stale pours in memory before checking."""
+def FalconCheckedSave(board, *, expected_rules=None, refill=False):
+    """Save the open design after checks. Inspect ApiError.gate for holds. pcbnew.FalconCheckedSave(board, refill=True) updates stale pours in memory before checking."""
     import json
 
     from google.protobuf.empty_pb2 import Empty
 
-    from ._kelvin import KelvinCheckedSave as Request
+    from ._falcon import FalconCheckedSave as Request
 
     session = board._session
     if session is None or session.shown_filename is not None:
-        raise ValueError("KelvinCheckedSave needs a board opened by LoadBoard or GetBoard")
+        raise ValueError("FalconCheckedSave needs a board opened by LoadBoard or GetBoard")
     target = os.path.abspath(os.path.join(session.document.project.path, session.document.board_filename))
     if os.path.normcase(target) != os.path.normcase(os.path.abspath(session.filename)) or not os.path.isfile(target):
-        raise ValueError("KelvinCheckedSave only writes the original open board. The file was renamed or is missing.")
+        raise ValueError("FalconCheckedSave only writes the original open board. The file was renamed or is missing.")
     if not isinstance(refill, bool):
         raise TypeError("refill must be True or False")
     request = Request(document=session.document, refill=refill)

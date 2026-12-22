@@ -277,7 +277,7 @@ pub const SCENES: &[(&str, fn(&mut State))] = &[
     }),
     ("import-netlist", |s| {
         s.set_view(View::Board);
-        let file = std::env::temp_dir().join("kelvin-scene-import.net");
+        let file = std::env::temp_dir().join("falcon-scene-import.net");
         let netlist = r#"(export (version "E") (components (comp (ref "R1") (value "4k7") (footprint "") (libsource (lib "Device") (part "R")) (sheetpath (names "/") (tstamps "/")) (tstamps "00000000-0000-0000-0000-000000000000"))))"#;
         if std::fs::write(&file, netlist).is_ok() {
             crate::dialogs::open(s, &crate::dialogs::pcb::IMPORT_NETLIST);
@@ -346,7 +346,7 @@ pub const SCENES: &[(&str, fn(&mut State))] = &[
         s.show_footprint_editor();
         s.open_library_footprint("footprints:TO-92".into(), true);
         s.run(Action::LibraryPin);
-        palette::menu::open_tree_menu(s, [330.0, 150.0], None, Some((kelvin_engine::library::LibraryKind::Footprint, "footprints".into())));
+        palette::menu::open_tree_menu(s, [330.0, 150.0], None, Some((falcon_engine::library::LibraryKind::Footprint, "footprints".into())));
     }),
     ("push-pad-properties", |s| {
         s.show_footprint_editor();
@@ -412,12 +412,12 @@ pub const SCENES: &[(&str, fn(&mut State))] = &[
         s.set_view(View::Schematic);
         let symbol = s.engine.as_ref().and_then(|engine| {
             engine.design().schematic().screens.iter().flat_map(|loaded| loaded.screen.items.iter()).find_map(|item| match item {
-                kelvin_engine::sch::screen::SchItem::Symbol(symbol) if !symbol.prefix.starts_with('#') => Some(symbol.uuid),
+                falcon_engine::sch::screen::SchItem::Symbol(symbol) if !symbol.prefix.starts_with('#') => Some(symbol.uuid),
                 _ => None,
             })
         });
         for name in ["MPN", "Supplier", "Tolerance"] {
-            s.engine_call(kelvin_engine::core::Call { command: "symbol.field_add".into(), args: json!({ "id": symbol.map(|id| id.to_string()), "name": name }) });
+            s.engine_call(falcon_engine::core::Call { command: "symbol.field_add".into(), args: json!({ "id": symbol.map(|id| id.to_string()), "name": name }) });
         }
         sch_dialog_scene(s, Action::UpdateSymbols, &[], &[]);
         if let Some(form) = s.palette.form.as_mut() {
@@ -620,10 +620,10 @@ pub const SCENES: &[(&str, fn(&mut State))] = &[
     }),
     ("rehatch", |s| {
         s.ui.view = View::Board;
-        s.engine_call(kelvin_engine::core::Call { command: "board.add_rectangle".into(), args: serde_json::json!({ "layer": "F.Silkscreen", "start": [100_000_000, 60_000_000], "end": [125_000_000, 75_000_000], "width": 300_000 }) });
+        s.engine_call(falcon_engine::core::Call { command: "board.add_rectangle".into(), args: serde_json::json!({ "layer": "F.Silkscreen", "start": [100_000_000, 60_000_000], "end": [125_000_000, 75_000_000], "width": 300_000 }) });
         let Some(id) = s.engine.as_ref().and_then(|engine| engine.design().pcb().drawings.last().map(|drawing| drawing.uuid())) else { return };
-        s.engine_call(kelvin_engine::core::Call { command: "item.set".into(), args: serde_json::json!({ "id": id.to_string(), "property": "Fill", "value": "Cross-hatch" }) });
-        s.engine_call(kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [id.to_string()], "dx": 10_000_000, "dy": 8_000_000 }) });
+        s.engine_call(falcon_engine::core::Call { command: "item.set".into(), args: serde_json::json!({ "id": id.to_string(), "property": "Fill", "value": "Cross-hatch" }) });
+        s.engine_call(falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [id.to_string()], "dx": 10_000_000, "dy": 8_000_000 }) });
     }),
     ("offset-tool", |s| {
         s.ui.view = View::Board;
@@ -655,10 +655,10 @@ pub const SCENES: &[(&str, fn(&mut State))] = &[
         s.set_view(View::Board);
         let mut ids = Vec::new();
         for (start, end) in [([100_000_000, 60_000_000], [125_000_000, 60_000_000]), ([100_000_000, 75_000_000], [125_000_000, 75_000_000]), ([100_000_000, 60_000_000], [112_000_000, 78_000_000])] {
-            s.engine_call(kelvin_engine::core::Call { command: "board.add_line".into(), args: serde_json::json!({ "layer": "F.Silkscreen", "start": start, "end": end, "width": 400_000 }) });
+            s.engine_call(falcon_engine::core::Call { command: "board.add_line".into(), args: serde_json::json!({ "layer": "F.Silkscreen", "start": start, "end": end, "width": 400_000 }) });
             ids.extend(s.last_added.first().map(|id| id.to_string()));
         }
-        s.engine_call(kelvin_engine::core::Call { command: "board_item.group".into(), args: serde_json::json!({ "ids": ids }) });
+        s.engine_call(falcon_engine::core::Call { command: "board_item.group".into(), args: serde_json::json!({ "ids": ids }) });
         s.set_selection(s.last_added.first().copied().into_iter().collect());
     }),
     ("edit-vertices", |s| {
@@ -671,7 +671,7 @@ pub const SCENES: &[(&str, fn(&mut State))] = &[
         s.show_footprint_editor();
         s.open_library_footprint("footprints:TO-92".into(), true);
         let Some(document) = s.footprint_editor.open.clone() else { return };
-        let call = |command: &str, args: serde_json::Value| kelvin_engine::core::Call { command: command.into(), args };
+        let call = |command: &str, args: serde_json::Value| falcon_engine::core::Call { command: command.into(), args };
         s.engine_call(call("board.add_dimension_aligned", serde_json::json!({ "document": document, "layer": "F.Fab", "start": [-2_540_000, 0], "end": [2_540_000, 0], "height": 4_500_000 })));
         s.engine_call(call("board.add_dimension_radial", serde_json::json!({ "document": document, "layer": "F.Fab", "center": [0, 0], "end": [2_540_000, 2_540_000] })));
         s.engine_call(call("board.add_point", serde_json::json!({ "document": document, "layer": "F.Fab", "at": [0, -3_000_000] })));
@@ -680,7 +680,7 @@ pub const SCENES: &[(&str, fn(&mut State))] = &[
         s.show_footprint_editor();
         s.open_library_footprint("footprints:TO-92".into(), true);
         let Some(document) = s.footprint_editor.open.clone() else { return };
-        s.engine_call(kelvin_engine::core::Call { command: "board.add_arc".into(), args: serde_json::json!({ "document": document, "layer": "F.SilkS", "center": [0, 0], "start": [2_000_000, 0], "end": [0, 2_000_000], "clockwise": true }) });
+        s.engine_call(falcon_engine::core::Call { command: "board.add_arc".into(), args: serde_json::json!({ "document": document, "layer": "F.SilkS", "center": [0, 0], "start": [2_000_000, 0], "end": [0, 2_000_000], "clockwise": true }) });
         s.set_selection(s.last_added.first().copied().into_iter().collect());
         let canvas = &mut s.canvases[FOOTPRINT];
         canvas.jump_to(([0.0, 0.0], canvas.viewport()[0].max(1.0) / 12_000_000.0));
@@ -699,7 +699,7 @@ pub const SCENES: &[(&str, fn(&mut State))] = &[
         s.show_footprint_editor();
         s.open_library_footprint("footprints:TO-92".into(), true);
         let Some(document) = s.footprint_editor.open.clone() else { return };
-        s.engine_call(kelvin_engine::core::Call { command: "board.add_text_box".into(), args: serde_json::json!({ "document": document, "layer": "F.Fab", "start": [-3_000_000, 1_200_000], "end": [3_000_000, 4_400_000], "text": "TO-92 pin 1 left" }) });
+        s.engine_call(falcon_engine::core::Call { command: "board.add_text_box".into(), args: serde_json::json!({ "document": document, "layer": "F.Fab", "start": [-3_000_000, 1_200_000], "end": [3_000_000, 4_400_000], "text": "TO-92 pin 1 left" }) });
         let text_box = s.last_added.first().copied();
         s.set_selection(text_box.into_iter().collect());
     }),
@@ -707,7 +707,7 @@ pub const SCENES: &[(&str, fn(&mut State))] = &[
         s.show_footprint_editor();
         s.open_library_footprint("footprints:TO-92".into(), true);
         let Some(document) = s.footprint_editor.open.clone() else { return };
-        s.engine_call(kelvin_engine::core::Call { command: "board.add_dimension_aligned".into(), args: serde_json::json!({ "document": document, "layer": "F.Fab", "start": [-2_540_000, 0], "end": [2_540_000, 0], "height": 6_000_000 }) });
+        s.engine_call(falcon_engine::core::Call { command: "board.add_dimension_aligned".into(), args: serde_json::json!({ "document": document, "layer": "F.Fab", "start": [-2_540_000, 0], "end": [2_540_000, 0], "height": 6_000_000 }) });
         let dimension = s.last_added.first().copied();
         s.set_selection(dimension.into_iter().collect());
     }),
@@ -715,17 +715,17 @@ pub const SCENES: &[(&str, fn(&mut State))] = &[
         s.show_footprint_editor();
         s.open_library_footprint("footprints:TO-92".into(), true);
         let Some(document) = s.footprint_editor.open.clone() else { return };
-        s.engine_call(kelvin_engine::core::Call { command: "board.add_rule_area".into(), args: serde_json::json!({ "document": document, "layer": "F.Cu", "points": [[-4_000_000, -4_000_000], [4_000_000, -4_000_000], [4_000_000, 4_000_000], [-4_000_000, 4_000_000]] }) });
+        s.engine_call(falcon_engine::core::Call { command: "board.add_rule_area".into(), args: serde_json::json!({ "document": document, "layer": "F.Cu", "points": [[-4_000_000, -4_000_000], [4_000_000, -4_000_000], [4_000_000, 4_000_000], [-4_000_000, 4_000_000]] }) });
     }),
     ("footprint-text-table", |s| {
         s.show_footprint_editor();
         s.open_library_footprint("footprints:TO-92".into(), true);
         let Some(document) = s.footprint_editor.open.clone() else { return };
-        s.engine_call(kelvin_engine::core::Call { command: "board.add_text".into(), args: serde_json::json!({ "document": document, "layer": "F.SilkS", "at": [0, 2_500_000], "text": "TO-92" }) });
-        s.engine_call(kelvin_engine::core::Call { command: "board.add_table".into(), args: serde_json::json!({ "document": document, "layer": "F.Fab", "start": [-4_000_000, 4_000_000], "end": [4_000_000, 7_000_000] }) });
+        s.engine_call(falcon_engine::core::Call { command: "board.add_text".into(), args: serde_json::json!({ "document": document, "layer": "F.SilkS", "at": [0, 2_500_000], "text": "TO-92" }) });
+        s.engine_call(falcon_engine::core::Call { command: "board.add_table".into(), args: serde_json::json!({ "document": document, "layer": "F.Fab", "start": [-4_000_000, 4_000_000], "end": [4_000_000, 7_000_000] }) });
         let table = s.engine.as_ref().and_then(|engine| {
             let doc = engine.design().document(&document).ok()?;
-            engine.design().footprint(doc).drawings.iter().find_map(|drawing| if let kelvin_engine::pcb::item::Drawing::Table(table) = drawing { Some(table.uuid) } else { None })
+            engine.design().footprint(doc).drawings.iter().find_map(|drawing| if let falcon_engine::pcb::item::Drawing::Table(table) = drawing { Some(table.uuid) } else { None })
         });
         s.set_selection(table.into_iter().collect());
         s.zoom_to_area(V2::new(-8_000_000, -8_000_000), V2::new(8_000_000, 9_000_000));
@@ -1019,7 +1019,7 @@ pub const SCENES: &[(&str, fn(&mut State))] = &[
         s.show_symbol_editor();
         s.open_library_symbol("Device:R".into(), true);
         let pin = s.symbol_view("Device", "R").ok().and_then(|view| view.items.iter().find_map(|item| match item {
-            kelvin_engine::sch::lib_symbol::LibItem::Pin(pin) if pin.unit == 1 => Some(pin.uuid),
+            falcon_engine::sch::lib_symbol::LibItem::Pin(pin) if pin.unit == 1 => Some(pin.uuid),
             _ => None,
         }));
         if let Some(pin) = pin {

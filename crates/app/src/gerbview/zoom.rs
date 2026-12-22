@@ -1,8 +1,8 @@
-use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
-use kelvin_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
-use kelvin_engine::settings::gerbview_settings::new_gerbview_settings;
-use kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings;
-use kelvin_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
+use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
+use falcon_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
+use falcon_engine::settings::gerbview_settings::new_gerbview_settings;
+use falcon_engine::settings::pcbnew_settings::new_pcbnew_settings;
+use falcon_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
 
 use crate::dialogs::app_settings;
 use crate::shell::{BOARD, FOOTPRINT, GERBER, SHEET, SYMBOL, State, View};

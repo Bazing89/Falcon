@@ -1,13 +1,13 @@
 use std::fs;
 use std::process::ExitCode;
 
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::drc::rule_editor::dialog_rules::{load_existing_rules, rules_to_save};
-use kelvin_engine::pcb::drc::rule_editor::enums::Mode;
-use kelvin_engine::pcb::drc::rule_editor::rule_loader::DrcRuleLoader;
-use kelvin_engine::pcb::drc::rule_editor::rule_saver::DrcRuleSaver;
-use kelvin_engine::pcb::drc::rule_editor::rule_tree::RuleTree;
-use kelvin_engine::pcb::drc::rule_editor::{Rule, parse_rules_text};
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::drc::rule_editor::dialog_rules::{load_existing_rules, rules_to_save};
+use falcon_engine::pcb::drc::rule_editor::enums::Mode;
+use falcon_engine::pcb::drc::rule_editor::rule_loader::DrcRuleLoader;
+use falcon_engine::pcb::drc::rule_editor::rule_saver::DrcRuleSaver;
+use falcon_engine::pcb::drc::rule_editor::rule_tree::RuleTree;
+use falcon_engine::pcb::drc::rule_editor::{Rule, parse_rules_text};
 
 fn rule_key(rule: &Rule) -> String {
     let mut constraints: Vec<String> = rule
@@ -55,8 +55,8 @@ fn dialog_save(loader: &DrcRuleLoader, text: &str, edited: bool) -> String {
     DrcRuleSaver::new().generate_rules_text(&rules_to_save(&nodes), Some(&Board::default()))
 }
 
-fn kelvin_save(loader: &DrcRuleLoader, text: &str) -> String {
-    RuleTree::load(loader.load_with(text, Mode::Kelvin), Mode::Kelvin).text(Some(&Board::default()))
+fn falcon_save(loader: &DrcRuleLoader, text: &str) -> String {
+    RuleTree::load(loader.load_with(text, Mode::Falcon), Mode::Falcon).text(Some(&Board::default()))
 }
 
 fn describe(original: &[String], saved: &[String]) -> String {
@@ -104,7 +104,7 @@ pub fn gate() -> ExitCode {
         loaded += 1;
 
         for pass in 0..3 {
-            let saved_text = if pass == 2 { kelvin_save(&loader, &text) } else { dialog_save(&loader, &text, pass == 1) };
+            let saved_text = if pass == 2 { falcon_save(&loader, &text) } else { dialog_save(&loader, &text, pass == 1) };
             match parse_keys(&saved_text) {
                 Ok(saved) if saved == original => same[pass] += 1,
                 Ok(saved) => differ[pass].push(format!("  {name}\n{}", describe(&original, &saved))),
@@ -113,7 +113,7 @@ pub fn gate() -> ExitCode {
         }
     }
 
-    for (pass, label) in ["as loaded", "every rule edited", "Kelvin, as loaded"].iter().enumerate() {
+    for (pass, label) in ["as loaded", "every rule edited", "Falcon, as loaded"].iter().enumerate() {
         println!("\n{label}: same meaning {}, different {}", same[pass], differ[pass].len());
         for line in &differ[pass] {
             println!("{line}");
@@ -121,7 +121,7 @@ pub fn gate() -> ExitCode {
     }
     println!("\nfiles {}, loaded {loaded}, parse errors {parse_errors}", files.len());
     println!(
-        "as loaded: same {}, different {}; every rule edited: same {}, different {}; Kelvin, as loaded: same {}, different {}",
+        "as loaded: same {}, different {}; every rule edited: same {}, different {}; Falcon, as loaded: same {}, different {}",
         same[0],
         differ[0].len(),
         same[1],

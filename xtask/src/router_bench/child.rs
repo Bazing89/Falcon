@@ -4,11 +4,11 @@ use std::sync::Arc;
 use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::core::job::Job;
-use kelvin_engine::core::{Autorouted, Engine};
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::project::backup::sha256_hex;
+use falcon_engine::core::job::Job;
+use falcon_engine::core::{Autorouted, Engine};
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::project::backup::sha256_hex;
 use serde_json::{Value, json};
 
 use super::record::{self, Designer, Existing, Input, Kicad, Length, NetRatio, Nudge, Record, Spread, Stop, Time, Vias};
@@ -57,7 +57,7 @@ fn route(engine: &Engine, args: &Value, waits: &Waits, options: &Options) -> Res
     let mark = crate::route_bench::alloc_mark();
     let started = Instant::now();
     std::thread::Builder::new()
-        .name("kelvin-autoroute".into())
+        .name("falcon-autoroute".into())
         .stack_size(ROUTER_STACK)
         .spawn(move || send.send(input.run_experiment(&running, direction, turns, shove_first, force_rebuild).map_err(|e| e.to_string())))
         .map_err(|e| format!("start the router thread: {e}"))?;
@@ -320,17 +320,17 @@ pub(super) fn run(run: &Run, record: &mut Record) -> Result<(), String> {
     };
     let after = after_report.as_ref().map(strip::counts);
     let board = engine.design().pcb();
-    let kelvin_routed = report["repair"]["connections_closed"].as_u64().or_else(|| report["routed"].as_u64()).unwrap_or(0);
-    if kelvin_routed > 0 && record.first_copper_s.is_none() {
+    let falcon_routed = report["repair"]["connections_closed"].as_u64().or_else(|| report["routed"].as_u64()).unwrap_or(0);
+    if falcon_routed > 0 && record.first_copper_s.is_none() {
         record.first_copper_s = Some(routed.seconds);
     }
     let connections = report["connections"].as_u64().map(|n| n + report["skipped"].as_array().map_or(0, Vec::len) as u64);
     if let Some(input) = &mut record.input {
         input.connections = connections;
     }
-    record.completion_kelvin = connections.and_then(|n| record::ratio(kelvin_routed as f64, n as f64));
+    record.completion_falcon = connections.and_then(|n| record::ratio(falcon_routed as f64, n as f64));
     if let (Some(after), Some(stripped)) = (&after, &stripped) {
-        let claim = record::measure(stripped.unconnected, after.unconnected, kelvin_routed);
+        let claim = record::measure(stripped.unconnected, after.unconnected, falcon_routed);
         record.completion = Some(claim.completion);
         record.overclaim = Some(claim.overclaim);
         record.underclaim = Some(claim.underclaim);
@@ -387,14 +387,14 @@ pub(super) fn run(run: &Run, record: &mut Record) -> Result<(), String> {
         let saved = now.design().pcb();
         let region = &report["repair"]["region"];
         let coord = |i: usize| region[i].as_i64().and_then(|v| i32::try_from(v).ok()).ok_or("missing repair bounds");
-        let mut area = kelvin_engine::geom::box2::Box2I::default();
-        area.set_origin(kelvin_engine::geom::V2::new(coord(0)?,coord(1)?));
-        area.set_end(kelvin_engine::geom::V2::new(coord(2)?,coord(3)?));
+        let mut area = falcon_engine::geom::box2::Box2I::default();
+        area.set_origin(falcon_engine::geom::V2::new(coord(0)?,coord(1)?));
+        area.set_end(falcon_engine::geom::V2::new(coord(2)?,coord(3)?));
         let protected = |board: &Board| {
             let mut subset = board.clone();
             subset.tracks.retain(|item| {
                 let locked = match item { BoardTrack::Track(t) => t.locked, BoardTrack::Via(v) => v.locked };
-                locked || !area.contains_box(&kelvin_engine::pcb::item_bbox::track_bbox(board,item))
+                locked || !area.contains_box(&falcon_engine::pcb::item_bbox::track_bbox(board,item))
             });
             subset
         };
@@ -417,7 +417,7 @@ pub(super) fn run(run: &Run, record: &mut Record) -> Result<(), String> {
     if options.force_rebuild && report["field"]["forced_rebuilds"].as_u64().unwrap_or(0) == 0 {
         record.error = Some("the forced trial rebuilt no routing world".into());
     }
-    record.kelvin = report;
+    record.falcon = report;
     write(run, record)?;
     let mut quality = score::score(&designer, &engine, &designer_copy.with_extension("kicad_pro"), named.as_ref(), open.as_ref().unwrap_or(&BTreeSet::new()));
     if row.name == "synth.hv" && options.kicad_drc {

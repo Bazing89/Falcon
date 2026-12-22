@@ -3,10 +3,10 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;
 use std::{env, fs};
 
-use kelvin_engine::import::common::eeschema_jobs_handler::SYMBOL_LIBRARY_PLUGINS;
-use kelvin_engine::import::common::pcbnew_jobs_handler::{ImportPlugin, LIBRARY_PLUGINS, PLUGINS};
-use kelvin_engine::jobs::ImportFormat;
-use kelvin_engine::sexpr::{self, List, Node};
+use falcon_engine::import::common::eeschema_jobs_handler::SYMBOL_LIBRARY_PLUGINS;
+use falcon_engine::import::common::pcbnew_jobs_handler::{ImportPlugin, LIBRARY_PLUGINS, PLUGINS};
+use falcon_engine::jobs::ImportFormat;
+use falcon_engine::sexpr::{self, List, Node};
 use serde_json::Value;
 
 const CONSOLE: [&str; 3] = ["stdout.txt", "stderr.txt", "code.txt"];
@@ -103,8 +103,8 @@ pub fn compare(args: &[&str]) -> ExitCode {
             failed.push(format!("{shown}: {problem}"));
             continue;
         }
-        let ours = root.join("kelvin").join(relative);
-        run_kelvin(&cli_format, *kind, path, &ours, &root.join(format!("work-kelvin-{}", std::process::id())));
+        let ours = root.join("falcon").join(relative);
+        run_falcon(&cli_format, *kind, path, &ours, &root.join(format!("work-falcon-{}", std::process::id())));
         let crashed = code == KICAD_CRASH;
         let differences = differences(*kind, &oracle, &ours, &root.join("diff").join(relative), crashed);
         if differences.is_empty() && crashed {
@@ -125,7 +125,7 @@ pub fn compare(args: &[&str]) -> ExitCode {
     );
     println!("{}", crate::oracle_run::child_process_line());
     if !crashed_cases.is_empty() {
-        println!("kicad-cli crashed on {} (cause: {KICAD_CRASH_CAUSE}); Kelvin's output holds everything it wrote before:", crashed_cases.len());
+        println!("kicad-cli crashed on {} (cause: {KICAD_CRASH_CAUSE}); Falcon's output holds everything it wrote before:", crashed_cases.len());
     }
     for case in &crashed_cases {
         println!("CRASH {case}");
@@ -257,12 +257,12 @@ fn oracle_problem(kind: Kind, oracle: &Path, code: &str, format: &str, shown: &s
     (!written).then(|| "kicad-cli ended with exit code 0 and wrote no output".to_string())
 }
 
-fn run_kelvin(format: &str, kind: Kind, input: &Path, out: &Path, work: &Path) {
+fn run_falcon(format: &str, kind: Kind, input: &Path, out: &Path, work: &Path) {
     let staged = stage_input(kind, input, work);
     let _ = fs::remove_dir_all(out);
     fs::create_dir_all(out).expect("create output directory");
-    let argv: Vec<String> = std::iter::once("kelvin".to_string()).chain(cli_args(format, kind, &staged, out)).collect();
-    match std::panic::catch_unwind(|| kelvin_ax::cli::execute(&argv)) {
+    let argv: Vec<String> = std::iter::once("falcon".to_string()).chain(cli_args(format, kind, &staged, out)).collect();
+    match std::panic::catch_unwind(|| falcon_ax::cli::execute(&argv)) {
         Ok(outcome) => store_outputs(kind, out, &staged, outcome.code, &outcome.stdout, &outcome.stderr),
         Err(_) => store_outputs(kind, out, &staged, -1, "", "panicked\n"),
     }
@@ -292,7 +292,7 @@ fn differences(kind: Kind, oracle: &Path, ours: &Path, diff_dir: &Path, crashed:
     for name in CONSOLE.iter().copied().chain([RULES_FILE]).filter(|&name| !(crashed && name == "code.txt")) {
         let (theirs, mine) = (mask_clock(&read_text(&oracle.join(name)).replace("\r\n", "\n")), mask_clock(&read_text(&ours.join(name))));
         if theirs != mine {
-            found.push(format!("{name}: kicad {theirs:?}, kelvin {mine:?}"));
+            found.push(format!("{name}: kicad {theirs:?}, falcon {mine:?}"));
         }
     }
     match kind {
@@ -309,7 +309,7 @@ fn differences(kind: Kind, oracle: &Path, ours: &Path, diff_dir: &Path, crashed:
             let (theirs, mine) = (library_files(&oracle.join(LIBRARY)), library_files(&ours.join(LIBRARY)));
             let missing = if crashed { theirs.keys().any(|name| !mine.contains_key(name)) } else { theirs.keys().ne(mine.keys()) };
             if missing {
-                found.push(format!("footprint files: kicad {:?}, kelvin {:?}", theirs.keys().collect::<Vec<_>>(), mine.keys().collect::<Vec<_>>()));
+                found.push(format!("footprint files: kicad {:?}, falcon {:?}", theirs.keys().collect::<Vec<_>>(), mine.keys().collect::<Vec<_>>()));
             }
             for (name, text) in &theirs {
                 if let Some(ours) = mine.get(name) {
@@ -322,7 +322,7 @@ fn differences(kind: Kind, oracle: &Path, ours: &Path, diff_dir: &Path, crashed:
             if theirs != mine {
                 let _ = fs::create_dir_all(diff_dir);
                 let _ = fs::write(diff_dir.join("kicad.kicad_sym"), &theirs);
-                let _ = fs::write(diff_dir.join("kelvin.kicad_sym"), &mine);
+                let _ = fs::write(diff_dir.join("falcon.kicad_sym"), &mine);
                 found.push(format!("{SYMBOL_LIBRARY} differs; see {}", diff_dir.display()));
             }
         }
@@ -341,10 +341,10 @@ fn compare_canonical(what: &str, theirs: &[String], mine: &[String], diff_dir: &
     }
     let _ = fs::create_dir_all(diff_dir);
     let _ = fs::write(diff_dir.join("kicad.txt"), theirs.join("\n"));
-    let _ = fs::write(diff_dir.join("kelvin.txt"), mine.join("\n"));
+    let _ = fs::write(diff_dir.join("falcon.txt"), mine.join("\n"));
     let (only_theirs, only_mine) = multiset_difference(theirs, mine);
     found.push(format!(
-        "{what}: {} lines only in kicad, {} only in kelvin; canonical forms in {}",
+        "{what}: {} lines only in kicad, {} only in falcon; canonical forms in {}",
         only_theirs.len(),
         only_mine.len(),
         diff_dir.display()
@@ -353,7 +353,7 @@ fn compare_canonical(what: &str, theirs: &[String], mine: &[String], diff_dir: &
         found.push(format!("  kicad:  {}", shorten(line)));
     }
     for line in only_mine.iter().take(3) {
-        found.push(format!("  kelvin: {}", shorten(line)));
+        found.push(format!("  falcon: {}", shorten(line)));
     }
 }
 

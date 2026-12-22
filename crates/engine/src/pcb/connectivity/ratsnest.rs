@@ -492,11 +492,11 @@ fn triangulate(all_nodes: &[AnchorId], list: &CnList, board: &Board, mst_edges: 
 }
 
 #[test]
-#[ignore = "requires a disposable KELVIN_GUIDE_BOARD with filled copper islands"]
+#[ignore = "requires a disposable FALCON_GUIDE_BOARD with filled copper islands"]
 fn ratsnest_zone_sort_baseline() {
     use std::io::Write;
-    let mut report = std::fs::File::create_new(std::env::var_os("KELVIN_GUIDE_REPORT").unwrap()).unwrap();
-    let source = std::fs::read_to_string(std::env::var_os("KELVIN_GUIDE_BOARD").unwrap()).unwrap();
+    let mut report = std::fs::File::create_new(std::env::var_os("FALCON_GUIDE_REPORT").unwrap()).unwrap();
+    let source = std::fs::read_to_string(std::env::var_os("FALCON_GUIDE_BOARD").unwrap()).unwrap();
     let mut baseline = None;
     for run in 0..=30 {
         let mut board = crate::pcb::parse_board(&source).unwrap();

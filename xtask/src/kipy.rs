@@ -7,10 +7,10 @@ use std::sync::Arc;
 use std::time::Duration;
 use std::{env, fs};
 
-use kelvin_api::plugin::{PluginActionScope, PluginManager};
-use kelvin_engine::core::Engine;
+use falcon_api::plugin::{PluginActionScope, PluginManager};
+use falcon_engine::core::Engine;
 
-use crate::cli_jobs::kelvin_binary;
+use crate::cli_jobs::falcon_binary;
 use crate::design_blocks::copy_project;
 use crate::netlist::run_captured;
 
@@ -21,7 +21,7 @@ const WX_REQUIREMENTS_FILE: &str = "fixtures/kipy/requirements-wx.txt";
 const WX_REQUIREMENTS: &str = include_str!("../fixtures/kipy/requirements-wx.txt");
 const CALLS: &str = include_str!("kipy_calls.py");
 const PLUGIN: &str = include_str!("kipy_plugin.py");
-const PLUGIN_ACTION: &str = "org.kelvin.gate.report";
+const PLUGIN_ACTION: &str = "org.falcon.gate.report";
 pub(crate) const BOARDS: &[&str] = &["demos/interf_u/interf_u.kicad_pcb", "demos/pic_programmer/pic_programmer.kicad_pcb"];
 const DEFAULT_VENV: &str = "C:/kelvin-build/kipy-venv";
 const DEFAULT_WX_VENV: &str = "C:/kelvin-build/plugin-venv";
@@ -45,8 +45,8 @@ struct Server {
 }
 
 impl Server {
-    fn start(kelvin: &Path, board: &Path, socket: &Path) -> Result<Server, String> {
-        let mut child = Command::new(kelvin)
+    fn start(falcon: &Path, board: &Path, socket: &Path) -> Result<Server, String> {
+        let mut child = Command::new(falcon)
             .args(["api", "serve"])
             .arg(board)
             .arg("--socket")
@@ -54,12 +54,12 @@ impl Server {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .map_err(|error| format!("{}: {error}", kelvin.display()))?;
+            .map_err(|error| format!("{}: {error}", falcon.display()))?;
         let mut stdout = BufReader::new(child.stdout.take().ok_or("the server has no stdout")?);
         let mut value = |name: &str| -> Result<String, String> {
             let mut line = String::new();
             stdout.read_line(&mut line).map_err(|error| error.to_string())?;
-            line.trim().strip_prefix(&format!("{name}=")).map(str::to_string).ok_or_else(|| format!("kelvin api serve did not print {name}: {line:?}"))
+            line.trim().strip_prefix(&format!("{name}=")).map(str::to_string).ok_or_else(|| format!("falcon api serve did not print {name}: {line:?}"))
         };
         let (socket, token) = match (value("KICAD_API_SOCKET"), value("KICAD_API_TOKEN")) {
             (Ok(socket), Ok(token)) => (socket, token),
@@ -85,7 +85,7 @@ pub(crate) fn work_root() -> PathBuf {
 }
 
 fn system_python() -> Result<PathBuf, String> {
-    if let Some(path) = env::var_os("KELVIN_PYTHON") {
+    if let Some(path) = env::var_os("FALCON_PYTHON") {
         return Ok(PathBuf::from(path));
     }
     let name = if cfg!(windows) { "python.exe" } else { "python3" };
@@ -93,7 +93,7 @@ fn system_python() -> Result<PathBuf, String> {
         .filter(|directory| !directory.to_string_lossy().contains("WindowsApps"))
         .map(|directory| directory.join(name))
         .find(|path| path.is_file())
-        .ok_or_else(|| "no Python 3 on the path: install it or set KELVIN_PYTHON to the interpreter".to_string())
+        .ok_or_else(|| "no Python 3 on the path: install it or set FALCON_PYTHON to the interpreter".to_string())
 }
 
 pub(crate) fn clean_path(interpreter: &Path) -> OsString {
@@ -128,7 +128,7 @@ pub(crate) fn kipy_python(work: &Path) -> Result<PathBuf, String> {
 }
 
 pub(crate) fn wx_python(work: &Path) -> Result<PathBuf, String> {
-    pinned_python(work, "KELVIN_PLUGIN_VENV", DEFAULT_WX_VENV, WX_REQUIREMENTS_FILE, WX_REQUIREMENTS)
+    pinned_python(work, "FALCON_PLUGIN_VENV", DEFAULT_WX_VENV, WX_REQUIREMENTS_FILE, WX_REQUIREMENTS)
 }
 
 fn pinned_python(work: &Path, variable: &str, default_venv: &str, requirements_file: &str, requirements_text: &'static str) -> Result<PathBuf, String> {
@@ -155,12 +155,12 @@ fn pinned_python(work: &Path, variable: &str, default_venv: &str, requirements_f
     Ok(interpreter)
 }
 
-fn run_board(kelvin: &Path, interpreter: &Path, work: &Path, source: &Path, tally: &mut Tally) -> Result<(), String> {
+fn run_board(falcon: &Path, interpreter: &Path, work: &Path, source: &Path, tally: &mut Tally) -> Result<(), String> {
     let stem = source.file_stem().ok_or("a corpus file has a name")?.to_string_lossy().into_owned();
     let folder = work.join(&stem);
     let board = copy_project(source, &folder)?;
     let socket = work.join(format!("{stem}.sock"));
-    let server = Server::start(kelvin, &board, &PathBuf::from(socket.to_string_lossy().replace('\\', "/")))?;
+    let server = Server::start(falcon, &board, &PathBuf::from(socket.to_string_lossy().replace('\\', "/")))?;
     let script = work.join("kipy_calls.py");
     fs::write(&script, CALLS).map_err(|error| error.to_string())?;
     let save_as = folder.join("saved-copy.kicad_pcb");
@@ -195,11 +195,11 @@ fn run_board(kelvin: &Path, interpreter: &Path, work: &Path, source: &Path, tall
     if summarised { Ok(()) } else { Err(format!("{stem}: the call list printed no summary")) }
 }
 
-fn plugin_round_trip(kelvin: &Path, interpreter: &Path, work: &Path) -> Result<String, String> {
+fn plugin_round_trip(falcon: &Path, interpreter: &Path, work: &Path) -> Result<String, String> {
     let board = copy_project(&crate::fs_util::kicad_ref().join(BOARDS[0]), &work.join("plugin-board"))?;
     let socket = work.join("plugin.sock");
-    let server = Server::start(kelvin, &board, &PathBuf::from(socket.to_string_lossy().replace('\\', "/")))?;
-    let folder = work.join("plugins/org.kelvin.gate");
+    let server = Server::start(falcon, &board, &PathBuf::from(socket.to_string_lossy().replace('\\', "/")))?;
+    let folder = work.join("plugins/org.falcon.gate");
     fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
     let script = folder.join("report.py");
     fs::write(&script, PLUGIN).map_err(|error| error.to_string())?;
@@ -217,8 +217,8 @@ fn plugin_round_trip(kelvin: &Path, interpreter: &Path, work: &Path) -> Result<S
         fs::set_permissions(&entry_path, fs::Permissions::from_mode(0o755)).map_err(|error| error.to_string())?;
     }
     let manifest = serde_json::json!({
-        "identifier": "org.kelvin.gate",
-        "name": "Kelvin gate",
+        "identifier": "org.falcon.gate",
+        "name": "Falcon gate",
         "description": "Reports the board that the server holds",
         "runtime": { "type": "exec" },
         "actions": [{
@@ -274,7 +274,7 @@ fn handled_requests(folder: &Path, names: &mut BTreeSet<String>) -> std::io::Res
         } else if path.extension().is_some_and(|extension| extension == "rs") {
             for line in fs::read_to_string(&path)?.lines() {
                 let Some((name, rest)) = line.trim().strip_prefix('"').and_then(|line| line.split_once('"')) else { continue };
-                if name.starts_with("kiapi.") && rest.trim_start().starts_with(['=', '|']) && !name.contains(".Kelvin") {
+                if name.starts_with("kiapi.") && rest.trim_start().starts_with(['=', '|']) && !name.contains(".Falcon") {
                     names.insert(name.to_string());
                 }
             }
@@ -295,17 +295,17 @@ pub fn gate(corpus: bool) -> ExitCode {
     let work = work_root().join(format!("kipy-{}", std::process::id()));
     let result = (|| {
         fs::create_dir_all(&work).map_err(|error| error.to_string())?;
-        let kelvin = kelvin_binary()?;
+        let falcon = falcon_binary()?;
         let interpreter = kipy_python(&work)?;
         let mut tally = Tally::default();
         for source in BOARDS {
-            run_board(&kelvin, &interpreter, &work, &crate::fs_util::kicad_ref().join(source), &mut tally)?;
+            run_board(&falcon, &interpreter, &work, &crate::fs_util::kicad_ref().join(source), &mut tally)?;
         }
         if corpus {
             let (eligible, other): (Vec<PathBuf>, Vec<PathBuf>) = crate::corpus(&["kicad_pcb"]).into_iter().partition(|board| meets_the_call_list(board));
             println!("corpus: {} boards meet the call list, {} do not (over {CORPUS_BOARD_LIMIT} bytes, unreadable, or without nets, two tracks or a pad)", eligible.len(), other.len());
             for board in eligible {
-                if let Err(message) = run_board(&kelvin, &interpreter, &work, &board, &mut tally) {
+                if let Err(message) = run_board(&falcon, &interpreter, &work, &board, &mut tally) {
                     tally.calls += 1;
                     tally.failed += 1;
                     println!("{}: FAIL {message}", board.display());
@@ -314,7 +314,7 @@ pub fn gate(corpus: bool) -> ExitCode {
         }
         println!("{}", coverage(&tally.sent)?);
         tally.calls += 1;
-        match plugin_round_trip(&kelvin, &interpreter, &work) {
+        match plugin_round_trip(&falcon, &interpreter, &work) {
             Ok(message) => {
                 tally.passed += 1;
                 println!("plugin manager: {message}");

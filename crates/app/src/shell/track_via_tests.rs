@@ -32,16 +32,16 @@ fn a_blank_net_or_expansion_clears_what_the_items_share_and_a_preset_sets_the_pr
     let board = s.engine.as_ref().unwrap().design().board.as_ref().map(|(_, board)| board.clone()).unwrap();
     let id = s.shown_selection()[0];
     let via = board.tracks.iter().find_map(|track| match track {
-        kelvin_engine::pcb::track::BoardTrack::Via(via) if via.uuid == id => Some(via),
+        falcon_engine::pcb::track::BoardTrack::Via(via) if via.uuid == id => Some(via),
         _ => None,
     });
-    assert_eq!(via.map(kelvin_engine::pcb::via_protection::preset_of), Some("vii"));
+    assert_eq!(via.map(falcon_engine::pcb::via_protection::preset_of), Some("vii"));
 }
 
 #[test]
 fn the_padstack_mode_and_edit_layer_move_the_diameter_between_layers_and_ok_writes_the_stack() {
-    use kelvin_engine::pcb::layer::{B_CU, F_CU};
-    use kelvin_engine::pcb::padstack::PadstackMode;
+    use falcon_engine::pcb::layer::{B_CU, F_CU};
+    use falcon_engine::pcb::padstack::PadstackMode;
     let mut s = board();
     scene(&mut s, 0, 1);
     let changed = |s: &mut State, name: &str| {
@@ -61,7 +61,7 @@ fn the_padstack_mode_and_edit_layer_move_the_diameter_between_layers_and_ok_writ
     let board = s.engine.as_ref().unwrap().design().board.as_ref().map(|(_, board)| board.clone()).unwrap();
     let id = s.shown_selection()[0];
     let via = board.tracks.iter().find_map(|track| match track {
-        kelvin_engine::pcb::track::BoardTrack::Via(via) if via.uuid == id => Some(via),
+        falcon_engine::pcb::track::BoardTrack::Via(via) if via.uuid == id => Some(via),
         _ => None,
     });
     let via = via.expect("the via");
@@ -73,7 +73,7 @@ fn the_padstack_mode_and_edit_layer_move_the_diameter_between_layers_and_ok_writ
 #[test]
 fn a_net_change_names_what_it_shorts_and_the_two_choices_let_it_through() {
     use crate::shell::palette::form::Outcome;
-    use kelvin_engine::pcb::track::BoardTrack;
+    use falcon_engine::pcb::track::BoardTrack;
     let mut s = board();
     scene(&mut s, 1, 0);
     let id = s.shown_selection()[0];

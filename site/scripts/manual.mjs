@@ -17,7 +17,7 @@ export const PAGES = [
   { file: 'ai.md', slug: 'ai', label: 'Working with AI', sub: 'Agent bar, MCP, command line' },
   { file: 'from-kicad-and-altium.md', slug: 'from-kicad-and-altium', label: 'From KiCad and Altium', sub: 'Terms and shortcuts' },
   { file: 'keyboard-shortcuts.md', slug: 'keyboard-shortcuts', label: 'Keyboard shortcuts', sub: 'Every default key' },
-  { file: 'command-line.md', slug: 'command-line', label: 'Command line', sub: 'kelvin commands and flags' },
+  { file: 'command-line.md', slug: 'command-line', label: 'Command line', sub: 'falcon commands and flags' },
 ];
 
 const hrefOf = (slug) => (slug ? `${BASE}${slug}/` : BASE);
@@ -106,7 +106,7 @@ export function render(page) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${esc(title)} | Kelvin</title>
+    <title>${esc(title)} | Falcon</title>
     <meta name="description" content="${esc(description)}" />
     <style>html { background: #ededee; }</style>
     <script type="module" src="/src/docs/main.ts"></script>

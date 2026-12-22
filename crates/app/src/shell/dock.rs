@@ -533,7 +533,7 @@ pub fn load(s: &mut State, dir: &Path) {
 }
 
 pub fn save(s: &State) {
-    let Some(dir) = kelvin_engine::project::user_settings_dir().filter(|_| !crate::dialogs::session_only()) else { return };
+    let Some(dir) = falcon_engine::project::user_settings_dir().filter(|_| !crate::dialogs::session_only()) else { return };
     let key = if split::stored_both(s) { "split" } else { kind_name(kind_of(s.ui.view)) };
     crate::update_notice::remember_in(&dir, "docks", key, layout_of(s).to_value());
 }

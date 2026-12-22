@@ -206,12 +206,12 @@ impl LocalHistory {
             parent = Some(rewritten);
         }
         let newest = parent?;
-        self.git.run(&["update-ref", "refs/kelvin-trim", &newest]).ok()?;
+        self.git.run(&["update-ref", "refs/falcon-trim", &newest]).ok()?;
         let branch = new_git.run(&["symbolic-ref", "HEAD"]).ok()?.trim().to_string();
         let source = self.history.join(".git");
-        let refspec = format!("refs/kelvin-trim:{branch}");
+        let refspec = format!("refs/falcon-trim:{branch}");
         new_git.run(&["-c", "transfer.unpackLimit=1", "fetch", "-q", "--no-tags", "--update-head-ok", &source.to_string_lossy(), &refspec]).ok()?;
-        let _ = self.git.run(&["update-ref", "-d", "refs/kelvin-trim"]);
+        let _ = self.git.run(&["update-ref", "-d", "refs/falcon-trim"]);
         new_git.run(&["read-tree", "HEAD"]).ok()?;
         for (name, target) in tags {
             if let Some((_, rewritten)) = mapping.iter().find(|(original, _)| *original == target) {

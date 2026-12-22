@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 eeschema/sch_edit_frame.cpp (SCH_EDIT_FRAME::SaveCopyForRepeatItem) and eeschema/tools/sch_edit_tool.cpp (SCH_EDIT_TOOL::RepeatDrawItem).
 
-use kelvin_engine::core::{Call, Diff};
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::core::{Call, Diff};
+use falcon_engine::kiid::Kiid;
 use serde_json::json;
 
 use super::palette::form::sheet_of;
@@ -70,8 +70,8 @@ pub fn repeat(s: &mut State) {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::geom::V2;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::geom::V2;
+    use falcon_engine::sch::screen::SchItem;
     use serde_json::json;
 
     use super::super::keymap::Action;

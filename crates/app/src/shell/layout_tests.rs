@@ -23,7 +23,7 @@ pub(super) fn runtime(width: f32, height: f32) -> rune::Runtime<State> {
         on_key: Some(super::on_key),
         hold: Some(super::holds),
         hold_input: Some(super::holds_input),
-        ..AppSpec::new("Kelvin", (width, height), super::init, super::view)
+        ..AppSpec::new("Falcon", (width, height), super::init, super::view)
     };
     let mut rt = rune::App::new(spec).headless_runtime((width, height), Env::default());
     rt.frame(0.0);
@@ -757,7 +757,7 @@ fn a_history_of_one_step_has_no_timeline() {
     let (mut rt, _) = super::right_drag_tests::board();
     let delete = |s: &mut State| {
         let id = s.engine.as_ref().unwrap().design().pcb().footprints[0].uuid.to_string();
-        s.engine_call(kelvin_engine::core::Call { command: "item.delete".into(), args: json!({ "ids": [id] }) });
+        s.engine_call(falcon_engine::core::Call { command: "item.delete".into(), args: json!({ "ids": [id] }) });
     };
     rt.update(move |s: &mut State, _| {
         delete(s);

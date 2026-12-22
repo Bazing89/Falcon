@@ -1,6 +1,6 @@
 use std::time::SystemTime;
 
-use kelvin_engine::project::carry_over::{Found, Missing, MissingLibrary, Part};
+use falcon_engine::project::carry_over::{Found, Missing, MissingLibrary, Part};
 use rune::{Cursor, El, col, el, icon, row, spacer, text};
 use rune_kit::glyphs;
 
@@ -42,11 +42,11 @@ fn themes(names: &[String]) -> String {
 pub fn sentence(s: &State, found: &Found, part: Part, on: bool) -> String {
     match part {
         Part::Settings => "Units, grid, mouse and display options.".to_owned(),
-        Part::Keys if !on => format!("Kelvin's own keys. {} switches to KiCad's.", s.keymap.caps(Action::SwitchKeymap).join(" ")),
-        Part::Keys if found.keys.custom == 0 => "KiCad's keys. Kelvin will use them.".to_owned(),
-        Part::Keys => format!("KiCad's keys, with your {}. Kelvin will use them.", plural(found.keys.custom, "change", "changes")),
+        Part::Keys if !on => format!("Falcon's own keys. {} switches to KiCad's.", s.keymap.caps(Action::SwitchKeymap).join(" ")),
+        Part::Keys if found.keys.custom == 0 => "KiCad's keys. Falcon will use them.".to_owned(),
+        Part::Keys => format!("KiCad's keys, with your {}. Falcon will use them.", plural(found.keys.custom, "change", "changes")),
         Part::Colours => themes(&found.colours.themes),
-        Part::Libraries if !on => "Kelvin uses KiCad's standard libraries.".to_owned(),
+        Part::Libraries if !on => "Falcon uses KiCad's standard libraries.".to_owned(),
         Part::Libraries if found.libraries.symbol + found.libraries.footprint == 0 => "KiCad's standard libraries.".to_owned(),
         Part::Libraries => {
             let paths = found.settings.variables.len();
@@ -195,7 +195,7 @@ fn sources(s: &State, open: &FirstRun) -> El {
 fn format_note(open: &FirstRun) -> Option<String> {
     let found = open.source().filter(|found| found.version < NEW_FORMAT)?;
     let name = &found.name;
-    Some(format!("{name} cannot open boards saved in KiCad 10’s format. With backups on, Kelvin keeps a copy before the first save."))
+    Some(format!("{name} cannot open boards saved in KiCad 10’s format. With backups on, Falcon keeps a copy before the first save."))
 }
 
 pub fn view(s: &State, open: &FirstRun) -> El {
@@ -211,5 +211,5 @@ pub fn view(s: &State, open: &FirstRun) -> El {
         .child(ledger(s, open, found))
         .child(row().ml(-step::S2).gap(step::S1).items_center().flex_wrap().children(choose).child(spacer()).child(other))
         .children(error)
-        .child(note("Kelvin sends no usage data. It checks GitHub once a day for a new version; turn that off in Preferences.".to_owned()))
+        .child(note("Falcon sends no usage data. It checks GitHub once a day for a new version; turn that off in Preferences.".to_owned()))
 }

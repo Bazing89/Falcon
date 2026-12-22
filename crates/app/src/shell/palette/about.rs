@@ -8,7 +8,7 @@ use super::hotkeys::chip;
 use crate::theme::{Colors, radius, space, text as ty};
 
 const WIDTH: f32 = 640.0;
-const TITLE: &str = "Kelvin";
+const TITLE: &str = "Falcon";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tab {
@@ -34,16 +34,16 @@ pub struct About {
     pub copied: bool,
 }
 
-const DESCRIPTION: &str = "Kelvin is an agent-native PCB design tool in Rust. It is a port of KiCad 10.0.8 with a new command core, a wgpu renderer, and a Rune user interface.\n\nKelvin reads and writes the file formats of KiCad 10 and keeps KiCad's behavior. The contributors of KiCad wrote the design that Kelvin ports.";
+const DESCRIPTION: &str = "Falcon is an agent-native PCB design tool in Rust. It is a port of KiCad 10.0.8 with a new command core, a wgpu renderer, and a Rune user interface.\n\nFalcon reads and writes the file formats of KiCad 10 and keeps KiCad's behavior. The contributors of KiCad wrote the design that Falcon ports.";
 
-const LICENSE: &str = "Kelvin is free software: you can redistribute it and modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\n\nKelvin is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.\n\nSPDX-License-Identifier: GPL-3.0-or-later";
+const LICENSE: &str = "Falcon is free software: you can redistribute it and modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\n\nFalcon is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.\n\nSPDX-License-Identifier: GPL-3.0-or-later";
 
 pub fn build_version() -> String {
-    format!("Version: {}", kelvin_engine::pcb::export::BUILD_VERSION)
+    format!("Version: {}", falcon_engine::pcb::export::BUILD_VERSION)
 }
 
 fn lib_version() -> String {
-    format!("kelvin-engine {0}, kelvin-render {0}, kelvin-app {0}", env!("CARGO_PKG_VERSION"))
+    format!("falcon-engine {0}, falcon-render {0}, falcon-app {0}", env!("CARGO_PKG_VERSION"))
 }
 
 pub fn version_info_data(title: &str) -> String {
@@ -55,13 +55,13 @@ pub fn version_info_data(title: &str) -> String {
         other => other,
     };
     format!(
-        "Application: {title} {arch}\n\nVersion: {version}, {profile} build\nLibraries:\n\t{libs}\n\nPlatform: {os}, {bitness}, {endianness}\n\nBuild Info:\n\tKiCad: {kicad}\n\tKelvin: {kelvin}",
+        "Application: {title} {arch}\n\nVersion: {version}, {profile} build\nLibraries:\n\t{libs}\n\nPlatform: {os}, {bitness}, {endianness}\n\nBuild Info:\n\tKiCad: {kicad}\n\tFalcon: {falcon}",
         arch = std::env::consts::ARCH,
-        version = kelvin_engine::pcb::export::BUILD_VERSION,
+        version = falcon_engine::pcb::export::BUILD_VERSION,
         libs = lib_version(),
         os = os,
-        kicad = kelvin_engine::pcb::export::MAJOR_MINOR_PATCH_VERSION,
-        kelvin = env!("CARGO_PKG_VERSION"),
+        kicad = falcon_engine::pcb::export::MAJOR_MINOR_PATCH_VERSION,
+        falcon = env!("CARGO_PKG_VERSION"),
     )
 }
 

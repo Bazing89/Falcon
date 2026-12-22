@@ -2,13 +2,13 @@
 
 use std::collections::HashMap;
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::legacy_settings::LegacySettings;
-use kelvin_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
-use kelvin_engine::settings::layer_ids::LAYER_RATSNEST;
-use kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings;
-use kelvin_render::pcb::{DisplayOptions, TrackClearanceMode, ZoneDisplayMode};
+use falcon_engine::core::Engine;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::legacy_settings::LegacySettings;
+use falcon_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
+use falcon_engine::settings::layer_ids::LAYER_RATSNEST;
+use falcon_engine::settings::pcbnew_settings::new_pcbnew_settings;
+use falcon_render::pcb::{DisplayOptions, TrackClearanceMode, ZoneDisplayMode};
 
 use super::keymap::Action;
 use super::ratsnest;
@@ -176,7 +176,7 @@ impl State {
         self.show_appearance();
     }
 
-    pub fn local_ratsnest_click(&mut self, ids: &[kelvin_engine::kiid::Kiid]) {
+    pub fn local_ratsnest_click(&mut self, ids: &[falcon_engine::kiid::Kiid]) {
         if let Some(pcb) = self.pcb.as_mut() {
             let board = pcb.board().clone();
             pcb.toggle_local_ratsnest(&mut self.canvases[BOARD].scene, &board, ids);
@@ -310,7 +310,7 @@ impl State {
             let board = engine.design().pcb();
             let shown = self.shown_selection();
             board.tracks.iter().filter_map(|track| match track {
-                kelvin_engine::pcb::track::BoardTrack::Track(track) if shown.contains(&track.uuid) => Some(track.uuid.to_string()),
+                falcon_engine::pcb::track::BoardTrack::Track(track) if shown.contains(&track.uuid) => Some(track.uuid.to_string()),
                 _ => None,
             }).collect()
         };
@@ -320,9 +320,9 @@ impl State {
             return;
         }
         self.show_layers();
-        let layer = kelvin_engine::pcb::layer::PcbLayerId(i32::from(self.doc.active_layer.0)).standard_name();
+        let layer = falcon_engine::pcb::layer::PcbLayerId(i32::from(self.doc.active_layer.0)).standard_name();
         if !tracks.is_empty() {
-            self.engine_call(kelvin_engine::core::Call { command: "board_item.set_track_via_properties".into(), args: serde_json::json!({ "selection": tracks, "layer": layer }) });
+            self.engine_call(falcon_engine::core::Call { command: "board_item.set_track_via_properties".into(), args: serde_json::json!({ "selection": tracks, "layer": layer }) });
         }
     }
 
@@ -337,7 +337,7 @@ impl State {
         self.set_selection(std::iter::once(footprint.0).collect());
         self.ui.pointer = Some(super::tools::screen(self, footprint.1));
         self.run(Action::DragTrack45);
-        let target = super::tools::screen(self, footprint.1 + kelvin_engine::geom::V2::new(9_000_000, 5_000_000));
+        let target = super::tools::screen(self, footprint.1 + falcon_engine::geom::V2::new(9_000_000, 5_000_000));
         super::tools::moved(self, target, &mut rune::Tx::default());
     }
 
@@ -371,9 +371,9 @@ impl State {
         let Some(name) = self.doc.nets.iter().find(|row| row.code == net).map(|row| row.name.clone()) else { return };
         let layer = self.doc.layer(self.doc.active_layer).map(|row| row.name.clone()).unwrap_or_default();
         let to = [i64::from(at.x) + 6_000_000, i64::from(at.y)];
-        self.engine_call(kelvin_engine::core::Call { command: "board.add_line".into(), args: serde_json::json!({ "layer": layer, "start": [at.x, at.y], "end": to, "width": 800_000 }) });
+        self.engine_call(falcon_engine::core::Call { command: "board.add_line".into(), args: serde_json::json!({ "layer": layer, "start": [at.x, at.y], "end": to, "width": 800_000 }) });
         if let Some(line) = std::mem::take(&mut self.last_added).into_iter().next() {
-            self.engine_call(kelvin_engine::core::Call { command: "item.set".into(), args: serde_json::json!({ "id": line.to_string(), "property": "Net", "value": name }) });
+            self.engine_call(falcon_engine::core::Call { command: "item.set".into(), args: serde_json::json!({ "id": line.to_string(), "property": "Net", "value": name }) });
             self.set_selection([line].into_iter().collect());
             self.zoom_to_selection(false);
             self.set_selection(Default::default());
@@ -405,7 +405,7 @@ impl State {
         let Some(board) = self.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).map(|(_, board)| &**board) else { return };
         let ids: Vec<String> = board.tracks.iter().map(|track| track.uuid().to_string()).collect();
         let footprint = board.footprints.iter().max_by_key(|footprint| footprint.pads.len()).map(|footprint| footprint.uuid);
-        self.engine_call(kelvin_engine::core::Call { command: "item.delete".into(), args: serde_json::json!({ "ids": ids }) });
+        self.engine_call(falcon_engine::core::Call { command: "item.delete".into(), args: serde_json::json!({ "ids": ids }) });
         self.ui.pcbnew.pcb_display_ratsnest_curved = !local;
         self.ui.pcbnew.pcb_display_ratsnest_global = !local;
         self.appearance.set_visible(LAYER_RATSNEST, !local);
@@ -417,8 +417,8 @@ impl State {
 }
 
 pub fn force_show_fields_scene(s: &mut State, on: bool) {
-    use kelvin_engine::pcb::text::FieldId;
-    use kelvin_engine::settings::layer_ids::{LAYER_FP_REFERENCES, LAYER_FP_VALUES};
+    use falcon_engine::pcb::text::FieldId;
+    use falcon_engine::settings::layer_ids::{LAYER_FP_REFERENCES, LAYER_FP_VALUES};
     s.set_view(View::Board);
     let Some((id, low, high)) = s.engine.as_ref().and_then(|e| e.design().board.as_ref()).and_then(|(_, b)| {
         let fp = b.footprints.iter().find(|fp| fp.pads.len() >= 6 && fp.fields.iter().any(|f| f.id == FieldId::Reference && f.text.base.visible))?;
@@ -436,13 +436,13 @@ pub fn force_show_fields_scene(s: &mut State, on: bool) {
 pub fn via_color_scene(s: &mut State, on: bool) {
     s.set_view(View::Board);
     let Some((low, high)) = s.engine.as_ref().and_then(|e| e.design().board.as_ref()).and_then(|(_, b)| {
-        use kelvin_engine::pcb::track::{BoardTrack, ViaType};
+        use falcon_engine::pcb::track::{BoardTrack, ViaType};
         let via = b.tracks.iter().find_map(|track| match track {
             BoardTrack::Via(via) if via.via_type == ViaType::Through => Some(via.pos),
             _ => None,
         })?;
         let pad = b.footprints.iter().flat_map(|fp| &fp.pads)
-            .filter(|pad| pad.attribute == kelvin_engine::pcb::pad::PadAttrib::Pth)
+            .filter(|pad| pad.attribute == falcon_engine::pcb::pad::PadAttrib::Pth)
             .min_by_key(|pad| pad.pos.squared_distance(via))?.pos;
         let margin = V2::new(5_000_000, 5_000_000);
         Some((V2::new(via.x.min(pad.x), via.y.min(pad.y)) - margin, V2::new(via.x.max(pad.x), via.y.max(pad.y)) + margin))

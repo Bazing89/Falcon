@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::{env, fs};
 
-use kelvin_engine::pcb;
-use kelvin_engine::properties::{self, Cx, ItemMut, PropError, walk};
-use kelvin_engine::sch;
+use falcon_engine::pcb;
+use falcon_engine::properties::{self, Cx, ItemMut, PropError, walk};
+use falcon_engine::sch;
 
 const KNOWN_CHANGES: &[(&str, &str)] = &[
     ("PCB_BARCODE", "Width"),
@@ -214,7 +214,7 @@ fn sweep(subject: &Subject, tally: &mut Tally) {
         if written != reference && known {
             tally.known_changes += 1;
         } else if written != reference {
-            if let Ok(dir) = env::var("KELVIN_SWEEP_DUMP") {
+            if let Ok(dir) = env::var("FALCON_SWEEP_DUMP") {
                 let stem = format!("{dir}/{}.{class}.{name}", subject.name.replace('/', "_"));
                 let _ = fs::write(format!("{stem}.want"), &reference);
                 let _ = fs::write(format!("{stem}.got"), &written);
@@ -230,7 +230,7 @@ fn name_of(path: &Path, ref_root: &Path) -> String {
 
 fn net_classes_of(path: &Path, nets: &[String]) -> Vec<String> {
     let Ok(text) = fs::read_to_string(path.with_extension("kicad_pro")) else { return Vec::new() };
-    let Ok(project) = kelvin_engine::project::project_file::ProjectFile::parse(&text) else { return Vec::new() };
+    let Ok(project) = falcon_engine::project::project_file::ProjectFile::parse(&text) else { return Vec::new() };
     properties::net_class_names(nets, &project.net_settings())
 }
 
@@ -259,21 +259,21 @@ fn load_library(path: &Path) -> Option<Box<dyn Document>> {
 }
 
 fn subjects(ref_root: &Path, extension: &str, load: fn(&Path) -> Option<Box<dyn Document>>) -> Vec<Subject> {
-    let only = env::var("KELVIN_SWEEP_ONLY").ok();
-    let max_bytes: u64 = env::var("KELVIN_SWEEP_MAX_BYTES").ok().and_then(|v| v.parse().ok()).unwrap_or(u64::MAX);
+    let only = env::var("FALCON_SWEEP_ONLY").ok();
+    let max_bytes: u64 = env::var("FALCON_SWEEP_MAX_BYTES").ok().and_then(|v| v.parse().ok()).unwrap_or(u64::MAX);
     super::corpus(&[extension])
         .into_iter()
         .filter(|path| only.as_ref().is_none_or(|o| name_of(path, ref_root).contains(o.as_str())))
         .filter(|path| fs::metadata(path).is_ok_and(|m| m.len() <= max_bytes))
-        .skip(env::var("KELVIN_SWEEP_SKIP").ok().and_then(|v| v.parse().ok()).unwrap_or(0))
-        .take(env::var("KELVIN_SWEEP_TAKE").ok().and_then(|v| v.parse().ok()).unwrap_or(usize::MAX))
+        .skip(env::var("FALCON_SWEEP_SKIP").ok().and_then(|v| v.parse().ok()).unwrap_or(0))
+        .take(env::var("FALCON_SWEEP_TAKE").ok().and_then(|v| v.parse().ok()).unwrap_or(usize::MAX))
         .map(|path| Subject { name: name_of(&path, ref_root), fresh: Box::new(move || load(&path)) })
         .collect()
 }
 
 fn report(label: &str, subjects: &[Subject], failed: &mut bool) {
     let mut tally = Tally::default();
-    let progress = env::var("KELVIN_SWEEP_PROGRESS").is_ok();
+    let progress = env::var("FALCON_SWEEP_PROGRESS").is_ok();
     for subject in subjects {
         if progress {
             eprintln!("{label} {}", subject.name);
@@ -336,7 +336,7 @@ fn report(label: &str, subjects: &[Subject], failed: &mut bool) {
 pub fn sweep_all() -> ExitCode {
     let ref_root = PathBuf::from(env::var("KELVIN_REF").expect("KELVIN_REF is set in .cargo/config.toml")).join("kicad");
     let mut failed = false;
-    let kinds = env::var("KELVIN_SWEEP_KINDS").unwrap_or_else(|_| "pcb,sch,lib".to_string());
+    let kinds = env::var("FALCON_SWEEP_KINDS").unwrap_or_else(|_| "pcb,sch,lib".to_string());
     let wanted = |kind: &str| kinds.split(',').any(|k| k == kind);
     if wanted("pcb") {
         report("pcb", &subjects(&ref_root, "kicad_pcb", load_board), &mut failed);

@@ -6,15 +6,15 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 
-use kelvin_engine::core::project::project_op;
-use kelvin_engine::core::Engine;
-use kelvin_engine::import::common::string_utils::replace_illegal_file_name_chars;
-use kelvin_engine::pcb::{parse_footprint, write_footprint};
-use kelvin_engine::project::library_table::{LibraryTable, LibraryTableType};
-use kelvin_engine::sch::field::FieldId;
-use kelvin_engine::sch::parse_schematic;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::sexpr;
+use falcon_engine::core::project::project_op;
+use falcon_engine::core::Engine;
+use falcon_engine::import::common::string_utils::replace_illegal_file_name_chars;
+use falcon_engine::pcb::{parse_footprint, write_footprint};
+use falcon_engine::project::library_table::{LibraryTable, LibraryTableType};
+use falcon_engine::sch::field::FieldId;
+use falcon_engine::sch::parse_schematic;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::sexpr;
 
 use crate::import_compare::{canonical_children, multiset_difference, shorten};
 use crate::import_eagle::{kicad_resave, safe_name, CORPUS_DIRS};
@@ -88,7 +88,7 @@ fn fp_check(library: &Path, private: &Path) -> (usize, usize, Vec<String>) {
         let text = read_text(file);
         match parse_footprint(&text) {
             Ok(footprint) => read_back += usize::from(write_footprint(&footprint) == text),
-            Err(error) => problems.push(format!("Kelvin cannot read {name}: {error}")),
+            Err(error) => problems.push(format!("Falcon cannot read {name}: {error}")),
         }
         if read_text(&copy.join(&name)) != text {
             normalized += 1;
@@ -238,13 +238,13 @@ pub fn project_compare(filter: Option<&str>) -> ExitCode {
                         }
                     }
                 }
-                Err(error) => problems.push(format!("Kelvin cannot read a page: {error}")),
+                Err(error) => problems.push(format!("Falcon cannot read a page: {error}")),
             }
         }
 
         match Engine::open(&project_file) {
-            Ok(engine) => problems.extend(engine.load_errors().into_iter().map(|error| format!("Kelvin opens the project with an error: {error}"))),
-            Err(error) => problems.push(format!("Kelvin cannot open the project: {error}")),
+            Ok(engine) => problems.extend(engine.load_errors().into_iter().map(|error| format!("Falcon opens the project with an error: {error}"))),
+            Err(error) => problems.push(format!("Falcon cannot open the project: {error}")),
         }
 
         let mut parity = "not run".to_string();
@@ -265,7 +265,7 @@ pub fn project_compare(filter: Option<&str>) -> ExitCode {
         if problems.is_empty() {
             passed += 1;
             println!(
-                "{name}: pass; pages {pages}, assignments {assignments}, board footprints {footprints}, cache saved {}, cache files that Kelvin re-saves unchanged {cache_files}, KiCad normalizes {normalized}, log lines {log_lines}, DRC {parity}",
+                "{name}: pass; pages {pages}, assignments {assignments}, board footprints {footprints}, cache saved {}, cache files that Falcon re-saves unchanged {cache_files}, KiCad normalizes {normalized}, log lines {log_lines}, DRC {parity}",
                 result["footprints_saved_to_cache"]
             );
         } else {

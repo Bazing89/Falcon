@@ -32,9 +32,9 @@ fn toggle(s: &mut State, name: &str) {
 fn the_browse_choice_of_a_drawing_sheet_file_is_shortened_like_kicad_and_a_bad_file_is_refused() {
     let mut s = project(View::Board);
     let outside = crate::test_ref::scratch("browse-sheet").join("browse-sheet.kicad_wks");
-    std::fs::write(&outside, kelvin_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET).unwrap();
-    let inside = Path::new(pic_path()).parent().unwrap().join(format!("kelvin-browse-inside-{}.kicad_wks", std::process::id()));
-    std::fs::write(&inside, kelvin_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET).unwrap();
+    std::fs::write(&outside, falcon_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET).unwrap();
+    let inside = Path::new(pic_path()).parent().unwrap().join(format!("falcon-browse-inside-{}.kicad_wks", std::process::id()));
+    std::fs::write(&inside, falcon_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET).unwrap();
     let broken = crate::test_ref::scratch("browse-broken").join("browse-broken.kicad_wks");
     std::fs::write(&broken, "(kicad_wks (version").unwrap();
     crate::dialogs::open(&mut s, &BOARD);
@@ -56,7 +56,7 @@ fn the_browse_choice_of_a_drawing_sheet_file_is_shortened_like_kicad_and_a_bad_f
 fn a_drawing_sheet_file_chosen_in_the_dialog_is_the_drawing_sheet_of_the_project_after_ok_and_the_empty_choice_resets_it() {
     let mut s = project(View::Board);
     let file = crate::test_ref::scratch("own-sheet").join("own-sheet.kicad_wks");
-    std::fs::write(&file, kelvin_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET).unwrap();
+    std::fs::write(&file, falcon_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET).unwrap();
     let name = file.to_string_lossy().replace('\\', "/");
     crate::dialogs::open(&mut s, &BOARD);
     assert_eq!(s.palette.form.as_ref().unwrap().values()["drawing_sheet"], json!(""));
@@ -78,7 +78,7 @@ fn embed_file_keeps_the_chosen_drawing_sheet_in_the_board_and_links_it_and_the_p
     use super::PREVIEW;
     let mut s = project(View::Board);
     let file = crate::test_ref::scratch("embed-choice").join("embed-choice.kicad_wks");
-    std::fs::write(&file, kelvin_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET).unwrap();
+    std::fs::write(&file, falcon_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET).unwrap();
     let name = file.file_name().unwrap().to_string_lossy().into_owned();
     let link = format!("kicad-embed://{name}");
     crate::dialogs::open(&mut s, &BOARD);

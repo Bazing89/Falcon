@@ -10,12 +10,12 @@ pub struct Choice {
 }
 
 pub fn read(file: &ProjectFile) -> Option<Choice> {
-    let id = file.get("kelvin.fab.stackup")?.as_str()?;
+    let id = file.get("falcon.fab.stackup")?.as_str()?;
     Preset::find(id).map(|stackup| Choice { stackup })
 }
 
 pub fn write(file: &mut ProjectFile, preset: &Preset) {
-    file.set("kelvin.fab.stackup", json!(preset.id));
+    file.set("falcon.fab.stackup", json!(preset.id));
 }
 
 impl Choice {
@@ -42,10 +42,10 @@ mod tests {
         assert_eq!(reopened.get("net_settings.unknown"), Some(&json!(1)));
         assert_eq!(reopened.text_variables()["REV"], "A");
         let mut unknown = ProjectFile::parse("{}").unwrap();
-        unknown.set("kelvin.fab.stackup", json!("no-such-preset"));
+        unknown.set("falcon.fab.stackup", json!("no-such-preset"));
         assert!(read(&unknown).is_none());
         let mut absent = ProjectFile::parse("{}").unwrap();
-        absent.set("kelvin.other", json!(true));
+        absent.set("falcon.other", json!(true));
         assert!(read(&absent).is_none());
     }
 }

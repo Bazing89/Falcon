@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
@@ -32,13 +32,13 @@ fn scratch_root() -> &'static Path {
         if let Some(root) = ROOT.get() {
             let _ = std::fs::remove_dir_all(root);
         }
-        let python = std::env::temp_dir().join("kelvin-plugins-tests");
+        let python = std::env::temp_dir().join("falcon-plugins-tests");
         let _ = std::fs::remove_dir_all(python.join(format!("cache-{}", std::process::id())));
         let _ = std::fs::remove_dir(python);
     }
     ROOT.get_or_init(|| {
         assert_eq!(unsafe { atexit(remove) }, 0, "the scratch folder would be left behind");
-        std::env::temp_dir().join(format!("kelvin-plugins-test-{}", std::process::id()))
+        std::env::temp_dir().join(format!("falcon-plugins-test-{}", std::process::id()))
     })
 }
 
@@ -70,7 +70,7 @@ pub fn copy_design(design: &Path) -> Result<(Scratch, PathBuf), Failure> {
     let (Some(folder), Some(file)) = (design.parent(), design.file_name()) else {
         return Err(Failure::new("no such design", design.display().to_string(), "the path names no file in a folder", "--board takes a .kicad_pcb, .kicad_sch or .kicad_pro file"));
     };
-    let scratch = Scratch(std::env::temp_dir().join(format!("kelvin-plugin-test-{}-{}", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed))));
+    let scratch = Scratch(std::env::temp_dir().join(format!("falcon-plugin-test-{}-{}", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed))));
     let mut budget = Budget { bytes: COPY_LIMIT, entries: ENTRY_LIMIT };
     copy_folder(folder, scratch.path(), 0, &mut budget).map_err(|error| match error.kind() {
         std::io::ErrorKind::FileTooLarge => Failure::new(

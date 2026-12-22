@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 use super::{Answer, Inner, with_why};
 
 pub(super) fn run<S>(state: &mut S, inner: Inner<S>, args: &Value, local: bool, why: &Option<String>) -> Result<Answer, String> {
-    let code = "return globalThis.__kelvinSetupBrief(params.snapshot)";
+    let code = "return globalThis.__falconSetupBrief(params.snapshot)";
     let mut script = json!({"code":code, "snapshot":args["setup"], "preview":args["preview"] == true, "format":"json"});
     let tool = if local {
         script["save"] = json!(args["save"] == true);
@@ -16,7 +16,7 @@ pub(super) fn run<S>(state: &mut S, inner: Inner<S>, args: &Value, local: bool, 
         if let Some(cause) = issue["cause"].as_str().and_then(|text| text.strip_suffix(&format!("\n  at line: {code}"))) {
             issue["cause"] = json!(cause);
             let target = issue["target"].as_str().and_then(|text| text.rsplit_once(", script.js:"));
-            issue["target"] = json!(target.map_or("kelvin.setup", |(name, _)| name));
+            issue["target"] = json!(target.map_or("falcon.setup", |(name, _)| name));
         }
         issue.to_string()
     })

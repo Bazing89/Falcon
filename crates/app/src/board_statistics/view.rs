@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 pcbnew/dialogs/dialog_board_statistics_base.cpp: the options, the report and the file of the dialog in Kelvin's look.
+// Port of KiCad 10.0.8 pcbnew/dialogs/dialog_board_statistics_base.cpp: the options, the report and the file of the dialog in Falcon's look.
 
 use std::borrow::Cow;
 

@@ -252,7 +252,7 @@ fn failures_name_the_part_and_write_nothing() {
     std::fs::write(bench.root.join("cache/component/C500.json"), b"<html>busy</html>").unwrap();
     let corrupt = import("C500");
     assert!(matches!(corrupt, PartError::BadResponse { .. }));
-    assert!(corrupt.to_string().contains("`kelvin lib import C500 --refresh`"), "{corrupt}");
+    assert!(corrupt.to_string().contains("`falcon lib import C500 --refresh`"), "{corrupt}");
     assert!(!bench.library.symbol_file().exists());
     assert!(matches!(search(&bench.fetcher, "never searched", 5), Err(PartError::Offline { .. })));
     assert_eq!(search(&bench.fetcher, "  ", 5), Err(PartError::EmptyQuery));
@@ -295,7 +295,7 @@ fn a_created_part_passes_both_checkers_and_round_trips() {
     let text = spec(SOT, &[("1", "GND", "power_in"), ("2", "VOUT", "power_out"), ("3", "VIN", "power_in")]);
     let report = create_part(&bench.library, &parse_spec(&text).unwrap(), false).unwrap();
     assert!(report.verification.clean(), "{:?}", report.verification);
-    assert_eq!(report.footprint_id, "kelvin-parts:SOT-23");
+    assert_eq!(report.footprint_id, "falcon-parts:SOT-23");
     assert_eq!(bench.pad_centres(&report.footprint_id), [("1".to_string(), -0.94, -0.95), ("2".to_string(), -0.94, 0.95), ("3".to_string(), 0.94, 0.0)]);
 
     let symbols = std::fs::read_to_string(bench.library.symbol_file()).unwrap();
@@ -305,7 +305,7 @@ fn a_created_part_passes_both_checkers_and_round_trips() {
     assert!(again.to_string().contains("--replace"), "{again}");
     let wider = text.replace("[2.1,2.64]", "[2.7,3.0]");
     let replaced = create_part(&bench.library, &parse_spec(&wider).unwrap(), true).unwrap();
-    assert_eq!(replaced.footprint_id, "kelvin-parts:SOT-23");
+    assert_eq!(replaced.footprint_id, "falcon-parts:SOT-23");
     assert_eq!(std::fs::read_dir(bench.library.footprint_dir()).unwrap().count(), 1);
 }
 
@@ -314,7 +314,7 @@ fn the_example_spec_of_the_help_makes_a_clean_part() {
     let bench = Bench::new("example");
     let report = create_part(&bench.library, &parse_spec(super::create::EXAMPLE_SPEC).unwrap(), false).unwrap();
     assert!(report.verification.clean(), "{:?}", report.verification);
-    assert_eq!(report.footprint_id, "kelvin-parts:SOIC-8_3.91x4.9mm_P1.27mm");
+    assert_eq!(report.footprint_id, "falcon-parts:SOIC-8_3.91x4.9mm_P1.27mm");
 }
 
 #[test]

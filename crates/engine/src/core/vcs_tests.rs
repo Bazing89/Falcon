@@ -163,7 +163,7 @@ fn clone_args(user: &str, password: &str, target: &std::path::Path) -> Value {
 #[ignore = "starts git on an http address: the offline guard of rule 30 records it; run with KELVIN_OFFLINE=0"]
 fn a_clone_goes_on_without_the_credential_store_and_writes_no_password_of_a_failed_clone() {
     let target = crate::test_ref::scratch("vcs-clone-no-store");
-    let user = format!("kelvin-test-{}", std::process::id());
+    let user = format!("falcon-test-{}", std::process::id());
     let error = vcs_command(None, "vcs.clone", &clone_args(&user, &"x".repeat(3000), &target)).unwrap_err().to_string();
     assert!(error.contains("Could not clone repository"), "the typed password reaches git without the store, as in KiCad: {error}");
     assert!(!error.contains("credential store"), "{error}");
@@ -173,7 +173,7 @@ fn a_clone_goes_on_without_the_credential_store_and_writes_no_password_of_a_fail
 #[test]
 #[ignore = "writes to the Credential Manager of the user who runs the tests"]
 fn a_failed_clone_leaves_the_credential_store_as_it_was() {
-    let user = format!("kelvin-test-{}", std::process::id());
+    let user = format!("falcon-test-{}", std::process::id());
     let service = crate::vcs::remote_url(&missing_source(), &user, crate::vcs::ConnType::Https);
     let target = crate::test_ref::scratch("vcs-clone-failed");
     let error = vcs_command(None, "vcs.clone", &clone_args(&user, "typed-password", &target)).unwrap_err();

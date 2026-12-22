@@ -30,8 +30,8 @@ pub(crate) fn run_folder(root: &Path, arm: &str, family: Family, variant: Varian
 }
 
 pub fn make(order: &Order, folder: &Path) -> Result<Job, String> {
-    if order.family == Family::App && order.arm.name != "kelvin" {
-        return Err("the app family runs with the kelvin arm and the app launch configuration".into());
+    if order.family == Family::App && order.arm.name != "falcon" {
+        return Err("the app family runs with the falcon arm and the app launch configuration".into());
     }
     let made = generate(&Request { family: order.family, variant: order.variant, seed: order.seed, source: order.source })?;
     if order.variant == Variant::Sealed && order.family == Family::Review && folder.join("baseline").symlink_metadata().is_ok() {
@@ -70,7 +70,7 @@ fn remove_job(folder: &Path) -> Result<(), String> {
 
 fn printed(command: &Command, folder: &Path) -> String {
     let words: Vec<String> = std::iter::once(command.get_program()).chain(command.get_args()).map(|word| format!("{:?}", word.to_string_lossy())).collect();
-    let environment: Vec<String> = command.get_envs().filter(|(name, value)| *name != "PATH" && *name != kelvin_ax::attach::TOKEN_VAR && value.is_some()).map(|(name, value)| format!("{}={}", name.to_string_lossy(), value.unwrap_or_default().to_string_lossy())).collect();
+    let environment: Vec<String> = command.get_envs().filter(|(name, value)| *name != "PATH" && *name != falcon_ax::attach::TOKEN_VAR && value.is_some()).map(|(name, value)| format!("{}={}", name.to_string_lossy(), value.unwrap_or_default().to_string_lossy())).collect();
     format!(
         "would run, in {}:\n  {}\n  environment: {}\n  PATH starts with {}\n  prompt on stdin: {}",
         command.get_current_dir().unwrap_or(folder).display(),
@@ -99,9 +99,9 @@ fn seal_transcript(root: &Path, arm: &str, folder: &Path) -> Result<(), String> 
     Ok(())
 }
 
-pub fn run_one(order: &Order, root: &Path, kelvin: Option<&Path>, model: &str, budget_usd: f64, limit: Duration) -> Result<Value, String> {
-    if order.arm.needs_kelvin() && kelvin.is_none() {
-        return Err(format!("arm {} needs --kelvin BIN", order.arm.name));
+pub fn run_one(order: &Order, root: &Path, falcon: Option<&Path>, model: &str, budget_usd: f64, limit: Duration) -> Result<Value, String> {
+    if order.arm.needs_falcon() && falcon.is_none() {
+        return Err(format!("arm {} needs --falcon BIN", order.arm.name));
     }
     let folder = run_folder(root, order.arm.name, order.family, order.variant, order.seed, order.repeat);
     fs::create_dir_all(&folder).map_err(|e| format!("create {}: {e}", folder.display()))?;
@@ -113,7 +113,7 @@ pub fn run_one(order: &Order, root: &Path, kelvin: Option<&Path>, model: &str, b
         save_job(order, &job, &folder)?;
     }
     let ran = if order.family == Family::App {
-        let (host, command) = app::launch(&folder, kelvin, model, budget_usd)?;
+        let (host, command) = app::launch(&folder, falcon, model, budget_usd)?;
         let mut record = agent_finish(&order.arm, &folder, command, model, limit)?;
         record["mcp_tools"] = json!("default");
         match host.finish() {
@@ -125,7 +125,7 @@ pub fn run_one(order: &Order, root: &Path, kelvin: Option<&Path>, model: &str, b
         }
         Ok(record)
     } else {
-        agent_run(&order.arm, &folder, kelvin, model, budget_usd, limit)
+        agent_run(&order.arm, &folder, falcon, model, budget_usd, limit)
     };
     if withhold_job {
         save_job(order, &job, &folder)?;
@@ -136,7 +136,7 @@ pub fn run_one(order: &Order, root: &Path, kelvin: Option<&Path>, model: &str, b
     record["variant"] = json!(job.variant.name());
     record["seed"] = json!(job.seed);
     record["repeat"] = json!(order.repeat);
-    record["kelvin_commit"] = json!(commit());
+    record["falcon_commit"] = json!(commit());
     let prepared = match &job.expect {
         Expect::App(wanted) if matches!(wanted.kind, app::Kind::Review(_)) => app::save_review(&folder.join("work"), &record["final"]),
         _ => Ok(()),
@@ -155,9 +155,9 @@ pub fn run_one(order: &Order, root: &Path, kelvin: Option<&Path>, model: &str, b
     Ok(record)
 }
 
-pub fn run(order: &Order, root: &Path, kelvin: Option<&Path>, model: &str, budget_usd: f64, limit: Duration, dry: bool) -> Result<(), String> {
-    if order.arm.needs_kelvin() && kelvin.is_none() {
-        return Err(format!("arm {} needs --kelvin BIN", order.arm.name));
+pub fn run(order: &Order, root: &Path, falcon: Option<&Path>, model: &str, budget_usd: f64, limit: Duration, dry: bool) -> Result<(), String> {
+    if order.arm.needs_falcon() && falcon.is_none() {
+        return Err(format!("arm {} needs --falcon BIN", order.arm.name));
     }
     let folder = run_folder(root, order.arm.name, order.family, order.variant, order.seed, order.repeat);
     if dry {
@@ -165,16 +165,16 @@ pub fn run(order: &Order, root: &Path, kelvin: Option<&Path>, model: &str, budge
         let job = make(order, &folder)?;
         save_job(order, &job, &folder)?;
         if order.family == Family::App {
-            let (host, command) = app::launch(&folder, kelvin, model, budget_usd)?;
+            let (host, command) = app::launch(&folder, falcon, model, budget_usd)?;
             println!("{}", printed(&command, &folder));
             host.finish()?;
         } else {
-            let command = agent_command(&order.arm, &folder, kelvin, model, budget_usd)?;
+            let command = agent_command(&order.arm, &folder, falcon, model, budget_usd)?;
             println!("{}", printed(&command, &folder));
         }
         return Ok(());
     }
-    let record = run_one(order, root, kelvin, model, budget_usd, limit)?;
+    let record = run_one(order, root, falcon, model, budget_usd, limit)?;
     if let Some(error) = record["attach_error"].as_str() {
         return Err(format!("app attachment failed: {error}"));
     }

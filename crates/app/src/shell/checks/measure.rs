@@ -57,7 +57,7 @@ pub fn measurement_tag(s: &State) -> Option<El> {
         return None;
     }
     let mirror = if canvas.scene.mirror { -1.0 } else { 1.0 };
-    let screen = |point: kelvin_engine::geom::V2| {
+    let screen = |point: falcon_engine::geom::V2| {
         let point = crate::shell::tools::board::mirror(s, point);
         [viewport[0] / 2.0 + mirror * (f64::from(point.x) - centre[0]) * scale, viewport[1] / 2.0 + (f64::from(point.y) - centre[1]) * scale]
     };

@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use kelvin_engine::ax::engine_docs;
-use kelvin_engine::core::{Call, Engine};
+use falcon_engine::ax::engine_docs;
+use falcon_engine::core::{Call, Engine};
 use serde_json::{Value, json};
 
 use crate::ax::tests::{copied, scratch};
@@ -30,10 +30,10 @@ fn render_3d_returns_a_png_of_the_requested_side() {
         assert_eq!(picture["size"], json!([width, height]), "{picture}");
         assert!(width <= 200 && width >= 100, "{picture}");
         let (file, board) = (project.with_file_name(format!("cli-{side}.png")), project.with_extension("kicad_pcb"));
-        let argv = ["kelvin", "pcb", "render", "--side", side, "--width", "200", "--height", "150", "-o", file.to_str().unwrap(), board.to_str().unwrap()].map(str::to_owned);
+        let argv = ["falcon", "pcb", "render", "--side", side, "--width", "200", "--height", "150", "-o", file.to_str().unwrap(), board.to_str().unwrap()].map(str::to_owned);
         let ran = crate::cli::execute(&argv);
         assert_eq!(ran.code, 0, "{}", ran.stderr);
-        assert!(pixels(png) == pixels(&std::fs::read(&file).unwrap()), "render view 3d draws what kelvin pcb render draws");
+        assert!(pixels(png) == pixels(&std::fs::read(&file).unwrap()), "render view 3d draws what falcon pcb render draws");
         let alias = if side == "bottom" { "back" } else { "front" };
         let other = call(Some(&mut engine), &mut views, &docs, "render", json!({ "view": "3d", "side": alias, "size": 200 }), Syntax::Mcp).unwrap();
         assert!(pixels(png) == pixels(&other.images[0]), "3D {alias} must match CLI {side}");
@@ -98,7 +98,7 @@ fn stickhub_u1_defaults_to_back_copper_and_comparisons_keep_the_same_box() {
     let mut engine = Engine::open(&project).unwrap();
     let (mut views, docs) = (Views::default(), engine_docs());
     let front_ref = engine.design().board.as_ref().unwrap().1.footprints.iter()
-        .find(|fp| fp.layer == kelvin_engine::pcb::layer::F_CU && !fp.pads.is_empty()).unwrap().reference().to_owned();
+        .find(|fp| fp.layer == falcon_engine::pcb::layer::F_CU && !fp.pads.is_empty()).unwrap().reference().to_owned();
     let mut render = |file: &str, mut args: Value| {
         args["format"] = json!("json");
         let reply = call(Some(&mut engine), &mut views, &docs, "render", args, Syntax::Mcp).unwrap();
@@ -214,7 +214,7 @@ fn a_symbol_picture_shows_an_unsaved_library_and_unsaved_renames_and_deletions()
 
 #[test]
 fn side_on_the_board_view_draws_that_sides_layers_and_labels() {
-    use kelvin_engine::pcb::layer::{B_CU, F_CU};
+    use falcon_engine::pcb::layer::{B_CU, F_CU};
 
     let project = copied("stickhub", "board-side", |board| board).with_file_name("StickHub.kicad_pro");
     let mut engine = Engine::open(&project).unwrap();
@@ -242,7 +242,7 @@ fn side_on_the_board_view_draws_that_sides_layers_and_labels() {
         let parts = board.footprints.iter().filter(|fp| fp.layer == copper).count();
         let pads: Vec<i32> = board.footprints.iter().flat_map(|fp| &fp.pads).filter(|pad| pad.net > 0 && pad.padstack.layer_set.contains(copper)).map(|pad| pad.net).collect();
         let tracks = board.tracks.iter().filter_map(|track| match track {
-            kelvin_engine::pcb::track::BoardTrack::Track(segment) if segment.layer == copper => Some(segment.net),
+            falcon_engine::pcb::track::BoardTrack::Track(segment) if segment.layer == copper => Some(segment.net),
             _ => None,
         });
         let nets: std::collections::BTreeSet<i32> = tracks.chain(pads.iter().copied()).filter(|&code| code > 0 && !board.net_name(code).starts_with("unconnected-")).collect();

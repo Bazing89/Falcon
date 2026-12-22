@@ -100,7 +100,7 @@ fn draw_frames(device: &wgpu::Device, queue: &wgpu::Queue, renderer: &mut Render
     let size = (size.0.max(1), size.1.max(1));
     let mut cameras = cameras.to_vec();
     let target = device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("kelvin png"),
+        label: Some("falcon png"),
         size: wgpu::Extent3d { width: size.0, height: size.1, depth_or_array_layers: 1 },
         mip_level_count: 1,
         sample_count: 1,
@@ -112,7 +112,7 @@ fn draw_frames(device: &wgpu::Device, queue: &wgpu::Queue, renderer: &mut Render
     let view = target.create_view(&wgpu::TextureViewDescriptor::default());
     let row = (size.0 * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT);
     let readback = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("kelvin png readback"),
+        label: Some("falcon png readback"),
         size: u64::from(row) * u64::from(size.1),
         usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
         mapped_at_creation: false,
@@ -136,10 +136,10 @@ fn draw_frames(device: &wgpu::Device, queue: &wgpu::Queue, renderer: &mut Render
         if let Some((_, ms)) = split_ms.filter(|s| s.0 == frame) {
             renderer.set_full_draw_ms(ms);
         }
-        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("kelvin png") });
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("falcon png") });
         renderer.render_layers(device, queue, &mut encoder, scene, camera, size);
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("kelvin png"),
+            label: Some("falcon png"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view: &view,
                 depth_slice: None,
@@ -199,7 +199,7 @@ pub fn render_timings(scene: &mut Scene, frames: &[(Camera, (u32, u32))], split:
     renderer.sync(&device, &queue, scene);
     let widest = frames.iter().fold((1, 1), |m, f| (m.0.max(f.1.0), m.1.max(f.1.1)));
     let target = device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("kelvin timing"),
+        label: Some("falcon timing"),
         size: wgpu::Extent3d { width: widest.0, height: widest.1, depth_or_array_layers: 1 },
         mip_level_count: 1,
         sample_count: 1,
@@ -210,9 +210,9 @@ pub fn render_timings(scene: &mut Scene, frames: &[(Camera, (u32, u32))], split:
     });
     let view = target.create_view(&wgpu::TextureViewDescriptor::default());
     let stamps = device.features().contains(wgpu::Features::TIMESTAMP_QUERY | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS);
-    let queries = device.create_query_set(&wgpu::QuerySetDescriptor { label: Some("kelvin timing"), ty: wgpu::QueryType::Timestamp, count: 3 });
-    let resolve = device.create_buffer(&wgpu::BufferDescriptor { label: Some("kelvin timing"), size: 24, usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC, mapped_at_creation: false });
-    let read = device.create_buffer(&wgpu::BufferDescriptor { label: Some("kelvin timing"), size: 24, usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ, mapped_at_creation: false });
+    let queries = device.create_query_set(&wgpu::QuerySetDescriptor { label: Some("falcon timing"), ty: wgpu::QueryType::Timestamp, count: 3 });
+    let resolve = device.create_buffer(&wgpu::BufferDescriptor { label: Some("falcon timing"), size: 24, usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC, mapped_at_creation: false });
+    let read = device.create_buffer(&wgpu::BufferDescriptor { label: Some("falcon timing"), size: 24, usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ, mapped_at_creation: false });
     let period = f64::from(queue.get_timestamp_period());
     frames
         .iter()
@@ -222,7 +222,7 @@ pub fn render_timings(scene: &mut Scene, frames: &[(Camera, (u32, u32))], split:
             edit(frame, scene);
             let started = std::time::Instant::now();
             renderer.sync(&device, &queue, scene);
-            let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("kelvin timing") });
+            let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("falcon timing") });
             if stamps {
                 encoder.write_timestamp(&queries, 0);
             }
@@ -232,7 +232,7 @@ pub fn render_timings(scene: &mut Scene, frames: &[(Camera, (u32, u32))], split:
             }
             {
                 let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                    label: Some("kelvin timing"),
+                    label: Some("falcon timing"),
                     color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                         view: &view,
                         depth_slice: None,
@@ -332,7 +332,7 @@ fn request_device_flagged(flags: wgpu::InstanceFlags) -> Result<(wgpu::Device, w
     let mut failure = String::new();
     for (index, adapter) in candidates.iter().enumerate() {
         let request = wgpu::DeviceDescriptor {
-            label: Some("kelvin headless"),
+            label: Some("falcon headless"),
             required_features: adapter.features() & (wgpu::Features::TIMESTAMP_QUERY | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS),
             required_limits: wgpu::Limits::default().using_resolution(adapter.limits()),
             experimental_features: Default::default(),

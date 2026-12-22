@@ -1,5 +1,5 @@
 // Port of KiCad 10.0.8 pcbnew/footprint_viewer_frame.cpp (ReCreateLibraryList, ReCreateFootprintList, ClickOnLibList,
-// ClickOnFootprintList, SelectAndViewFootprint, AddFootprintToPCB, OnCharHook) in Kelvin's look.
+// ClickOnFootprintList, SelectAndViewFootprint, AddFootprintToPCB, OnCharHook) in Falcon's look.
 
 use crate::shell::feedback::Kind;
 use crate::shell::model::{length, length_text};
@@ -7,19 +7,19 @@ use crate::shell::model::{length, length_text};
 pub mod scenes;
 pub mod view;
 
-use kelvin_engine::font::attributes::{HAlign, Metrics, TextAttributes, VAlign};
-use kelvin_engine::font::geometry::Angle;
-use kelvin_engine::font::get_font;
-use kelvin_engine::geom::V2;
-use kelvin_engine::library::pattern::CombinedMatcher;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::item_bbox::footprint_bbox;
-use kelvin_engine::pcb::layer::F_FAB;
-use kelvin_engine::sch::lib_symbol::str_num_cmp_ignore_case;
-use kelvin_render::library::{Preview, footprint_preview};
-use kelvin_render::{LayerId, LayerStyle, Scene, Shape, fit_margin_px};
+use falcon_engine::font::attributes::{HAlign, Metrics, TextAttributes, VAlign};
+use falcon_engine::font::geometry::Angle;
+use falcon_engine::font::get_font;
+use falcon_engine::geom::V2;
+use falcon_engine::library::pattern::CombinedMatcher;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::item_bbox::footprint_bbox;
+use falcon_engine::pcb::layer::F_FAB;
+use falcon_engine::sch::lib_symbol::str_num_cmp_ignore_case;
+use falcon_render::library::{Preview, footprint_preview};
+use falcon_render::{LayerId, LayerStyle, Scene, Shape, fit_margin_px};
 use rune::TextEdit;
 use rune_kit::Kit;
 
@@ -99,7 +99,7 @@ fn dim_text(scene: &mut Scene, layer: LayerId, text: &str, centre: V2, height: i
     };
     let glyphs = get_font("", false, false, &[]).draw(text, centre, V2::ZERO, &attrs, &Metrics::DEFAULT);
     for glyph in glyphs {
-        if let kelvin_engine::font::Glyph::Stroke(stroke) = glyph {
+        if let falcon_engine::font::Glyph::Stroke(stroke) = glyph {
             for part in &stroke.strokes {
                 let points: Vec<V2> = part.iter().map(|p| V2::new(p.x.round() as i32, p.y.round() as i32)).collect();
                 if points.len() >= 2 {
@@ -156,7 +156,7 @@ impl State {
         let Some(engine) = self.engine.as_ref() else { return };
         let mut pinned = engine.project.as_ref().map(|project| project.file.pinned_footprint_libs()).unwrap_or_default();
         pinned.extend(session_pinned);
-        let mut nicknames: Vec<String> = engine.libraries().chooser_rows(kelvin_engine::library::LibraryKind::Footprint).map(|row| row.nickname.clone()).collect();
+        let mut nicknames: Vec<String> = engine.libraries().chooser_rows(falcon_engine::library::LibraryKind::Footprint).map(|row| row.nickname.clone()).collect();
         nicknames.sort_by(|a, b| str_num_cmp_ignore_case(a, b));
         let filter = tool(self).library_filter.text.clone();
         let mut matches: Vec<&String> = Vec::new();

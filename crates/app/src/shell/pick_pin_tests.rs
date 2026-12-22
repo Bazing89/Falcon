@@ -2,11 +2,11 @@ use std::path::Path;
 
 use std::collections::HashMap;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::expr::item::{ItemId, all_items};
-use kelvin_engine::pcb::track::BoardTrack;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::expr::item::{ItemId, all_items};
+use falcon_engine::pcb::track::BoardTrack;
 
 use super::{State, View, open};
 
@@ -75,7 +75,7 @@ fn pins(name: &str, project: &str, cap: usize) -> (usize, u64) {
     let started = std::time::Instant::now();
     let cold = picks_at(&s, &points);
     let cold_ms = started.elapsed().as_secs_f64() * 1000.0;
-    if let Some(dir) = std::env::var_os("KELVIN_PICK_DUMP") {
+    if let Some(dir) = std::env::var_os("FALCON_PICK_DUMP") {
         std::fs::write(Path::new(&dir).join(format!("{name}-picks.txt")), cold.join("\n")).unwrap();
     }
     s.pcb.as_mut().unwrap().complete_pick_data();

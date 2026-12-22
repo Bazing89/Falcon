@@ -13,12 +13,12 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Instant;
 
-use kelvin_engine::oauth::loopback::TIMEOUT;
-use kelvin_engine::oauth::token_store::{MemorySecretBackend, OauthTokenSet, SecureTokenStore};
-use kelvin_engine::remote_provider::client::RemoteProviderClient;
-use kelvin_engine::remote_provider::settings::{RemoteProviderEntry, RemoteProviderSettings};
-use kelvin_engine::remote_provider::signin::{revoke_stored_tokens, start_interactive_login, store_signed_in};
-use kelvin_engine::settings::eeschema_settings::{EeschemaSettings, new_eeschema_settings};
+use falcon_engine::oauth::loopback::TIMEOUT;
+use falcon_engine::oauth::token_store::{MemorySecretBackend, OauthTokenSet, SecureTokenStore};
+use falcon_engine::remote_provider::client::RemoteProviderClient;
+use falcon_engine::remote_provider::settings::{RemoteProviderEntry, RemoteProviderSettings};
+use falcon_engine::remote_provider::signin::{revoke_stored_tokens, start_interactive_login, store_signed_in};
+use falcon_engine::settings::eeschema_settings::{EeschemaSettings, new_eeschema_settings};
 use rune::{FileDialogOptions, TextEdit, Tx};
 use rune_kit::Kit;
 
@@ -30,7 +30,7 @@ use crate::theme::kit;
 pub use view::view;
 
 pub const TITLE: &str = "Remote symbols";
-pub use kelvin_engine::remote_provider::signin::ACCOUNT;
+pub use falcon_engine::remote_provider::signin::ACCOUNT;
 
 pub enum Work {
     Refreshed(Result<String, String>),
@@ -125,7 +125,7 @@ pub(crate) fn work(run: impl FnOnce() + Send + 'static) {
     if session_only() {
         run();
     } else {
-        kelvin_engine::threads::run_on_thread_or_here("kelvin-remote-provider", run);
+        falcon_engine::threads::run_on_thread_or_here("falcon-remote-provider", run);
     }
 }
 

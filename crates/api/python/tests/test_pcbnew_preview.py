@@ -35,7 +35,7 @@ class Preview(Scratch):
         os.mkdir(self.scratch)
         for name in ("notes.txt", "board.kicad_pcb", "board.kicad_pro", os.path.join("old.pretty", "R.kicad_mod")):
             self.put(os.path.join("project", name), name.encode())
-        os.environ["KELVIN_PREVIEW"] = self.scratch
+        os.environ["FALCON_PREVIEW"] = self.scratch
 
     def in_real(self, *parts):
         return os.path.join(self.real, *parts)
@@ -53,7 +53,7 @@ class Preview(Scratch):
                             handle.write("child\n")
             return mock.MagicMock(returncode=0, stdout="", stderr="")
 
-        for name, value in (("run", run), ("program", lambda: "kelvin")):
+        for name, value in (("run", run), ("program", lambda: "falcon")):
             patcher = mock.patch.object(_host, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -121,7 +121,7 @@ class Preview(Scratch):
     def test_contract_the_same_writers_work_on_scratch_files_and_outside_a_preview(self):
         self.child_that_writes()
         for preview, folder in ((True, self.scratch), (False, self.real)):
-            os.environ["KELVIN_PREVIEW"] = self.scratch if preview else ""
+            os.environ["FALCON_PREVIEW"] = self.scratch if preview else ""
             for name, publish in self.publishers(folder).items():
                 with self.subTest(name, preview=preview):
                     shutil.rmtree(os.path.join(folder, "new.pretty"), ignore_errors=True)
@@ -151,10 +151,10 @@ class Preview(Scratch):
         self.assertTrue(os.path.islink(outward))
 
     def test_contract_a_formatter_made_before_the_preview_writes_nothing_when_it_finishes(self):
-        os.environ["KELVIN_PREVIEW"] = ""
+        os.environ["FALCON_PREVIEW"] = ""
         out = pcbnew.FILE_OUTPUTFORMATTER(self.in_real("notes.txt"))
         out.Print("new")
-        os.environ["KELVIN_PREVIEW"] = self.scratch
+        os.environ["FALCON_PREVIEW"] = self.scratch
         with self.assertRaisesRegex(PermissionError, REFUSED):
             out.Finish()
         with open(self.in_real("notes.txt"), "rb") as handle:
@@ -202,10 +202,10 @@ class PreviewWorker(Scratch):
                 return "written"
             except PermissionError:
                 return "refused"
-        child = subprocess.run([sys.executable, "-c", "import os, tempfile; print(tempfile.gettempdir()); print(os.environ.get('KELVIN_PREVIEW'))"], capture_output=True, text=True).stdout.split()
+        child = subprocess.run([sys.executable, "-c", "import os, tempfile; print(tempfile.gettempdir()); print(os.environ.get('FALCON_PREVIEW'))"], capture_output=True, text=True).stdout.split()
         work = tempfile.mkdtemp(dir=os.environ["TMP"]) if os.environ.get("TMP") else tempfile.mkdtemp()
-        answer = [write({real!r}), write(os.path.join(work, "scratch.txt")), os.environ.get("KELVIN_PREVIEW"), tempfile.gettempdir(), child]
-        if os.environ.get("KELVIN_PREVIEW") is None:
+        answer = [write({real!r}), write(os.path.join(work, "scratch.txt")), os.environ.get("FALCON_PREVIEW"), tempfile.gettempdir(), child]
+        if os.environ.get("FALCON_PREVIEW") is None:
             os.remove(os.path.join(work, "scratch.txt"))
             os.rmdir(work)
         return answer
@@ -231,7 +231,7 @@ class PreviewWorker(Scratch):
         self.assertEqual((variable, temporary, child), (scratch, scratch, [scratch, scratch]))
 
     def test_contract_a_run_that_is_not_a_preview_ignores_an_inherited_preview_variable(self):
-        os.environ["KELVIN_PREVIEW"] = self.folder + "-elsewhere"
+        os.environ["FALCON_PREVIEW"] = self.folder + "-elsewhere"
         (real, inside, variable, _, child), kept = self.answer({"preview": None})
         self.assertEqual((real, inside, variable, child[1], kept), ("written", "written", None, "None", b"new"))
 

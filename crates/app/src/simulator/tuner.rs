@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 eeschema/widgets/tuner_slider.cpp: the value, the range, the E series and the run mode of one tuner slider.
 
-use kelvin_engine::sim::spice_value::{PFX_NONE, SpiceValue, strip_zeros};
+use falcon_engine::sim::spice_value::{PFX_NONE, SpiceValue, strip_zeros};
 use rune::TextEdit;
 
 use super::{TITLE, Tuner, sim};
@@ -76,7 +76,7 @@ fn spice_number(text: &str) -> f64 {
 }
 
 impl Tuner {
-    pub fn new(reference: &str, symbol: Option<kelvin_engine::kiid::Kiid>, value: f64, min: f64, max: f64) -> Tuner {
+    pub fn new(reference: &str, symbol: Option<falcon_engine::kiid::Kiid>, value: f64, min: f64, max: f64) -> Tuner {
         Tuner {
             reference: reference.to_owned(),
             symbol,

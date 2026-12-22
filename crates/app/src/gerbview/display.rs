@@ -3,14 +3,14 @@
 use std::path::Path;
 use std::process::Command;
 
-use kelvin_engine::plot::fmt::fixed;
-use kelvin_engine::drawing_sheet::{PageInfo, PageSizeType};
-use kelvin_engine::geom::V2;
-use kelvin_engine::gerber::IU_PER_MM;
-use kelvin_engine::project::drawing_sheet::{CornerAnchor, DrawingSheet, DsItem, DsItemKind};
-use kelvin_engine::settings::layer_ids::{LAYER_DCODES, LAYER_GERBVIEW_DRAWINGSHEET, LAYER_GERBVIEW_PAGE_LIMITS};
-use kelvin_render::Rgb;
-use kelvin_render::gerber::{PageLook, SheetVars, view_scale};
+use falcon_engine::plot::fmt::fixed;
+use falcon_engine::drawing_sheet::{PageInfo, PageSizeType};
+use falcon_engine::geom::V2;
+use falcon_engine::gerber::IU_PER_MM;
+use falcon_engine::project::drawing_sheet::{CornerAnchor, DrawingSheet, DsItem, DsItemKind};
+use falcon_engine::settings::layer_ids::{LAYER_DCODES, LAYER_GERBVIEW_DRAWINGSHEET, LAYER_GERBVIEW_PAGE_LIMITS};
+use falcon_render::Rgb;
+use falcon_render::gerber::{PageLook, SheetVars, view_scale};
 
 use super::super::keymap::Action;
 use super::super::{GERBER, State, View};
@@ -91,7 +91,7 @@ impl Gerbview {
     }
 }
 
-pub fn dcode_color(theme: &std::collections::HashMap<i32, kelvin_engine::settings::color4d::Color4d>) -> Rgb {
+pub fn dcode_color(theme: &std::collections::HashMap<i32, falcon_engine::settings::color4d::Color4d>) -> Rgb {
     to_rgb(&theme[&LAYER_DCODES])
 }
 
@@ -142,7 +142,7 @@ impl State {
         g.page_sheet.then(|| {
             let classic = self.gerber_palette() == LayerPalette::KiCadClassic;
             let (line, limits_color) = match (self.ui.layer_colors, classic) {
-                (LayerPalette::Kelvin, false) => (rgba(&to_color4d(self.theme.c.ink)), rgba(&to_color4d(self.theme.c.ink_muted.alpha(0.6)))),
+                (LayerPalette::Falcon, false) => (rgba(&to_color4d(self.theme.c.ink)), rgba(&to_color4d(self.theme.c.ink_muted.alpha(0.6)))),
                 _ => (rgba(&g.theme[&LAYER_GERBVIEW_DRAWINGSHEET]), rgba(&g.theme[&LAYER_GERBVIEW_PAGE_LIMITS])),
             };
             let mut border = DsItem::new(DsItemKind::Rect);

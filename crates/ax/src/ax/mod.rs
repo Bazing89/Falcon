@@ -16,12 +16,12 @@ pub(crate) mod tests;
 
 use std::path::Path;
 
-use kelvin_engine::ax::{self as facade, AxError, CheckArgs, Compared, DEFAULT_RADIUS_MM, Doc, Fault, Hint, Query, Report, ReviewArgs, SaveArgs, mm, sch_mm, Need};
-use kelvin_engine::vcs::{HistoryConfig, LocalHistory};
-use kelvin_render::diff::StripOptions;
-use kelvin_engine::core::{Author, CREATE_PROJECT_CALL, Call, CommandError, Engine, project_op};
-use kelvin_engine::project::create::new_project_file;
-use kelvin_engine::sch::items::base64_encode;
+use falcon_engine::ax::{self as facade, AxError, CheckArgs, Compared, DEFAULT_RADIUS_MM, Doc, Fault, Hint, Query, Report, ReviewArgs, SaveArgs, mm, sch_mm, Need};
+use falcon_engine::vcs::{HistoryConfig, LocalHistory};
+use falcon_render::diff::StripOptions;
+use falcon_engine::core::{Author, CREATE_PROJECT_CALL, Call, CommandError, Engine, project_op};
+use falcon_engine::project::create::new_project_file;
+use falcon_engine::sch::items::base64_encode;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -358,7 +358,7 @@ fn render_changes(engine: &Engine, out: Out, size: u32) -> Result<Started, AxErr
             let (_, picture) = crate::diff::compare(&pair, |diff| (!diff.is_empty()).then_some(StripOptions { dark: false, crops: CHANGE_CROPS, longest: Some(size) }))
                 .map_err(|error| out.error(&facade::diff_fault(error)))?;
             if let Some(picture) = picture {
-                images.push(picture.map_err(|failure| out.error(&AxError::new(Fault::Refused, None, format!("no GPU device for rendering: {failure}"), "kelvin.changes() lists the changes as text")))?);
+                images.push(picture.map_err(|failure| out.error(&AxError::new(Fault::Refused, None, format!("no GPU device for rendering: {failure}"), "falcon.changes() lists the changes as text")))?);
                 shown.push(pair.name());
             }
         }
@@ -494,11 +494,11 @@ fn signature(doc: &Doc) -> String {
 }
 
 fn access_hint(doc: &Doc) -> &'static str {
-    if doc.name == "kelvin.sim.run" {
-        return "Requires level all. Shell alternative for trusted input: kelvin sch sim --command '.tran 1u 5m' --signal 'V(/out)' --brief FILE.kicad_sch. ";
+    if doc.name == "falcon.sim.run" {
+        return "Requires level all. Shell alternative for trusted input: falcon sch sim --command '.tran 1u 5m' --signal 'V(/out)' --brief FILE.kicad_sch. ";
     }
     if matches!(doc.via, "plan" | "edit" | "query")
-        && kelvin_plugins::operation(&doc.name).is_some_and(|op| kelvin_plugins::level_for(&op, &Value::Null) == kelvin_plugins::Level::All)
+        && falcon_plugins::operation(&doc.name).is_some_and(|op| falcon_plugins::level_for(&op, &Value::Null) == falcon_plugins::Level::All)
     {
         return "Requires level all. ";
     }
@@ -556,8 +556,8 @@ fn best_of(need: &Need, short: bool) -> String {
         return format!("{text}: a limit on the other calls, not a call");
     }
     let Some(best) = need.hits.first() else { return format!("{text}: no match") };
-    if best.name == "kelvin.sim.run" && text.to_lowercase().split_whitespace().any(|word| word == "netlist" || word.ends_with(".cir")) {
-        return format!("{text}: run kelvin sim netlist FILE --signal 'V(out)' in the shell. kelvin.sim.run uses the open schematic and takes no netlist file.");
+    if best.name == "falcon.sim.run" && text.to_lowercase().split_whitespace().any(|word| word == "netlist" || word.ends_with(".cir")) {
+        return format!("{text}: run falcon sim netlist FILE --signal 'V(out)' in the shell. falcon.sim.run uses the open schematic and takes no netlist file.");
     }
     let read_as = need.read_as.as_ref().map(|meant| format!(" (read {meant})")).unwrap_or_default();
     if !need.choices.is_empty() {
@@ -598,7 +598,7 @@ fn combined_setup<'d>(docs: &'d [Doc], query: &str, needs: &[Need]) -> Option<&'
     let query = query.to_lowercase().replace(['_', '-'], " ");
     let areas = SETUP_AREAS.iter().filter(|names| names.iter().any(|name| query.contains(name))).count();
     let writes = !needs.is_empty() && needs.iter().all(|need| need.wants_edit);
-    docs.iter().find(|doc| doc.name == "kelvin.setup").filter(|_| areas > 1 && writes)
+    docs.iter().find(|doc| doc.name == "falcon.setup").filter(|_| areas > 1 && writes)
 }
 
 fn showing_for(matches: usize, shown_count: usize) -> Option<String> {
@@ -644,7 +644,7 @@ fn exact_entry(doc: &Doc) -> Explained {
 
 fn typed(docs: &[Doc], query: &str, out: Out, from: usize, limit: usize, detail: bool) -> Option<Result<Reply, AxError>> {
     let name = query.trim().strip_prefix("api:").map_or(query.trim(), str::trim);
-    if from > 0 && (!name.starts_with("kelvin.") || search_names::exact(docs, name).is_some()) {
+    if from > 0 && (!name.starts_with("falcon.") || search_names::exact(docs, name).is_some()) {
         return None;
     }
     if name == "types" {
@@ -665,7 +665,7 @@ fn typed(docs: &[Doc], query: &str, out: Out, from: usize, limit: usize, detail:
     if let Some(doc) = search_names::exact(docs, name) {
         return Some(Ok(Reply::text(out.text(&Detailed { needs: Vec::new(), recipe: None, matches: 1, showing: None, next_from: None, results: vec![exact_entry(doc)] }, &[]))));
     }
-    if name.starts_with("kelvin.") {
+    if name.starts_with("falcon.") {
         let prefix = if name.ends_with('.') { name.to_owned() } else { format!("{name}.") };
         let members: Vec<&Doc> = docs.iter().filter(|doc| doc.name.starts_with(&prefix)).collect();
         if !members.is_empty() {
@@ -833,7 +833,7 @@ fn record_in_history(engine: &Engine, written: &[std::path::PathBuf], title: Str
 fn older_schematic_format(engine: &Engine) -> Option<i32> {
     let schematic = engine.design().schematic.as_ref()?;
     let version = schematic.screens[schematic.top_levels[0].screen].screen.version;
-    (version < kelvin_engine::sch::SEXPR_SCHEMATIC_FILE_VERSION).then_some(version)
+    (version < falcon_engine::sch::SEXPR_SCHEMATIC_FILE_VERSION).then_some(version)
 }
 
 fn read_again(engine: &Engine, changed: &[std::path::PathBuf]) -> String {
@@ -862,7 +862,7 @@ fn save(engine: &mut Engine, args: Value, out: Out) -> Result<Reply, AxError> {
         }
     };
     let upgraded = older.filter(|_| written.iter().any(|path| path.extension().is_some_and(|ext| ext == "kicad_sch"))).map(|version| {
-        format!("the schematic was in the older file format {version}; as in KiCad 10, a changed schematic writes every sheet in format {}", kelvin_engine::sch::SEXPR_SCHEMATIC_FILE_VERSION)
+        format!("the schematic was in the older file format {version}; as in KiCad 10, a changed schematic writes every sheet in format {}", falcon_engine::sch::SEXPR_SCHEMATIC_FILE_VERSION)
     });
     let warning = engine.save_warning(&written);
     let history = author.and_then(|author| engine.run_title(&author)).map(|title| record_in_history(engine, &written, title));

@@ -3,10 +3,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use kelvin_engine::core::project::project_op;
-use kelvin_engine::core::Engine;
-use kelvin_engine::import::altium::project_files::altium_project_documents;
-use kelvin_engine::import::pads::common::{detect_pads_file_type, PadsFileKind};
+use falcon_engine::core::project::project_op;
+use falcon_engine::core::Engine;
+use falcon_engine::import::altium::project_files::altium_project_documents;
+use falcon_engine::import::pads::common::{detect_pads_file_type, PadsFileKind};
 use serde_json::{json, Value};
 
 use crate::import_cadstar_sch::EXPECTED_ERRORS;
@@ -32,16 +32,16 @@ fn corpus() -> Vec<Case> {
     files.extend(altium.into_iter().map(|(format, path)| (format, path, None)));
     for dir in [reference.join("kicad/qa/data/pcbnew/plugins/easyeda"), fixtures.join("easyeda")] {
         for path in fs::read_dir(dir).into_iter().flatten().flatten().map(|entry| entry.path()) {
-            if kelvin_engine::import::easyeda::sch::can_read_schematic_file(&path) {
+            if falcon_engine::import::easyeda::sch::can_read_schematic_file(&path) {
                 files.push(("easyeda", path, None));
             }
         }
     }
     for path in fs::read_dir(reference.join("kicad/qa/data/pcbnew/plugins/easyedapro")).into_iter().flatten().flatten().map(|entry| entry.path()) {
-        if !kelvin_engine::import::easyedapro::sch::can_read_schematic_file(&path) {
+        if !falcon_engine::import::easyedapro::sch::can_read_schematic_file(&path) {
             continue;
         }
-        for (id, _) in kelvin_engine::import::easyedapro::sch::schematic_choices(&path).unwrap_or_default() {
+        for (id, _) in falcon_engine::import::easyedapro::sch::schematic_choices(&path).unwrap_or_default() {
             files.push(("easyedapro", path.clone(), Some(id)));
         }
     }
@@ -65,7 +65,7 @@ fn corpus() -> Vec<Case> {
     }
     for dir in [reference.join("kicad/qa/data/eeschema/io/geda"), reference.join("kicad/qa/data/eeschema/io/geda/ayab")] {
         for path in fs::read_dir(dir).into_iter().flatten().flatten().map(|entry| entry.path()) {
-            if kelvin_engine::import::geda::can_read_schematic_file(&path) {
+            if falcon_engine::import::geda::can_read_schematic_file(&path) {
                 files.push(("geda", path, None));
             }
         }
@@ -195,15 +195,15 @@ pub fn run(args: &[&str]) -> ExitCode {
         }
         match Engine::open(&project_file) {
             Ok(mut engine) => {
-                problems.extend(engine.load_errors().into_iter().filter(|error| !refuses_own_page && !(harness_sheets && error.contains("cannot find the file"))).map(|error| format!("Kelvin opens the project with an error: {error}")));
+                problems.extend(engine.load_errors().into_iter().filter(|error| !refuses_own_page && !(harness_sheets && error.contains("cannot find the file"))).map(|error| format!("Falcon opens the project with an error: {error}")));
                 engine.use_empty_drawing_sheet();
                 match engine.save() {
-                    Ok(_) if names_empty_sheet(&project_file) && read_text(&project_file.with_file_name("empty.kicad_wks")) == kelvin_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET => {}
+                    Ok(_) if names_empty_sheet(&project_file) && read_text(&project_file.with_file_name("empty.kicad_wks")) == falcon_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET => {}
                     Ok(_) => problems.push("the save after the import does not write the project key and the empty drawing sheet".to_string()),
                     Err(error) => problems.push(format!("the save after the import fails: {error}")),
                 }
             }
-            Err(error) => problems.push(format!("Kelvin cannot open the project: {error}")),
+            Err(error) => problems.push(format!("Falcon cannot open the project: {error}")),
         }
         if result["log_text"].as_str() != Some(lines(&result["log"]).join("\n").as_str()) {
             problems.push("log_text is not the log lines joined".to_string());
@@ -230,8 +230,8 @@ pub fn run(args: &[&str]) -> ExitCode {
                             without_relink(&result["log"])
                         ));                    }
                     match Engine::open(&open) {
-                        Ok(engine) => problems.extend(engine.load_errors().into_iter().filter(|error| !refuses_own_page && !(harness_sheets && error.contains("cannot find the file"))).map(|error| format!("Kelvin opens the open project with an error: {error}"))),
-                        Err(error) => problems.push(format!("Kelvin cannot open the open project: {error}")),
+                        Ok(engine) => problems.extend(engine.load_errors().into_iter().filter(|error| !refuses_own_page && !(harness_sheets && error.contains("cannot find the file"))).map(|error| format!("Falcon opens the open project with an error: {error}"))),
+                        Err(error) => problems.push(format!("Falcon cannot open the open project: {error}")),
                     }
                     let first = into["schematics"][0].as_str().unwrap_or_default();
                     let is_project = input.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("prjpcb"));

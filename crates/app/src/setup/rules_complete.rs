@@ -282,8 +282,8 @@ pub fn complete(text: &str, caret: usize, names: &Names) -> Outcome {
         Context::SexprString if matches!(top, Some("condition" | "assertion")) => return Outcome::OpenQuote,
         Context::Str if matches!(top, Some("condition" | "assertion")) => match expr_context {
             Context::StructRef => {
-                let mut tokens: Vec<String> = kelvin_engine::properties::rules_editor_names().into_iter().collect();
-                tokens.extend(kelvin_engine::pcb::expr::functions::SIGNATURES.iter().filter(|signature| !signature.contains("DEPRECATED")).map(|signature| (*signature).to_owned()));
+                let mut tokens: Vec<String> = falcon_engine::properties::rules_editor_names().into_iter().collect();
+                tokens.extend(falcon_engine::pcb::expr::functions::SIGNATURES.iter().filter(|signature| !signature.contains("DEPRECATED")).map(|signature| (*signature).to_owned()));
                 tokens
             }
             Context::Str if compares(&last, "NetClass") => names.net_classes.clone(),

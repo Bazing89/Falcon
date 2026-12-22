@@ -6,11 +6,11 @@ const KEEP_OUT: &str = r#"keepouts: [{name: "ANT", box_mm: [100, 100, 120, 108],
 
 fn script(parts: &str, board: &str) -> String {
     format!(
-        r##"const r = kelvin.build({{
+        r##"const r = falcon.build({{
   parts: [{parts}],
   board: {{place: "auto", size_mm: [20, 20], {board}}},
 }});
-const at = Object.fromEntries([...kelvin.find({{kind: "part", fields: ["ref", "x", "y", "angle"], limit: 100}})].map((p) => [p.ref, [p.x, p.y, p.angle]]));
+const at = Object.fromEntries([...falcon.find({{kind: "part", fields: ["ref", "x", "y", "angle"], limit: 100}})].map((p) => [p.ref, [p.x, p.y, p.angle]]));
 return {{r, at}};"##
     )
 }
@@ -162,7 +162,7 @@ fn a_shift_limit_picks_the_tighter_slot_when_only_that_one_is_in_reach() {
 #[test]
 fn a_preferred_point_without_auto_placement_is_refused() {
     let (_dir, mut engine) = project("preferred-no-auto");
-    let reply = value(go(&mut engine, &format!("return {{r: kelvin.build({{parts: [{TRIO}], board: {{preferred_mm: {{R1: [110, 110]}}}}}}), at: {{}}}}"), Mode::Apply));
+    let reply = value(go(&mut engine, &format!("return {{r: falcon.build({{parts: [{TRIO}], board: {{preferred_mm: {{R1: [110, 110]}}}}}}), at: {{}}}}"), Mode::Apply));
     assert!(says(&reply, "board", "needs a reference map and auto placement"), "{reply}");
     assert!(engine.design().pcb().footprints.is_empty() && !engine.can_undo());
 }

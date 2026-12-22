@@ -21,7 +21,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 use std::{env, fs, thread};
 
-use kelvin_engine::sexpr::{self, FormatMode};
+use falcon_engine::sexpr::{self, FormatMode};
 
 mod board_plot;
 mod package;
@@ -145,11 +145,11 @@ pub(crate) fn publish_file(temporary: &Path, final_path: &Path) -> std::io::Resu
 }
 
 fn network_check() -> ExitCode {
-    let log = std::env::temp_dir().join(kelvin_engine::offline::LOG_NAME);
+    let log = std::env::temp_dir().join(falcon_engine::offline::LOG_NAME);
     let recorded = fs::read_to_string(&log).unwrap_or_default();
     let (self_test, attempts): (Vec<&str>, Vec<&str>) = recorded.lines().partition(|line| {
         let attempt = line.split_once(" | thread").map_or(*line, |(attempt, _)| attempt);
-        attempt.contains(kelvin_engine::offline::SELF_TEST_HOST)
+        attempt.contains(falcon_engine::offline::SELF_TEST_HOST)
     });
     if self_test.is_empty() {
         println!("network-check: the guard did not run (no self-test line in {}): run `cargo te` first", log.display());
@@ -167,8 +167,8 @@ fn main() -> ExitCode {
     zones::memo_from_env();
     let code = run();
     eprintln!("{}", oracle_run::child_process_line());
-    kelvin_engine::cache::finish_writes();
-    let (hits, misses, writes) = kelvin_engine::cache::counters();
+    falcon_engine::cache::finish_writes();
+    let (hits, misses, writes) = falcon_engine::cache::counters();
     if hits + misses + writes > 0 {
         eprintln!("cache: {hits} hits, {misses} misses, {writes} writes");
     }
@@ -355,7 +355,7 @@ fn run() -> ExitCode {
 fn corpus(extensions: &[&str]) -> Vec<PathBuf> {
     let root = PathBuf::from(env::var("KELVIN_REF").expect("KELVIN_REF is set in .cargo/config.toml")).join("kicad");
     let mut files = Vec::new();
-    let mut pending = match env::var("KELVIN_CORPUS_ROOT") {
+    let mut pending = match env::var("FALCON_CORPUS_ROOT") {
         Ok(roots) => roots.split(';').map(PathBuf::from).collect(),
         Err(_) => vec![root.join("demos"), root.join("qa/data")],
     };
@@ -373,9 +373,9 @@ fn corpus(extensions: &[&str]) -> Vec<PathBuf> {
     files
 }
 
-fn execute_in_reference(argv: &[String]) -> thread::Result<kelvin_ax::cli::Outcome> {
+fn execute_in_reference(argv: &[String]) -> thread::Result<falcon_ax::cli::Outcome> {
     static COPIES: AtomicUsize = AtomicUsize::new(0);
-    let scratch = env::temp_dir().join(format!("kelvin-reference-{}-{}", std::process::id(), COPIES.fetch_add(1, Ordering::Relaxed)));
+    let scratch = env::temp_dir().join(format!("falcon-reference-{}-{}", std::process::id(), COPIES.fetch_add(1, Ordering::Relaxed)));
     let mut copied = false;
     let argv: Vec<String> = argv
         .iter()
@@ -393,7 +393,7 @@ fn execute_in_reference(argv: &[String]) -> thread::Result<kelvin_ax::cli::Outco
             }
         })
         .collect();
-    let outcome = std::panic::catch_unwind(|| kelvin_ax::cli::execute(&argv));
+    let outcome = std::panic::catch_unwind(|| falcon_ax::cli::execute(&argv));
     let _ = fs::remove_dir_all(&scratch);
     outcome
 }
@@ -408,8 +408,8 @@ fn roundtrip(filter: Option<&str>) -> ExitCode {
             failed.push((path, "not UTF-8".to_string()));
             continue;
         };
-        let source = if env::var_os("KELVIN_CORPUS_ROOT").is_some() { source.replace("\r\n", "\n") } else { source };
-        let negative = env::var_os("KELVIN_CORPUS_ROOT").is_none()
+        let source = if env::var_os("FALCON_CORPUS_ROOT").is_some() { source.replace("\r\n", "\n") } else { source };
+        let negative = env::var_os("FALCON_CORPUS_ROOT").is_none()
             && path.ends_with("qa/data/pcbnew/plugins/fakeboard.kicad_pcb")
             && source == "A fake Board file for testing";
         match sexpr::parse(&source) {
@@ -436,7 +436,7 @@ fn roundtrip(filter: Option<&str>) -> ExitCode {
             identical += 1;
         } else {
             legacy += 1;
-            if env::var_os("KELVIN_CORPUS_ROOT").is_some() {
+            if env::var_os("FALCON_CORPUS_ROOT").is_some() {
                 println!("LEGACY {}", path.display());
             }
         }

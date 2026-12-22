@@ -4,8 +4,8 @@ use crate::shell::explain::{ErrorKind, Explained, explain, details};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use kelvin_engine::core::vcs_call;
-use kelvin_engine::vcs::{ConnType, address_conn_type, has_key_password, is_private_key_encrypted, remote_user, repository_name};
+use falcon_engine::core::vcs_call;
+use falcon_engine::vcs::{ConnType, address_conn_type, has_key_password, is_private_key_encrypted, remote_user, repository_name};
 use rune::{El, ScrollSpec, TextEdit, col, row, spacer, text, text_input};
 use rune_kit::{Checkbox, SegmentedControl};
 use serde_json::{Value, json};
@@ -185,7 +185,7 @@ pub fn start(s: &mut State) {
     }
     let waker = s.waker.clone();
     std::thread::Builder::new()
-        .name("kelvin-clone".into())
+        .name("falcon-clone".into())
         .spawn(move || {
             work();
             if let Some(waker) = waker {
@@ -322,7 +322,7 @@ pub fn pane(s: &State, height: f32) -> El {
         .padding(20.0)
         .gap(16.0)
         .child(text("Clone Project from Git Repository").font(ty::BODY_STRONG).color(c.ink))
-        .child(text("Kelvin clones the repository into a new folder and opens the first project that it finds.").font(ty::LABEL).color(c.ink_muted).wrap())
+        .child(text("Falcon clones the repository into a new folder and opens the first project that it finds.").font(ty::LABEL).color(c.ink_muted).wrap())
         .child(field("Repository address", well(c).child(address), c))
         .children((!f.url.text.trim().is_empty()).then(|| field("Connection", connection, c)))
         .children((!f.url.text.trim().is_empty()).then(|| sign_in(s, c)))

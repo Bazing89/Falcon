@@ -6,7 +6,7 @@ import sys
 import traceback
 import types
 
-package_path = os.environ.get("KELVIN_PCBNEW_PATH")
+package_path = os.environ.get("FALCON_PCBNEW_PATH")
 if package_path:
     sys.path.insert(0, package_path)
 
@@ -14,8 +14,8 @@ import pcbnew
 
 BOARD_PATH = sys.argv[1]
 BOARD_FOLDER = os.path.dirname(BOARD_PATH)
-FIXTURES = os.environ["KELVIN_PLUGIN_FIXTURES"]
-SELECTED = [name for name in os.environ.get("KELVIN_PLUGIN_ONLY", "").split(",") if name]
+FIXTURES = os.environ["FALCON_PLUGIN_FIXTURES"]
+SELECTED = [name for name in os.environ.get("FALCON_PLUGIN_ONLY", "").split(",") if name]
 
 results = []
 
@@ -223,7 +223,7 @@ def round_tracks():
 
     def run(scaling, native, netclass):
         board = pcbnew.LoadBoard(BOARD_PATH)
-        only = [int(code) for code in os.environ.get("KELVIN_PLUGIN_NETCODES", "").split(",") if code]
+        only = [int(code) for code in os.environ.get("FALCON_PLUGIN_NETCODES", "").split(",") if code]
         if only:
             every = board.GetNetsByNetcode()
             board.GetNetsByNetcode = lambda: {code: every[code] for code in only}

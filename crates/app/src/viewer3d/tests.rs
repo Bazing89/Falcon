@@ -157,7 +157,7 @@ fn a_3d_build_that_cannot_start_a_thread_shows_the_failed_state() {
     set_spawn_failure_for_test(true);
     s.start_3d_build(true);
     set_spawn_failure_for_test(false);
-    assert_eq!(s.viewer3d.failed.as_deref(), Some("Kelvin could not start a thread for the 3D view. Close other programs and try again."), "{label}");
+    assert_eq!(s.viewer3d.failed.as_deref(), Some("Falcon could not start a thread for the 3D view. Close other programs and try again."), "{label}");
     assert!(s.viewer3d.running.is_none(), "{label}");
 }
 

@@ -1,20 +1,20 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::{VcsProject, vcs_call};
-use kelvin_engine::vcs::review::Review;
+use falcon_engine::core::{VcsProject, vcs_call};
+use falcon_engine::vcs::review::Review;
 use rune::TextEdit;
 use serde_json::{Value, json};
 
 use super::Section;
 use super::compare::{Draft, End, Mode, Tab};
 use crate::shell::{State, View};
-use kelvin_engine::vcs::diff::Status;
+use falcon_engine::vcs::diff::Status;
 
 fn prepare(s: &mut State, name: &str, args: Value) {
     if let Some(project) = s.engine.as_ref().map(VcsProject::of)
         && let Err(error) = vcs_call(Some(&project), name, &args)
     {
-        eprintln!("kelvin: scene set-up {name}: {error}");
+        eprintln!("falcon: scene set-up {name}: {error}");
     }
     s.vcs_refresh();
 }
@@ -119,17 +119,17 @@ pub fn remote_ssh(s: &mut State) {
 pub fn remote_ssh_missing_key(s: &mut State) {
     typed_remote(s, "git@git.example.com:team/programmer-board.git", "");
     let key = std::env::temp_dir()
-        .join("kelvin-scene-no-key")
+        .join("falcon-scene-no-key")
         .join("id_ed25519");
     s.vcs.remote_key = TextEdit::new(key.to_string_lossy().replace('\\', "/"));
     s.vcs_check_key();
 }
 
 pub fn remote_ssh_encrypted_key(s: &mut State) {
-    let key = std::env::temp_dir().join(format!("kelvin-scene-key-{}", std::process::id()));
+    let key = std::env::temp_dir().join(format!("falcon-scene-key-{}", std::process::id()));
     let text = "-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00\n\nAAAA\n-----END RSA PRIVATE KEY-----\n";
     if let Err(error) = std::fs::write(&key, text) {
-        eprintln!("kelvin: scene set-up key: {error}");
+        eprintln!("falcon: scene set-up key: {error}");
     }
     typed_remote(s, "git@git.example.com:team/programmer-board.git", "");
     s.vcs.remote_key = TextEdit::new(key.to_string_lossy().replace('\\', "/"));
@@ -153,8 +153,8 @@ pub fn remote_local(s: &mut State) {
 pub fn preferences(s: &mut State) {
     open(s, Section::Preferences);
     s.vcs.repositories = vec![
-        kelvin_engine::vcs::Repository { name: "git@git.example.com:team/programmer-board.git".into(), path: "git@git.example.com:team/programmer-board.git".into(), auth_type: "ssh".into(), username: "git".into(), ssh_path: "C:/Users/ada/.ssh/id_ecdsa".into(), active: true },
-        kelvin_engine::vcs::Repository { name: "https://example.com/team/shared-parts.git".into(), path: "https://example.com/team/shared-parts.git".into(), auth_type: "password".into(), username: "ada".into(), ssh_path: String::new(), active: true },
+        falcon_engine::vcs::Repository { name: "git@git.example.com:team/programmer-board.git".into(), path: "git@git.example.com:team/programmer-board.git".into(), auth_type: "ssh".into(), username: "git".into(), ssh_path: "C:/Users/ada/.ssh/id_ecdsa".into(), active: true },
+        falcon_engine::vcs::Repository { name: "https://example.com/team/shared-parts.git".into(), path: "https://example.com/team/shared-parts.git".into(), auth_type: "password".into(), username: "ada".into(), ssh_path: String::new(), active: true },
     ];
 }
 
@@ -203,12 +203,12 @@ fn compared(s: &mut State, view: View) {
     s.compare_open(None, None);
 }
 
-fn first_placed(s: &State, wanted: impl Fn(&kelvin_engine::vcs::diff::Diff, usize) -> bool) -> Option<usize> {
+fn first_placed(s: &State, wanted: impl Fn(&falcon_engine::vcs::diff::Diff, usize) -> bool) -> Option<usize> {
     let diff = s.compare()?.diff()?;
     (0..diff.entries.len()).find(|&at| diff.entries[at].area.is_some() && wanted(diff, at))
 }
 
-fn focus_on(s: &mut State, wanted: impl Fn(&kelvin_engine::vcs::diff::Diff, usize) -> bool) {
+fn focus_on(s: &mut State, wanted: impl Fn(&falcon_engine::vcs::diff::Diff, usize) -> bool) {
     if let Some(at) = first_placed(s, &wanted).or_else(|| first_placed(s, |_, _| true)) {
         s.compare_focus(at, false);
     }
@@ -264,12 +264,12 @@ fn pinned(s: &mut State) {
                 compare.review = Some(review);
             }
         }
-        Err(error) => eprintln!("kelvin: scene set-up pins: {error}"),
+        Err(error) => eprintln!("falcon: scene set-up pins: {error}"),
     }
 }
 
 fn stand_in_review<'a>(file: &str, pins: impl Iterator<Item = (&'a [f64; 2], &'a str)>) -> Result<Review, String> {
-    let dir = std::env::temp_dir().join(format!("kelvin-scene-pins-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-scene-pins-{}", std::process::id()));
     let made = (|| {
         std::fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
         std::fs::write(dir.join(file), "").map_err(|error| error.to_string())?;

@@ -4,30 +4,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kelvin manual | Kelvin</title>
-    <meta name="description" content="Kelvin is a desktop PCB editor for KiCad 10 projects. It opens and saves .kicad_pro, .kicad_sch, and .kicad_pcb files in the same format KiCad 10 writes,..." />
+    <title>Falcon manual | Falcon</title>
+    <meta name="description" content="Falcon is a desktop PCB editor for KiCad 10 projects. It opens and saves .kicad_pro, .kicad_sch, and .kicad_pcb files in the same format KiCad 10 writes,..." />
     <style>html { background: #ededee; }</style>
     <script type="module" src="/src/docs/main.ts"></script>
   </head>
   <body>
     <main id="doc" class="doc">
-<h1>Kelvin manual</h1>
-<p class="doc-lead">Kelvin is a desktop PCB editor for KiCad 10 projects. It opens and saves <code>.kicad_pro</code>, <code>.kicad_sch</code>, and <code>.kicad_pcb</code> files in the same format KiCad 10 writes, and puts the schematic, board, Gerber, 3D, footprint, and symbol editors in one window.</p>
-<p>This manual covers both the desktop app and the <code>kelvin</code> command-line program for the version in this repository. Use it to start a project, learn the editing workflow, set up an AI agent, or look up a shortcut or flag. Every shortcut, menu name, command, and flag on these pages matches the code in this repository. If something behaves differently, <a href="https://github.com/hridaya423/kelvin/issues/new?template=bug.yml" rel="noopener">open an issue</a>.</p>
+<h1>Falcon manual</h1>
+<p class="doc-lead">Falcon is a desktop PCB editor for KiCad 10 projects. It opens and saves <code>.kicad_pro</code>, <code>.kicad_sch</code>, and <code>.kicad_pcb</code> files in the same format KiCad 10 writes, and puts the schematic, board, Gerber, 3D, footprint, and symbol editors in one window.</p>
+<p>This manual covers both the desktop app and the <code>falcon</code> command-line program for the version in this repository. Use it to start a project, learn the editing workflow, set up an AI agent, or look up a shortcut or flag. Every shortcut, menu name, command, and flag on these pages matches the code in this repository. If something behaves differently, <a href="https://github.com/hridaya423/kelvin/issues/new?template=bug.yml" rel="noopener">open an issue</a>.</p>
 <h2 id="start-a-project-from-scratch">Start a project from scratch</h2>
 <p>A new board follows the same path as in KiCad, inside one window:</p>
 <ol>
-<li>Start Kelvin and choose <strong>New project</strong> on the start screen (or press <code>Ctrl+N</code>) to create a <code>.kicad_pro</code> file. See <a href="/manual/window/">The window</a>.</li>
+<li>Start Falcon and choose <strong>New project</strong> on the start screen (or press <code>Ctrl+N</code>) to create a <code>.kicad_pro</code> file. See <a href="/manual/window/">The window</a>.</li>
 <li>Switch to the <strong>Schematic</strong> view. Place symbols (<code>A</code>), add power symbols (<code>P</code>), connect pins with wires (<code>W</code>), number references, and run ERC in the <strong>Checks</strong> panel. See <a href="/manual/schematic/">Schematic editing</a>.</li>
 <li>Run <strong>Update PCB from Schematic...</strong> (<code>F8</code>) to send footprints and nets to the <strong>Board</strong> view. Place the footprints, route tracks (<code>X</code>), fill copper zones (<code>B</code>), and run DRC. See <a href="/manual/board/">Board layout and routing</a> and <a href="/manual/checks/">Checks</a>.</li>
 <li>Export Gerbers, drill files, and assembly files from <strong>File &gt; Fabrication Outputs</strong>, or generate a board-house folder with <strong>Fab Bundle</strong>. See <a href="/manual/fabrication/">Fabrication output</a>.</li>
 </ol>
-<h2 id="using-an-ai-agent-with-kelvin">Using an AI agent with Kelvin</h2>
-<p>AI is optional. You can design, check, and export a board without an agent, an account, or an internet connection. Kelvin has no built-in model and no built-in terminal. If you want an agent to help, pick one of three workflows:</p>
+<h2 id="using-an-ai-agent-with-falcon">Using an AI agent with Falcon</h2>
+<p>AI is optional. You can design, check, and export a board without an agent, an account, or an internet connection. Falcon has no built-in model and no built-in terminal. If you want an agent to help, pick one of three workflows:</p>
 <ul class="dots">
-<li><strong>Inside Kelvin (the agent bar):</strong> Press <code>Ctrl+J</code> to open the agent bar at the bottom of the canvas. Kelvin runs an agent already installed on your computer (<code>claude</code>, <code>codex</code>, or <code>droid</code>) against the open design and shows each proposed edit on the canvas for you to accept or reject. See <a href="/manual/ai/#the-agent-bar-inside-kelvin">The agent bar inside Kelvin</a>.</li>
-<li><strong>From your own terminal or editor (MCP):</strong> Run Claude Code, Codex, Cursor, or another MCP client where you already work. Connect it to project files on disk with <code>kelvin mcp</code>, or connect it to the open window with <code>kelvin mcp --attach</code> so edits appear in Kelvin for review. See <a href="/manual/ai/#an-outside-agent-over-mcp">An outside agent over MCP</a>.</li>
-<li><strong>From a shell or CI (headless command line):</strong> Run scripts, checks, diffs, and exports with <code>kelvin do</code>, <code>kelvin ax</code>, and KiCad-compatible commands without opening the app. See <a href="/manual/ai/#the-headless-command-line">The headless command line</a> and <a href="/manual/command-line/">Command line</a>.</li>
+<li><strong>Inside Falcon (the agent bar):</strong> Press <code>Ctrl+J</code> to open the agent bar at the bottom of the canvas. Falcon runs an agent already installed on your computer (<code>claude</code>, <code>codex</code>, or <code>droid</code>) against the open design and shows each proposed edit on the canvas for you to accept or reject. See <a href="/manual/ai/#the-agent-bar-inside-falcon">The agent bar inside Falcon</a>.</li>
+<li><strong>From your own terminal or editor (MCP):</strong> Run Claude Code, Codex, Cursor, or another MCP client where you already work. Connect it to project files on disk with <code>falcon mcp</code>, or connect it to the open window with <code>falcon mcp --attach</code> so edits appear in Falcon for review. See <a href="/manual/ai/#an-outside-agent-over-mcp">An outside agent over MCP</a>.</li>
+<li><strong>From a shell or CI (headless command line):</strong> Run scripts, checks, diffs, and exports with <code>falcon do</code>, <code>falcon ax</code>, and KiCad-compatible commands without opening the app. See <a href="/manual/ai/#the-headless-command-line">The headless command line</a> and <a href="/manual/command-line/">Command line</a>.</li>
 </ul>
 <h2 id="pages">Pages</h2>
 <div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Page</th><th scope="col">What it covers</th></tr></thead><tbody>
@@ -36,10 +36,10 @@
 <tr><th scope="row"><a href="/manual/board/">Board layout and routing</a></th><td>Placing footprints, moving and rotating, routing, vias, length tuning, the autorouter, zones, layers, and board setup</td></tr>
 <tr><th scope="row"><a href="/manual/checks/">Checks</a></th><td>DRC, ERC, and schematic parity in the Checks panel, markers, exclusions, and reports</td></tr>
 <tr><th scope="row"><a href="/manual/fabrication/">Fabrication output</a></th><td>Gerbers, drill files, placement, BOM, the fab bundle for JLCPCB, PCBWay, and OSH Park, 3D exports, and the Gerber viewer</td></tr>
-<tr><th scope="row"><a href="/manual/ai/">Working with AI</a></th><td>The agent bar inside Kelvin, outside agents over MCP, the headless command line, and review, accept, reject, and undo</td></tr>
-<tr><th scope="row"><a href="/manual/from-kicad-and-altium/">Coming from KiCad and Altium</a></th><td>Where KiCad features live in Kelvin, shortcut differences, importing settings, and Altium terms and keys</td></tr>
+<tr><th scope="row"><a href="/manual/ai/">Working with AI</a></th><td>The agent bar inside Falcon, outside agents over MCP, the headless command line, and review, accept, reject, and undo</td></tr>
+<tr><th scope="row"><a href="/manual/from-kicad-and-altium/">Coming from KiCad and Altium</a></th><td>Where KiCad features live in Falcon, shortcut differences, importing settings, and Altium terms and keys</td></tr>
 <tr><th scope="row"><a href="/manual/keyboard-shortcuts/">Keyboard shortcuts</a></th><td>Every default shortcut across all editors, generated from the keymap</td></tr>
-<tr><th scope="row"><a href="/manual/command-line/">Command line</a></th><td><code>kelvin</code> commands, flags, exit codes, and the MCP server</td></tr>
+<tr><th scope="row"><a href="/manual/command-line/">Command line</a></th><td><code>falcon</code> commands, flags, exit codes, and the MCP server</td></tr>
 </tbody></table></div>
 <h2 id="find-it-fast">Find it fast</h2>
 <div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Task</th><th scope="col">Where to go</th></tr></thead><tbody>
@@ -52,7 +52,7 @@
 <tr><th scope="row">Show the schematic and the board side by side</th><td><a href="/manual/window/#split-view">The window</a></td></tr>
 <tr><th scope="row">Send schematic changes to the board</th><td><a href="/manual/schematic/#send-the-schematic-to-the-board">Schematic editing</a></td></tr>
 <tr><th scope="row">Connect Claude Code, Codex, or Cursor</th><td><a href="/manual/ai/#an-outside-agent-over-mcp">Working with AI</a></td></tr>
-<tr><th scope="row">Ask an agent from inside Kelvin</th><td><a href="/manual/ai/#the-agent-bar-inside-kelvin">Working with AI</a></td></tr>
+<tr><th scope="row">Ask an agent from inside Falcon</th><td><a href="/manual/ai/#the-agent-bar-inside-falcon">Working with AI</a></td></tr>
 <tr><th scope="row">Review, accept, or undo what an agent did</th><td><a href="/manual/ai/#review-accept-reject-and-undo">Working with AI</a></td></tr>
 <tr><th scope="row">Turn AI off</th><td><a href="/manual/ai/#turn-ai-on-or-off">Working with AI</a></td></tr>
 <tr><th scope="row">Export Gerbers and drill files</th><td><a href="/manual/fabrication/#gerbers-and-drill-files">Fabrication output</a></td></tr>

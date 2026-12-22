@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Kelvin: PCB design, reimagined. Rust, KiCad 10 compatible",
+    "title": "Falcon: PCB design, reimagined. Rust, KiCad 10 compatible",
     "description": "PCB design, reimagined. A free, open-source PCB design tool in Rust that opens and saves KiCad 10 projects, with an MCP server for AI agents.",
     "og_description": "PCB design, reimagined. Free and open source. Opens and saves KiCad 10 projects, and an AI agent can edit the board with you."
   },
@@ -23,7 +23,7 @@
   },
   "hero": {
     "h1": "PCB design, reimagined.",
-    "sub": "Kelvin is a Rust PCB design tool that opens and saves KiCad 10 projects.",
+    "sub": "Falcon is a Rust PCB design tool that opens and saves KiCad 10 projects.",
     "cta_primary": "Download",
     "cta_os": "Download for {os}"
   },
@@ -33,41 +33,41 @@
       {
         "job": "Design rule check",
         "kicad": 29,
-        "kelvin": 1.39,
+        "falcon": 1.39,
         "times": 21
       },
       {
         "job": "Load the board",
         "kicad": 5.36,
-        "kelvin": 0.37,
+        "falcon": 0.37,
         "times": 15
       },
       {
         "job": "Gerber export",
         "kicad": 11.6,
-        "kelvin": 0.91,
+        "falcon": 0.91,
         "times": 13
       },
       {
         "job": "Design rule check with zone refill",
         "kicad": 53.2,
-        "kelvin": 4.8,
+        "falcon": 4.8,
         "times": 11
       },
       {
         "job": "Electrical rule check",
         "kicad": 5.83,
-        "kelvin": 0.32,
+        "falcon": 0.32,
         "times": 18
       },
       {
         "job": "Zone fill",
         "kicad": 11.3,
-        "kelvin": 3.03,
+        "falcon": 3.03,
         "times": 4
       }
     ],
-    "footnote": "Kelvin’s perf build against kicad-cli 10.0.8 on an Intel Core i9-13900K with Windows, median of 3 timed runs per job after a warm-up, on 17 December 2026. No compiler was running at the start. Load the board and Zone fill use internal timers. The other four rows measure whole processes.",
+    "footnote": "Falcon’s perf build against kicad-cli 10.0.8 on an Intel Core i9-13900K with Windows, median of 3 timed runs per job after a warm-up, on 17 December 2026. No compiler was running at the start. Load the board and Zone fill use internal timers. The other four rows measure whole processes.",
     "link": "See the full scoreboard",
     "race_caption": "Measured seconds on the Jetson AGX Thor baseboard.",
     "chart_caption": "Best speedup per job, including estimated phases."
@@ -76,31 +76,31 @@
     "h2": "59% less memory.",
     "sub": "The Jetson AGX Thor board open with nothing drawn, median of 3 runs. The table shows peak memory per job from the speed run.",
     "pair": {
-      "job": "Board open: kelvin mcp and KiCad’s pcbnew",
+      "job": "Board open: falcon mcp and KiCad’s pcbnew",
       "kicad_mb": 587,
-      "kelvin_mb": 242
+      "falcon_mb": 242
     },
     "rows": [
       {
         "job": "Electrical rule check",
         "kicad_mb": 2267,
-        "kelvin_mb": 93
+        "falcon_mb": 93
       },
       {
         "job": "Netlist export",
         "kicad_mb": 717,
-        "kelvin_mb": 97
+        "falcon_mb": 97
       },
       {
         "job": "Design rule check",
         "kicad_mb": 2493,
-        "kelvin_mb": 399
+        "falcon_mb": 399
       }
     ]
   },
   "agents": {
     "h2": "Your agent edits the open board.",
-    "sub": "Run kelvin mcp --attach to let Claude Code, Codex, Cursor or another MCP client edit your board, run checks and render the result.",
+    "sub": "Run falcon mcp --attach to let Claude Code, Codex, Cursor or another MCP client edit your board, run checks and render the result.",
     "scene": {
       "prompt": "Route the DDR bus and match the lengths.",
       "steps": [
@@ -131,8 +131,8 @@
         "s": 11.6
       },
       {
-        "side": "kelvin",
-        "cmd": "kelvin pcb export gerbers baseboard.kicad_pcb",
+        "side": "falcon",
+        "cmd": "falcon pcb export gerbers baseboard.kicad_pcb",
         "s": 0.91
       }
     ],
@@ -140,7 +140,7 @@
   },
   "views": {
     "h2": "Six views, one window.",
-    "sub": "KiCad gives each of these six its own window. In Kelvin they are views of one.",
+    "sub": "KiCad gives each of these six its own window. In Falcon they are views of one.",
     "tabs": [
       {
         "name": "Board",
@@ -171,7 +171,7 @@
   },
   "everything": {
     "h2": "A full replacement for KiCad.",
-    "sub": "Kelvin is a file-by-file port of KiCad 10.0.8 that saves in KiCad’s format, so you can switch back anytime. It also carries KiCad’s importers for 11 other tools, ported.",
+    "sub": "Falcon is a file-by-file port of KiCad 10.0.8 that saves in KiCad’s format, so you can switch back anytime. It also carries KiCad’s importers for 11 other tools, ported.",
     "importers": [
       "Altium",
       "Allegro",
@@ -188,22 +188,22 @@
     "native": "KiCad 10"
   },
   "download": {
-    "h2": "Download Kelvin.",
+    "h2": "Download Falcon.",
     "platforms": [
       {
         "os": "Windows",
         "detail": "x64",
-        "file": "Kelvin-windows-x64.exe"
+        "file": "Falcon-windows-x64.exe"
       },
       {
         "os": "macOS",
         "detail": "Apple silicon",
-        "file": "Kelvin-macos-arm64.dmg"
+        "file": "Falcon-macos-arm64.dmg"
       },
       {
         "os": "Linux",
         "detail": "x86_64, glibc 2.35+",
-        "file": "Kelvin-linux-x86_64.tar.xz"
+        "file": "Falcon-linux-x86_64.tar.xz"
       }
     ],
     "notes": {
@@ -218,11 +218,11 @@
   },
   "alts": {
     "hero.sub": [
-      "Kelvin ports KiCad 10.0.8 to Rust for people and AI agents. It beat KiCad on all 138 measured jobs, 9.3× faster on median.",
+      "Falcon ports KiCad 10.0.8 to Rust for people and AI agents. It beat KiCad on all 138 measured jobs, 9.3× faster on median.",
       "A PCB design tool in Rust that opens and saves KiCad 10 projects. Connect your agent through MCP."
     ],
     "speed.h2": [
-      "138 jobs tested. Kelvin won every one.",
+      "138 jobs tested. Falcon won every one.",
       "9.3× faster on KiCad’s own demo boards."
     ],
     "memory.h2": [
@@ -242,8 +242,8 @@
       "Every KiCad 10 tool, ported to Rust."
     ],
     "download.h2": [
-      "Download the Kelvin beta.",
-      "Try Kelvin on your own boards."
+      "Download the Falcon beta.",
+      "Try Falcon on your own boards."
     ],
     "palette.h2": [
       "Commands and parts on one shortcut.",
@@ -256,14 +256,14 @@
   },
   "every": {
     "failed": [
-      "IPC-2581 export of the Jetson AGX Thor baseboard hit the 600 s timeout in KiCad. Kelvin finished in 2.98 s.",
-      "STEP export of the video board exited with an error in KiCad. Kelvin finished in 1.35 s."
+      "IPC-2581 export of the Jetson AGX Thor baseboard hit the 600 s timeout in KiCad. Falcon finished in 2.98 s.",
+      "STEP export of the video board exited with an error in KiCad. Falcon finished in 1.35 s."
     ],
     "tip": {
       "runs": "runs",
       "range": "Gains from {min} to {max}.",
       "kicad": "KiCad 10",
-      "kelvin": "Kelvin"
+      "falcon": "Falcon"
     },
     "boards": {
       "jetson-agx-thor-baseboard": "Jetson AGX Thor baseboard",
@@ -305,7 +305,7 @@
   },
   "open": {
     "h2": "Free software, written in Rust.",
-    "sub": "Kelvin is an independent port of KiCad, not endorsed by the KiCad project. It is free software under GPL-3.0-or-later.",
+    "sub": "Falcon is an independent port of KiCad, not endorsed by the KiCad project. It is free software under GPL-3.0-or-later.",
     "sponsor": "One person maintains it, and you can sponsor the work on GitHub.",
     "links": [
       "Source",
@@ -318,58 +318,58 @@
     "h2": "Common questions.",
     "items": [
       {
-        "q": "Is Kelvin a fork of KiCad?",
-        "a": "No. Kelvin is about 938,000 lines of Rust porting KiCad 10.0.8 file by file, with a new GPU canvas and single-window UI. It is an independent project; the KiCad project does not endorse it."
+        "q": "Is Falcon a fork of KiCad?",
+        "a": "No. Falcon is about 938,000 lines of Rust porting KiCad 10.0.8 file by file, with a new GPU canvas and single-window UI. It is an independent project; the KiCad project does not endorse it."
       },
       {
         "q": "Can I move a project back to KiCad?",
-        "a": "Yes. Kelvin opens KiCad 10 projects and saves in KiCad’s own format, keeping KiCad’s rounding and order. Every difference from KiCad is listed in docs/deviations.md, and Kelvin leaves your KiCad settings folder untouched."
+        "a": "Yes. Falcon opens KiCad 10 projects and saves in KiCad’s own format, keeping KiCad’s rounding and order. Every difference from KiCad is listed in docs/deviations.md, and Falcon leaves your KiCad settings folder untouched."
       },
       {
         "q": "Is there a faster editor that opens KiCad files?",
-        "a": "Yes. Kelvin opens KiCad 10 projects (.kicad_pro, .kicad_sch, .kicad_pcb) as they are and saves them in KiCad’s format. Its command line beat kicad-cli on every job measured on KiCad’s own demo boards, and it shows the board, schematic, Gerber, 3D, footprint and symbol editors in one window. See the speed benchmarks at trykelvin.app/speed/."
+        "a": "Yes. Falcon opens KiCad 10 projects (.kicad_pro, .kicad_sch, .kicad_pcb) as they are and saves them in KiCad’s format. Its command line beat kicad-cli on every job measured on KiCad’s own demo boards, and it shows the board, schematic, Gerber, 3D, footprint and symbol editors in one window. See the speed benchmarks at tryfalcon.app/speed/."
       },
       {
         "q": "Is it stable enough for real work?",
-        "a": "It is an early beta: expect rough edges and the occasional crash. Every KiCad 10 tool is ported and checked against KiCad’s own files and outputs, and Kelvin saves in KiCad’s format, so you can go back to KiCad at any time. Keep your project in git or keep a copy before you open it."
+        "a": "It is an early beta: expect rough edges and the occasional crash. Every KiCad 10 tool is ported and checked against KiCad’s own files and outputs, and Falcon saves in KiCad’s format, so you can go back to KiCad at any time. Keep your project in git or keep a copy before you open it."
       },
       {
-        "q": "Does Kelvin need KiCad installed?",
+        "q": "Does Falcon need KiCad installed?",
         "a": "No. The Windows package holds KiCad 10’s symbol and footprint libraries and ngspice for the simulator, without 3D models; the macOS package also includes ngspice. A build from source reads the libraries from a KiCad 10 installation. On Linux the simulator needs libngspice from your system."
       },
       {
-        "q": "Which AI agents work with Kelvin?",
-        "a": "Claude Code, Codex, Cursor, or any client that speaks MCP. Add kelvin mcp to your client config so the agent works on project files, or kelvin mcp --attach so it works in a running Kelvin window."
+        "q": "Which AI agents work with Falcon?",
+        "a": "Claude Code, Codex, Cursor, or any client that speaks MCP. Add falcon mcp to your client config so the agent works on project files, or falcon mcp --attach so it works in a running Falcon window."
       },
       {
-        "q": "What does Kelvin cost, and what is the licence?",
-        "a": "Kelvin is free software under GPL-3.0-or-later, the same licence as KiCad. The full source is on GitHub, maintained by one person, with optional sponsorship through GitHub Sponsors."
+        "q": "What does Falcon cost, and what is the licence?",
+        "a": "Falcon is free software under GPL-3.0-or-later, the same licence as KiCad. The full source is on GitHub, maintained by one person, with optional sponsorship through GitHub Sponsors."
       },
       {
         "q": "Which platforms are supported?",
         "a": "Prebuilt releases target Windows x64, macOS on Apple silicon (arm64), and Linux x86_64 with glibc 2.35 or later. You can also build from source with Rust edition 2024."
       },
       {
-        "q": "Is Kelvin an MCP server for KiCad?",
-        "a": "Kelvin has its own MCP server that reads and writes KiCad 10 project files directly, so Claude Code, Codex or Cursor can edit a KiCad board without KiCad installed or running. It is not a KiCad plugin: kelvin mcp runs on Kelvin’s own Rust engine, and kelvin mcp --attach works in a running Kelvin window."
+        "q": "Is Falcon an MCP server for KiCad?",
+        "a": "Falcon has its own MCP server that reads and writes KiCad 10 project files directly, so Claude Code, Codex or Cursor can edit a KiCad board without KiCad installed or running. It is not a KiCad plugin: falcon mcp runs on Falcon’s own Rust engine, and falcon mcp --attach works in a running Falcon window."
       },
       {
-        "q": "Can I use Kelvin without any AI?",
-        "a": "Yes. Kelvin is a complete PCB editor and command line without AI. Agents connect only when you press Cmd+J (Ctrl+J on Windows and Linux) or run kelvin mcp. Designing, checking and exporting a board need no account and no internet connection."
+        "q": "Can I use Falcon without any AI?",
+        "a": "Yes. Falcon is a complete PCB editor and command line without AI. Agents connect only when you press Cmd+J (Ctrl+J on Windows and Linux) or run falcon mcp. Designing, checking and exporting a board need no account and no internet connection."
       },
       {
-        "q": "Does Kelvin have a built-in autorouter?",
-        "a": "Yes. Alongside KiCad’s interactive push-and-shove router, Kelvin includes a built-in native Rust autorouter with background execution, live preview, per-net Keep/Discard, and one-click undo. It is aimed at small-to-medium 2-layer boards and selected nets; use push-and-shove for dense multilayer BGA escapes."
+        "q": "Does Falcon have a built-in autorouter?",
+        "a": "Yes. Alongside KiCad’s interactive push-and-shove router, Falcon includes a built-in native Rust autorouter with background execution, live preview, per-net Keep/Discard, and one-click undo. It is aimed at small-to-medium 2-layer boards and selected nets; use push-and-shove for dense multilayer BGA escapes."
       },
       {
         "q": "How do I connect Claude Code, Codex, or Cursor?",
-        "a": "Run kelvin ax setup --install claude-code (or codex, cursor, droid), or register /full/path/to/kelvin mcp in your client config. Use kelvin mcp --attach (or press Cmd+J inside Kelvin) so edits preview live on your open board with DRC diffs and one-click undo."
+        "a": "Run falcon ax setup --install claude-code (or codex, cursor, droid), or register /full/path/to/falcon mcp in your client config. Use falcon mcp --attach (or press Cmd+J inside Falcon) so edits preview live on your open board with DRC diffs and one-click undo."
       },
       {
-        "q": "Why is it called Kelvin?",
-        "a": "After Lord Kelvin. He said you don’t know a thing until you can measure it in numbers, so every speed and memory figure on this page is a measured time or size. Board designers already use his name: a Kelvin connection is the four-wire way to measure across a sense resistor. His temperature scale runs this page, from copper’s melting point at 1357.77 K down to room temperature."
+        "q": "Why is it called Falcon?",
+        "a": "After Lord Falcon. He said you don’t know a thing until you can measure it in numbers, so every speed and memory figure on this page is a measured time or size. Board designers already use his name: a Falcon connection is the four-wire way to measure across a sense resistor. His temperature scale runs this page, from copper’s melting point at 1357.77 K down to room temperature."
       }
     ]
   },
-  "legal": "KiCad® is a registered trademark of LF Projects, LLC. Kelvin is an independent project and is not affiliated with or endorsed by the KiCad project or LF Projects."
+  "legal": "KiCad® is a registered trademark of LF Projects, LLC. Falcon is an independent project and is not affiliated with or endorsed by the KiCad project or LF Projects."
 }

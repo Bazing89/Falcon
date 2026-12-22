@@ -7,7 +7,7 @@ mod view;
 
 use std::path::PathBuf;
 
-use kelvin_engine::core::DocId;
+use falcon_engine::core::DocId;
 use rune::TextEdit;
 use rune_kit::Kit;
 use serde_json::json;
@@ -89,7 +89,7 @@ impl State {
             panel.status = Some(("No output file specified.".to_owned(), true));
             return;
         }
-        panel.status = Some(match kelvin_engine::richio::write_text(&path, panel.report.as_bytes()) {
+        panel.status = Some(match falcon_engine::richio::write_text(&path, panel.report.as_bytes()) {
             Ok(()) => (format!("Wrote the report to '{}'", path.display()), false),
             Err(_) => (format!("Could not create the report '{}'.", path.display()), true),
         });

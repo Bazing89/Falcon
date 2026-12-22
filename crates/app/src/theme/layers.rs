@@ -1,24 +1,24 @@
-use kelvin_engine::settings::layer_ids::{LAYER_3D_BOARD, LAYER_3D_COPPER_TOP, LAYER_3D_SILKSCREEN_BOTTOM, LAYER_3D_SILKSCREEN_TOP, LAYER_3D_SOLDERMASK_BOTTOM, LAYER_3D_SOLDERMASK_TOP, LAYER_3D_SOLDERPASTE};
-use kelvin_engine::settings::color_settings::{ColorSettings, create_builtin_color_settings};
-use kelvin_render::pcb::Palette;
-use kelvin_render::pcb::kelvin::{oklch, oklcha};
+use falcon_engine::settings::layer_ids::{LAYER_3D_BOARD, LAYER_3D_COPPER_TOP, LAYER_3D_SILKSCREEN_BOTTOM, LAYER_3D_SILKSCREEN_TOP, LAYER_3D_SOLDERMASK_BOTTOM, LAYER_3D_SOLDERMASK_TOP, LAYER_3D_SOLDERPASTE};
+use falcon_engine::settings::color_settings::{ColorSettings, create_builtin_color_settings};
+use falcon_render::pcb::Palette;
+use falcon_render::pcb::falcon::{oklch, oklcha};
 
 use super::Appearance;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum LayerPalette {
-    Kelvin,
+    Falcon,
     KiCad,
     KiCadClassic,
     User,
 }
 
 impl LayerPalette {
-    pub const ALL: [LayerPalette; 3] = [LayerPalette::Kelvin, LayerPalette::KiCad, LayerPalette::KiCadClassic];
+    pub const ALL: [LayerPalette; 3] = [LayerPalette::Falcon, LayerPalette::KiCad, LayerPalette::KiCadClassic];
 
     pub fn name(self) -> &'static str {
         match self {
-            LayerPalette::Kelvin => "Kelvin",
+            LayerPalette::Falcon => "Falcon",
             LayerPalette::KiCad => "KiCad",
             LayerPalette::KiCadClassic => "KiCad Classic",
             LayerPalette::User => "User",
@@ -27,8 +27,8 @@ impl LayerPalette {
 
     pub fn board(self, appearance: Appearance) -> Palette {
         match self {
-            LayerPalette::Kelvin if appearance == Appearance::Porcelain => Palette::Porcelain,
-            LayerPalette::Kelvin => Palette::Kelvin,
+            LayerPalette::Falcon if appearance == Appearance::Porcelain => Palette::Porcelain,
+            LayerPalette::Falcon => Palette::Falcon,
             LayerPalette::KiCad | LayerPalette::User => Palette::KiCad,
             LayerPalette::KiCadClassic => Palette::KiCadClassic,
         }
@@ -48,7 +48,7 @@ impl LayerPalette {
             (LAYER_3D_SOLDERPASTE, oklch(0.74, 0.004, 85.0)),
         ];
         for (layer, own) in own {
-            let (from, to) = if self == LayerPalette::Kelvin { (kicad.get_color(layer), own) } else { (own, kicad.get_color(layer)) };
+            let (from, to) = if self == LayerPalette::Falcon { (kicad.get_color(layer), own) } else { (own, kicad.get_color(layer)) };
             if colors.get_color(layer) == from {
                 colors.set_color(layer, to);
             }

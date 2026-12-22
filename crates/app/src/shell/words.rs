@@ -1,6 +1,6 @@
-use kelvin_engine::core::CommandError;
-use kelvin_engine::core::design::Design;
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::core::CommandError;
+use falcon_engine::core::design::Design;
+use falcon_engine::kiid::Kiid;
 
 use super::State;
 use super::model::ComponentEntry;
@@ -59,7 +59,7 @@ pub(crate) fn answers_in_place(command: &str) -> bool {
 }
 
 pub(crate) fn no_op_title(command: &str) -> Option<&'static str> {
-    REPORTS_NO_OP.contains(&command).then(|| kelvin_engine::core::commands::find_command(command).map(|def| def.title)).flatten()
+    REPORTS_NO_OP.contains(&command).then(|| falcon_engine::core::commands::find_command(command).map(|def| def.title)).flatten()
 }
 
 pub(crate) struct Names<'a> {
@@ -100,7 +100,7 @@ impl State {
     }
 
     pub(crate) fn command_error_words(&self, command: &str, error: &CommandError) -> String {
-        eprintln!("kelvin: {command} refused: {error}");
+        eprintln!("falcon: {command} refused: {error}");
         match error {
             CommandError::Internal(_) => format!("{command} hit an internal error and was undone. Nothing changed. The details are in the log."),
             _ => command_error(&self.names(), error),
@@ -109,19 +109,19 @@ impl State {
 
     pub(crate) fn refusal_words(&self, message: impl std::fmt::Display) -> String {
         let message = message.to_string();
-        eprintln!("kelvin: refused: {message}");
+        eprintln!("falcon: refused: {message}");
         refusal(&self.names(), &message)
     }
 
     pub(crate) fn show_save_failed(&mut self, error: &str) {
-        eprintln!("kelvin: save failed: {error}");
+        eprintln!("falcon: save failed: {error}");
         super::confirm::display_save_error(self, &save_failure(error, false));
     }
 }
 
 pub(crate) fn command_error(names: &Names, error: &CommandError) -> String {
     match error {
-        CommandError::UnknownCommand(_) => "Kelvin cannot do this yet.".to_owned(),
+        CommandError::UnknownCommand(_) => "Falcon cannot do this yet.".to_owned(),
         CommandError::Argument { reason, .. } => sentence(&clean(names, reason)),
         CommandError::Arguments(_) => command_error(names, &error.clone().leading()),
         CommandError::UnknownDocument(_) => "The document of this item is not open. Open the project again.".to_owned(),
@@ -151,7 +151,7 @@ pub(crate) fn field_note(names: &Names, message: &str) -> String {
     if message.trim_end().ends_with('.') { format!("{note}.") } else { note }
 }
 
-const BACKUP_FAILED: &str = "Kelvin could not write its backup";
+const BACKUP_FAILED: &str = "Falcon could not write its backup";
 
 pub(super) fn io_reason(reason: &str) -> String {
     if reason.starts_with(BACKUP_FAILED) {
@@ -188,7 +188,7 @@ fn is_uuid(word: &str) -> bool {
 
 fn is_engine_name(word: &str) -> bool {
     let word = word.trim_matches(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '.'));
-    word.contains('.') && (kelvin_engine::core::commands::find_command(word).is_some() || kelvin_engine::core::find_query(word).is_some())
+    word.contains('.') && (falcon_engine::core::commands::find_command(word).is_some() || falcon_engine::core::find_query(word).is_some())
 }
 
 fn with_names(names: &Names, clause: &str) -> String {
@@ -212,9 +212,9 @@ fn with_names(names: &Names, clause: &str) -> String {
 fn not_yet(clause: &str) -> String {
     let Some(what) = clause.strip_suffix(" is not ported").or_else(|| clause.strip_suffix(" are not ported")) else { return clause.to_owned() };
     match what.rsplit_once(": ") {
-        Some((who, what)) if who != "the item" => format!("Kelvin cannot do this yet for {who}: {what}"),
-        Some((_, what)) => format!("Kelvin cannot do this yet: {what}"),
-        None => format!("Kelvin cannot do this yet: {what}"),
+        Some((who, what)) if who != "the item" => format!("Falcon cannot do this yet for {who}: {what}"),
+        Some((_, what)) => format!("Falcon cannot do this yet: {what}"),
+        None => format!("Falcon cannot do this yet: {what}"),
     }
 }
 
@@ -224,7 +224,7 @@ fn clean(names: &Names, message: &str) -> String {
     let clauses: Vec<&str> = message.split("; ").collect();
     let kept: Vec<String> = clauses.iter().filter(|clause| !clause.split_whitespace().any(is_engine_name)).map(|clause| not_yet(&with_names(names, clause))).collect();
     if kept.is_empty() {
-        return "Kelvin cannot do this yet. Use the board tools instead.".to_owned();
+        return "Falcon cannot do this yet. Use the board tools instead.".to_owned();
     }
     kept.join("; ")
 }
@@ -243,7 +243,7 @@ fn sentence(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kelvin_engine::core::BatchError;
+    use falcon_engine::core::BatchError;
 
     fn names() -> Names<'static> {
         Names { components: &[], design: None }
@@ -261,7 +261,7 @@ mod tests {
         let words = command_error(&names(), &CommandError::Refused("a route is in progress; fix, finish or cancel it first".into()));
         assert_eq!(words, "A route is in progress; fix, finish or cancel it first.", "{label}");
         let words = command_error(&names(), &CommandError::Refused("8b4880ca-db5a-4633-9ff6-03dd4ebffa70: turning or flipping a table is not ported".into()));
-        assert_eq!(words, "Kelvin cannot do this yet: turning or flipping a table.", "{label}");
+        assert_eq!(words, "Falcon cannot do this yet: turning or flipping a table.", "{label}");
         let words = command_error(&names(), &CommandError::Refused("no footprint is selected; item.properties lists them".into()));
         assert_eq!(words, "No footprint is selected.", "{label}");
         let step = BatchError { index: 0, command: "item.delete".into(), error: CommandError::Refused("The footprint is locked.".into()) };
@@ -279,8 +279,8 @@ mod tests {
         let words = save_failure(denied, true);
         assert_eq!(words, "amp.kicad_pcb was not saved: the file or its folder is read-only, or another program holds the file. Save it to another folder with Save As\u{2026}");
         assert_eq!(save_failure("D:/x/lib.pretty/R.kicad_mod: There is not enough space on the disk. (os error 112)", false), "R.kicad_mod was not saved: the disk is full.");
-        let backup = "/work/amp/amp.kicad_pro: Kelvin could not write its backup into /work/amp/amp-backups (permission denied). Save again to save without a backup";
-        assert_eq!(save_failure(backup, false), "amp.kicad_pro was not saved: Kelvin could not write its backup into /work/amp/amp-backups (permission denied). Save again to save without a backup.", "the way out is not replaced by the plain permission words");
+        let backup = "/work/amp/amp.kicad_pro: Falcon could not write its backup into /work/amp/amp-backups (permission denied). Save again to save without a backup";
+        assert_eq!(save_failure(backup, false), "amp.kicad_pro was not saved: Falcon could not write its backup into /work/amp/amp-backups (permission denied). Save again to save without a backup.", "the way out is not replaced by the plain permission words");
     }
 
 }

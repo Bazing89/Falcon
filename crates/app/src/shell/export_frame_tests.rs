@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use kelvin_engine::frame_guard::watching;
+use falcon_engine::frame_guard::watching;
 
 use super::keymap::Action;
 use super::palette::{form, form_export};
@@ -140,14 +140,14 @@ fn drain(s: &mut State) {
 fn move_something(s: &mut State) {
     let engine = s.engine.as_mut().unwrap();
     let footprint = engine.design().pcb().footprints[0].uuid.to_string();
-    engine.apply_batch(&[kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint], "dx": 1_270_000 }) }]).unwrap();
+    engine.apply_batch(&[falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint], "dx": 1_270_000 }) }]).unwrap();
     let screen = &engine.design().schematic().screens[0].screen;
     let symbol = screen.items.iter().find_map(|item| match item {
-        kelvin_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.uuid.to_string()),
+        falcon_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.uuid.to_string()),
         _ => None,
     });
     if let Some(symbol) = symbol {
-        engine.apply_batch(&[kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [symbol], "dx": 25_400 }) }]).unwrap();
+        engine.apply_batch(&[falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [symbol], "dx": 25_400 }) }]).unwrap();
     }
 }
 
@@ -242,7 +242,7 @@ fn the_archive_of_a_project_is_written_beside_the_frame_with_the_bytes_of_the_co
     crate::project_manager::archive(&mut s, &source, out.join("beside.zip"));
     assert_eq!(s.palette.exports.len(), 1, "the archive is written beside the frame, with no project open");
     drain(&mut s);
-    kelvin_engine::core::project_op("project.archive", &serde_json::json!({ "project": source, "output": out.join("blocking.zip") })).unwrap();
+    falcon_engine::core::project_op("project.archive", &serde_json::json!({ "project": source, "output": out.join("blocking.zip") })).unwrap();
     assert_eq!(std::fs::read(out.join("beside.zip")).unwrap(), std::fs::read(out.join("blocking.zip")).unwrap());
     assert!(said(&s).starts_with("Project archived: "), "{}", said(&s));
     let _ = std::fs::remove_dir_all(&directory);
@@ -250,11 +250,11 @@ fn the_archive_of_a_project_is_written_beside_the_frame_with_the_bytes_of_the_co
 }
 
 #[test]
-#[ignore = "generator: cargo test -p kelvin-app --bin kelvin-app the_files_of_each_export_for_a_byte_comparison -- --ignored: writes the files of each export for a byte comparison: run it by name with KELVIN_EXPORT_OUT"]
+#[ignore = "generator: cargo test -p falcon-app --bin falcon-app the_files_of_each_export_for_a_byte_comparison -- --ignored: writes the files of each export for a byte comparison: run it by name with FALCON_EXPORT_OUT"]
 fn the_files_of_each_export_for_a_byte_comparison() {
-    let out = PathBuf::from(std::env::var("KELVIN_EXPORT_OUT").expect("KELVIN_EXPORT_OUT names the output folder"));
+    let out = PathBuf::from(std::env::var("FALCON_EXPORT_OUT").expect("FALCON_EXPORT_OUT names the output folder"));
     let _ = std::fs::remove_dir_all(&out);
-    let boards = std::env::var("KELVIN_EXPORT_BOARDS").unwrap_or_else(|_| "pic_programmer,video,jetson-agx-thor-baseboard".into());
+    let boards = std::env::var("FALCON_EXPORT_BOARDS").unwrap_or_else(|_| "pic_programmer,video,jetson-agx-thor-baseboard".into());
     for (index, board) in boards.split(',').enumerate() {
         let project = crate::test_ref::demo(&format!("{board}/{board}.kicad_pro"));
         let work = out.join("work").join(board);
@@ -382,7 +382,7 @@ pub(super) fn open_in_runtime(project: &str) -> rune::Runtime<State> {
 }
 
 #[test]
-#[ignore = "release: generator: cargo test -p kelvin-app --bin kelvin-app frames_keep_arriving_while_the_jetson_board_is_exported_as_vrml -- --ignored: opens the jetson board: run it by name"]
+#[ignore = "release: generator: cargo test -p falcon-app --bin falcon-app frames_keep_arriving_while_the_jetson_board_is_exported_as_vrml -- --ignored: opens the jetson board: run it by name"]
 fn frames_keep_arriving_while_the_jetson_board_is_exported_as_vrml() {
     let directory = crate::test_ref::scratch("jetson-vrml");
     let mut rt = open_in_runtime(crate::test_ref::demo("jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_pro"));
@@ -396,13 +396,13 @@ fn frames_keep_arriving_while_the_jetson_board_is_exported_as_vrml() {
 
 
 #[test]
-#[ignore = "release: generator: cargo test -p kelvin-app --bin kelvin-app what_the_frame_waits_for_during_each_export_on_the_jetson_board -- --ignored: opens the jetson board: run it by name"]
+#[ignore = "release: generator: cargo test -p falcon-app --bin falcon-app what_the_frame_waits_for_during_each_export_on_the_jetson_board -- --ignored: opens the jetson board: run it by name"]
 fn what_the_frame_waits_for_during_each_export_on_the_jetson_board() {
     let directory = crate::test_ref::scratch("jetson-all");
     let mut rt = open_in_runtime(crate::test_ref::demo("jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_pro"));
-    let wanted = std::env::var("KELVIN_EXPORT_CASES").unwrap_or_default();
+    let wanted = std::env::var("FALCON_EXPORT_CASES").unwrap_or_default();
     let engine = rt.state.engine.as_ref().unwrap();
-    for (name, copy) in [("board", kelvin_engine::core::Engine::board_aside as fn(&kelvin_engine::core::Engine) -> kelvin_engine::core::Engine), ("whole design", kelvin_engine::core::Engine::aside)] {
+    for (name, copy) in [("board", falcon_engine::core::Engine::board_aside as fn(&falcon_engine::core::Engine) -> falcon_engine::core::Engine), ("whole design", falcon_engine::core::Engine::aside)] {
         let started = Instant::now();
         let held = copy(engine);
         eprintln!("FRAME-BLOCK snapshot of the {name}: {:.2} ms", started.elapsed().as_secs_f64() * 1000.0);
@@ -423,7 +423,7 @@ fn what_the_frame_waits_for_during_each_export_on_the_jetson_board() {
 }
 
 #[test]
-#[ignore = "generator: cargo test -p kelvin-app --bin kelvin-app what_an_edit_costs_while_the_jetson_board_is_exported -- --ignored: opens the jetson board: run it by name"]
+#[ignore = "generator: cargo test -p falcon-app --bin falcon-app what_an_edit_costs_while_the_jetson_board_is_exported -- --ignored: opens the jetson board: run it by name"]
 fn what_an_edit_costs_while_the_jetson_board_is_exported() {
     let directory = crate::test_ref::scratch("jetson-edit");
     let mut rt = open_in_runtime(crate::test_ref::demo("jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_pro"));

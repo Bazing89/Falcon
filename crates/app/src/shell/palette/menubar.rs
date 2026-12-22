@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 pcbnew/menubar_pcb_editor.cpp, pcbnew/menubar_footprint_editor.cpp, eeschema/menubar.cpp and eeschema/symbol_editor/menubar_symbol_editor.cpp, with EDA_BASE_FRAME::AddStandardHelpMenu.
 
-use kelvin_engine::action::find_action;
-use kelvin_engine::i18n::DEFAULT_LABEL;
-use kelvin_render::pcb::HighContrastMode;
+use falcon_engine::action::find_action;
+use falcon_engine::i18n::DEFAULT_LABEL;
+use falcon_render::pcb::HighContrastMode;
 use super::super::keymap::{Action, Preset, kicad_caps};
 use super::super::language;
 use super::super::model::Units;
@@ -38,7 +38,7 @@ const HELP: Menu = Menu(
         A("common.SuiteControl.donate"),
         A("common.SuiteControl.reportBug"),
         Sep,
-        L("kelvin.Shell.comingFromKicad", "Coming from KiCad"),
+        L("falcon.Shell.comingFromKicad", "Coming from KiCad"),
         A("common.SuiteControl.about"),
     ],
 );
@@ -142,9 +142,9 @@ pub const BOARD: &[Menu] = &[
             S(
                 "Panels",
                 &[
-                    A("kelvin.Shell.showSidebar"),
+                    A("falcon.Shell.showSidebar"),
                     L("common.Control.showProperties", "Show Inspector"),
-                    A("kelvin.Shell.showBottomPanel"),
+                    A("falcon.Shell.showBottomPanel"),
                     A("common.Control.showProperties"),
                     A("common.Interactive.search"),
                     A("pcbnew.Control.showLayersManager"),
@@ -394,9 +394,9 @@ pub const SCHEMATIC: &[Menu] = &[
             S(
                 "Panels",
                 &[
-                    A("kelvin.Shell.showSidebar"),
+                    A("falcon.Shell.showSidebar"),
                     L("common.Control.showProperties", "Show Inspector"),
-                    A("kelvin.Shell.showBottomPanel"),
+                    A("falcon.Shell.showBottomPanel"),
                     A("common.Control.showProperties"),
                     A("common.Interactive.search"),
                     A("eeschema.EditorTool.showHierarchy"),
@@ -588,7 +588,7 @@ pub const SYMBOL: &[Menu] = &[
     Menu(
         "View",
         &[
-            S("Panels", &[A("kelvin.Shell.showSidebar"), L("common.Control.showProperties", "Show Inspector"), A("kelvin.Shell.showBottomPanel"), A("common.Control.showProperties"), A("common.Control.showLibraryTree")]),
+            S("Panels", &[A("falcon.Shell.showSidebar"), L("common.Control.showProperties", "Show Inspector"), A("falcon.Shell.showBottomPanel"), A("common.Control.showProperties"), A("common.Control.showLibraryTree")]),
             A("common.Control.hideLibraryTree"),
             A("common.Control.libraryTreeSearch"),
             Sep,
@@ -683,7 +683,7 @@ pub const FOOTPRINT: &[Menu] = &[
     Menu(
         "View",
         &[
-            S("Panels", &[A("kelvin.Shell.showSidebar"), L("common.Control.showProperties", "Show Inspector"), A("kelvin.Shell.showBottomPanel"), A("common.Control.showProperties"), A("common.Control.showLibraryTree"), A("pcbnew.Control.showLayersManager")]),
+            S("Panels", &[A("falcon.Shell.showSidebar"), L("common.Control.showProperties", "Show Inspector"), A("falcon.Shell.showBottomPanel"), A("common.Control.showProperties"), A("common.Control.showLibraryTree"), A("pcbnew.Control.showLayersManager")]),
             Sep,
             A("common.Control.showFootprintBrowser"),
             A("common.Control.show3DViewer"),
@@ -871,9 +871,9 @@ pub const VIEWER3D: &[Menu] = &[
             Sep,
             A("3DViewer.Control.showLayersManager"),
             Sep,
-            A("kelvin.Shell.showSidebar"),
+            A("falcon.Shell.showSidebar"),
             L("common.Control.showProperties", "Show Inspector"),
-            A("kelvin.Shell.showBottomPanel"), S("Split View", &split::SPLIT_MENU),
+            A("falcon.Shell.showBottomPanel"), S("Split View", &split::SPLIT_MENU),
         ],
     ),
     Menu("Preferences", &[A("3DViewer.Control.toggleRaytacing"), A("common.SuiteControl.openPreferences"), Sep, Language]),
@@ -925,9 +925,9 @@ pub const GERBVIEW: &[Menu] = &[
             Sep,
             A("gerbview.Control.toggleLayerManager"),
             Sep,
-            A("kelvin.Shell.showSidebar"),
+            A("falcon.Shell.showSidebar"),
             L("common.Control.showProperties", "Show Inspector"),
-            A("kelvin.Shell.showBottomPanel"),
+            A("falcon.Shell.showBottomPanel"),
         ],
     ),
     Menu(

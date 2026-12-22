@@ -100,7 +100,7 @@ fn empty_silk(text: &str) -> String {
 pub fn generate(rng: &mut Rng) -> Result<Draft, String> {
     let (folder, name) = *rng.pick(&POOL);
     let fault = Fault::ALL[rng.below(Fault::ALL.len())];
-    let scratch = std::env::temp_dir().join(format!("kelvin-fabcheck-{}-{}", std::process::id(), rng.draw()));
+    let scratch = std::env::temp_dir().join(format!("falcon-fabcheck-{}-{}", std::process::id(), rng.draw()));
     let project = scratch.join("project");
     let fabdir = scratch.join("fab");
     let made = (|| -> Result<(Wanted, Vec<(PathBuf, String)>), String> {

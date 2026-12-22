@@ -1,4 +1,4 @@
-use kelvin_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::footprint::Footprint;
 use rune::Mods;
 
 use super::super::palette::form;
@@ -8,7 +8,7 @@ use super::{Active, edit};
 use crate::test_ref::pic_project as pic_path;
 
 fn footprints(s: &State) -> Vec<Footprint> {
-    s.engine.as_ref().unwrap().design().pcb().footprints.iter().map(|footprint| kelvin_engine::pcb::footprint::Footprint::clone(footprint)).collect()
+    s.engine.as_ref().unwrap().design().pcb().footprints.iter().map(|footprint| falcon_engine::pcb::footprint::Footprint::clone(footprint)).collect()
 }
 
 fn gap_form(s: &mut State, size: &str) {
@@ -26,7 +26,7 @@ fn place_reference_images_asks_for_the_file_first_then_the_image_follows_the_cur
     let mut s = State::blank();
     s.install(crate::shell::open::open(path, s.look(), None).unwrap());
     s.ui.view = View::Board;
-    let images = |s: &State| s.engine.as_ref().unwrap().design().pcb().drawings.iter().filter_map(|drawing| if let kelvin_engine::pcb::item::Drawing::ReferenceImage(image) = drawing { Some(image.pos) } else { None }).collect::<Vec<_>>();
+    let images = |s: &State| s.engine.as_ref().unwrap().design().pcb().drawings.iter().filter_map(|drawing| if let falcon_engine::pcb::item::Drawing::ReferenceImage(image) = drawing { Some(image.pos) } else { None }).collect::<Vec<_>>();
     let dir = crate::test_ref::scratch("reference-image-carry");
     let file = dir.join("ref.png");
     image::RgbaImage::new(40, 20).save(&file).unwrap();

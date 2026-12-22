@@ -6,18 +6,18 @@ license.workspace = true
 publish = false
 
 [features]
-kernel-diff = ["kelvin-engine/kernel-oracle"]
+kernel-diff = ["falcon-engine/kernel-oracle"]
 alloc-count = []
 
 [dependencies]
-kelvin-api.workspace = true
-kelvin-engine.workspace = true
+falcon-api.workspace = true
+falcon-engine.workspace = true
 prost.workspace = true
 prost-types.workspace = true
 regex.workspace = true
-kelvin-ax.workspace = true
+falcon-ax.workspace = true
 serde.workspace = true
-kelvin-render.workspace = true
+falcon-render.workspace = true
 serde_json.workspace = true
 toml = "0.8"
 miniz_oxide.workspace = true

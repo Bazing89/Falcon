@@ -179,7 +179,7 @@ pub fn drop_later<T: Send + 'static>(value: T) {
     static WORKER: OnceLock<Option<std::sync::mpsc::Sender<Box<dyn Send>>>> = OnceLock::new();
     let worker = WORKER.get_or_init(|| {
         let (send, receive) = std::sync::mpsc::channel::<Box<dyn Send>>();
-        let started = Builder::new().name("kelvin-drop".into()).spawn(move || {
+        let started = Builder::new().name("falcon-drop".into()).spawn(move || {
             for value in receive {
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| drop(value)));
             }
@@ -202,15 +202,15 @@ mod tests {
 
     #[test]
     fn a_worker_runs_its_jobs_in_order_on_one_thread_and_survives_a_job_that_panics() {
-        let mut worker = Worker::new("kelvin-test-worker");
+        let mut worker = Worker::new("falcon-test-worker");
         worker.warm();
         let first = worker.queue(|| std::thread::current().name().map(str::to_owned));
         let broken = worker.queue(|| -> u8 { panic!("a job fails") });
         let last = worker.queue(|| std::thread::current().name().map(str::to_owned));
-        assert_eq!(first.join().unwrap().as_deref(), Some("kelvin-test-worker"));
+        assert_eq!(first.join().unwrap().as_deref(), Some("falcon-test-worker"));
         assert!(broken.join().is_err());
         let last_name = last.join().unwrap();
-        assert_eq!(last_name.as_deref(), Some("kelvin-test-worker"));
+        assert_eq!(last_name.as_deref(), Some("falcon-test-worker"));
     }
 
     #[test]
@@ -224,7 +224,7 @@ mod tests {
         }
         let held = DropLater::new(Probe(sender));
         drop(held);
-        assert_eq!(receiver.recv().unwrap().as_deref(), Some("kelvin-drop"));
+        assert_eq!(receiver.recv().unwrap().as_deref(), Some("falcon-drop"));
         let kept = DropLater::new(vec![1, 2, 3]);
         assert_eq!(kept.len(), 3);
         assert_eq!(kept.into_inner(), vec![1, 2, 3]);
@@ -261,7 +261,7 @@ mod tests {
         assert_eq!(dropped.load(std::sync::atomic::Ordering::SeqCst), 100);
         let on = on.lock().unwrap();
         assert_eq!(on.len(), 1, "every drop ran on the same thread: {on:?}");
-        assert_eq!(on.iter().next().unwrap().1.as_deref(), Some("kelvin-drop"));
+        assert_eq!(on.iter().next().unwrap().1.as_deref(), Some("falcon-drop"));
     }
 
     #[test]
@@ -282,7 +282,7 @@ mod tests {
 
     #[test]
     fn a_panicking_destructor_is_printed_and_leaves_the_exit_code_of_the_process() {
-        const CHILD: &str = "KELVIN_PANICKING_DROP_CHILD";
+        const CHILD: &str = "FALCON_PANICKING_DROP_CHILD";
         if std::env::var_os(CHILD).is_some() {
             struct Panics;
             impl Drop for Panics {
@@ -306,8 +306,8 @@ mod tests {
 
     #[test]
     fn a_started_thread_runs_the_work_and_a_failed_start_gives_it_back() {
-        let handle = spawn_or_give_back("kelvin-test", || std::thread::current().name().map(str::to_owned)).ok().expect("a thread starts");
-        assert_eq!(handle.join().unwrap().as_deref(), Some("kelvin-test"));
+        let handle = spawn_or_give_back("falcon-test", || std::thread::current().name().map(str::to_owned)).ok().expect("a thread starts");
+        assert_eq!(handle.join().unwrap().as_deref(), Some("falcon-test"));
 
         let counter = Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let seen = counter.clone();

@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 pcbnew/tools/board_editor_control.cpp BOARD_EDITOR_CONTROL::PlaceFootprint (a click opens the footprint chooser, the chosen footprint follows the cursor on the front side at orientation 0 with no nets, a click places it as one "Place Footprint" step and the tool waits for the next click, Esc puts a footprint back and a second Esc ends the tool).
 
-use kelvin_engine::geom::V2;
+use falcon_engine::geom::V2;
 use rune::{Drag, Mods, Phase, Shape, TextEdit, canvas};
 use serde_json::Value;
 
@@ -127,7 +127,7 @@ pub fn array_overlay(s: &State) -> Vec<rune::El> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kelvin_engine::pcb::footprint::Footprint;
+    use falcon_engine::pcb::footprint::Footprint;
 
     fn footprints(s: &State) -> Vec<Footprint> {
         s.engine.as_ref().unwrap().design().pcb().footprints.iter().map(|footprint| Footprint::clone(footprint)).collect()

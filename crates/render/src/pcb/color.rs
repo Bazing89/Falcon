@@ -2,33 +2,33 @@
 
 use std::collections::{HashMap, HashSet};
 
-use kelvin_engine::settings::builtin_color_themes::{classic_theme, default_theme};
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::settings::builtin_color_themes::{classic_theme, default_theme};
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::layer_ids::*;
 
-use super::kelvin;
+use super::falcon;
 use super::layers::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum Palette {
     #[default]
-    Kelvin,
+    Falcon,
     Porcelain,
     KiCad,
     KiCadClassic,
 }
 
 impl Palette {
-    pub fn is_kelvin(self) -> bool {
-        matches!(self, Palette::Kelvin | Palette::Porcelain)
+    pub fn is_falcon(self) -> bool {
+        matches!(self, Palette::Falcon | Palette::Porcelain)
     }
 
     pub fn theme(self) -> HashMap<i32, Color4d> {
         match self {
-            Palette::Porcelain => kelvin::porcelain_theme(),
+            Palette::Porcelain => falcon::porcelain_theme(),
             Palette::KiCad => default_theme().into_iter().collect(),
             Palette::KiCadClassic => classic_theme().into_iter().collect(),
-            Palette::Kelvin => kelvin::theme(),
+            Palette::Falcon => falcon::theme(),
         }
     }
 }
@@ -115,7 +115,7 @@ fn readable(ink: &Color4d, background: &Color4d) -> bool {
 impl RenderSettings {
     pub fn new(palette: Palette) -> RenderSettings {
         let mut settings = RenderSettings::load(palette, &palette.theme());
-        settings.legacy_text = !palette.is_kelvin();
+        settings.legacy_text = !palette.is_falcon();
         settings
     }
 
@@ -133,7 +133,7 @@ impl RenderSettings {
         for i in GAL_LAYER_ID_START..GAL_LAYER_ID_END {
             colors.insert(i, get(i));
         }
-        if !palette.is_kelvin() {
+        if !palette.is_falcon() {
             colors.insert(LAYER_PAD_PLATEDHOLES, get(LAYER_PCB_BACKGROUND));
         }
         colors.insert(LAYER_PAD_NETNAMES, get(NETNAMES_LAYER_ID_START));
@@ -152,8 +152,8 @@ impl RenderSettings {
             active_layer: F_CU,
             hi_contrast_factor: 1.0 - 0.8,
             opacity: Opacities::default(),
-            zone_fill_mix: palette.is_kelvin().then_some(kelvin::ZONE_FILL_MIX),
-            faint_text_alpha: if palette.is_kelvin() { kelvin::FAINT_TEXT_ALPHA } else { 1.0 },
+            zone_fill_mix: palette.is_falcon().then_some(falcon::ZONE_FILL_MIX),
+            faint_text_alpha: if palette.is_falcon() { falcon::FAINT_TEXT_ALPHA } else { 1.0 },
             net_color_table: Vec::new(),
         }
     }

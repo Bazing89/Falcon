@@ -1,15 +1,15 @@
 use std::collections::HashMap;
 use std::num::NonZeroUsize;
 
-use kelvin_engine::ax::{Glob, Kind, Query};
-use kelvin_engine::core::Engine;
+use falcon_engine::ax::{Glob, Kind, Query};
+use falcon_engine::core::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::error::Failure;
 use crate::policy::{Permission, Permissions};
 
-const NAME: &str = "kelvin.connections";
+const NAME: &str = "falcon.connections";
 
 #[derive(Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
@@ -42,7 +42,7 @@ impl Filter {
                 "bad arguments",
                 NAME,
                 format!("{key} needs one or more nonempty globs"),
-                r#"Use kelvin.connections({ref:["U1","J*"]}) or omit the filter."#,
+                r#"Use falcon.connections({ref:["U1","J*"]}) or omit the filter."#,
             ));
         }
         Ok(names.into_iter().map(Glob).collect())

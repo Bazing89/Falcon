@@ -5,12 +5,12 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;
 
 use crate::oracle_run::{is_known_failure, run_child};
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::layer::{PcbLayerId, EDGE_CUTS};
-use kelvin_engine::pcb::text::{EdaText, FieldId};
-use kelvin_engine::pcb::text_vars;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::layer::{PcbLayerId, EDGE_CUTS};
+use falcon_engine::pcb::text::{EdaText, FieldId};
+use falcon_engine::pcb::text_vars;
 
 const OUT: &str = "D:/kelvin/oracle/text-vars";
 const REF: &str = "D:/kelvin/ref/kicad";
@@ -78,33 +78,33 @@ fn descs(svg: &str) -> Vec<String> {
 struct Tally {
     files: usize,
     kicad: usize,
-    kelvin: usize,
+    falcon: usize,
     kicad_only: usize,
-    kelvin_only: usize,
+    falcon_only: usize,
     reports: Vec<String>,
 }
 
 impl Tally {
-    fn compare(&mut self, name: &str, kicad: &[String], kelvin: &[String]) {
+    fn compare(&mut self, name: &str, kicad: &[String], falcon: &[String]) {
         self.files += 1;
         self.kicad += kicad.len();
-        self.kelvin += kelvin.len();
+        self.falcon += falcon.len();
         let mut counts: BTreeMap<&str, i64> = BTreeMap::new();
         for text in kicad {
             *counts.entry(text).or_default() += 1;
         }
-        for text in kelvin {
+        for text in falcon {
             *counts.entry(text).or_default() -= 1;
         }
         let only_kicad: Vec<(&str, i64)> = counts.iter().filter(|(_, n)| **n > 0).map(|(t, n)| (*t, *n)).collect();
-        let only_kelvin: Vec<(&str, i64)> = counts.iter().filter(|(_, n)| **n < 0).map(|(t, n)| (*t, -*n)).collect();
+        let only_falcon: Vec<(&str, i64)> = counts.iter().filter(|(_, n)| **n < 0).map(|(t, n)| (*t, -*n)).collect();
         self.kicad_only += only_kicad.iter().map(|(_, n)| *n as usize).sum::<usize>();
-        self.kelvin_only += only_kelvin.iter().map(|(_, n)| *n as usize).sum::<usize>();
+        self.falcon_only += only_falcon.iter().map(|(_, n)| *n as usize).sum::<usize>();
         for (text, n) in &only_kicad {
             self.reports.push(format!("{name}: kicad only x{n}: {text:?}"));
         }
-        for (text, n) in &only_kelvin {
-            self.reports.push(format!("{name}: kelvin only x{n}: {text:?}"));
+        for (text, n) in &only_falcon {
+            self.reports.push(format!("{name}: falcon only x{n}: {text:?}"));
         }
     }
 
@@ -118,17 +118,17 @@ impl Tally {
             println!("{known} {report}");
         }
         println!(
-            "text-vars {what}: {} files, {} failed ({new} not known); {} KiCad texts, {} Kelvin texts, {} matched, {} KiCad only, {} Kelvin only",
+            "text-vars {what}: {} files, {} failed ({new} not known); {} KiCad texts, {} Falcon texts, {} matched, {} KiCad only, {} Falcon only",
             self.files,
             failed.len(),
             self.kicad,
-            self.kelvin,
+            self.falcon,
             self.kicad - self.kicad_only,
             self.kicad_only,
-            self.kelvin_only
+            self.falcon_only
         );
         println!("{}", crate::oracle_run::child_process_line());
-        if self.kicad_only == 0 && self.kelvin_only == 0 && new == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+        if self.kicad_only == 0 && self.falcon_only == 0 && new == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE }
     }
 }
 
@@ -162,20 +162,20 @@ fn sch(filter: Option<&str>) -> ExitCode {
         let out = Path::new(OUT).join("sch").join(dir).join(&stem);
         let _ = fs::remove_dir_all(&out);
         let _ = fs::create_dir_all(&out);
-        let argv: Vec<String> = ["kelvin", "sch", "export", "svg", "-o"]
+        let argv: Vec<String> = ["falcon", "sch", "export", "svg", "-o"]
             .into_iter()
             .map(String::from)
             .chain([out.to_string_lossy().into_owned(), Path::new(REF).join(rel).to_string_lossy().into_owned()])
             .collect();
         let outcome = super::execute_in_reference(&argv).unwrap_or_else(|panic| std::panic::resume_unwind(panic));
         if outcome.code != 0 {
-            failed.push((rel.to_string(), format!("KELVIN FAILED {rel}: exit {} {}", outcome.code, outcome.stderr.trim())));
+            failed.push((rel.to_string(), format!("FALCON FAILED {rel}: exit {} {}", outcome.code, outcome.stderr.trim())));
             continue;
         }
         for name in svg_files(&oracle) {
             let kicad = descs(&fs::read_to_string(oracle.join(&name)).unwrap_or_default());
-            let kelvin = descs(&fs::read_to_string(out.join(&name)).unwrap_or_default());
-            tally.compare(&format!("{rel} {name}"), &kicad, &kelvin);
+            let falcon = descs(&fs::read_to_string(out.join(&name)).unwrap_or_default());
+            tally.compare(&format!("{rel} {name}"), &kicad, &falcon);
         }
     }
     tally.print("sch", &failed)
@@ -196,7 +196,7 @@ fn work_dir(rel: &str) -> PathBuf {
 
 fn read_board(path: &Path) -> Option<Board> {
     let text = String::from_utf8_lossy(&fs::read(path).ok()?).into_owned();
-    kelvin_engine::pcb::parse_board(&text).ok()
+    falcon_engine::pcb::parse_board(&text).ok()
 }
 
 fn pcb_oracle(filter: Option<&str>) -> ExitCode {
@@ -277,7 +277,7 @@ fn plotted_lines(board: &Board, text: &EdaText, knockout: bool, shown: String, o
     if shown.is_empty() || knockout {
         return;
     }
-    let font = kelvin_engine::font::get_font(&text.font_name, text.bold, text.italic, &[]);
+    let font = falcon_engine::font::get_font(&text.font_name, text.bold, text.italic, &[]);
     if font.is_outline() && !board.embedded_fonts {
         return;
     }
@@ -368,15 +368,15 @@ fn pcb(filter: Option<&str>) -> ExitCode {
         let file_name = Path::new(&rel).file_name().expect("a board path has a file name").to_owned();
         let path = work.join(&file_name);
         let Some(mut board) = read_board(&path) else {
-            failed.push((rel.clone(), format!("KELVIN FAILED {rel}: parse")));
+            failed.push((rel.clone(), format!("FALCON FAILED {rel}: parse")));
             continue;
         };
         text_vars::set_project(&mut board, &path);
         board.synchronize_properties();
         let kicad = descs(&fs::read_to_string(work.join("board.svg")).unwrap_or_default());
-        let kelvin = board_texts(&board);
-        let _ = fs::write(work.join("kelvin-texts.txt"), kelvin.iter().map(|text| format!("{text:?}\n")).collect::<String>());
-        tally.compare(&rel, &kicad, &kelvin);
+        let falcon = board_texts(&board);
+        let _ = fs::write(work.join("falcon-texts.txt"), falcon.iter().map(|text| format!("{text:?}\n")).collect::<String>());
+        tally.compare(&rel, &kicad, &falcon);
     }
     tally.print("pcb", &failed)
 }

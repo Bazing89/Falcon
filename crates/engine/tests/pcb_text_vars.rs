@@ -2,10 +2,10 @@
 // qa/tests/pcbnew/test_variant.cpp (FootprintFieldShownTextForVariant, BoardVariantTextVars) and of
 // qa/tests/pcbnew/test_footprint.cpp (the VALUE token of a footprint without its mandatory fields).
 
-use kelvin_engine::pcb::board::{Board, BoardVariant};
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::text::{FieldId, Text};
-use kelvin_engine::pcb::text_vars::{board_resolve, field_shown_text, footprint_resolve, shown_text, BoardProject};
+use falcon_engine::pcb::board::{Board, BoardVariant};
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::text::{FieldId, Text};
+use falcon_engine::pcb::text_vars::{board_resolve, field_shown_text, footprint_resolve, shown_text, BoardProject};
 
 fn board_with_project() -> Board {
     Board { project: Some(BoardProject::default()), ..Board::default() }

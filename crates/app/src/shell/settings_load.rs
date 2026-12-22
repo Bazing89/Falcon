@@ -1,10 +1,10 @@
-use kelvin_engine::settings::common_settings::new_common_settings;
-use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
-use kelvin_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
-use kelvin_engine::settings::layer_ids::LAYER_RATSNEST;
-use kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings;
-use kelvin_engine::settings::pl_editor_settings::new_pl_editor_settings;
-use kelvin_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
+use falcon_engine::settings::common_settings::new_common_settings;
+use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
+use falcon_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
+use falcon_engine::settings::layer_ids::LAYER_RATSNEST;
+use falcon_engine::settings::pcbnew_settings::new_pcbnew_settings;
+use falcon_engine::settings::pl_editor_settings::new_pl_editor_settings;
+use falcon_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
 
 use super::{State, habits, toolbar_config};
 use crate::dialogs::app_settings;
@@ -12,7 +12,7 @@ use crate::dialogs::app_settings;
 impl State {
     pub(crate) fn load_app_settings(&mut self) {
         self.ui.common = Box::new(app_settings(new_common_settings));
-        self.ui.habits = habits::Habits::load(kelvin_engine::project::user_settings_dir().as_deref());
+        self.ui.habits = habits::Habits::load(falcon_engine::project::user_settings_dir().as_deref());
         self.apply_habits();
         self.ui.toolbars = Box::new(toolbar_config::Toolbars::load());
         self.ui.eeschema = Box::new(app_settings(new_eeschema_settings));

@@ -187,7 +187,7 @@ fn every_dialog_has_a_default_action_that_enter_presses_or_a_reason_not_to() {
         let root = rt.elements().into_iter().find(|e| e.default_button).map(|e| dialog_root(&e.path));
         for element in rt.elements().into_iter().filter(|e| !e.exiting && root.as_ref().is_some_and(|root| e.path.starts_with(root.as_str()))) {
             for shown in element.text.iter().chain(element.label.iter()) {
-                if let Some(command) = kelvin_engine::core::commands::COMMANDS.iter().find(|command| shown.contains(command.name)) {
+                if let Some(command) = falcon_engine::core::commands::COMMANDS.iter().find(|command| shown.contains(command.name)) {
                     engine_names.push(format!("{name}: {shown:?} shows {}", command.name));
                 }
             }

@@ -14,14 +14,14 @@ struct Client {
 
 impl Client {
     fn start(project: &Path, level: &str) -> Client {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_kelvin"))
-            .env_remove("KELVIN_LEVEL")
+        let mut child = Command::new(env!("CARGO_BIN_EXE_falcon"))
+            .env_remove("FALCON_LEVEL")
             .args(["mcp", "--level", level])
             .arg(project)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
-            .expect("kelvin starts");
+            .expect("falcon starts");
         let input = child.stdin.take().unwrap();
         let output = BufReader::new(child.stdout.take().unwrap());
         Client { child, input, output }
@@ -45,7 +45,7 @@ impl Drop for Client {
 }
 
 fn project(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelvin-job-run-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-job-run-{name}-{}", std::process::id()));
     if dir.exists() {
         std::fs::remove_dir_all(&dir).unwrap();
     }
@@ -85,7 +85,7 @@ fn contract_one_call_edits_saves_and_exports_and_a_refused_export_leaves_the_edi
     let mut client = Client::start(&dir.join("t.kicad_pro"), "project");
     let call = |title: &str| {
         let mut args = export();
-        args["code"] = json!(format!("kelvin.apply('board.set_page_settings', {{title: '{title}'}})"));
+        args["code"] = json!(format!("falcon.apply('board.set_page_settings', {{title: '{title}'}})"));
         args["save"] = json!(true);
         args
     };

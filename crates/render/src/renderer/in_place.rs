@@ -1,4 +1,4 @@
-use kelvin_engine::geom::V2;
+use falcon_engine::geom::V2;
 
 use super::*;
 
@@ -63,7 +63,7 @@ impl Renderer {
 
     pub(super) fn masked_clear_pipeline(&self, device: &wgpu::Device, mask: u32) -> wgpu::RenderPipeline {
         device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("kelvin masked clear"),
+            label: Some("falcon masked clear"),
             layout: Some(&self.clear_layout),
             vertex: wgpu::VertexState { module: &self.coverage_shader, entry_point: Some("clear_vertex"), compilation_options: Default::default(), buffers: &[] },
             primitive: wgpu::PrimitiveState::default(),
@@ -135,7 +135,7 @@ impl Renderer {
         let board = self.board.as_ref().expect("checked above");
         let overview = self.overview.as_ref().expect("checked above");
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("kelvin overview patch"),
+            label: Some("falcon overview patch"),
             color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                 view: &overview.view,
                 depth_slice: None,

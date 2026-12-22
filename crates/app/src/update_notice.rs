@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use kelvin_engine::update_check::{self, Release};
+use falcon_engine::update_check::{self, Release};
 use rune::{Align, Cursor, El, Side, Waker, el, row, spacer, text};
 use rune_kit::glyphs;
 use serde_json::{Value, json};
@@ -24,7 +24,7 @@ pub struct Updates {
 }
 
 fn read(dir: &Path) -> Value {
-    crate::kelvin_json::read(dir)
+    crate::falcon_json::read(dir)
 }
 
 pub fn section(dir: &Path, name: &str) -> serde_json::Map<String, Value> {
@@ -34,12 +34,12 @@ pub fn section(dir: &Path, name: &str) -> serde_json::Map<String, Value> {
 pub fn remember_in(dir: &Path, name: &str, key: &str, value: Value) {
     let section = name.to_owned();
     let key = key.to_owned();
-    if let Err(error) = crate::kelvin_json::update(dir, |settings| {
+    if let Err(error) = crate::falcon_json::update(dir, |settings| {
         let mut held = settings.get(&section).and_then(Value::as_object).cloned().unwrap_or_default();
         held.insert(key, value);
         settings[&section] = Value::Object(held);
     }) {
-        eprintln!("kelvin: the {name} setting could not be saved to {FILE}: {error}");
+        eprintln!("falcon: the {name} setting could not be saved to {FILE}: {error}");
     }
 }
 
@@ -66,10 +66,10 @@ pub fn set_answer(dir: &Path, allowed: bool) {
 }
 
 pub fn start(updates: &mut Updates, waker: Waker) {
-    if crate::dialogs::session_only() || kelvin_engine::offline::network_is_forbidden() {
+    if crate::dialogs::session_only() || falcon_engine::offline::network_is_forbidden() {
         return;
     }
-    let Some(dir) = kelvin_engine::project::user_settings_dir() else { return };
+    let Some(dir) = falcon_engine::project::user_settings_dir() else { return };
     let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |since| since.as_secs());
     check(updates, &dir, now, waker, update_check::latest_release);
 }
@@ -86,16 +86,16 @@ fn check(updates: &mut Updates, dir: &Path, now: u64, waker: Waker, ask: impl Fn
     remember(dir, "checked", json!(now));
     let (send, receive) = mpsc::channel();
     updates.asked = Some((receive, dir.to_path_buf()));
-    let started = std::thread::Builder::new().name("kelvin-update-check".into()).spawn(move || match ask() {
+    let started = std::thread::Builder::new().name("falcon-update-check".into()).spawn(move || match ask() {
         Ok(release) => {
             if send.send(release).is_ok() {
                 waker();
             }
         }
-        Err(error) => eprintln!("kelvin: the update check got no answer: {error}"),
+        Err(error) => eprintln!("falcon: the update check got no answer: {error}"),
     });
     if let Err(error) = started {
-        eprintln!("kelvin: the update check did not start: {error}");
+        eprintln!("falcon: the update check did not start: {error}");
     }
 }
 
@@ -159,11 +159,11 @@ pub fn card(s: &State) -> Option<El> {
             .py(step::S3)
             .gap(step::S2)
             .role("dialog")
-            .label(format!("Kelvin {} is available", release.version))
+            .label(format!("Falcon {} is available", release.version))
             .transition(motion::rise(motion::MODERATE, motion::MODERATE_EXIT, size::DOT))
-            .child(row().gap(step::S2).items_center().child(text(format!("Kelvin {} is available", release.version)).font(ty::BODY_STRONG).color(c.ink)).child(spacer()).child(close))
+            .child(row().gap(step::S2).items_center().child(text(format!("Falcon {} is available", release.version)).font(ty::BODY_STRONG).color(c.ink)).child(spacer()).child(close))
             .children(notes)
-            .child(text(format!("This copy is version {RUNNING}. Kelvin does not install updates itself.")).font(ty::LABEL).color(c.ink))
+            .child(text(format!("This copy is version {RUNNING}. Falcon does not install updates itself.")).font(ty::LABEL).color(c.ink))
             .child(
                 row()
                     .gap(step::S2)
@@ -179,7 +179,7 @@ pub fn card(s: &State) -> Option<El> {
 pub fn notice(s: &State) -> Option<El> {
     let release = s.updates.found.as_ref()?;
     let c = &s.theme.c;
-    let words = format!("Kelvin {} is available", release.version);
+    let words = format!("Falcon {} is available", release.version);
     Some(
         row().key("status-update")
             .px(step::S1H)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""UI-thread frame times of footprint drags in a headless kelvin-app (no window).
+"""UI-thread frame times of footprint drags in a headless falcon-app (no window).
 
-Usage: first_drag.py <kelvin-app> <project folder> <scratch folder>
+Usage: first_drag.py <falcon-app> <project folder> <scratch folder>
 
 Needs the same environment as any run of the app (the variable that points at the KiCad install, stock data, KELVIN_OFFLINE=1).
 Five moves of the footprint with the most pads: right after the open; with the move key 20 ms

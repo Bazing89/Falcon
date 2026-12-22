@@ -1,14 +1,14 @@
 # The window
 
-This page explains how Kelvin's single window is arranged so you can open projects, switch editors, split the workspace, find commands, and move around the canvas.
+This page explains how Falcon's single window is arranged so you can open projects, switch editors, split the workspace, find commands, and move around the canvas.
 
-Kelvin puts all of its editors in one window. The title bar holds the project name and the view switch, the canvas fills the center, editing tools sit in a strip at the bottom of the canvas, and **Checks** opens on the right.
+Falcon puts all of its editors in one window. The title bar holds the project name and the view switch, the canvas fills the center, editing tools sit in a strip at the bottom of the canvas, and **Checks** opens on the right.
 
 ![The Board view of a demo project: the appearance panel at the left, the Board, Schematic, and 3D switch in the title bar, the tool strip at the bottom of the canvas, and the Checks button at the top right.](images/window-board.png)
 
 ## Projects and tabs
 
-When you start Kelvin, the start screen lists **Recent projects**, or **Demo projects** if you have none. Choose **New project** or **Open Project** to create or open a `.kicad_pro` file.
+When you start Falcon, the start screen lists **Recent projects**, or **Demo projects** if you have none. Choose **New project** or **Open Project** to create or open a `.kicad_pro` file.
 
 Each project opens in its own tab. Click the project name in the title bar to open the project menu, where you can switch between open projects or use **Open Recent**, **Open Project...**, **New Project...**, **Editors**, **Show in Finder** (**Show in File Manager** on Windows and Linux), and **Close Project**. If the project is under version control, the menu also shows **Edit history** and the current git **Branch**.
 
@@ -16,7 +16,7 @@ Each project opens in its own tab. Click the project name in the title bar to op
 - To switch to the next or previous project tab, press `Ctrl+Shift+]` or `Ctrl+Shift+[`.
 - To return to the start screen, run **Switch to Project Manager** (`Alt+M`).
 
-Kelvin opens and saves the project's KiCad 10 files directly. If another program changes an open project file on disk (for example, an agent editing it through `kelvin mcp`), a dialog displays `<file> changed on disk` with two choices: **Reload** loads the updated project from disk, and **Keep this copy** keeps what the tab currently holds so your next save overwrites the change on disk.
+Falcon opens and saves the project's KiCad 10 files directly. If another program changes an open project file on disk (for example, an agent editing it through `falcon mcp`), a dialog displays `<file> changed on disk` with two choices: **Reload** loads the updated project from disk, and **Keep this copy** keeps what the tab currently holds so your next save overwrites the change on disk.
 
 ## Views
 
@@ -44,11 +44,11 @@ Click the chevron beside the split icon to open the split menu:
 - Choose **Swap Sides** (`Ctrl+Alt+Shift+\`) to exchange the left and right editors.
 - Choose **Close Split** to return to one editor.
 
-Press `Ctrl+Alt+Left` and `Ctrl+Alt+Right` to move focus between the two sides, and press `Ctrl+Alt+\` to expand the focused side to the full window width. If the window is too narrow for two editors, Kelvin keeps one open and says so on the split button.
+Press `Ctrl+Alt+Left` and `Ctrl+Alt+Right` to move focus between the two sides, and press `Ctrl+Alt+\` to expand the focused side to the full window width. If the window is too narrow for two editors, Falcon keeps one open and says so on the split button.
 
 ## The tool strip
 
-Editing tools sit in a strip at the bottom of the canvas. The tools match the active view. The [terminal drawer](ai.md#the-terminal-drawer-inside-kelvin) opens below the canvas and its tools.
+Editing tools sit in a strip at the bottom of the canvas. The tools match the active view. The [terminal drawer](ai.md#the-terminal-drawer-inside-falcon) opens below the canvas and its tools.
 
 - **Board view:** **Select**, **Place** (footprints and vias), **Route** (single track, differential pair, and the three length tuners), **Zone** (filled zones and rule areas), **Draw** (line, rectangle, circle, arc, Bezier, polygon, text, text box, and table), and **Measure**.
 - **Schematic view:** **Select**, **Symbol**, **Wire** (wires, buses, bus entries, junctions, and no-connect flags), **Power**, **Label** (label, global label, hierarchical label, and directive label), **Text**, and **Draw** (sheets, sheet pins, lines, rectangles, circles, arcs, Bezier curves, rule areas, and images).
@@ -57,7 +57,7 @@ A button with a small chevron contains more than one command. Hover over any but
 
 ## Panels
 
-Kelvin keeps secondary panels tucked around the edges of the canvas. Press `Ctrl+\` to hide or show all panels at once.
+Falcon keeps secondary panels tucked around the edges of the canvas. Press `Ctrl+\` to hide or show all panels at once.
 
 - **Sidebar (left):** Toggle it with the sidebar button in the title bar or by running **Show Sidebar**. In the board view, it holds the appearance panel (**Layers**, **Objects**, and **Nets**), layer presets, viewports, and the current selection. In the schematic view, it holds the **Sheets** tree. At the bottom of the sidebar, the **Selection Filter** (`Alt+F`) limits which object types a click can select.
 - **Checks (right):** Press `Alt+C` or click **Checks** in the title bar to run DRC, ERC, and schematic parity. See [Checks](checks.md).
@@ -89,7 +89,7 @@ All of KiCad's menus are present. On macOS, open them from the system menu bar. 
 
 The **Help** menu gives you direct links and references:
 
-- **Help > Kelvin Manual** opens the first page of this manual (requires an internet connection).
+- **Help > Falcon Manual** opens the first page of this manual (requires an internet connection).
 - **Help > Help** opens the manual page for the active editor: Board, Schematic, or Fabrication for the Gerber viewer (requires an internet connection).
 - **Help > Coming from KiCad** explains the differences for KiCad users.
 - **Help > List Hotkeys** shows the keyboard shortcuts.

@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::pcb::track::BoardTrack;
+use falcon_engine::core::Call;
+use falcon_engine::pcb::track::BoardTrack;
 use serde_json::json;
 
 use super::tools::{self, Active};
@@ -35,7 +35,7 @@ fn a_connection_that_autoroute_could_not_finish_is_handed_to_the_router_and_esca
     assert!(s.tools.active.is_none(), "Escape ends the hand over");
 }
 
-fn board_with_one_open_connection() -> (State, kelvin_engine::geom::V2) {
+fn board_with_one_open_connection() -> (State, falcon_engine::geom::V2) {
     let mut s = State::blank();
     s.install(open::open(Path::new(pic_path()), s.look(), None).unwrap());
     s.ui.view = super::View::Board;
@@ -160,7 +160,7 @@ fn the_finish_action_ends_the_route_session_and_keeps_the_tracks_that_it_laid() 
 }
 
 
-fn board_with_a_walled_in_connection() -> (State, kelvin_engine::kiid::Kiid) {
+fn board_with_a_walled_in_connection() -> (State, falcon_engine::kiid::Kiid) {
     let (mut s, _) = board_with_one_open_connection();
     let (pad, far) = {
         let design = s.engine.as_ref().unwrap().design();
@@ -240,7 +240,7 @@ fn the_press_of_autoroute_and_the_frames_beside_the_route_stay_under_a_frame_of_
         assert!(began.elapsed().as_secs() < 120, "the engine comes back after the delete");
     }
     let mut touched = Vec::new();
-    rt.update(|s: &mut State, _| touched = kelvin_engine::frame_guard::watching(|| tools::autoroute_now(s)).1);
+    rt.update(|s: &mut State, _| touched = falcon_engine::frame_guard::watching(|| tools::autoroute_now(s)).1);
     assert!(tools::autoroute_running(&rt.state), "the route runs beside the frame: {touched:?} {}", rt.state.last_output);
     assert!(touched.iter().all(|touch| !touch.starts_with("edit:")), "the press edited the board on the frame: {touched:?}");
     for _ in 0..30 {

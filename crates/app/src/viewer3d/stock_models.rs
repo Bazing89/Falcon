@@ -2,8 +2,8 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::sync::Arc;
 
-use kelvin_engine::background_jobs::BackgroundJob;
-use kelvin_engine::pcb::model3d::stock::{self, megabytes, Outcome, Plan, Source};
+use falcon_engine::background_jobs::BackgroundJob;
+use falcon_engine::pcb::model3d::stock::{self, megabytes, Outcome, Plan, Source};
 use rune::{Cursor, El, icon, text};
 
 use crate::shell::chrome::pill;
@@ -40,7 +40,7 @@ fn plural(count: usize, one: &str, many: &str) -> String {
 pub fn summary(outcome: &Outcome) -> (String, String) {
     let cache = stock::cache_dir().map(|dir| format!(" The cache holds {} in {}.", megabytes(stock::cache_size(&dir)), dir.display())).unwrap_or_default();
     if outcome.offline() {
-        return ("3D models not fetched".to_owned(), format!("Kelvin could not reach KiCad's model library ({}). Simple placeholder models stay until you try again.", outcome.failed[0].1));
+        return ("3D models not fetched".to_owned(), format!("Falcon could not reach KiCad's model library ({}). Simple placeholder models stay until you try again.", outcome.failed[0].1));
     }
     let mut detail = format!("{} from KiCad's library {} ({}) in {:.1} s.", plural(outcome.fetched.len(), "model", "models"), stock::LIBRARY_TAG, megabytes(outcome.bytes()), outcome.seconds);
     if outcome.present > 0 {
@@ -69,7 +69,7 @@ impl State {
             return;
         };
         let Some(dir) = stock::cache_dir() else {
-            self.say(Kind::Refusal { near: None }, "3D models not fetched", "Kelvin has no folder for downloaded 3D models on this machine.");
+            self.say(Kind::Refusal { near: None }, "3D models not fetched", "Falcon has no folder for downloaded 3D models on this machine.");
             return;
         };
         let installed = self.viewer3d.installed_model_dirs();
@@ -89,9 +89,9 @@ impl State {
             });
             let _ = send.send(outcome);
         };
-        if kelvin_engine::threads::spawn_or_give_back("kelvin-3d-stock", work).is_err() {
+        if falcon_engine::threads::spawn_or_give_back("falcon-3d-stock", work).is_err() {
             self.background_jobs.remove(&job);
-            self.say(Kind::Refusal { near: None }, "3D models not fetched", "Kelvin could not start a thread for the download. Try again.");
+            self.say(Kind::Refusal { near: None }, "3D models not fetched", "Falcon could not start a thread for the download. Try again.");
             return;
         }
         self.viewer3d.stock = StockModels { fetching: Some(Fetching { done, total, cancel, reply, job }), last: None };
@@ -120,14 +120,14 @@ impl State {
     }
 
     pub fn forget_absent_stock_models(&mut self) -> Result<usize, String> {
-        let dir = stock::cache_dir().ok_or("Kelvin has no folder for downloaded 3D models on this machine.")?;
+        let dir = stock::cache_dir().ok_or("Falcon has no folder for downloaded 3D models on this machine.")?;
         let forgotten = stock::forget_absent(&dir).map_err(|error| format!("{}: {error}", dir.display()))?;
         self.viewer3d.forget_models();
         Ok(forgotten)
     }
 
     pub fn clear_stock_models(&mut self) -> Result<u64, String> {
-        let dir = stock::cache_dir().ok_or("Kelvin has no folder for downloaded 3D models on this machine.")?;
+        let dir = stock::cache_dir().ok_or("Falcon has no folder for downloaded 3D models on this machine.")?;
         let freed = stock::clear(&dir).map_err(|error| format!("{}: {error}", dir.display()))?;
         self.viewer3d.forget_models();
         Ok(freed)
@@ -151,7 +151,7 @@ pub fn control(s: &State) -> Option<El> {
                 None => format!("Get {}", plural(count, "model", "models")),
             };
             let help = format!(
-                "Downloads {} for {} from KiCad's 3D model library (kicad-packages3D {} on gitlab.com) into Kelvin's cache, checks each against the library's checksum, and replaces the stand-ins. The board file does not change.",
+                "Downloads {} for {} from KiCad's 3D model library (kicad-packages3D {} on gitlab.com) into Falcon's cache, checks each against the library's checksum, and replaces the stand-ins. The board file does not change.",
                 plural(count, "model", "models"),
                 plural(plan.part_count(), "part", "parts"),
                 stock::LIBRARY_TAG

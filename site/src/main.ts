@@ -50,7 +50,7 @@ guideNav.className = 'legal-guides';
 guideNav.setAttribute('aria-label', 'Guides');
 for (const [href, label] of [
   ['/mcp/', 'MCP server'],
-  ['/kicad/', 'Kelvin vs KiCad'],
+  ['/kicad/', 'Falcon vs KiCad'],
   ['/speed/', 'Speed benchmarks'],
   ['/ci/', 'GitHub Actions'],
   ['/llms.txt', 'llms.txt'],

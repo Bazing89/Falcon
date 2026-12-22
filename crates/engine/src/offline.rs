@@ -2,7 +2,7 @@ use std::io::Write;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-pub const LOG_NAME: &str = "kelvin-network-refused.log";
+pub const LOG_NAME: &str = "falcon-network-refused.log";
 pub const SELF_TEST_HOST: &str = "offline-self-test.invalid";
 pub const REFUSAL: &str = "network access is off (KELVIN_OFFLINE=1 or a scene run)";
 

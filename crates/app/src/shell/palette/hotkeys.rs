@@ -1,7 +1,7 @@
 use crate::shell::chrome::Cut;
 use std::path::PathBuf;
 
-use kelvin_engine::project::user_settings_dir;
+use falcon_engine::project::user_settings_dir;
 use rune::{Chord, Color, Cursor, El, FileDialogOptions, GrowthSpec, Key, KeyPlatform, ScrollSpec, TextEdit, Tx, col, edit_access, el, row, text, text_input};
 
 use rune_kit::{Menu, MenuItem};
@@ -153,7 +153,7 @@ fn presets(s: &State, c: &Colors) -> El {
             e.differs = !e.differs;
         }
     });
-    row().role("radiogroup").label("Keymap preset").gap(4.0).child(pick(Preset::Kelvin)).child(pick(Preset::KiCad)).child(differs_chip)
+    row().role("radiogroup").label("Keymap preset").gap(4.0).child(pick(Preset::Falcon)).child(pick(Preset::KiCad)).child(differs_chip)
 }
 
 fn differs_head(c: &Colors) -> El {
@@ -170,8 +170,8 @@ fn differs_head(c: &Colors) -> El {
 fn differs_note(s: &State, c: &Colors) -> El {
     let keys = s.keymap.caps(super::super::keymap::Action::SwitchKeymap).join(" ");
     let note = match s.keymap.preset {
-        Preset::Kelvin => format!("Kelvin keeps KiCad's names. {keys} switches to KiCad's keys."),
-        Preset::KiCad => "You use KiCad's keys. These are the ones Kelvin had to change.".to_owned(),
+        Preset::Falcon => format!("Falcon keeps KiCad's names. {keys} switches to KiCad's keys."),
+        Preset::KiCad => "You use KiCad's keys. These are the ones Falcon had to change.".to_owned(),
     };
     row().px(space::DIALOG_PAD)
         .py(crate::theme::step::S1H)
@@ -564,7 +564,7 @@ pub fn view(s: &State, e: &Editor, window: [f32; 2]) -> El {
     let c = &s.theme.c;
     let preset_note = match s.keymap.preset {
         Preset::KiCad => "KiCad's hotkeys, kept in KiCad's user.hotkeys. The KiCad keys preset uses them.",
-        Preset::Kelvin => "KiCad's hotkeys, kept in KiCad's user.hotkeys. They apply when the KiCad keys preset is on.",
+        Preset::Falcon => "KiCad's hotkeys, kept in KiCad's user.hotkeys. They apply when the KiCad keys preset is on.",
     };
     let mut layer = Vec::new();
     let middle = e.capture.is_some().then(|| prompt(e, &s.theme)).or_else(|| conflict(e, &s.theme));
@@ -607,7 +607,7 @@ pub fn scene_conflict(s: &mut State) {
     if let Some(e) = editor(s)
         && let Some(at) = e.selected
     {
-        e.edit_item(at, kelvin_engine::action::hotkeys_basic::MD_CTRL + 'S' as i32, false);
+        e.edit_item(at, falcon_engine::action::hotkeys_basic::MD_CTRL + 'S' as i32, false);
     }
 }
 
@@ -627,6 +627,6 @@ pub fn scene_changed(s: &mut State) {
     if let Some(e) = editor(s)
         && let Some(at) = e.selected
     {
-        e.edit_item(at, kelvin_engine::action::hotkeys_basic::key_code_from_key_name("Shift+F9"), false);
+        e.edit_item(at, falcon_engine::action::hotkeys_basic::key_code_from_key_name("Shift+F9"), false);
     }
 }

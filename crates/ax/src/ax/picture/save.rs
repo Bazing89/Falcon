@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::ax::{AxError, Fault};
-use kelvin_engine::core::Engine;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::geom::V2;
+use falcon_engine::ax::{AxError, Fault};
+use falcon_engine::core::Engine;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::geom::V2;
 use serde::{Deserialize, Serialize};
 
 pub(crate) const MAX_MARKS: usize = 24;
@@ -138,7 +138,7 @@ pub(crate) fn resolve_save(engine: &Engine, rel: &str, overwrite: bool) -> Resul
     if !Path::new(rel).extension().is_some_and(|extension| extension.eq_ignore_ascii_case("png")) {
         return Err(bad(format!("{rel} does not end in .png")));
     }
-    let full = kelvin_plugins::inside(engine, "render", rel).map_err(|failure| bad(format!("pictures are saved inside the project folder: {}", failure.cause)))?;
+    let full = falcon_plugins::inside(engine, "render", rel).map_err(|failure| bad(format!("pictures are saved inside the project folder: {}", failure.cause)))?;
     if full.is_file() {
         if !std::fs::read(&full).is_ok_and(|bytes| bytes.starts_with(b"\x89PNG\r\n\x1a\n")) {
             return Err(AxError::argument("save", format!("{rel} exists and is not a PNG picture"), "choose another name"));
@@ -158,7 +158,7 @@ fn write_save(spec: &SaveSpec, bytes: &[u8], pixels: (u32, u32), frame_mm: [f64;
     if !spec.overwrite {
         std::fs::File::create_new(&spec.full).map_err(|error| if error.kind() == std::io::ErrorKind::AlreadyExists { taken(&spec.rel) } else { failed(error) })?;
     }
-    if let Err(error) = kelvin_engine::atomic_file::write(&spec.full, bytes) {
+    if let Err(error) = falcon_engine::atomic_file::write(&spec.full, bytes) {
         if !spec.overwrite {
             std::fs::remove_file(&spec.full).map_err(failed)?;
         }

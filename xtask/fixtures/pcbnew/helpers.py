@@ -148,18 +148,18 @@ def evaluate(module, found, stream):
         stream.write(json.dumps(outcome(module, helper, arguments)) + "\n")
 
 
-def compare(found, oracle, kelvin):
+def compare(found, oracle, falcon):
     totals = {}
     lines = []
     for index, (helper, arguments) in enumerate(found):
         total = totals.setdefault(helper, [0, 0])
         total[0] += 1
         expected = oracle[index] if index < len(oracle) else None
-        got = kelvin[index] if index < len(kelvin) else None
+        got = falcon[index] if index < len(falcon) else None
         if expected is None or got is None or expected != got or '"absent"' in expected:
             total[1] += 1
             if total[1] <= SHOWN:
-                lines.append(f"different: {helper}{json.dumps(arguments)}: KiCad {expected} | Kelvin {got}")
+                lines.append(f"different: {helper}{json.dumps(arguments)}: KiCad {expected} | Falcon {got}")
     return totals, lines
 
 
@@ -196,20 +196,20 @@ def main():
         with open(cases_path, "w", encoding="utf-8") as stream:
             json.dump(found, stream)
         oracle_code, oracle = side(sys.argv[1], None, cases_path, os.path.join(work, "oracle.jsonl"))
-        kelvin_code, kelvin = side(sys.executable, PACKAGE_PATH, cases_path, os.path.join(work, "kelvin.jsonl"))
-    totals, lines = compare(found, oracle, kelvin)
+        falcon_code, falcon = side(sys.executable, PACKAGE_PATH, cases_path, os.path.join(work, "falcon.jsonl"))
+    totals, lines = compare(found, oracle, falcon)
     for line in lines:
         print(line)
     for helper, (count, different) in totals.items():
         if different:
             print(f"{helper}: {different} of {count} different")
-    for name, code, answered in (("KiCad", oracle_code, oracle), ("Kelvin", kelvin_code, kelvin)):
+    for name, code, answered in (("KiCad", oracle_code, oracle), ("Falcon", falcon_code, falcon)):
         if code != 0 or len(answered) != len(found):
             last = found[min(len(answered), len(found) - 1)]
             print(f"{name} side ended with code {code} after {len(answered)} of {len(found)} cases, at {last[0]}{json.dumps(last[1])}")
     different = sum(total[1] for total in totals.values())
     print(f"pcbnew-helpers: {len(totals)} helpers, {len(found)} cases, {different} different")
-    return 0 if different == 0 and oracle_code == 0 and kelvin_code == 0 else 1
+    return 0 if different == 0 and oracle_code == 0 and falcon_code == 0 else 1
 
 
 if __name__ == "__main__":

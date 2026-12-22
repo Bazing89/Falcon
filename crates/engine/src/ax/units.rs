@@ -227,7 +227,7 @@ mod tests {
             assert!(!lengths.iter().any(|seen| seen.starts_with(&format!("{known} "))), "{known} is a count: {lengths:#?}");
         }
         assert!(counts.len() > 50, "{counts:?}");
-        if std::env::var_os("KELVIN_AX_LIST_LENGTHS").is_some() {
+        if std::env::var_os("FALCON_AX_LIST_LENGTHS").is_some() {
             panic!("{lengths:#?}");
         }
     }

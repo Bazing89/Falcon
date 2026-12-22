@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use kelvin_engine::frame_guard::watching;
+use falcon_engine::frame_guard::watching;
 
 use super::keymap::Action;
 use super::plot_board_tests::board_copy;
@@ -22,7 +22,7 @@ fn drain_save(s: &mut State) -> Vec<String> {
 fn move_first_footprint(s: &mut State) {
     let engine = s.engine.as_mut().unwrap();
     let footprint = engine.design().pcb().footprints[0].uuid.to_string();
-    engine.apply_batch(&[kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint], "dx": 1_270_000 }) }]).unwrap();
+    engine.apply_batch(&[falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint], "dx": 1_270_000 }) }]).unwrap();
 }
 
 #[test]

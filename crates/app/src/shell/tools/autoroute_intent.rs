@@ -6,7 +6,7 @@ use crate::shell::{
     layers_panel::disclosure,
 };
 use crate::theme::{space, text as ty};
-use kelvin_engine::plot::fmt::fixed;
+use falcon_engine::plot::fmt::fixed;
 use rune::{El, col, row, spacer, text};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};

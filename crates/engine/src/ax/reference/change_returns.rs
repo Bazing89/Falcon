@@ -5,7 +5,7 @@ use super::needs_plan;
 macro_rules! applied {
     ($($rows:literal)?) => {
         concat!(
-            "kelvin.apply: {revision,description,diff:{added,removed,modified:[{document,id,kind}]},warnings?:string[],touched?:[left,top,right,bottom] mm",
+            "falcon.apply: {revision,description,diff:{added,removed,modified:[{document,id,kind}]},warnings?:string[],touched?:[left,top,right,bottom] mm",
             $(",", $rows,)?
             "}"
         )

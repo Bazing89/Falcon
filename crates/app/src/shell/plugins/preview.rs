@@ -4,10 +4,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::geom::V2;
-use kelvin_plugins::preview::{Preview, Severity, Shape as Drawn, Tone};
-use kelvin_plugins::{Failure, Plugin, Progress, Runner, Scope};
+use falcon_engine::core::Engine;
+use falcon_engine::geom::V2;
+use falcon_plugins::preview::{Preview, Severity, Shape as Drawn, Tone};
+use falcon_plugins::{Failure, Plugin, Progress, Runner, Scope};
 use rune::{Color, Cursor, El, LineCap, Shape, canvas, col, el, row, text};
 use serde_json::{Map, Value};
 
@@ -142,7 +142,7 @@ impl State {
         let stop = Stop(Arc::new(AtomicBool::new(false)));
         let (stopped, waker, selection) = (stop.0.clone(), self.waker.clone(), asked.selection.clone());
         let run = std::thread::Builder::new()
-            .name("kelvin-preview".into())
+            .name("falcon-preview".into())
             .stack_size(STACK)
             .spawn(move || {
                 let found = look(&mut aside, &plugin, &values, &selection, &stopped);
@@ -210,7 +210,7 @@ fn look(engine: &mut Engine, plugin: &Plugin, values: &Map<String, Value>, selec
         }
     }
     let ran = session.finish(engine);
-    Some(kelvin_plugins::preview::of(&plugin.manifest.id, &ran))
+    Some(falcon_plugins::preview::of(&plugin.manifest.id, &ran))
 }
 
 struct Ink {

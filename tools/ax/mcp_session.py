@@ -14,15 +14,15 @@ def png_size(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Drive `kelvin mcp` over stdio and measure what each reply costs an agent.")
-    parser.add_argument("--kelvin", required=True)
+    parser = argparse.ArgumentParser(description="Drive `falcon mcp` over stdio and measure what each reply costs an agent.")
+    parser.add_argument("--falcon", required=True)
     parser.add_argument("--calls", required=True, help="JSON file: a list of {label, name, arguments}")
-    parser.add_argument("--flag", action="append", default=[], help="an extra argument after `kelvin mcp`")
+    parser.add_argument("--flag", action="append", default=[], help="an extra argument after `falcon mcp`")
     parser.add_argument("--show", action="store_true", help="print each reply's model-facing text")
     parser.add_argument("--save", help="a folder to write each reply's PNG pictures into")
     options = parser.parse_args()
     calls = json.load(open(options.calls))
-    process = subprocess.Popen([options.kelvin, "mcp", *options.flag], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+    process = subprocess.Popen([options.falcon, "mcp", *options.flag], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
     next_id = [0]
 
     def rpc(method, params=None):

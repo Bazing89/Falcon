@@ -14,7 +14,7 @@ const FOOTPRINT: &str = r#"(footprint "Probe" (layer "F.Cu") (attr smd)
   (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu" "F.Mask" "F.Paste")))"#;
 
 fn check(dir: &Path, args: &[&str], code: i32) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_kelvin"))
+    let output = Command::new(env!("CARGO_BIN_EXE_falcon"))
         .current_dir(dir)
         .args(["parts", "check", "--json"])
         .args(args)
@@ -25,7 +25,7 @@ fn check(dir: &Path, args: &[&str], code: i32) -> Value {
 }
 
 fn pair(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelvin-check-pair-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-check-pair-{name}-{}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     std::fs::write(dir.join("Lib.kicad_sym"), SYMBOL).unwrap();
     std::fs::write(dir.join("Probe.kicad_mod"), FOOTPRINT).unwrap();

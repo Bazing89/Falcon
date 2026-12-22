@@ -13,7 +13,7 @@ pub(super) struct Coming {
 
 impl Coming {
     pub(super) fn spawn(make: impl FnOnce() -> Carried + Send + 'static) -> Arc<Coming> {
-        match kelvin_engine::threads::spawn_or_give_back("kelvin-pick-tables", make) {
+        match falcon_engine::threads::spawn_or_give_back("falcon-pick-tables", make) {
             Ok(thread) => Arc::new(Coming { tables: OnceLock::new(), thread: Mutex::new(Some(thread)) }),
             Err(make) => Arc::new(Coming { tables: OnceLock::from(make()), thread: Mutex::new(None) }),
         }
@@ -34,7 +34,7 @@ impl Coming {
 pub(super) fn spawn_pick_fill(board: &Arc<Board>, tables: &Tables, stopped: Arc<AtomicBool>) {
     let (tables, board) = (tables.clone(), board.clone());
     std::thread::Builder::new()
-        .name("kelvin-pick-fill".into())
+        .name("falcon-pick-fill".into())
         .spawn(move || {
             let filling = tables.get().geometry.clone();
             drop(tables);
@@ -42,7 +42,7 @@ pub(super) fn spawn_pick_fill(board: &Arc<Board>, tables: &Tables, stopped: Arc<
             if Arc::strong_count(&filling) > 1 && !stopped.load(Ordering::Relaxed) {
                 filling.prepare(&board);
             }
-            eprintln!("kelvin: pick geometry {:.0} ms", started.elapsed().as_secs_f64() * 1000.0);
+            eprintln!("falcon: pick geometry {:.0} ms", started.elapsed().as_secs_f64() * 1000.0);
         })
         .expect("the pick fill thread starts");
 }
@@ -52,7 +52,7 @@ pub fn spawn_pick_job<T: Send + 'static>(pcb: &Pcb, job: impl FnOnce(&Board, &Pi
     let (geometry, board) = (pcb.tables.get().geometry.clone(), pcb.board().clone());
     let held = geometry.clone();
     std::thread::Builder::new()
-        .name("kelvin-pick".into())
+        .name("falcon-pick".into())
         .spawn(move || {
             let _ = send.send(job(&board, &geometry));
             if let Some(waker) = waker {
@@ -63,11 +63,11 @@ pub fn spawn_pick_job<T: Send + 'static>(pcb: &Pcb, job: impl FnOnce(&Board, &Pi
     (done, held)
 }
 
-pub fn spawn_pick_warm(pcb: &Pcb, items: Vec<kelvin_engine::pcb::expr::item::ItemId>, pixel: f64, waker: Option<Waker>) -> Receiver<()> {
+pub fn spawn_pick_warm(pcb: &Pcb, items: Vec<falcon_engine::pcb::expr::item::ItemId>, pixel: f64, waker: Option<Waker>) -> Receiver<()> {
     let (send, done) = channel();
     let (geometry, board) = (pcb.tables.get().geometry.clone(), pcb.board().clone());
     std::thread::Builder::new()
-        .name("kelvin-pick-warm".into())
+        .name("falcon-pick-warm".into())
         .spawn(move || {
             geometry.warm(&board, &items, pixel);
             let _ = send.send(());

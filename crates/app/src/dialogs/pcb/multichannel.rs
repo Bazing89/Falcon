@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/dialog_multichannel_repeat_layout.cpp (DIALOG_MULTICHANNEL_REPEAT_LAYOUT: the reference rule area, the anchor footprint, the target rule areas with their compatibility and the copy options).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::core::{ArgDef, ArgKind};
+use falcon_engine::kiid::Kiid;
 use serde_json::{Value, json};
 
 use crate::dialogs::{Control, Dialog, Picker, Values, no_close, title_key, unchanged};

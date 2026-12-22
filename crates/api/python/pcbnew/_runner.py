@@ -90,7 +90,7 @@ def run_plugin(options, rest):
     else:
         board._flush()
         board._push_selection()
-    print("KELVIN-PLUGIN-RETURNED", file=sys.stderr, flush=True)
+    print("FALCON-PLUGIN-RETURNED", file=sys.stderr, flush=True)
     if application is not None:
         _keep_windows_open(application)
     return 0

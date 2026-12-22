@@ -13,7 +13,7 @@ use crate::pcb::{mask_new_uuids, same_but_pointer_order, uuids};
 use crate::plot::Class;
 
 const KICAD_LIMIT: Duration = Duration::from_secs(180);
-const KELVIN_LIMIT: Duration = Duration::from_secs(300);
+const FALCON_LIMIT: Duration = Duration::from_secs(300);
 const PLOT_LAYERS: &str = "F.Cu,In1.Cu,B.Cu,F.SilkS,B.SilkS,F.Mask,B.Mask,F.Paste,Edge.Cuts,F.Fab,B.Fab,Dwgs.User,F.CrtYd";
 const GERBER_LAYERS: &str = "F.Cu,In1.Cu,In2.Cu,In30.Cu,B.Cu,F.SilkS,B.SilkS,F.Mask,B.Mask,F.Paste,B.Paste,Edge.Cuts,F.Fab,B.Fab,Dwgs.User";
 
@@ -284,7 +284,7 @@ fn execute(mut command: Command, folder: &Path, limit: Duration, log: &str) -> R
 }
 
 struct Programs {
-    kelvin: PathBuf,
+    falcon: PathBuf,
     app: PathBuf,
 }
 
@@ -347,18 +347,18 @@ fn kicad_side(job: &Job, input: &str, source: &Path, folder: &Path) -> Ran {
     ran
 }
 
-fn rewritten(kicad: &Path, kelvin: &Path, source: &Path) -> Vec<String> {
+fn rewritten(kicad: &Path, falcon: &Path, source: &Path) -> Vec<String> {
     let mut differences = Vec::new();
     let design = |name: &String| ["kicad_pcb", "kicad_sch", "kicad_sym", "kicad_mod", "kicad_pro"].iter().any(|extension| name.ends_with(&format!(".{extension}")));
-    let names: BTreeSet<String> = files_below(kicad).into_iter().chain(files_below(kelvin)).filter(design).collect();
+    let names: BTreeSet<String> = files_below(kicad).into_iter().chain(files_below(falcon)).filter(design).collect();
     for name in names {
         let original = String::from_utf8_lossy(&fs::read(source.join(&name)).unwrap_or_default()).into_owned();
-        let (Ok(theirs), ours) = (fs::read(kicad.join(&name)), fs::read(kelvin.join(&name))) else {
-            differences.push(format!("{name}: Kelvin writes the file, KiCad does not"));
+        let (Ok(theirs), ours) = (fs::read(kicad.join(&name)), fs::read(falcon.join(&name))) else {
+            differences.push(format!("{name}: Falcon writes the file, KiCad does not"));
             continue;
         };
         let Ok(ours) = ours else {
-            differences.push(format!("{name}: KiCad writes the file, Kelvin does not"));
+            differences.push(format!("{name}: KiCad writes the file, Falcon does not"));
             continue;
         };
         if ours == theirs {
@@ -409,24 +409,24 @@ fn folder_name(folder: &Path) -> String {
     folder.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
-fn output_files(kicad: &Path, kelvin: &Path, each: impl Fn(&str) -> Option<String>) -> Vec<String> {
-    let (theirs, ours) = (files_below(kicad), files_below(kelvin));
+fn output_files(kicad: &Path, falcon: &Path, each: impl Fn(&str) -> Option<String>) -> Vec<String> {
+    let (theirs, ours) = (files_below(kicad), files_below(falcon));
     let mut differences: Vec<String> = theirs.difference(&ours).map(|name| format!("{name}: only KiCad writes it")).collect();
-    differences.extend(ours.difference(&theirs).map(|name| format!("{name}: only Kelvin writes it")));
+    differences.extend(ours.difference(&theirs).map(|name| format!("{name}: only Falcon writes it")));
     differences.extend(theirs.intersection(&ours).filter_map(|name| each(name)));
     differences
 }
 
-fn compare_outputs(job: &Job, input: &str, kicad: &Path, kelvin: &Path, source: &Path) -> Vec<String> {
-    let (want, got) = (kicad.join(job.out), kelvin.join(job.out));
+fn compare_outputs(job: &Job, input: &str, kicad: &Path, falcon: &Path, source: &Path) -> Vec<String> {
+    let (want, got) = (kicad.join(job.out), falcon.join(job.out));
     match job.compare {
-        Compare::Rewritten => rewritten(kicad, kelvin, source),
-        Compare::DrcReport => match (json(&want, &folder_name(kicad)), json(&got, &folder_name(kelvin))) {
+        Compare::Rewritten => rewritten(kicad, falcon, source),
+        Compare::DrcReport => match (json(&want, &folder_name(kicad)), json(&got, &folder_name(falcon))) {
             (Ok(theirs), Ok(ours)) => crate::drc::report_differences(&ours, &theirs, &source.join(input)),
             (Err(_), Err(_)) => Vec::new(),
             (theirs, ours) => vec![theirs.err().or(ours.err()).unwrap_or_default()],
         },
-        Compare::ErcReport => match (json(&want, &folder_name(kicad)), json(&got, &folder_name(kelvin))) {
+        Compare::ErcReport => match (json(&want, &folder_name(kicad)), json(&got, &folder_name(falcon))) {
             (Ok(theirs), Ok(ours)) => crate::erc::report_differences(&theirs, &ours, source),
             (Err(_), Err(_)) => Vec::new(),
             (theirs, ours) => vec![theirs.err().or(ours.err()).unwrap_or_default()],
@@ -434,17 +434,17 @@ fn compare_outputs(job: &Job, input: &str, kicad: &Path, kelvin: &Path, source: 
         Compare::Netlist => match (fs::read(&want), fs::read(&got)) {
             (Ok(theirs), Ok(ours)) => {
                 let theirs = crate::netlist::normalize(&String::from_utf8_lossy(&theirs), kicad);
-                let ours = crate::netlist::normalize(&String::from_utf8_lossy(&ours), kelvin);
+                let ours = crate::netlist::normalize(&String::from_utf8_lossy(&ours), falcon);
                 crate::netlist::first_difference(&ours, &theirs).into_iter().collect()
             }
             (Err(_), Err(_)) => Vec::new(),
-            (theirs, _) => vec![format!("only {} writes the netlist", if theirs.is_ok() { "KiCad" } else { "Kelvin" })],
+            (theirs, _) => vec![format!("only {} writes the netlist", if theirs.is_ok() { "KiCad" } else { "Falcon" })],
         },
         Compare::Fabrication => {
-            let (kicad_root, kelvin_root) = (kicad.to_path_buf(), kelvin.to_path_buf());
+            let (kicad_root, falcon_root) = (kicad.to_path_buf(), falcon.to_path_buf());
             output_files(&want, &got, |name| {
                 let (a, b) = (fs::read(want.join(name)).ok()?, fs::read(got.join(name)).ok()?);
-                crate::fab_export::compare_file(name, &a, &b, &[&kicad_root, &kelvin_root])
+                crate::fab_export::compare_file(name, &a, &b, &[&kicad_root, &falcon_root])
             })
         }
         Compare::Plot(format) => output_files(&want, &got, |name| match crate::plot::compare_file(&got.join(name), &want.join(name), format) {
@@ -455,11 +455,11 @@ fn compare_outputs(job: &Job, input: &str, kicad: &Path, kelvin: &Path, source: 
     }
 }
 
-fn kelvin_side(job: &Job, input: &str, source: &Path, folder: &Path, programs: &Programs, threads: Option<usize>) -> Ran {
+fn falcon_side(job: &Job, input: &str, source: &Path, folder: &Path, programs: &Programs, threads: Option<usize>) -> Ran {
     let _ = fs::remove_dir_all(folder);
     crate::fs_util::copy_tree(source, folder).expect("copy a case file");
     let snapshot = job.compare == Compare::Snapshot;
-    let mut command = Command::new(if snapshot { &programs.app } else { &programs.kelvin });
+    let mut command = Command::new(if snapshot { &programs.app } else { &programs.falcon });
     if snapshot {
         command.arg(input).args(["--snap", "snap.png", "--at", "1", "--scale", "1", "--size", "1440x900"]);
     } else {
@@ -469,17 +469,17 @@ fn kelvin_side(job: &Job, input: &str, source: &Path, folder: &Path, programs: &
     if let Some(threads) = threads {
         command.env("RAYON_NUM_THREADS", threads.to_string());
     }
-    execute(command, folder, KELVIN_LIMIT, &folder_name(folder))
+    execute(command, folder, FALCON_LIMIT, &folder_name(folder))
 }
 
 fn snapshot(job: &Job, input: &str, source: &Path, folder: &Path, programs: &Programs) -> Verdict {
-    let kelvin = folder.join("kelvin");
-    let ran = kelvin_side(job, input, source, &kelvin, programs, None);
+    let falcon = folder.join("falcon");
+    let ran = falcon_side(job, input, source, &falcon, programs, None);
     let (class, detail) = if ran.ended == Ended::Limit {
         ("hang", why(&ran))
     } else if ran.crashed() {
         ("crash", why(&ran))
-    } else if ran.ended != Ended::Code(0) || !kelvin.join("snap.png").is_file() {
+    } else if ran.ended != Ended::Code(0) || !falcon.join("snap.png").is_file() {
         ("refuses", why(&ran))
     } else {
         ("equal", String::new())
@@ -490,11 +490,11 @@ fn snapshot(job: &Job, input: &str, source: &Path, folder: &Path, programs: &Pro
 fn judge_threads(job: &Job, input: &str, source: &Path, folder: &Path, programs: &Programs, counts: &[usize]) -> Vec<Verdict> {
     fs::create_dir_all(folder).expect("create the job folder");
     let base = folder.join("default");
-    let first = kelvin_side(job, input, source, &base, programs, None);
+    let first = falcon_side(job, input, source, &base, programs, None);
     let mut verdicts = Vec::new();
     for &threads in counts {
         let other = folder.join(format!("threads{threads}"));
-        let ran = kelvin_side(job, input, source, &other, programs, Some(threads));
+        let ran = falcon_side(job, input, source, &other, programs, Some(threads));
         let (class, detail) = if ran.ended == Ended::Limit {
             ("hang", format!("{} (default {:?} in {:.1} s)", why(&ran), first.ended, first.seconds))
         } else if ran.crashed() {
@@ -537,9 +537,9 @@ fn judge(job: &Job, input: &str, source: &Path, folder: &Path, programs: &Progra
     if job.compare == Compare::Snapshot {
         return snapshot(job, input, source, folder, programs);
     }
-    let (kicad, kelvin) = (folder.join("kicad"), folder.join("kelvin"));
+    let (kicad, falcon) = (folder.join("kicad"), folder.join("falcon"));
     let theirs = kicad_side(job, input, source, &kicad);
-    let ours = kelvin_side(job, input, source, &kelvin, programs, None);
+    let ours = falcon_side(job, input, source, &falcon, programs, None);
     let verdict = |class, detail| Verdict { job: job.name.to_string(), class, detail };
     if ours.ended == Ended::Limit {
         return verdict("hang", format!("{} (KiCad {:?} in {:.1} s)", why(&ours), theirs.ended, theirs.seconds));
@@ -548,10 +548,10 @@ fn judge(job: &Job, input: &str, source: &Path, folder: &Path, programs: &Progra
         return verdict("crash", format!("{} (KiCad {:?})", why(&ours), theirs.ended));
     }
     match (theirs.ended, ours.ended) {
-        (Ended::Code(code), _) if theirs.crashed() => verdict("kicad-crash", format!("KiCad exit {code}; Kelvin {:?}: {}", ours.ended, one_line(&ours.stderr))),
-        (Ended::Limit | Ended::NotStarted, _) => verdict("kicad-crash", format!("KiCad {:?}; Kelvin {:?}", theirs.ended, ours.ended)),
+        (Ended::Code(code), _) if theirs.crashed() => verdict("kicad-crash", format!("KiCad exit {code}; Falcon {:?}: {}", ours.ended, one_line(&ours.stderr))),
+        (Ended::Limit | Ended::NotStarted, _) => verdict("kicad-crash", format!("KiCad {:?}; Falcon {:?}", theirs.ended, ours.ended)),
         (Ended::Code(0), Ended::Code(0)) => {
-            let differences = compare_outputs(job, input, &kicad, &kelvin, source);
+            let differences = compare_outputs(job, input, &kicad, &falcon, source);
             if differences.is_empty() {
                 verdict("equal", String::new())
             } else {
@@ -561,8 +561,8 @@ fn judge(job: &Job, input: &str, source: &Path, folder: &Path, programs: &Progra
         }
         (Ended::Code(0), _) => verdict("refuses", why(&ours)),
         (Ended::Code(a), Ended::Code(b)) if a == b => verdict("equal", format!("both refuse with exit code {a}")),
-        (Ended::Code(a), Ended::Code(0)) => verdict("kicad-refuses", format!("KiCad exit {a}: {}; Kelvin accepts", one_line(&theirs.stderr))),
-        (Ended::Code(a), _) => verdict("differs", format!("exit code: KiCad {a} ({}), Kelvin {:?} ({})", one_line(&theirs.stderr), ours.ended, one_line(&ours.stderr))),
+        (Ended::Code(a), Ended::Code(0)) => verdict("kicad-refuses", format!("KiCad exit {a}: {}; Falcon accepts", one_line(&theirs.stderr))),
+        (Ended::Code(a), _) => verdict("differs", format!("exit code: KiCad {a} ({}), Falcon {:?} ({})", one_line(&theirs.stderr), ours.ended, one_line(&ours.stderr))),
     }
 }
 
@@ -584,7 +584,7 @@ fn run_case(case: &Case, work: &Path, programs: &Programs, wanted: &[String], th
         let verdict = judge(job, &input, &source, &job_folder, programs);
         let mut keep = verdict.class != "equal" || job.name == "snap";
         if case.kind == Kind::Board && job.name == "drc" {
-            let (saved, ours) = (job_folder.join("kicad"), job_folder.join("kelvin"));
+            let (saved, ours) = (job_folder.join("kicad"), job_folder.join("falcon"));
             if matches!(verdict.class, "equal" | "differs") && saved.join(&input).is_file() && ours.join(&input).is_file() {
                 let differences = rewritten(&saved, &ours, &source);
                 let class = if differences.is_empty() { "equal" } else { "differs" };
@@ -598,7 +598,7 @@ fn run_case(case: &Case, work: &Path, programs: &Programs, wanted: &[String], th
             }
         }
         if !keep {
-            let _ = fs::remove_dir_all(job_folder.join("kelvin"));
+            let _ = fs::remove_dir_all(job_folder.join("falcon"));
         }
         verdicts.push(verdict);
     }
@@ -679,7 +679,7 @@ pub fn run(args: &[&str]) -> ExitCode {
     if !report_only {
         let beside = env::current_exe().expect("xtask has a path");
         let sibling = |name: &str| beside.with_file_name(format!("{name}{}", env::consts::EXE_SUFFIX));
-        let programs = Programs { kelvin: sibling("kelvin"), app: sibling("kelvin-app") };
+        let programs = Programs { falcon: sibling("falcon"), app: sibling("falcon-app") };
         let mut taken = BTreeMap::<(String, &str), usize>::new();
         let selected: Vec<Case> = cases(&corpus)
             .into_iter()

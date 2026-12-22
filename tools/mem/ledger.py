@@ -11,17 +11,17 @@ RULES = [
     ("courtyard session", ["courtyard"]),
     ("scene hit index", ["HitIndex"]),
     ("scene prims, tris, slots", ["Scene>::insert", "Scene>::new_slot", "Scene>::slot", "scene::pool"]),
-    ("board painter maps", ["kelvin_render::pcb"]),
+    ("board painter maps", ["falcon_render::pcb"]),
     ("board item map (uuid)", ["board_item_map", "each_child_id"]),
     ("connectivity and zone triangulations", ["connectivity"]),
     ("board parse and model", ["parser::", "load_board", "parse_board"]),
-    ("schematic and sheets", ["kelvin_engine::sch", "sim::migrate", "kelvin_render::sch", "Sheets"]),
+    ("schematic and sheets", ["falcon_engine::sch", "sim::migrate", "falcon_render::sch", "Sheets"]),
     ("fonts", ["font::", "skrifa"]),
     ("rune and ui", ["rune::", "rune_"]),
     ("wgpu", ["wgpu"]),
-    ("kelvin render (other)", ["kelvin_render"]),
-    ("kelvin engine (other)", ["kelvin_engine"]),
-    ("kelvin app (other)", ["kelvin_app"]),
+    ("falcon render (other)", ["falcon_render"]),
+    ("falcon engine (other)", ["falcon_engine"]),
+    ("falcon app (other)", ["falcon_app"]),
 ]
 
 

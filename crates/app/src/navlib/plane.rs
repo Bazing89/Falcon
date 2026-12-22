@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 common/spacenav/spnav_2d_plugin.cpp (OnPan: the pan and the zoom of a 2D editor from the cap of a libspnav device; OnRotate and OnButton are ignored), pcbnew/navlib/nl_pcbnew_plugin_impl.cpp and eeschema/navlib/nl_schematic_plugin_impl.cpp (the properties that the 3Dconnexion library reads and writes for a 2D editor: camera matrix, pointer position, view extents, model extents, and the fixed matrices).
 
-use kelvin_app::canvas::Canvas;
-use kelvin_engine::settings::common_settings::CommonSettings;
+use falcon_app::canvas::Canvas;
+use falcon_engine::settings::common_settings::CommonSettings;
 
 pub type Matrix = [f64; 16];
 pub type Point = [f64; 3];
@@ -82,7 +82,7 @@ impl Plane {
         if refused { Err(Refused::Error) } else { Ok(()) }
     }
 
-    pub fn model_extents(canvas: &Canvas, extent: Option<(kelvin_engine::geom::V2, kelvin_engine::geom::V2)>) -> Option<Box3> {
+    pub fn model_extents(canvas: &Canvas, extent: Option<(falcon_engine::geom::V2, falcon_engine::geom::V2)>) -> Option<Box3> {
         let (a, b) = extent?;
         let (min, max) = ([f64::from(a.x.min(b.x)), f64::from(a.y.min(b.y))], [f64::from(a.x.max(b.x)), f64::from(a.y.max(b.y))]);
         let half_depth = if max[0] == min[0] && max[1] == min[1] { 0.0 } else { 0.1 / canvas.points_per_nm };
@@ -117,7 +117,7 @@ pub fn on_pan(canvas: &mut Canvas, common: &CommonSettings, x: f64, y: f64, z: f
 
 #[cfg(test)]
 mod tests {
-    use kelvin_render::Scene;
+    use falcon_render::Scene;
 
     use super::*;
 
@@ -176,9 +176,9 @@ mod tests {
         let plane = Plane::new(&canvas);
         assert_eq!(plane.pointer_position(&canvas, Some([400.0, 300.0])), [1_000_000.0, 2_000_000.0, 0.0]);
         assert_eq!(plane.pointer_position(&canvas, None), [1_000_000.0, 2_000_000.0, 0.0]);
-        let extent = (kelvin_engine::geom::V2::new(10, 20), kelvin_engine::geom::V2::new(5, 40));
+        let extent = (falcon_engine::geom::V2::new(10, 20), falcon_engine::geom::V2::new(5, 40));
         assert_eq!(Plane::model_extents(&canvas, Some(extent)), Some([5.0, 20.0, -10_000.0, 10.0, 40.0, 10_000.0]));
-        let empty = kelvin_engine::geom::V2::new(7, 7);
+        let empty = falcon_engine::geom::V2::new(7, 7);
         assert_eq!(Plane::model_extents(&canvas, Some((empty, empty))), Some([7.0, 7.0, 0.0, 7.0, 7.0, 0.0]));
         assert_eq!(Plane::model_extents(&canvas, None), None);
     }

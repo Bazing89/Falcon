@@ -4,19 +4,19 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;
 use std::{env, fs};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::connectivity::ConnectivityData;
-use kelvin_engine::pcb::item_bbox::{drawing_bbox, footprint_bbox, track_bbox};
-use kelvin_engine::pcb::layer::{Lset, PcbLayerId};
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::pcb::zone::TeardropType;
-use kelvin_engine::settings::layer_ids::EDGE_CUTS;
-use kelvin_render::Camera;
-use kelvin_render::Headless;
-use kelvin_render::pcb::{BoardScene, Inputs, Opacities, Palette, ViewOptions, Visibility};
+use falcon_engine::core::Engine;
+use falcon_engine::geom::V2;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::connectivity::ConnectivityData;
+use falcon_engine::pcb::item_bbox::{drawing_bbox, footprint_bbox, track_bbox};
+use falcon_engine::pcb::layer::{Lset, PcbLayerId};
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::pcb::zone::TeardropType;
+use falcon_engine::settings::layer_ids::EDGE_CUTS;
+use falcon_render::Camera;
+use falcon_render::Headless;
+use falcon_render::pcb::{BoardScene, Inputs, Opacities, Palette, ViewOptions, Visibility};
 use serde_json::json;
 
 use crate::router_bench::child;
@@ -69,7 +69,7 @@ fn parse(args: &[&str]) -> Result<Options, String> {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Source {
     Designer,
-    Kelvin,
+    Falcon,
     Freerouting,
 }
 
@@ -77,7 +77,7 @@ impl Source {
     fn label(self) -> &'static str {
         match self {
             Source::Designer => "designer",
-            Source::Kelvin => "kelvin",
+            Source::Falcon => "falcon",
             Source::Freerouting => "freerouting",
         }
     }
@@ -221,7 +221,7 @@ fn copper_layers(board: &Board) -> Vec<PcbLayerId> {
 }
 
 fn pack_view(layers: &[PcbLayerId]) -> ViewOptions {
-    let mut display = kelvin_render::pcb::DisplayOptions::default();
+    let mut display = falcon_render::pcb::DisplayOptions::default();
     display.pad_clearance = false;
     display.show_page_limits = false;
     display.net_names = 0;
@@ -286,8 +286,8 @@ fn refilled(board_file: &Path, dir: &Path) -> Result<PathBuf, String> {
     Ok(target)
 }
 
-fn kelvin_board(row: &Row, work: &Path, timeout_s: u64) -> Result<PathBuf, String> {
-    let bench_dir = work.join("kelvin-bench");
+fn falcon_board(row: &Row, work: &Path, timeout_s: u64) -> Result<PathBuf, String> {
+    let bench_dir = work.join("falcon-bench");
     let keep_dir = work.join("keep");
     fs::create_dir_all(&bench_dir).map_err(|e| format!("create {}: {e}", bench_dir.display()))?;
     let exe = env::current_exe().map_err(|e| format!("own program: {e}"))?;
@@ -298,12 +298,12 @@ fn kelvin_board(row: &Row, work: &Path, timeout_s: u64) -> Result<PathBuf, Strin
     let limit = Duration::from_secs(timeout_s) + Duration::from_secs(timeout_s.max(900)) * 3 + Duration::from_secs(1500);
     match crate::oracle_run::run_child(&mut command, limit) {
         Ok(_) => {}
-        Err(e) => return Err(format!("the Kelvin bench run for {} ended early: {e}", row.name)),
+        Err(e) => return Err(format!("the Falcon bench run for {} ended early: {e}", row.name)),
     }
     let routed_dir = keep_dir.join(row.name).join("routed");
     let mut found: Vec<PathBuf> = fs::read_dir(&routed_dir).map_err(|e| format!("read {}: {e}", routed_dir.display()))?.flatten().map(|entry| entry.path()).filter(|path| path.extension().is_some_and(|ext| ext == "kicad_pcb")).collect();
     found.sort();
-    found.into_iter().next().ok_or_else(|| format!("the Kelvin bench run for {} kept no routed board", row.name))
+    found.into_iter().next().ok_or_else(|| format!("the Falcon bench run for {} kept no routed board", row.name))
 }
 
 fn corpus_dir() -> Result<PathBuf, String> {
@@ -325,8 +325,8 @@ fn pack_board(row: &Row, counted: bool, jar: Option<&Path>, timeout_s: u64, scra
     let zooms = zoom_crops(&designer_pcb, crop);
     let mut files: Vec<(Source, PathBuf)> = Vec::new();
     files.push((Source::Designer, refilled(&prepared.designer, &work.join("variant-designer"))?));
-    let kelvin_routed = kelvin_board(row, &work, timeout_s)?;
-    files.push((Source::Kelvin, refilled(&kelvin_routed, &work.join("variant-kelvin"))?));
+    let falcon_routed = falcon_board(row, &work, timeout_s)?;
+    files.push((Source::Falcon, refilled(&falcon_routed, &work.join("variant-falcon"))?));
     if let Some(jar) = jar {
         let routed = route_freerouting_board(&prepared.stripped, &work.join("freerouting"), jar, Duration::from_secs(timeout_s.max(300)))?;
         files.push((Source::Freerouting, refilled(&routed, &work.join("variant-freerouting"))?));
@@ -440,7 +440,7 @@ mod tests {
 
     #[test]
     fn the_pack_hides_which_image_is_whose_and_the_key_reproduces_it() {
-        let sources = [Source::Designer, Source::Kelvin, Source::Freerouting];
+        let sources = [Source::Designer, Source::Falcon, Source::Freerouting];
         let first = shuffle_letters(7, "sonde", &sources);
         let second = shuffle_letters(7, "sonde", &sources);
         assert_eq!(first, second, "a fixed seed shuffles twice the same way");
@@ -456,7 +456,7 @@ mod tests {
         walk(&pack, &mut names);
         for name in &names {
             let lowered = name.to_lowercase();
-            assert!(!lowered.contains("kelvin"), "{name} names its source");
+            assert!(!lowered.contains("falcon"), "{name} names its source");
             assert!(!lowered.contains("freerouting"), "{name} names its source");
             assert!(!lowered.contains("designer"), "{name} names its source");
         }
@@ -466,7 +466,7 @@ mod tests {
             assert_eq!(key["boards"]["sonde"][letter].as_str(), Some(source.label()), "key.json loses the mapping for {letter}");
         }
         let sheet = fs::read_to_string(pack.join("sheet.tsv")).expect("the sheet is written");
-        assert!(!sheet.to_lowercase().contains("kelvin"), "the sheet names a source");
+        assert!(!sheet.to_lowercase().contains("falcon"), "the sheet names a source");
         assert!(!sheet.to_lowercase().contains("freerouting"), "the sheet names a source");
         let _ = fs::remove_dir_all(&dir);
     }

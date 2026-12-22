@@ -123,7 +123,7 @@ fn typed_key(query: &str) -> Option<TypedKey> {
 }
 
 pub(super) fn key_note(s: &State, action: Action) -> Option<String> {
-    if s.keymap.preset != Preset::Kelvin {
+    if s.keymap.preset != Preset::Falcon {
         return None;
     }
     let id = s.keymap.binding(action).id;

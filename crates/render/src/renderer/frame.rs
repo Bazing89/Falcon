@@ -50,7 +50,7 @@ impl Renderer {
         let paint_size = if self.painted.is_empty() { (1, 1) } else { capacity };
         let paint_slices = self.painted.len().max(1) as u32;
         if self.paint.as_ref().is_none_or(|p| p.size != paint_size || (p.slices.len() as u32) < paint_slices) {
-            self.paint = Some(Coverage::new(device, paint_size, paint_slices, PAINT_FORMAT, "kelvin paint"));
+            self.paint = Some(Coverage::new(device, paint_size, paint_slices, PAINT_FORMAT, "falcon paint"));
             self.composite_bind = None;
             new_targets = true;
         }
@@ -141,7 +141,7 @@ impl Renderer {
             (Some(_), None) => false,
         };
         if remake_lit {
-            let made = Coverage::new(device, lit_size.unwrap_or((1, 1)), lit_need.max(1).next_power_of_two(), COVERAGE_FORMAT, "kelvin lit");
+            let made = Coverage::new(device, lit_size.unwrap_or((1, 1)), lit_need.max(1).next_power_of_two(), COVERAGE_FORMAT, "falcon lit");
             match self.lit.as_ref().filter(|old| had_lit && old.size == made.size) {
                 Some(old) => encoder.copy_texture_to_texture(
                     wgpu::TexelCopyTextureInfo { texture: &old.texture, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
@@ -201,7 +201,7 @@ impl Renderer {
         let lit: Vec<Lit> = lit_slots.iter().map(|&(layer, slot)| Lit { layer, slot, ranges: scene.highlighted_ranges(layer) }).collect();
         if self.shared.is_none() {
             self.shared = Some(device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("kelvin shared"),
+                label: Some("falcon shared"),
                 layout: &self.shared_layout,
                 entries: &[
                     wgpu::BindGroupEntry {
@@ -404,7 +404,7 @@ impl Renderer {
 
 impl Renderer {
     fn fit_coverage(&mut self, device: &wgpu::Device, capacity: (u32, u32), slices: u32, all_slices: u32, same_scale: bool, exact: bool) {
-        let array = |count| Coverage::new(device, capacity, count, COVERAGE_FORMAT, "kelvin coverage");
+        let array = |count| Coverage::new(device, capacity, count, COVERAGE_FORMAT, "falcon coverage");
         let main = self.coverage.as_ref().filter(|c| c.size == capacity).map(|c| c.slices.len() as u32);
         let held = self.coverage_slices();
         match main {

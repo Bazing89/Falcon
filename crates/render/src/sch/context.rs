@@ -2,21 +2,21 @@
 // eeschema/sch_symbol.cpp (ResolveTextVar, GetRef, GetUnitSelection, SubReference), eeschema/sch_field.cpp and
 // eeschema/sch_text.cpp (GetShownText): the text a sheet shows on one sheet path.
 
-use kelvin_engine::drawing_sheet::{Clock, PageInfo, PageSizeType, ProjectVars, TitleBlock};
-use kelvin_engine::geom::V2;
-use kelvin_engine::sch::format::mils_to_iu;
-use kelvin_engine::font::strings::{expand_text_vars, unescape_string, ExpandFlags};
-use kelvin_engine::project::drawing_sheet::DrawingSheet;
-use kelvin_engine::sch::field::{Field, FieldId};
-use kelvin_engine::sch::label::{Label, LabelKind, LabelShape};
-use kelvin_engine::sch::erc::is_operating_point;
-use kelvin_engine::sch::hierarchy::{Schematic, SheetPath};
-use kelvin_engine::sch::screen::{SchItem, Screen};
-use kelvin_engine::sch::sheet::Sheet;
-use kelvin_engine::sch::symbol::Symbol;
-use kelvin_engine::sch::plot::{directive_in_rule_area, Attribute};
-use kelvin_engine::sch::variants::Attribute as VariantAttribute;
-use kelvin_engine::sch::LibSymbol;
+use falcon_engine::drawing_sheet::{Clock, PageInfo, PageSizeType, ProjectVars, TitleBlock};
+use falcon_engine::geom::V2;
+use falcon_engine::sch::format::mils_to_iu;
+use falcon_engine::font::strings::{expand_text_vars, unescape_string, ExpandFlags};
+use falcon_engine::project::drawing_sheet::DrawingSheet;
+use falcon_engine::sch::field::{Field, FieldId};
+use falcon_engine::sch::label::{Label, LabelKind, LabelShape};
+use falcon_engine::sch::erc::is_operating_point;
+use falcon_engine::sch::hierarchy::{Schematic, SheetPath};
+use falcon_engine::sch::screen::{SchItem, Screen};
+use falcon_engine::sch::sheet::Sheet;
+use falcon_engine::sch::symbol::Symbol;
+use falcon_engine::sch::plot::{directive_in_rule_area, Attribute};
+use falcon_engine::sch::variants::Attribute as VariantAttribute;
+use falcon_engine::sch::LibSymbol;
 
 use super::inputs::LabelNet;
 
@@ -377,7 +377,7 @@ mod tests {
         let directory = crate::model3d::synth::tests::scratch("a_directive_label_inside_a_rule_area");
         let file = directory.join("area.kicad_sch");
         std::fs::write(&file, include_str!("rule_area_tokens.kicad_sch")).unwrap();
-        let loaded = kelvin_engine::sch::eeschema_helpers::load_schematic(&file).unwrap();
+        let loaded = falcon_engine::sch::eeschema_helpers::load_schematic(&file).unwrap();
         let context = SheetContext::new(&loaded.schematic, 0, &[]);
         let label = context.items().iter().find_map(|item| match item {
             SchItem::Label(label) if label.kind == LabelKind::Directive => Some(label),
@@ -398,7 +398,7 @@ mod tests {
         let directory = crate::model3d::synth::tests::scratch("a_cross_reference_shows_the_field");
         let file = directory.join("cross_reference.kicad_sch");
         std::fs::write(&file, include_str!("../../../../xtask/fixtures/sch-scene/cross_reference/cross_reference.kicad_sch")).unwrap();
-        let loaded = kelvin_engine::sch::eeschema_helpers::load_schematic(&file).unwrap();
+        let loaded = falcon_engine::sch::eeschema_helpers::load_schematic(&file).unwrap();
         let context = SheetContext::new(&loaded.schematic, 0, &[]);
         let text = context.items().iter().find_map(|item| match item {
             SchItem::Text(text) => Some(text),
@@ -417,7 +417,7 @@ mod tests {
         let directory = crate::model3d::synth::tests::scratch("a_cross_reference_with_a_variant");
         let file = directory.join("variant_reference.kicad_sch");
         std::fs::write(&file, include_str!("../../../../xtask/fixtures/sch-scene/variant_reference/variant_reference.kicad_sch")).unwrap();
-        let loaded = kelvin_engine::sch::eeschema_helpers::load_schematic(&file).unwrap();
+        let loaded = falcon_engine::sch::eeschema_helpers::load_schematic(&file).unwrap();
         let context = SheetContext::new(&loaded.schematic, 0, &[]);
         let text = context.items().iter().find_map(|item| match item {
             SchItem::Text(text) => Some(text),

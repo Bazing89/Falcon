@@ -1,8 +1,8 @@
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use kelvin_engine::project::carry_over::{self, Found};
-use kelvin_engine::project::env_vars::Environment;
-use kelvin_engine::settings::settings_manager::Platform;
+use falcon_engine::project::carry_over::{self, Found};
+use falcon_engine::project::env_vars::Environment;
+use falcon_engine::settings::settings_manager::Platform;
 use rune::{El, row, text};
 
 use super::FirstRun;
@@ -47,7 +47,7 @@ pub fn start(s: &mut State) {
             wake();
         }
     };
-    if rune::task::spawn("kelvin-newer-kicad", scan).is_ok() {
+    if rune::task::spawn("falcon-newer-kicad", scan).is_ok() {
         s.manager.welcome.newer.scan = Some(receive);
     }
 }
@@ -69,7 +69,7 @@ impl Newer {
 fn answer(s: &mut State, bring: bool) {
     let Some(found) = s.manager.welcome.newer.found.take() else { return };
     ledger::record(Event::NewerTold(version(&found)));
-    if bring && let Some(dir) = kelvin_engine::project::user_settings_dir() {
+    if bring && let Some(dir) = falcon_engine::project::user_settings_dir() {
         let mut open = FirstRun::new_forced(dir, Environment::from_process(), Agents::of_this_computer(), true);
         open.take_found(vec![*found]);
         s.open_first_run(open);

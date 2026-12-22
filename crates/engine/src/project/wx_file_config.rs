@@ -347,11 +347,11 @@ mod tests {
 
     #[test]
     fn values_lose_their_quotes_and_escapes_and_unknown_variables_stay_as_written() {
-        let config = WxFileConfig::parse("top=1\n[Group]\nKey = \"a \\\"b\\\" \\q\"\n[group]\nkey=again\nPlot=${NOT_SET_KELVIN}/x\nHere=${KIPRJMOD}/lib\n", "/project");
+        let config = WxFileConfig::parse("top=1\n[Group]\nKey = \"a \\\"b\\\" \\q\"\n[group]\nkey=again\nPlot=${NOT_SET_FALCON}/x\nHere=${KIPRJMOD}/lib\n", "/project");
         let mut config = config;
         config.set_path("/GROUP");
         assert_eq!(config.read_string("KEY").as_deref(), Some("again"));
-        assert_eq!(config.read_string("plot").as_deref(), Some("${NOT_SET_KELVIN}/x"));
+        assert_eq!(config.read_string("plot").as_deref(), Some("${NOT_SET_FALCON}/x"));
         assert_eq!(config.read_string("here").as_deref(), Some("/project/lib"));
         let quoted = WxFileConfig::parse("k=\"a \\\"b\\\" \\q\"\n", "");
         assert_eq!(quoted.read_string("k").as_deref(), Some("a \"b\" "));

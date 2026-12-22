@@ -545,7 +545,7 @@ mod tests {
         assert!(variables.contains("skipped REV"), "{variables}");
         assert_eq!(part(&listed, "stackup")["result"], json!("copied: jlcpcb-2"));
         let file = project(&engine).clone();
-        assert_eq!(file.get("kelvin.fab.stackup"), Some(&json!("jlcpcb-2")));
+        assert_eq!(file.get("falcon.fab.stackup"), Some(&json!("jlcpcb-2")));
         assert_eq!(file.get("net_settings.classes").and_then(Value::as_array).map(Vec::len), Some(2));
         let kept = file.text_variables();
         assert_eq!(kept["AUTHOR"], "Ada");

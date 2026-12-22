@@ -15,8 +15,8 @@ pub use variants::Action as VariantAction;
 #[cfg(test)]
 pub use variants::DEFAULT as DEFAULT_VARIANT;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::core::Call;
+use falcon_engine::kiid::Kiid;
 use rune::{TextEdit, Tx};
 use rune_kit::Kit;
 use serde_json::{Map, Value, json};
@@ -500,7 +500,7 @@ impl State {
         *current = if *current == mode { 2 } else { mode };
         let now = *current;
         table(self).probe = now;
-        crate::dialogs::save_app_settings(kelvin_engine::settings::eeschema_settings::new_eeschema_settings, &self.ui.eeschema);
+        crate::dialogs::save_app_settings(falcon_engine::settings::eeschema_settings::new_eeschema_settings, &self.ui.eeschema);
     }
 
     pub fn fields_table_step(&mut self, rows: isize, columns: isize, tx: &mut Tx) {

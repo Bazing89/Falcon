@@ -1,6 +1,6 @@
 import json, os, random, subprocess, sys
 
-kelvin, project = sys.argv[1], sys.argv[2]
+falcon, project = sys.argv[1], sys.argv[2]
 edits = int(sys.argv[3]) if len(sys.argv) > 3 else 200
 every = int(sys.argv[4]) if len(sys.argv) > 4 else 20
 chance = random.Random(7)
@@ -24,7 +24,7 @@ def memory_mb(server):
     return round(int(subprocess.run(["ps", "-o", "rss=", "-p", str(server.pid)], capture_output=True, text=True).stdout) / 1024)
 
 
-server = subprocess.Popen([kelvin, "mcp", project], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, env=dict(os.environ, KELVIN_OFFLINE="1"))
+server = subprocess.Popen([falcon, "mcp", project], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, env=dict(os.environ, KELVIN_OFFLINE="1"))
 sent = [0]
 
 

@@ -3,8 +3,8 @@ use std::process::{Command, ExitCode};
 use std::time::{Duration, Instant};
 use std::{env, fs};
 
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::sexpr;
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::sexpr;
 use serde_json::{Value, json};
 
 use crate::oracle_run::run_logged;
@@ -188,7 +188,7 @@ fn resave(command: &mut Command, out: &Path, limit: Duration) -> Result<String, 
 }
 
 fn run_case(case: &Case, root: &Path) -> Result<Vec<(String, Option<String>)>, String> {
-    let dir = root.join("kelvin").join(case.name);
+    let dir = root.join("falcon").join(case.name);
     let pro = prepare(&dir, case.source)?;
     let mut engine = Engine::open(&pro).map_err(|error| error.to_string())?;
     (case.run)(&mut engine)?;
@@ -196,18 +196,18 @@ fn run_case(case: &Case, root: &Path) -> Result<Vec<(String, Option<String>)>, S
     let mut compared = Vec::new();
     for file in std::iter::once("Lib.kicad_sym").chain(case.written.iter().copied()) {
         let written = dir.join(file);
-        let kelvin = fs::read_to_string(&written).map_err(|error| format!("{}: {error}", written.display()))?;
+        let falcon = fs::read_to_string(&written).map_err(|error| format!("{}: {error}", written.display()))?;
         let out = root.join("kicad").join(case.name).join(file);
         fs::create_dir_all(out.parent().expect("a file has a parent")).map_err(|error| error.to_string())?;
         let _ = fs::remove_file(&out);
         let expected = kicad_resave(&written, &out)?;
-        compared.push((file.to_string(), first_difference(&kelvin, &expected)));
+        compared.push((file.to_string(), first_difference(&falcon, &expected)));
     }
     Ok(compared)
 }
 
 pub fn gate() -> ExitCode {
-    let root = PathBuf::from(env::var("KELVIN_SYMBOL_EDITOR").unwrap_or_else(|_| "D:/kelvin/symbol-editor/gate".to_string()));
+    let root = PathBuf::from(env::var("FALCON_SYMBOL_EDITOR").unwrap_or_else(|_| "D:/kelvin/symbol-editor/gate".to_string()));
     let started = Instant::now();
     let (mut equal, mut different, mut failed) = (0, 0, 0);
     for case in CASES {

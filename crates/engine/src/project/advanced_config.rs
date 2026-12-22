@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 common/advanced_config.cpp (the file `kicad_advanced` of the user settings folder, read as a wxFileConfig, and the keys DrawBoundingBoxes, ExtraZoneDisplayModes, PcbSelectionVisibilityRatio, EnableLibWithText, EnableLibDir, EnablePcbDesignBlocks, EnableExtensionSnaps, ExtensionSnapTimeoutMs, ExtensionSnapActivateOnHover, ImportSkipLayerMapping, EnableSnapAnchorsDebug and 3DConnexionDriver; the other keys have no reader in Kelvin yet) and common/config_params.cpp (PARAM_CFG_BOOL and PARAM_CFG_DOUBLE reading).
+// Port of KiCad 10.0.8 common/advanced_config.cpp (the file `kicad_advanced` of the user settings folder, read as a wxFileConfig, and the keys DrawBoundingBoxes, ExtraZoneDisplayModes, PcbSelectionVisibilityRatio, EnableLibWithText, EnableLibDir, EnablePcbDesignBlocks, EnableExtensionSnaps, ExtensionSnapTimeoutMs, ExtensionSnapActivateOnHover, ImportSkipLayerMapping, EnableSnapAnchorsDebug and 3DConnexionDriver; the other keys have no reader in Falcon yet) and common/config_params.cpp (PARAM_CFG_BOOL and PARAM_CFG_DOUBLE reading).
 
 use std::path::Path;
 

@@ -3,10 +3,10 @@ use std::fs;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::process::ExitCode;
 
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::export::export_hyperlynx::write_hyperlynx;
-use kelvin_engine::pcb::layer::{Lset, MAX_CU_LAYERS};
-use kelvin_engine::pcb::track::BoardTrack;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::export::export_hyperlynx::write_hyperlynx;
+use falcon_engine::pcb::layer::{Lset, MAX_CU_LAYERS};
+use falcon_engine::pcb::track::BoardTrack;
 
 const TOLERANCE_IN: f64 = 1e-6;
 const PRINT_TOLERANCE_IN: f64 = 1e-8;
@@ -287,7 +287,7 @@ pub fn check(filter: Option<&str>) -> ExitCode {
         if filter.is_some_and(|f| !name.contains(f)) {
             continue;
         }
-        let Some(board) = fs::read_to_string(&path).ok().and_then(|text| kelvin_engine::pcb::parse_board(&text).ok()) else {
+        let Some(board) = fs::read_to_string(&path).ok().and_then(|text| falcon_engine::pcb::parse_board(&text).ok()) else {
             skipped += 1;
             continue;
         };

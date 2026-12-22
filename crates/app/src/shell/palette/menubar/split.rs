@@ -1,10 +1,10 @@
 use super::*;
 
 pub(super) const SPLIT_MENU: [Item; 7] = [
-    L("kelvin.Workspace.splitWithSchematic", "Split with Schematic"), L("kelvin.Workspace.splitWithBoard", "Split with Board"),
-    L("kelvin.Workspace.splitWith3d", "Split with 3D Viewer"), Sep,
-    L("kelvin.Workspace.toggleSplitLink", "Link Selection"),
-    L("kelvin.Workspace.swapSplitSides", "Swap Sides"), L("kelvin.Workspace.closeSplit", "Close Split"),
+    L("falcon.Workspace.splitWithSchematic", "Split with Schematic"), L("falcon.Workspace.splitWithBoard", "Split with Board"),
+    L("falcon.Workspace.splitWith3d", "Split with 3D Viewer"), Sep,
+    L("falcon.Workspace.toggleSplitLink", "Link Selection"),
+    L("falcon.Workspace.swapSplitSides", "Swap Sides"), L("falcon.Workspace.closeSplit", "Close Split"),
 ];
 pub(crate) fn split_rows(s: &State) -> Vec<Row> {
     menu_rows(s, &SPLIT_MENU)
@@ -13,11 +13,11 @@ pub(crate) fn split_rows(s: &State) -> Vec<Row> {
 pub(super) fn offered(s: &State, name: &str) -> bool {
     use crate::shell::workspace::split;
     let partner = match name {
-        "kelvin.Workspace.splitWithSchematic" => View::Schematic,
-        "kelvin.Workspace.splitWithBoard" => View::Board,
-        "kelvin.Workspace.splitWith3d" => View::Board3d,
-        "kelvin.Workspace.toggleSplitLink" | "kelvin.Workspace.swapSplitSides" => return split::active(s),
-        "kelvin.Workspace.closeSplit" => return s.split.on,
+        "falcon.Workspace.splitWithSchematic" => View::Schematic,
+        "falcon.Workspace.splitWithBoard" => View::Board,
+        "falcon.Workspace.splitWith3d" => View::Board3d,
+        "falcon.Workspace.toggleSplitLink" | "falcon.Workspace.swapSplitSides" => return split::active(s),
+        "falcon.Workspace.closeSplit" => return s.split.on,
         _ => return true,
     };
     s.ui.view != partner && split::available(s, partner)

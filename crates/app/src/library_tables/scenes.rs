@@ -1,5 +1,5 @@
-use kelvin_engine::library::LibraryKind;
-use kelvin_engine::project::library_table::{LibraryTable, LibraryTableRow, LibraryTableType};
+use falcon_engine::library::LibraryKind;
+use falcon_engine::project::library_table::{LibraryTable, LibraryTableRow, LibraryTableType};
 use rune::TextEdit;
 
 use crate::shell::State;
@@ -74,7 +74,7 @@ pub fn nested(s: &mut State) {
     s.open_library_tables(LibraryKind::Symbol);
     s.library_tables_tab(1);
     let Some(directory) = s.engine.as_ref().and_then(|engine| engine.project.as_ref()).and_then(|project| project.path.parent().map(std::path::Path::to_path_buf)) else {
-        eprintln!("kelvin: scene set-up symbol-libraries-nested: no project is open");
+        eprintln!("falcon: scene set-up symbol-libraries-nested: no project is open");
         return;
     };
     let inner = LibraryTableRow { nickname: "vendor_parts".into(), library_type: "KiCad".into(), uri: "${KIPRJMOD}/vendor_parts.kicad_sym".into(), description: "Parts from the vendor".into(), ..LibraryTableRow::default() };

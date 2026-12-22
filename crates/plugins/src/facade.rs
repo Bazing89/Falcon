@@ -1,5 +1,5 @@
-use kelvin_engine::ax::{AxError, CheckArgs, DEFAULT_RADIUS_MM, Inspected, Place, Query, ReviewArgs, facade_lengths};
-use kelvin_engine::core::Engine;
+use falcon_engine::ax::{AxError, CheckArgs, DEFAULT_RADIUS_MM, Inspected, Place, Query, ReviewArgs, facade_lengths};
+use falcon_engine::core::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -52,9 +52,9 @@ pub(crate) fn summary(engine: &Engine, permissions: &Permissions, args: SummaryO
         }
         return Ok(whole);
     };
-    let (facts, _) = ax.inspect(&name).map_err(|error| failed("kelvin.summary", error))?;
+    let (facts, _) = ax.inspect(&name).map_err(|error| failed("falcon.summary", error))?;
     let needed = if matches!(facts, Inspected::Symbol(_)) { Permission::SchematicRead } else { Permission::BoardRead };
-    permissions.require(needed, "kelvin.summary")?;
+    permissions.require(needed, "falcon.summary")?;
     let mut value = plain(facts);
     if !permissions.has(Permission::SchematicRead)
         && let Some(part) = value.as_object_mut()
@@ -74,9 +74,9 @@ pub(crate) fn find_needs(args: &Value) -> Permission {
 }
 
 pub(crate) fn find(engine: &Engine, args: Value) -> Result<Value, Failure> {
-    let mut query: Query = parse("kelvin.find", args)?;
+    let mut query: Query = parse("falcon.find", args)?;
     query.limit.get_or_insert(usize::MAX);
-    engine.ax().find(&query).map(plain).map_err(|error| failed("kelvin.find", error))
+    engine.ax().find(&query).map(plain).map_err(|error| failed("falcon.find", error))
 }
 
 #[derive(Deserialize)]
@@ -87,9 +87,9 @@ pub(crate) struct ItemOf {
 
 pub(crate) fn item(engine: &Engine, permissions: &Permissions, args: ItemOf) -> Result<Value, Failure> {
     let ax = engine.ax();
-    let uuid = ax.id_named(&args.id).map_err(|error| failed("kelvin.item", error))?;
-    permissions.require(crate::reads::document_of(engine, &uuid.to_string()), "kelvin.item")?;
-    if let Some((kind, row)) = ax.row_of(uuid).map_err(|error| failed("kelvin.item", error))? {
+    let uuid = ax.id_named(&args.id).map_err(|error| failed("falcon.item", error))?;
+    permissions.require(crate::reads::document_of(engine, &uuid.to_string()), "falcon.item")?;
+    if let Some((kind, row)) = ax.row_of(uuid).map_err(|error| failed("falcon.item", error))? {
         let mut value = plain(row);
         value["kind"] = Value::from(kind.singular());
         value["id"] = Value::from(uuid.to_string());
@@ -114,7 +114,7 @@ pub(crate) struct NearOf {
 }
 
 pub(crate) fn near(engine: &Engine, args: NearOf) -> Result<Value, Failure> {
-    engine.ax().near(&args.place, args.radius.unwrap_or(DEFAULT_RADIUS_MM), args.limit.unwrap_or(usize::MAX)).map(plain).map_err(|error| failed("kelvin.near", error))
+    engine.ax().near(&args.place, args.radius.unwrap_or(DEFAULT_RADIUS_MM), args.limit.unwrap_or(usize::MAX)).map(plain).map_err(|error| failed("falcon.near", error))
 }
 
 #[derive(Deserialize)]
@@ -127,7 +127,7 @@ pub(crate) struct MeasureOf {
 }
 
 pub(crate) fn measure(engine: &Engine, args: MeasureOf) -> Result<Value, Failure> {
-    engine.ax().measure(&args.a, &args.b, args.layer.as_deref()).map(plain).map_err(|error| failed("kelvin.measure", error))
+    engine.ax().measure(&args.a, &args.b, args.layer.as_deref()).map(plain).map_err(|error| failed("falcon.measure", error))
 }
 
 #[derive(Deserialize)]
@@ -139,7 +139,7 @@ pub(crate) struct NeckOf {
 }
 
 pub(crate) fn neck(engine: &Engine, args: NeckOf) -> Result<Value, Failure> {
-    engine.ax().neck(&args.net, args.layer.as_deref()).map(plain).map_err(|error| failed("kelvin.measure.neck", error))
+    engine.ax().neck(&args.net, args.layer.as_deref()).map(plain).map_err(|error| failed("falcon.measure.neck", error))
 }
 
 #[derive(Deserialize)]
@@ -155,7 +155,7 @@ pub(crate) struct CoverageOf {
 }
 
 pub(crate) fn coverage(engine: &Engine, args: CoverageOf) -> Result<Value, Failure> {
-    engine.ax().coverage(args.net.as_deref(), &args.layer, args.area, args.zone.as_deref()).map(plain).map_err(|error| failed("kelvin.measure.coverage", error))
+    engine.ax().coverage(args.net.as_deref(), &args.layer, args.area, args.zone.as_deref()).map(plain).map_err(|error| failed("falcon.measure.coverage", error))
 }
 
 #[derive(Deserialize)]
@@ -176,12 +176,12 @@ pub(crate) struct LibFindOf {
 
 pub(crate) fn lib_find(engine: &Engine, args: LibFindOf) -> Result<Value, Failure> {
     if args.limit == Some(0) {
-        return Err(Failure::example("bad arguments", "kelvin.lib.find limit", "the limit is 1 or more", "leave it out for 5", "kelvin.lib.find(\"resistor\", {kind: \"symbol\"})"));
+        return Err(Failure::example("bad arguments", "falcon.lib.find limit", "the limit is 1 or more", "leave it out for 5", "falcon.lib.find(\"resistor\", {kind: \"symbol\"})"));
     }
     let kind = args.kind.as_deref().unwrap_or("symbol");
-    kelvin_engine::ax::find_cards_in(engine.libraries(), kind, &args.text, args.from.unwrap_or(0), args.limit.unwrap_or(5).min(10), args.for_symbol.as_deref(), args.library.as_deref())
+    falcon_engine::ax::find_cards_in(engine.libraries(), kind, &args.text, args.from.unwrap_or(0), args.limit.unwrap_or(5).min(10), args.for_symbol.as_deref(), args.library.as_deref())
         .map(plain)
-        .map_err(|error| failed("kelvin.lib.find", error))
+        .map_err(|error| failed("falcon.lib.find", error))
 }
 
 #[derive(Deserialize)]
@@ -193,7 +193,7 @@ pub(crate) struct LibSymbolOf {
 }
 
 pub(crate) fn lib_symbol(engine: &Engine, args: LibSymbolOf) -> Result<Value, Failure> {
-    kelvin_engine::ax::symbol_card(engine.libraries(), &args.id, args.pins.as_deref()).map(plain).map_err(|error| failed("kelvin.lib.symbol", error))
+    falcon_engine::ax::symbol_card(engine.libraries(), &args.id, args.pins.as_deref()).map(plain).map_err(|error| failed("falcon.lib.symbol", error))
 }
 
 #[derive(Deserialize)]
@@ -203,7 +203,7 @@ pub(crate) struct LibFootprintOf {
 }
 
 pub(crate) fn lib_footprint(engine: &Engine, args: LibFootprintOf) -> Result<Value, Failure> {
-    kelvin_engine::ax::footprint_card(engine.libraries(), &args.id).map(plain).map_err(|error| failed("kelvin.lib.footprint", error))
+    falcon_engine::ax::footprint_card(engine.libraries(), &args.id).map(plain).map_err(|error| failed("falcon.lib.footprint", error))
 }
 
 #[derive(Deserialize)]
@@ -213,7 +213,7 @@ pub(crate) struct LibPickOf {
 }
 
 pub(crate) fn lib_pick(engine: &Engine, args: LibPickOf) -> Result<Value, Failure> {
-    kelvin_engine::ax::pick(engine.libraries(), &args.need).map(plain).map_err(|error| failed("kelvin.lib.pick", error))
+    falcon_engine::ax::pick(engine.libraries(), &args.need).map(plain).map_err(|error| failed("falcon.lib.pick", error))
 }
 
 #[derive(Deserialize)]
@@ -231,10 +231,10 @@ pub(crate) struct LibLibrariesOf {
 pub(crate) fn lib_libraries(engine: &Engine, args: LibLibrariesOf) -> Result<Value, Failure> {
     let (manager, kind, needle) = (engine.libraries(), args.kind.as_deref(), args.needle.as_deref());
     let page = match (args.from, args.limit, args.counts) {
-        (None, None, None) => kelvin_engine::ax::libraries_list(manager, kind, needle),
-        (from, limit, counts) => kelvin_engine::ax::libraries_page(manager, kind, needle, from.unwrap_or(0), limit.unwrap_or(40), counts.unwrap_or(true)),
+        (None, None, None) => falcon_engine::ax::libraries_list(manager, kind, needle),
+        (from, limit, counts) => falcon_engine::ax::libraries_page(manager, kind, needle, from.unwrap_or(0), limit.unwrap_or(40), counts.unwrap_or(true)),
     };
-    page.map(plain).map_err(|error| failed("kelvin.lib.libraries", error))
+    page.map(plain).map_err(|error| failed("falcon.lib.libraries", error))
 }
 
 #[derive(Deserialize)]
@@ -259,13 +259,13 @@ pub(crate) struct ReviewOf {
 
 pub(crate) fn review(engine: &Engine, args: ReviewOf) -> Result<Value, Failure> {
     if args.limit.is_some_and(|n| !(1..=64).contains(&n)) {
-        return Err(Failure::new("bad arguments", "kelvin.review", "limit must be 1 to 64", "Omit limit for a short page or use the returned next_from as from."));
+        return Err(Failure::new("bad arguments", "falcon.review", "limit must be 1 to 64", "Omit limit for a short page or use the returned next_from as from."));
     }
     let from = args.from.unwrap_or(0);
     let review = engine
         .ax()
         .review(&ReviewArgs { checks: args.checks, per_rule: None, pin: None, area: args.area, from: Some(from) })
-        .map_err(|error| failed("kelvin.review", error))?;
+        .map_err(|error| failed("falcon.review", error))?;
     let start = from.min(review.all.len());
     let count = args.limit.unwrap_or(review.findings.len()).min(review.all.len() - start);
     let end = start + count;
@@ -279,7 +279,7 @@ pub(crate) fn review(engine: &Engine, args: ReviewOf) -> Result<Value, Failure> 
 
 pub(crate) fn drc_local(engine: &Engine, mut args: CheckArgs) -> Result<Value, Failure> {
     args.per_rule.get_or_insert(usize::MAX);
-    engine.ax().check(&args).map(|job| plain(job.run_aside())).map_err(|error| failed("kelvin.drc.local", error))
+    engine.ax().check(&args).map(|job| plain(job.run_aside())).map_err(|error| failed("falcon.drc.local", error))
 }
 
 #[cfg(test)]
@@ -292,38 +292,38 @@ mod tests {
     #[test]
     fn measure_through_the_facade_returns_the_gap_in_millimetres() {
         let mut engine = engine("measure");
-        let gap = value(go(&mut engine, "const r = kelvin.footprint('R1'); const g = kelvin.measure([toMm(r.x), toMm(r.y)], 'outline'); return [g.gap_mm, g.layer, g.a.text, g.b.text]", Mode::Apply));
+        let gap = value(go(&mut engine, "const r = falcon.footprint('R1'); const g = falcon.measure([toMm(r.x), toMm(r.y)], 'outline'); return [g.gap_mm, g.layer, g.a.text, g.b.text]", Mode::Apply));
         assert_eq!(gap[0], json!(10.08), "{gap}");
         assert_eq!(gap[1], json!("F.Cu"), "{gap}");
         assert_eq!(gap[2], json!("point"), "{gap}");
         assert_eq!(gap[3], json!("outline"), "{gap}");
-        let coverage = value(go(&mut engine, "return kelvin.measure.coverage({layer: 'F.Cu', box: [0, 0, 10, 10]})", Mode::Apply));
+        let coverage = value(go(&mut engine, "return falcon.measure.coverage({layer: 'F.Cu', box: [0, 0, 10, 10]})", Mode::Apply));
         assert_eq!(coverage["coverage"].as_f64(), Some(0.0), "{coverage}");
-        let nanometres = error(go(&mut engine, "const r = kelvin.footprint('R1'); return kelvin.measure([r.x, r.y], 'outline')", Mode::Apply));
+        let nanometres = error(go(&mut engine, "const r = falcon.footprint('R1'); return falcon.measure([r.x, r.y], 'outline')", Mode::Apply));
         assert!(nanometres.contains("nanometres"), "{nanometres}");
-        let refused = error(go(&mut engine, "return kelvin.measure('no such net', 'R1')", Mode::Apply));
-        assert!(refused.contains("kelvin.measure"), "{refused}");
+        let refused = error(go(&mut engine, "return falcon.measure('no such net', 'R1')", Mode::Apply));
+        assert!(refused.contains("falcon.measure"), "{refused}");
     }
 
     #[test]
     fn lib_ops_return_cards_picks_and_libraries() {
         let mut engine = engine("measure");
-        let card = value(go(&mut engine, "return kelvin.lib.symbol('Device:R')", Mode::Apply));
-        let end = value(go(&mut engine, "return kelvin.lib.symbol('Device:R').pins[0].at_mm", Mode::Apply));
+        let card = value(go(&mut engine, "return falcon.lib.symbol('Device:R')", Mode::Apply));
+        let end = value(go(&mut engine, "return falcon.lib.symbol('Device:R').pins[0].at_mm", Mode::Apply));
         assert_eq!(end.as_array().map(|at| at.iter().filter_map(serde_json::Value::as_f64).collect::<Vec<_>>()), Some(vec![0.0, 3.81]), "{end}");
         assert_eq!(card["pins"].as_array().map(Vec::len), Some(2), "{card}");
         assert_eq!(card["pins"][0]["n"], json!("1"), "{card}");
-        let picked = value(go(&mut engine, "return kelvin.lib.pick('cap 100nF 0603')", Mode::Apply));
+        let picked = value(go(&mut engine, "return falcon.lib.pick('cap 100nF 0603')", Mode::Apply));
         assert_eq!(picked["symbol"], json!("Device:C"), "{picked}");
         assert_eq!(picked["footprint"], json!("Capacitor_SMD:C_0603_1608Metric"), "{picked}");
-        let footprint = value(go(&mut engine, "return kelvin.lib.footprint('Capacitor_SMD:C_0603_1608Metric')", Mode::Apply));
+        let footprint = value(go(&mut engine, "return falcon.lib.footprint('Capacitor_SMD:C_0603_1608Metric')", Mode::Apply));
         assert!(footprint["pads"].as_array().is_some_and(|pads| pads.len() >= 2), "{footprint}");
-        let found = value(go(&mut engine, "return kelvin.lib.find('resistor', {kind: 'symbol'})", Mode::Apply));
+        let found = value(go(&mut engine, "return falcon.lib.find('resistor', {kind: 'symbol'})", Mode::Apply));
         assert!(found["total"].as_u64().unwrap_or(0) >= 1, "{found}");
-        let libraries = value(go(&mut engine, "return kelvin.lib.libraries({match: 'device'})", Mode::Apply));
+        let libraries = value(go(&mut engine, "return falcon.lib.libraries({match: 'device'})", Mode::Apply));
         assert!(libraries["libraries"].as_array().is_some_and(|rows| rows.iter().any(|row| row["name"] == "Device")), "{libraries}");
-        let refused = error(go(&mut engine, "return kelvin.lib.pick('flux')", Mode::Apply));
-        assert!(refused.contains("kelvin.lib.find"), "{refused}");
+        let refused = error(go(&mut engine, "return falcon.lib.pick('flux')", Mode::Apply));
+        assert!(refused.contains("falcon.lib.find"), "{refused}");
     }
 
     #[test]
@@ -333,8 +333,8 @@ mod tests {
         for entry in std::fs::read_dir(&source).unwrap().flatten().filter(|entry| entry.path().is_file()) {
             std::fs::copy(entry.path(), dir.join(entry.file_name())).unwrap();
         }
-        let mut engine = kelvin_engine::core::Engine::open(&dir.join("pic_programmer.kicad_pro")).unwrap();
-        let rules = value(go(&mut engine, "return kelvin.rules()", Mode::Apply));
+        let mut engine = falcon_engine::core::Engine::open(&dir.join("pic_programmer.kicad_pro")).unwrap();
+        let rules = value(go(&mut engine, "return falcon.rules()", Mode::Apply));
         for (key, in_file) in [("min_track_mm", 0.25), ("min_clearance_mm", 0.0), ("min_via_diameter_mm", 0.9), ("min_hole_to_hole_mm", 0.25), ("min_copper_edge_mm", 0.01)] {
             assert_eq!(rules[key].as_f64(), Some(in_file), "{key}: {rules}");
         }
@@ -347,14 +347,14 @@ mod tests {
     #[test]
     fn review_through_the_facade_returns_the_rubric_and_findings() {
         let mut engine = engine("measure");
-        let review = value(go(&mut engine, "return kelvin.review()", Mode::Apply));
+        let review = value(go(&mut engine, "return falcon.review()", Mode::Apply));
         let rubric = review["rubric"].as_array().expect("the rubric");
         assert_eq!(rubric.len(), 12, "{review}");
         assert!(rubric.iter().any(|row| row["area"] == json!("impedance") && row["state"] == json!("not checked")), "{review}");
         assert!(review["findings"].is_array(), "{review}");
         let left = review["left_undone"].as_u64().expect("left_undone counts the findings past the page");
         assert_eq!(review.get("next_from").is_some(), left > 0, "{review}");
-        let refused = error(go(&mut engine, "return kelvin.review({checks: ['nope']})", Mode::Apply));
-        assert!(refused.contains("kelvin.review"), "{refused}");
+        let refused = error(go(&mut engine, "return falcon.review({checks: ['nope']})", Mode::Apply));
+        assert!(refused.contains("falcon.review"), "{refused}");
     }
 }

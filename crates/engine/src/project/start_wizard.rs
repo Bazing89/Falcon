@@ -159,7 +159,7 @@ pub fn settings_need_user_input(settings_dir: &Path) -> bool {
 
 pub fn source_name(path: &Path) -> String {
     let version = path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
-    format!("{} {version}", if is_kicad_source(path) { "KiCad" } else { "Kelvin" })
+    format!("{} {version}", if is_kicad_source(path) { "KiCad" } else { "Falcon" })
 }
 
 pub fn is_kicad_source(path: &Path) -> bool {

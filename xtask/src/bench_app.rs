@@ -20,7 +20,7 @@ const SCHEMATIC_RUNS: usize = 3;
 const MEMORY_RUNS: usize = 3;
 const MAX_SHEETS: usize = 64;
 const REST: Duration = Duration::from_millis(1500);
-const COMMAND: &str = "cargo build --profile perf -p kelvin-app --bin kelvin-app -p kelvin-render --example pcb_bench --example sch_snap && cargo xtask bench-app";
+const COMMAND: &str = "cargo build --profile perf -p falcon-app --bin falcon-app -p falcon-render --example pcb_bench --example sch_snap && cargo xtask bench-app";
 const USAGE: &str = "usage: cargo xtask bench-app [--launch] [--quick]";
 
 struct Adapter {
@@ -87,7 +87,7 @@ pub fn run(args: &[&str]) -> ExitCode {
         eprintln!("bench-app: set CARGO_TARGET_DIR (lane rule 6)");
         return ExitCode::from(2);
     };
-    let tools = Tools { app: perf.join("kelvin-app.exe"), pcb_bench: perf.join("examples/pcb_bench.exe"), sch_snap: perf.join("examples/sch_snap.exe") };
+    let tools = Tools { app: perf.join("falcon-app.exe"), pcb_bench: perf.join("examples/pcb_bench.exe"), sch_snap: perf.join("examples/sch_snap.exe") };
     for tool in [&tools.app, &tools.pcb_bench, &tools.sch_snap].into_iter().take(if launch_only { 1 } else { 3 }) {
         if !tool.is_file() {
             eprintln!("bench-app: {} is missing; build it first: {COMMAND}", tool.display());
@@ -107,7 +107,7 @@ pub fn run(args: &[&str]) -> ExitCode {
     if launch_only {
         return match measure_launch(&tools.app, adapters, &projects, &work, if quick { 1 } else { STARTS }) {
             Ok(samples) => {
-                println!("{}", json!({"clock": "kelvin main", "engine_cache": "disabled", "os_cache": null, "samples": samples}));
+                println!("{}", json!({"clock": "falcon main", "engine_cache": "disabled", "os_cache": null, "samples": samples}));
                 ExitCode::SUCCESS
             }
             Err(error) => {
@@ -192,9 +192,9 @@ fn launch_run(program: &Path, args: &[String], adapter: &Adapter, watch_memory: 
     let started = Instant::now();
     let mut command = Command::new(program);
     if let Some(token) = token {
-        command.env("KELVIN_BENCH_LAUNCH", token).env("KELVIN_OFFLINE", "1");
+        command.env("FALCON_BENCH_LAUNCH", token).env("KELVIN_OFFLINE", "1");
     } else {
-        command.env_remove("KELVIN_BENCH_LAUNCH");
+        command.env_remove("FALCON_BENCH_LAUNCH");
     }
     let mut child = command
         .args(args)
@@ -223,7 +223,7 @@ fn launch_run(program: &Path, args: &[String], adapter: &Adapter, watch_memory: 
     drop(send);
     let mut run = Run { lines: Vec::new(), working_set_mb: None, success: false, status: String::new() };
     for (at, line) in receive {
-        if watch_memory && run.working_set_mb.is_none() && line.starts_with("kelvin: first full frame") {
+        if watch_memory && run.working_set_mb.is_none() && line.starts_with("falcon: first full frame") {
             thread::sleep(REST);
             run.working_set_mb = working_set_mb(child.id());
             let _ = child.kill();
@@ -326,11 +326,11 @@ fn measure_open(app: &Path, adapter: &Adapter, board: &str, project: &Path, runs
             continue;
         };
         samples.push(at);
-        let upload = line_value(&run, "kelvin: first full frame", "board upload ");
+        let upload = line_value(&run, "falcon: first full frame", "board upload ");
         let frame_cpu = marker["frame_cpu_ms"].as_f64();
         let values = [
             line_value(&run, " opened: engine ", "engine "),
-            line_value(&run, "kelvin: connectivity", "connectivity "),
+            line_value(&run, "falcon: connectivity", "connectivity "),
             line_value(&run, " opened: engine ", "first sheet scene "),
             line_value(&run, " opened: engine ", "board scene "),
             upload,
@@ -526,7 +526,7 @@ fn headless_waits(run: &Run) -> Vec<(f64, f64)> {
     run.lines
         .iter()
         .filter_map(|(_, line)| {
-            let rest = line.strip_prefix("kelvin: headless pick wait ")?;
+            let rest = line.strip_prefix("falcon: headless pick wait ")?;
             let (waited, at) = rest.split_once(" ms at ")?;
             Some((at.strip_suffix(" ms")?.parse().ok()?, waited.parse().ok()?))
         })
@@ -675,8 +675,8 @@ fn launch_sample(run: &Run, adapter: &Adapter, project: &Path, board: &Path, tok
         return Err("missing or wrong-sized first readback".into());
     }
     let readback = pixels["headless_ms"].as_f64().filter(|ms| ms.is_finite() && *ms > 0.0).ok_or("invalid first readback time")?;
-    let marker = unique("kelvin-launch ").map_err(|error| {
-        let reason = run.lines.iter().find(|(_, line)| line.starts_with("kelvin: launch probe")).map(|(_, line)| line.as_str()).unwrap_or("no probe diagnostic");
+    let marker = unique("falcon-launch ").map_err(|error| {
+        let reason = run.lines.iter().find(|(_, line)| line.starts_with("falcon: launch probe")).map(|(_, line)| line.as_str()).unwrap_or("no probe diagnostic");
         format!("{error} ({reason})")
     })?;
     let mut sample: Value = serde_json::from_str(marker).map_err(|error| error.to_string())?;

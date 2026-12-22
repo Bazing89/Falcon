@@ -225,7 +225,7 @@ pub fn footprint_field_defaults(s: &mut State) {
 pub fn footprint_layer_names(s: &mut State) {
     titled(s, "Footprint Editor", "User Layer Names");
     for (layer, name) in [("User.1", "Assembly notes"), ("User.7", "Test points")] {
-        let id = kelvin_engine::pcb::layer::PcbLayerId::name_to_layer(layer).expect("a user layer");
+        let id = falcon_engine::pcb::layer::PcbLayerId::name_to_layer(layer).expect("a user layer");
         let index = s.preferences.as_ref().expect("open").layer_name_edits.iter().position(|(candidate, _)| *candidate == id).expect("the layer has a field");
         s.preferences.as_mut().expect("open").layer_name_edits[index].1 = rune::TextEdit::new(name);
         s.layer_name_edited();
@@ -285,10 +285,10 @@ fn colors_page(s: &mut State, title: &str) {
 }
 
 pub fn theme_files(s: &mut State) {
-    use kelvin_engine::settings::color4d::Color4d;
-    use kelvin_engine::settings::layer_ids::LAYER_SCHEMATIC_BACKGROUND;
-    use kelvin_engine::settings::settings_manager::SettingsManager;
-    let mut manager = SettingsManager::new(std::env::temp_dir().join("kelvin-scene-theme-files"));
+    use falcon_engine::settings::color4d::Color4d;
+    use falcon_engine::settings::layer_ids::LAYER_SCHEMATIC_BACKGROUND;
+    use falcon_engine::settings::settings_manager::SettingsManager;
+    let mut manager = SettingsManager::new(std::env::temp_dir().join("falcon-scene-theme-files"));
     let folder = manager.color_settings_path();
     std::fs::create_dir_all(&folder).expect("scene preferences-theme-files: create theme directory");
     for (file, name, background) in [("user", "User", 0.2), ("sunset", "Sunset", 0.9), ("harbour", "Harbour", 0.5)] {

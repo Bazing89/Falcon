@@ -21,7 +21,7 @@ const SUPPLY: &str = r#"(footprint "Connector:Supply" (layer "F.Cu") (at 100 110
 	(pad "2" smd rect (at 0 3) (size 1 1) (layers "F.Cu") (net "GND") (pintype "power_in") (uuid "aaaaaaaa-0000-4000-8000-0000000000a5")))"#;
 
 fn folder(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelvin-ax-gate-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-ax-gate-{name}-{}", std::process::id()));
     if dir.exists() {
         std::fs::remove_dir_all(&dir).unwrap();
     }
@@ -36,20 +36,20 @@ fn board(dir: &Path, name: &str, items: &str) {
     std::fs::write(dir.join(name), text).unwrap();
 }
 
-fn kelvin(dir: &Path, args: &str) -> (i32, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_kelvin"))
+fn falcon(dir: &Path, args: &str) -> (i32, String, String) {
+    let output = Command::new(env!("CARGO_BIN_EXE_falcon"))
         .current_dir(dir)
         .arg("ax")
         .args(args.split_whitespace())
         .env("KELVIN_OFFLINE", "1")
-        .env_remove("KELVIN_LEVEL")
+        .env_remove("FALCON_LEVEL")
         .output()
         .unwrap();
     (output.status.code().unwrap_or(-1), String::from_utf8(output.stdout).unwrap(), String::from_utf8(output.stderr).unwrap())
 }
 
 fn json(dir: &Path, args: &str, code: i32) -> Value {
-    let (exit, out, err) = kelvin(dir, &format!("{args} --json"));
+    let (exit, out, err) = falcon(dir, &format!("{args} --json"));
     assert_eq!(exit, code, "{args}: {out}{err}");
     serde_json::from_str(&out).unwrap_or_else(|error| panic!("{args}: {error}: {out}{err}"))
 }
@@ -60,12 +60,12 @@ fn stackup_text_shows_both_copper_faces_and_keeps_the_named_project_on_the_full_
     board(&dir, "b.kicad_pcb", "");
     std::fs::write(dir.join("b.kicad_pro"), "{}").unwrap();
     let command = r#"query setup --project b.kicad_pro --args {"page":"board_stackup"}"#;
-    let (code, text, err) = kelvin(&dir, command);
+    let (code, text, err) = falcon(&dir, command);
     assert_eq!(code, 0, "{err}");
     assert!(text.contains("layer: F.Cu") && text.contains("layer: B.Cu"), "{text}");
     assert!(text.contains("disabled_omitted: ") && !text.contains("enabled: false"), "{text}");
     assert!(text.contains("--project b.kicad_pro") && text.contains("--limit 69"), "{text}");
-    let (code, raw, err) = kelvin(&dir, &format!("{command} --limit 69 --json"));
+    let (code, raw, err) = falcon(&dir, &format!("{command} --limit 69 --json"));
     assert_eq!(code, 0, "{err}");
     let report: Value = serde_json::from_str(&raw).unwrap();
     let rows = report["items"].as_array().unwrap();
@@ -84,7 +84,7 @@ fn contract_check_fail_on_exits_three_when_the_drc_did_not_run() {
     for scope in ["", " --box 80,80,160,150"] {
         for mode in ["error", "warning"] {
             let args = format!("check --project b.kicad_pcb --fail-on {mode}{scope}");
-            let (code, out, err) = kelvin(&dir, &args);
+            let (code, out, err) = falcon(&dir, &args);
             assert_eq!(code, 3, "{args}: {out}{err}");
             assert!(err.contains("not checked: DRC incomplete"), "{args}: {err}");
             assert!(out.contains("unread:"), "{args}: {out}");
@@ -93,11 +93,11 @@ fn contract_check_fail_on_exits_three_when_the_drc_did_not_run() {
         assert!(reply["unread"].as_str().is_some_and(|why| why.starts_with("DRC incomplete")), "{reply}");
     }
     for ungated in ["check --project b.kicad_pcb", "check --project b.kicad_pcb --fail-on never"] {
-        let (code, out, err) = kelvin(&dir, ungated);
+        let (code, out, err) = falcon(&dir, ungated);
         assert_eq!((code, err.as_str()), (0, ""), "{ungated}: {out}");
     }
     std::fs::remove_file(dir.join("b.kicad_dru")).unwrap();
-    let (code, out, err) = kelvin(&dir, "check --project b.kicad_pcb --fail-on warning");
+    let (code, out, err) = falcon(&dir, "check --project b.kicad_pcb --fail-on warning");
     assert_eq!((code, err.as_str()), (0, ""), "a board that was checked and is clean passes: {out}");
     std::fs::remove_dir_all(dir).unwrap();
 }
@@ -123,11 +123,11 @@ fn contract_review_fail_on_gates_on_the_severity_of_the_findings() {
     ] {
         for format in ["", " --json"] {
             let args = format!("review --project {name}.kicad_pcb --fail-on {mode}{format}");
-            let (code, out, err) = kelvin(&dir, &args);
+            let (code, out, err) = falcon(&dir, &args);
             assert_eq!(code, expected, "{args}: {out}{err}");
         }
     }
-    let (code, _, err) = kelvin(&dir, "review --project clean.kicad_pcb --fail-on loud");
+    let (code, _, err) = falcon(&dir, "review --project clean.kicad_pcb --fail-on loud");
     assert_eq!(code, 2, "{err}");
     std::fs::remove_dir_all(dir).unwrap();
 }
@@ -136,16 +136,16 @@ fn contract_review_fail_on_gates_on_the_severity_of_the_findings() {
 fn contract_render_without_out_never_replaces_a_picture() {
     let dir = folder("render");
     board(&dir, "b.kicad_pcb", TRACK);
-    std::fs::write(dir.join("kelvin-render.png"), "the user's own file").unwrap();
-    for expected in ["kelvin-render-2.png", "kelvin-render-3.png"] {
+    std::fs::write(dir.join("falcon-render.png"), "the user's own file").unwrap();
+    for expected in ["falcon-render-2.png", "falcon-render-3.png"] {
         let reply = json(&dir, "render --project b.kicad_pcb --size 200", 0);
         assert_eq!(reply["png"], expected, "{reply}");
         assert!(std::fs::read(dir.join(expected)).unwrap().starts_with(b"\x89PNG"), "{expected}");
     }
-    assert_eq!(std::fs::read_to_string(dir.join("kelvin-render.png")).unwrap(), "the user's own file");
-    let reply = json(&dir, "render --project b.kicad_pcb --size 200 --out kelvin-render.png", 0);
-    assert_eq!(reply["png"], "kelvin-render.png", "{reply}");
-    assert!(std::fs::read(dir.join("kelvin-render.png")).unwrap().starts_with(b"\x89PNG"), "a named --out is replaced");
+    assert_eq!(std::fs::read_to_string(dir.join("falcon-render.png")).unwrap(), "the user's own file");
+    let reply = json(&dir, "render --project b.kicad_pcb --size 200 --out falcon-render.png", 0);
+    assert_eq!(reply["png"], "falcon-render.png", "{reply}");
+    assert!(std::fs::read(dir.join("falcon-render.png")).unwrap().starts_with(b"\x89PNG"), "a named --out is replaced");
     std::fs::remove_dir_all(dir).unwrap();
 }
 
@@ -154,28 +154,28 @@ fn contract_diff_without_out_never_replaces_a_picture() {
     let dir = folder("diff");
     board(&dir, "before.kicad_pcb", "");
     board(&dir, "after.kicad_pcb", TRACK);
-    std::fs::write(dir.join("kelvin-diff.png"), "the user's own file").unwrap();
-    for expected in ["kelvin-diff-2.png", "kelvin-diff-3.png"] {
+    std::fs::write(dir.join("falcon-diff.png"), "the user's own file").unwrap();
+    for expected in ["falcon-diff-2.png", "falcon-diff-3.png"] {
         let reply = json(&dir, "diff before.kicad_pcb after.kicad_pcb", 0);
         assert_eq!(reply["pictures"][0]["png"], expected, "{reply}");
         assert!(std::fs::read(dir.join(expected)).unwrap().starts_with(b"\x89PNG"), "{expected}");
     }
-    assert_eq!(std::fs::read_to_string(dir.join("kelvin-diff.png")).unwrap(), "the user's own file");
-    let reply = json(&dir, "diff before.kicad_pcb after.kicad_pcb --out kelvin-diff.png", 0);
-    assert_eq!(reply["pictures"][0]["png"], "kelvin-diff.png", "{reply}");
-    assert!(std::fs::read(dir.join("kelvin-diff.png")).unwrap().starts_with(b"\x89PNG"), "a named --out is replaced");
+    assert_eq!(std::fs::read_to_string(dir.join("falcon-diff.png")).unwrap(), "the user's own file");
+    let reply = json(&dir, "diff before.kicad_pcb after.kicad_pcb --out falcon-diff.png", 0);
+    assert_eq!(reply["pictures"][0]["png"], "falcon-diff.png", "{reply}");
+    assert!(std::fs::read(dir.join("falcon-diff.png")).unwrap().starts_with(b"\x89PNG"), "a named --out is replaced");
     std::fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]
 fn contract_setup_print_says_where_the_api_types_come_from() {
     let dir = folder("setup");
-    let (code, out, err) = kelvin(&dir, "setup --print");
+    let (code, out, err) = falcon(&dir, "setup --print");
     assert_eq!(code, 0, "{err}");
     let after_registration = out.split_once("# MCP registration").map(|(_, rest)| rest).unwrap_or_default();
-    assert!(after_registration.contains("`kelvin plugin api` as kelvin.d.ts"), "{out}");
+    assert!(after_registration.contains("`falcon plugin api` as falcon.d.ts"), "{out}");
     let reply = json(&dir, "setup --print", 0);
-    let types = Command::new(env!("CARGO_BIN_EXE_kelvin")).current_dir(&dir).args(["plugin", "api"]).output().unwrap();
-    assert_eq!(reply["types"].as_str().map(str::as_bytes), Some(types.stdout.as_slice()), "the types key holds what `kelvin plugin api` prints");
+    let types = Command::new(env!("CARGO_BIN_EXE_falcon")).current_dir(&dir).args(["plugin", "api"]).output().unwrap();
+    assert_eq!(reply["types"].as_str().map(str::as_bytes), Some(types.stdout.as_slice()), "the types key holds what `falcon plugin api` prints");
     std::fs::remove_dir_all(dir).unwrap();
 }

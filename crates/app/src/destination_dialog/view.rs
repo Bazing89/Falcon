@@ -1,6 +1,6 @@
-// Port of KiCad 10.0.8 kicad/dialogs/dialog_destination_base.cpp (the layout of the constructor) in Kelvin's look.
+// Port of KiCad 10.0.8 kicad/dialogs/dialog_destination_base.cpp (the layout of the constructor) in Falcon's look.
 
-use kelvin_engine::jobs::jobset::DestinationType;
+use falcon_engine::jobs::jobset::DestinationType;
 use rune::{El, col, edit_access, row, spacer, text, text_input};
 use rune_kit::{Button, ButtonVariant, ControlSize, Checkbox, TextInput};
 

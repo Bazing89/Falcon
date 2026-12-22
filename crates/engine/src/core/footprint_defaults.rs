@@ -9,7 +9,7 @@ use super::commands::CommandDef;
 use super::commit::Commit;
 use super::CommandError;
 
-pub(super) const KEY: &str = "kelvin.footprint_defaults";
+pub(super) const KEY: &str = "falcon.footprint_defaults";
 
 pub fn lookup(file: &ProjectFile, lib_id: &str) -> Option<String> {
     file.get(KEY)?.as_object()?.get(lib_id)?.as_str().map(str::to_string)
@@ -32,7 +32,7 @@ pub(super) const SET_DEFAULTS: CommandDef = CommandDef {
     title: "Set footprint defaults",
     description: "Replaces the project's footprint defaults: the footprint each named symbol (such as Device:R) starts \
                   with when it is placed from the symbol chooser, as LIBRARY:FOOTPRINT text. An empty object clears \
-                  them. The defaults live in the project file under kelvin.footprint_defaults and change no placed \
+                  them. The defaults live in the project file under falcon.footprint_defaults and change no placed \
                   symbol.",
     args: &[ArgDef::new("defaults", ArgKind::Json, "An object of lib_id to LIBRARY:FOOTPRINT text; {} clears.").required()],
     kicad_actions: &[],

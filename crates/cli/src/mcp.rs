@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::core::job::Job;
+use falcon_engine::core::job::Job;
 use serde_json::{Value, json};
 
 use crate::jobs::{self, Jobs};
@@ -78,13 +78,13 @@ pub trait Recover {
 }
 
 fn called<S: Recover>(session: &mut S, tool: &Tool<S>, arguments: Value) -> Result<ToolOutput, String> {
-    let cut = tool.name == "do" && arguments["why"].as_str().is_some_and(|why| why.chars().nth(kelvin_ax::do_tool::WHY_MAX).is_some());
+    let cut = tool.name == "do" && arguments["why"].as_str().is_some_and(|why| why.chars().nth(falcon_ax::do_tool::WHY_MAX).is_some());
     let reply = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| (tool.call)(session, &tool.name, arguments))).unwrap_or_else(|panic| {
         session.recover();
         let cause = panic.downcast_ref::<String>().map(String::as_str).or_else(|| panic.downcast_ref::<&str>().copied()).unwrap_or("no message");
-        Err(format!("Kelvin failed inside {}: {cause}. The design that this server held was closed without a save; open it again", tool.name))
+        Err(format!("Falcon failed inside {}: {cause}. The design that this server held was closed without a save; open it again", tool.name))
     });
-    crate::jobs::noted(reply, cut.then(|| format!("why was shortened to {} characters for the activity line", kelvin_ax::do_tool::WHY_MAX)))
+    crate::jobs::noted(reply, cut.then(|| format!("why was shortened to {} characters for the activity line", falcon_ax::do_tool::WHY_MAX)))
 }
 
 enum Incoming {
@@ -120,7 +120,7 @@ pub fn serve<S: Recover + Send>(session: &mut S, tools: &[Tool<S>], instructions
                     }
                     let newline = available.iter().position(|&byte| byte == b'\n');
                     let take = newline.map_or(available.len(), |at| at + 1);
-                    if !too_large && buffer.len() + take > kelvin_ax::attach::MAX_LINE_BYTES {
+                    if !too_large && buffer.len() + take > falcon_ax::attach::MAX_LINE_BYTES {
                         too_large = true;
                         buffer.clear();
                     }
@@ -244,7 +244,7 @@ fn run<S: Recover + Send>(session: &mut S, tools: &[Tool<S>], instructions: &str
                 continue;
             };
             let arguments = request["params"].get("arguments").cloned().unwrap_or_else(|| json!({}));
-            if tool.name == "do" && let Some(wanted) = arguments["job"].as_str() && !kelvin_ax::do_keys::kept_id(wanted) {
+            if tool.name == "do" && let Some(wanted) = arguments["job"].as_str() && !falcon_ax::do_keys::kept_id(wanted) {
                 write_line(&mut output, &call_response(&id, jobs.completed_reply(wanted, &arguments)))?;
                 continue;
             }
@@ -253,7 +253,7 @@ fn run<S: Recover + Send>(session: &mut S, tools: &[Tool<S>], instructions: &str
                 job.keep_drafts();
             }
             if tool.name == "do" && (arguments["code"].is_string() || arguments["plan"].is_array()) {
-                job.bound(Duration::from_secs(arguments["limit"].as_u64().unwrap_or(kelvin_ax::do_tool::LIMIT_SECONDS).clamp(1, 900)));
+                job.bound(Duration::from_secs(arguments["limit"].as_u64().unwrap_or(falcon_ax::do_tool::LIMIT_SECONDS).clamp(1, 900)));
             }
             let wait = (tool.name == "do").then(|| jobs::wait_of(&arguments));
             let mut detached: Option<jobs::Running> = None;
@@ -442,7 +442,7 @@ fn handle<S: Recover>(session: &mut S, tools: &[Tool<S>], instructions: &str, re
             let mut reply = json!({
                 "protocolVersion": version,
                 "capabilities": { "tools": {} },
-                "serverInfo": { "name": "kelvin", "version": env!("CARGO_PKG_VERSION") },
+                "serverInfo": { "name": "falcon", "version": env!("CARGO_PKG_VERSION") },
             });
             if !instructions.is_empty() {
                 reply["instructions"] = json!(instructions);
@@ -521,7 +521,7 @@ mod tests {
     fn add(total: &mut i64, _: &str, arguments: Value) -> Result<ToolOutput, String> {
         let by = arguments["by"].as_i64().ok_or("`by` must be an integer")?;
         *total += by;
-        Ok(ToolOutput { text: format!("total: {total}"), png_base64: vec![kelvin_ax::ax::base64(&[1, 2, 3, 4])] })
+        Ok(ToolOutput { text: format!("total: {total}"), png_base64: vec![falcon_ax::ax::base64(&[1, 2, 3, 4])] })
     }
 
     impl Recover for i64 {
@@ -627,7 +627,7 @@ mod tests {
 
     fn waits_when_released(session: &mut CallSession, _: &str, _: Value) -> Result<ToolOutput, String> {
         let job = session.held.clone().unwrap();
-        job.begin_phase(kelvin_engine::core::job::Phase::Routing, 10);
+        job.begin_phase(falcon_engine::core::job::Phase::Routing, 10);
         job.step();
         let _ = session.started.send(());
         let _ = session.release.recv();
@@ -647,7 +647,7 @@ mod tests {
 
     #[test]
     fn a_cancel_for_a_running_call_discards_its_job_and_sends_no_reply() {
-        use kelvin_engine::core::job::Stop;
+        use falcon_engine::core::job::Stop;
 
         let (mut session, shared, _started, _release) = call_session();
         let tools = [Tool { name: "waits".to_string(), title: "", description: String::new(), input_schema: add_schema(), hints: Hints::unspecified(), call: waits_until_discarded }];

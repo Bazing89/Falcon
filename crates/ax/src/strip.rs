@@ -1,20 +1,20 @@
 use std::collections::{HashMap, HashSet};
 
-use kelvin_engine::core::{Diff, DocId, Engine, ItemChange};
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::connectivity::ConnectivityData;
-use kelvin_engine::pcb::item_bbox::{drawing_bbox, footprint_bbox, track_bbox};
-use kelvin_engine::project::drawing_sheet::DrawingSheet;
-use kelvin_engine::project::read_drawing_sheet;
-use kelvin_render::pcb::paint::board_outline_loops;
-use kelvin_render::pcb::{BoardScene, Inputs, Palette, ViewOptions};
-use kelvin_render::sch::{Connectivity, SchRenderSettings, SchematicSettings, SheetContext, build_sheet_scene, sheet_nets};
-use kelvin_render::{Emphasis, render_rgba};
-use kelvin_engine::fab::canvas::Canvas;
-use kelvin_plugins::preview::{Preview, Shape, Tone};
-use kelvin_plugins::{Band, Failure, Image, stack};
+use falcon_engine::core::{Diff, DocId, Engine, ItemChange};
+use falcon_engine::geom::V2;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::connectivity::ConnectivityData;
+use falcon_engine::pcb::item_bbox::{drawing_bbox, footprint_bbox, track_bbox};
+use falcon_engine::project::drawing_sheet::DrawingSheet;
+use falcon_engine::project::read_drawing_sheet;
+use falcon_render::pcb::paint::board_outline_loops;
+use falcon_render::pcb::{BoardScene, Inputs, Palette, ViewOptions};
+use falcon_render::sch::{Connectivity, SchRenderSettings, SchematicSettings, SheetContext, build_sheet_scene, sheet_nets};
+use falcon_render::{Emphasis, render_rgba};
+use falcon_engine::fab::canvas::Canvas;
+use falcon_plugins::preview::{Preview, Shape, Tone};
+use falcon_plugins::{Band, Failure, Image, stack};
 
 const PANEL_PIXELS: f64 = 1100.0;
 const GAP: u32 = 12;
@@ -51,8 +51,8 @@ impl Camera {
         }
     }
 
-    fn view(&self) -> kelvin_render::Camera {
-        kelvin_render::Camera { center: self.center, pixels_per_nm: self.pixels_per_iu }
+    fn view(&self) -> falcon_render::Camera {
+        falcon_render::Camera { center: self.center, pixels_per_nm: self.pixels_per_iu }
     }
 
     pub fn of(engine: &Engine) -> Option<Camera> {
@@ -149,7 +149,7 @@ pub fn boxes(engine: &Engine) -> Boxes {
 
 fn scene_of(engine: &Engine, pixels_per_iu: f64) -> Option<BoardScene> {
     let (_, board) = engine.design().board.as_ref()?;
-    let mut connected = kelvin_engine::pcb::board::Board::clone(board);
+    let mut connected = falcon_engine::pcb::board::Board::clone(board);
     let connectivity = ConnectivityData::build(&mut connected);
     let inputs = Inputs::from_connectivity(&connected, &connectivity);
     drop(connected);

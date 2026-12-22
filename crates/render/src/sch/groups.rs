@@ -2,13 +2,13 @@
 // of a group and the tab with its name. KiCad draws the frame only for a selected or an entered group; the selection
 // belongs to the app, which shows the frame of a group when it is one of those and hides it otherwise.
 
-use kelvin_engine::font::{self, Angle, TextAttributes};
-use kelvin_engine::font::strings::printable_char_count;
-use kelvin_engine::geom::util::ki_round;
-use kelvin_engine::geom::{V2, V2D};
-use kelvin_engine::sch::format::mils_to_iu;
-use kelvin_engine::sch::items::Group;
-use kelvin_engine::settings::layer_ids::LAYER_SCHEMATIC_ANCHOR;
+use falcon_engine::font::{self, Angle, TextAttributes};
+use falcon_engine::font::strings::printable_char_count;
+use falcon_engine::geom::util::ki_round;
+use falcon_engine::geom::{V2, V2D};
+use falcon_engine::sch::format::mils_to_iu;
+use falcon_engine::sch::items::Group;
+use falcon_engine::settings::layer_ids::LAYER_SCHEMATIC_ANCHOR;
 
 use super::gal::Prim;
 use super::inputs::ItemState;
@@ -56,7 +56,7 @@ impl Painter<'_> {
             valign: font::VAlign::Bottom,
             angle: Angle::ZERO,
             size: V2::new(text_size, text_size),
-            stroke_width: kelvin_engine::font::text::pen_size_for_normal(text_size),
+            stroke_width: falcon_engine::font::text::pen_size_for_normal(text_size),
             ..TextAttributes::default()
         };
         let face = font::get_font("", false, false, &[]);

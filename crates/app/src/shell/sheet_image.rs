@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 eeschema/tools/sch_editor_control.cpp (SCH_EDITOR_CONTROL::DrawSheetOnClipboard: the whole page of the sheet with its drawing sheet, as an image on the clipboard) and its renderSelectionToImageForClipboard (at most 300 pixels per inch and 5,600 pixels on the longer side).
 
-use kelvin_engine::geom::V2;
-use kelvin_render::Camera;
+use falcon_engine::geom::V2;
+use falcon_render::Camera;
 use rune::{ClipboardContent, ClipboardImage, Tx};
 
 use super::{SHEET, State};
@@ -23,7 +23,7 @@ impl State {
         let page = self.sheets.as_ref().map(|sheets| sheets.page_size).filter(|page| page.x > 0 && page.y > 0)?;
         let size = image_size(page);
         let camera = Camera::fit(V2::ZERO, page, size, 0.0);
-        Some(kelvin_render::render_png(&self.canvases[SHEET].scene, &camera, size))
+        Some(falcon_render::render_png(&self.canvases[SHEET].scene, &camera, size))
     }
 
     pub fn copy_sheet_image(&mut self, tx: &mut Tx) {

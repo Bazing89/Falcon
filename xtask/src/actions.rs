@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::{env, fs};
 
-use kelvin_engine::action::hotkeys_basic::{MD_ALT, MD_ALTGR, MD_CTRL, MD_META, MD_SHIFT, MD_SUPER, WXK_NAMES};
+use falcon_engine::action::hotkeys_basic::{MD_ALT, MD_ALTGR, MD_CTRL, MD_META, MD_SHIFT, MD_SUPER, WXK_NAMES};
 
 const SOURCES: [(&str, &str); 8] = [
     ("common/tool/actions.cpp", "Common"),

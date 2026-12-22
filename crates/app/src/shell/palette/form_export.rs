@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use kelvin_engine::atomic_file;
-use kelvin_engine::core::args::schema;
-use kelvin_engine::core::{Call, Engine, find_query};
+use falcon_engine::atomic_file;
+use falcon_engine::core::args::schema;
+use falcon_engine::core::{Call, Engine, find_query};
 use rune::{El, FileDialogOptions, Key, TextEdit, Tx, col, edit_access, row, text, text_input};
 use serde_json::{Map, Value};
 
@@ -78,7 +78,7 @@ impl Form {
                                 .values
                                 .iter()
                                 .map(|value| {
-                                    let layer = kelvin_engine::pcb::layer::PcbLayerId::name_to_layer(value).map(|layer| super::super::LayerId(layer.0 as u8));
+                                    let layer = falcon_engine::pcb::layer::PcbLayerId::name_to_layer(value).map(|layer| super::super::LayerId(layer.0 as u8));
                                     let label = layer.and_then(|id| s.doc.layers.iter().find(|row| row.id == id)).map_or_else(|| value.clone(), |row| row.name.clone());
                                     Pick { value: value.clone(), label, color: layer.map(|id| s.layer_color(id)) }
                                 })
@@ -463,7 +463,7 @@ fn known_files(engine: &Engine, spec: &ExportSpec, args: &Value, first: &Path) -
         Some(job) => {
             let sheet_pdf = matches!(job.name, "sch.plot" | "sch.print") && args["format"].as_str().is_none_or(|format| format == "pdf");
             let names: Vec<String> = match engine.design().schematic.as_ref() {
-                Some(_) if sheet_pdf => engine.design().file(kelvin_engine::core::DocId::Screen(0)).with_extension("pdf").file_name().map(|name| name.to_string_lossy().into_owned()).into_iter().collect(),
+                Some(_) if sheet_pdf => engine.design().file(falcon_engine::core::DocId::Screen(0)).with_extension("pdf").file_name().map(|name| name.to_string_lossy().into_owned()).into_iter().collect(),
                 _ => (job.preview)(engine, args),
             };
             if names.is_empty() {
@@ -505,7 +505,7 @@ pub(crate) fn beside(s: &mut State, title: &'static str, target: PathBuf, has_re
     let (send, done) = channel();
     let waker = s.waker.clone();
     std::thread::Builder::new()
-        .name("kelvin-output".into())
+        .name("falcon-output".into())
         .stack_size(OUTPUT_STACK)
         .spawn(move || {
             let _ = send.send(task());

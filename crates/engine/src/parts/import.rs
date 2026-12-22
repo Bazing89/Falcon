@@ -139,7 +139,7 @@ pub fn plan_import(library: &PartLibrary, prepared: Prepared, options: ImportOpt
                         notes.push("the 3D model is added to the footprint that is already in the library".to_string());
                         changed = true;
                     }
-                    None => notes.push(format!("the footprint is kept without a 3D model; `kelvin lib import {number}` adds it once the download works")),
+                    None => notes.push(format!("the footprint is kept without a 3D model; `falcon lib import {number}` adds it once the download works")),
                 }
             }
             if changed {
@@ -255,7 +255,7 @@ fn prepare_model(fetcher: &Fetcher, number: &PartNumber, component: &Component, 
     let cached = match model_step(fetcher, model) {
         Ok(path) => path,
         Err(error) => {
-            notes.push(format!("no 3D model: {}", error.recover(&format!("kelvin lib import {number} --refresh"))));
+            notes.push(format!("no 3D model: {}", error.recover(&format!("falcon lib import {number} --refresh"))));
             return None;
         }
     };

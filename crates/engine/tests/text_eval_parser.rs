@@ -1,5 +1,5 @@
 // Port of KiCad 10.0.8 qa/tests/common/text_eval/test_text_eval_parser.cpp (suite TextEvalParser).
-use kelvin_engine::text_eval::ExpressionEvaluator;
+use falcon_engine::text_eval::ExpressionEvaluator;
 
 fn check_cases(evaluator: &mut ExpressionEvaluator, cases: &[(&str, &str, bool)]) {
     for (expression, expected, should_error) in cases {

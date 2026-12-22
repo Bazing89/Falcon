@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::{COMMANDS, Call, Effect, Engine, FileArg};
+use falcon_engine::core::{COMMANDS, Call, Effect, Engine, FileArg};
 use serde_json::Value;
 
 use crate::error::Failure;
@@ -14,7 +14,7 @@ enum Outside {
     Download,
 }
 
-const PARTS_PLACES: [&str; 5] = ["libs/kelvin-parts.kicad_sym", "libs/kelvin-parts.pretty", "libs/kelvin-parts.3dshapes", "sym-lib-table", "fp-lib-table"];
+const PARTS_PLACES: [&str; 5] = ["libs/falcon-parts.kicad_sym", "libs/falcon-parts.pretty", "libs/falcon-parts.3dshapes", "sym-lib-table", "fp-lib-table"];
 
 fn effect(command: &str) -> Option<Outside> {
     COMMANDS.iter().find(|def| def.name == command)?.effects.iter().find_map(|effect| match effect {
@@ -35,7 +35,7 @@ pub fn barred_query(name: &str, args: &Value) -> Option<Failure> {
     let refused = |cause: String, hint: &str| Some(Failure::new("not allowed for an attached agent", name, cause, hint));
     let op = policy::operation(name)?;
     if op.effects.contains(&Effect::RunsSimulator) {
-        return refused("the simulator runs commands and loads libraries on the user's computer".to_string(), "ask the user to run the simulation in Kelvin");
+        return refused("the simulator runs commands and loads libraries on the user's computer".to_string(), "ask the user to run the simulation in Falcon");
     }
     if op.effects.contains(&Effect::CopiesModelFiles) && args["copy_models"] == Value::Bool(true) {
         return refused("copy_models writes model files".to_string(), "leave copy_models out; the reply holds the VRML text");

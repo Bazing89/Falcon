@@ -5,15 +5,15 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Duration;
 
-use kelvin_engine::pcb::layer::{PcbLayerId, B_MASK, B_SILKS, F_MASK, F_SILKS};
-use kelvin_engine::pcb::model3d::viewer::board_adapter::{BoardAdapter, FOLLOW_PLOT_SETTINGS, LayerFlags};
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::layer_ids::{LAYER_3D_SILKSCREEN_BOTTOM, LAYER_3D_SILKSCREEN_TOP, LAYER_3D_SOLDERMASK_BOTTOM, LAYER_3D_SOLDERMASK_TOP};
-use kelvin_render::model3d::camera::TrackBall;
-use kelvin_render::model3d::encode_png;
-use kelvin_render::model3d::spheres_gizmo::navigator_size;
-use kelvin_render::model3d::turntable::turntable_camera;
-use kelvin_render::model3d::pbr::{Backdrop, Instances, PlaceKey, Preset, Studio, StudioHeadless, StudioScene, View, instances, place_key};
+use falcon_engine::pcb::layer::{PcbLayerId, B_MASK, B_SILKS, F_MASK, F_SILKS};
+use falcon_engine::pcb::model3d::viewer::board_adapter::{BoardAdapter, FOLLOW_PLOT_SETTINGS, LayerFlags};
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::layer_ids::{LAYER_3D_SILKSCREEN_BOTTOM, LAYER_3D_SILKSCREEN_TOP, LAYER_3D_SOLDERMASK_BOTTOM, LAYER_3D_SOLDERMASK_TOP};
+use falcon_render::model3d::camera::TrackBall;
+use falcon_render::model3d::encode_png;
+use falcon_render::model3d::spheres_gizmo::navigator_size;
+use falcon_render::model3d::turntable::turntable_camera;
+use falcon_render::model3d::pbr::{Backdrop, Instances, PlaceKey, Preset, Studio, StudioHeadless, StudioScene, View, instances, place_key};
 use rune::{El, el, row, text};
 use serde_json::{Value, json};
 
@@ -41,14 +41,14 @@ impl Default for Look {
 }
 
 pub fn load(dir: &Path) -> Look {
-    let settings = crate::kelvin_json::read(dir);
+    let settings = crate::falcon_json::read(dir);
     let studio = settings.pointer("/viewer3d/look").and_then(Value::as_str) != Some("classic");
     let preset = settings.pointer("/viewer3d/lighting").and_then(Value::as_str).and_then(Preset::from_key).unwrap_or_default();
     Look { studio, preset }
 }
 
 pub fn save(dir: &Path, look: Look) -> Result<(), String> {
-    crate::kelvin_json::update(dir, |settings| {
+    crate::falcon_json::update(dir, |settings| {
         settings["viewer3d"] = json!({ "look": if look.studio { "studio" } else { "classic" }, "lighting": look.preset.key() });
     })
 }
@@ -373,7 +373,7 @@ impl State {
         let (send, result) = channel();
         let watch = Watch { waker: self.waker.clone(), ..Watch::default() };
         let seen = watch.clone();
-        let started = std::thread::Builder::new().name("kelvin-studio-capture".into()).spawn(move || {
+        let started = std::thread::Builder::new().name("falcon-studio-capture".into()).spawn(move || {
             let _ = send.send(shoot(job, headless, size, shot, &dir, &stem, &seen));
             if let Some(waker) = &seen.waker {
                 waker();
@@ -496,7 +496,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     fn fresh_folder(test: &str) -> std::path::PathBuf {
-        let folder = std::env::temp_dir().join(format!("kelvin-capture-{test}-{}.frames", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("falcon-capture-{test}-{}.frames", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
         folder
     }

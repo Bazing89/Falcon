@@ -3,7 +3,7 @@
     python fetch_plugins.py            check the zips in the fixture folder against plugins.txt (no network)
     python fetch_plugins.py --fetch    download each missing zip from its pinned address, check its sha256, extract it
 
-The fixture folder is KELVIN_PLUGIN_FIXTURES (default D:/kelvin/plugin-fixtures). No gate calls this script with --fetch.
+The fixture folder is FALCON_PLUGIN_FIXTURES (default D:/kelvin/plugin-fixtures). No gate calls this script with --fetch.
 """
 
 import hashlib
@@ -13,7 +13,7 @@ import urllib.request
 import zipfile
 
 LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "plugins.txt")
-FOLDER = os.environ.get("KELVIN_PLUGIN_FIXTURES", "D:/kelvin/plugin-fixtures")
+FOLDER = os.environ.get("FALCON_PLUGIN_FIXTURES", "D:/kelvin/plugin-fixtures")
 
 
 def entries():

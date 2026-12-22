@@ -1,4 +1,4 @@
-use kelvin_engine::jobs::{RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
+use falcon_engine::jobs::{RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
 use rune::{Align, Color, Cursor, El, Icon, Key, KeyEvent, LiveRegion, Side, Tx, col, el, row, spacer, text};
 use rune_kit::{Button, ButtonVariant, Checkbox, ControlSize, Kit, SegmentedControl};
 
@@ -19,17 +19,17 @@ const DETAIL_SHARE: f32 = 0.42;
 const RUN_BAR_H: f32 = 52.0;
 
 static PREVIOUS: Icon = Icon {
-    name: "kelvin-marker-previous",
+    name: "falcon-marker-previous",
     view: 16.0,
     body: r#"<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10L8 6.5L11.5 10"/></g>"#,
 };
 static NEXT: Icon = Icon {
-    name: "kelvin-marker-next",
+    name: "falcon-marker-next",
     view: 16.0,
     body: r#"<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5L8 10L11.5 6.5"/></g>"#,
 };
 static OPTIONS: Icon = Icon {
-    name: "kelvin-checks-options",
+    name: "falcon-checks-options",
     view: 16.0,
     body: r#"<g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5H5.5M10.5 5H13.5M2.5 11H8M12.5 11H13.5"/><circle cx="8" cy="5" r="2"/><circle cx="10.5" cy="11" r="2"/></g>"#,
 };

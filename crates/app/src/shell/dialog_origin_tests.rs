@@ -30,7 +30,7 @@ fn the_position_fields_show_and_take_the_display_origin_and_the_axis_directions(
     let internal = args(&s)["x"].as_i64().unwrap();
     form::close(&mut s);
 
-    s.engine_call(kelvin_engine::core::Call { command: "board.set_origin".into(), args: json!({ "type": "grid", "point": [10_000_000, 20_000_000] }) });
+    s.engine_call(falcon_engine::core::Call { command: "board.set_origin".into(), args: json!({ "type": "grid", "point": [10_000_000, 20_000_000] }) });
     s.ui.pcbnew.pcb_display_origin_mode = 2;
     s.ui.pcbnew.pcb_display_origin_invert_x_axis = true;
     let origin = s.board_origin_transforms().origin;

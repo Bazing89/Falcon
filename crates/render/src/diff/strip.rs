@@ -1,6 +1,6 @@
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::vcs::diff::{joined, Category, Diff, Entry, Status};
+use falcon_engine::geom::V2;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::vcs::diff::{joined, Category, Diff, Entry, Status};
 
 use super::page::{fitted, width, Face, Page};
 use super::{shade, DiffColors};

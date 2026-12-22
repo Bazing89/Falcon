@@ -184,7 +184,7 @@ impl Engine {
                     (Some(project), schematic, board)
                 }
                 Err(error) if draft.is_empty() && project_file_damage(&error, &project_file) => {
-                    load_errors.push(format!("{error}. Kelvin opened the design files without the project; the project file is left as it is."));
+                    load_errors.push(format!("{error}. Falcon opened the design files without the project; the project file is left as it is."));
                     match open_without_project(&path, &extension, &mut load_errors) {
                         Ok((None, None)) => return Err(OpenError::Project(error)),
                         Ok((schematic, board)) => (None, schematic, board),
@@ -279,7 +279,7 @@ impl Engine {
             match crate::project::read_drawing_sheet(project.schematic_drawing_sheet_file.as_deref()) {
                 Ok(sheet) => design.drawing_sheet = sheet,
                 Err(error) => {
-                    load_errors.push(format!("{error}. Kelvin uses the default drawing sheet for page output."));
+                    load_errors.push(format!("{error}. Falcon uses the default drawing sheet for page output."));
                     design.drawing_sheet = crate::project::drawing_sheet::DrawingSheet::default_sheet();
                 }
             }
@@ -384,7 +384,7 @@ pub(super) fn reload_drawing_sheet(design: &mut Design, project: &mut Project) -
             }
             Err(error) => {
                 design.drawing_sheet = DrawingSheet::default_sheet();
-                Some(format!("{error}. Kelvin uses the default drawing sheet for page output."))
+                Some(format!("{error}. Falcon uses the default drawing sheet for page output."))
             }
         };
     }

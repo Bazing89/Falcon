@@ -1,11 +1,11 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::csv::{auto_decode_csv, write_lines};
-use kelvin_engine::jobs::{ExportSchBom, Job};
-use kelvin_engine::pcb::export::jobs::JobOutcome;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::Engine;
+use falcon_engine::csv::{auto_decode_csv, write_lines};
+use falcon_engine::jobs::{ExportSchBom, Job};
+use falcon_engine::pcb::export::jobs::JobOutcome;
+use falcon_engine::sch::screen::SchItem;
 
 const PLAIN_BOM_FIELDS: [&str; 4] = ["Reference", "Value", "Footprint", "${QUANTITY}"];
 const PLAIN_BOM_GROUP_BY: [&str; 2] = ["Value", "Footprint"];
@@ -37,7 +37,7 @@ pub(super) fn export(schematic: &Path, output: &Path, chosen: &[String], variant
     if !variant.is_empty() {
         bom.variant_names.push(variant.to_owned());
     }
-    kelvin_engine::jobs::sch_bom::run(&Job::ExportSchBom(bom))
+    falcon_engine::jobs::sch_bom::run(&Job::ExportSchBom(bom))
 }
 
 pub(crate) fn refused_columns(engine: &Engine, chosen: &[String]) -> Option<String> {

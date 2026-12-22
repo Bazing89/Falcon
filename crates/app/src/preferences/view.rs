@@ -1,6 +1,6 @@
-// Port of KiCad 10.0.8 common/dialogs/dialog_configure_preferences.cpp: the page list and the page of Preferences in Kelvin's look.
+// Port of KiCad 10.0.8 common/dialogs/dialog_configure_preferences.cpp: the page list and the page of Preferences in Falcon's look.
 
-use kelvin_engine::settings::color4d::Color4d;
+use falcon_engine::settings::color4d::Color4d;
 use rune::{Color, Cursor, El, Key, col, el, row, text};
 use rune_kit::{Checkbox, Select, SelectAppearance, TextInput};
 
@@ -9,7 +9,7 @@ use super::text_items::text_item_of;
 use super::toolbars::toolbar_filter_of;
 use crate::shell::toolbar_config::ToolbarEditor;
 use super::{COLOR_PREVIEW_SIZE, Preferences, TITLE, edit_of, filter_of};
-use kelvin_app::canvas::CANVAS_MARK;
+use falcon_app::canvas::CANVAS_MARK;
 use crate::shell::{List, PREVIEW, State};
 use crate::shell::chrome::{self, Weight, group_label};
 use crate::shell::parts;
@@ -260,9 +260,9 @@ fn body_row(s: &State, p: &Preferences, at: (usize, usize), layer: &mut Vec<El>)
             labelled(c, label, field(p, at, &suffix, FIELD_W, c))
         }
         Row::Text(label, "appearance.default_font") => {
-            let names = p.fonts.get_or_init(|| kelvin_engine::font::font_choices(false));
+            let names = p.fonts.get_or_init(|| falcon_engine::font::font_choices(false));
             let name = &p.edits[page][index].text;
-            let current = if name.is_empty() { kelvin_engine::font::KICAD_FONT_NAME } else { name.as_str() };
+            let current = if name.is_empty() { falcon_engine::font::KICAD_FONT_NAME } else { name.as_str() };
             let key = format!("preferences-font-{page}-{index}");
             let picker = select(p, key.clone(), label, names, Some(current))
                 .on_choose(move |s: &mut State, name, _| {
@@ -321,7 +321,7 @@ fn body_row(s: &State, p: &Preferences, at: (usize, usize), layer: &mut Vec<El>)
 
             let choices = [
                 ("Work like KiCad", Action::WorkLikeKicad, Preset::KiCad, Habits::KICAD),
-                ("Work like Kelvin", Action::WorkLikeKelvin, Preset::Kelvin, Habits::KELVIN),
+                ("Work like Falcon", Action::WorkLikeFalcon, Preset::Falcon, Habits::FALCON),
             ];
             let buttons = choices.into_iter().map(|(label, action, preset, habits)| {
                 let on = p.work_like.unwrap_or(p.preset_before) == preset && p.habits == habits;
@@ -333,16 +333,16 @@ fn body_row(s: &State, p: &Preferences, at: (usize, usize), layer: &mut Vec<El>)
             let check = Checkbox::new(p.flag(item, file)).disabled(p.greyed(page, index)).on_toggle(move |s: &mut State| s.preferences_toggle(page, index)).build(&p.kit).key(format!("preferences-check-{page}-{index}")).label(*label);
             row().gap(8.0).items_center().px(space::ROW_PAD).min_h(ROW_H).child(check).child(text(*label).font(ty::LABEL).color(c.ink).wrap().grow(1.0).min_w(0.0))
         }
-        Row::KelvinUpdates | Row::PointerHints => {
+        Row::FalconUpdates | Row::PointerHints => {
             let label = item.label().unwrap_or_default();
             let on = if matches!(item, Row::PointerHints) { p.hints_on } else { p.updates };
             let check = Checkbox::new(on).on_toggle(move |s: &mut State| s.preferences_toggle(page, index)).build(&p.kit).key(format!("preferences-check-{page}-{index}")).label(label);
             row().gap(8.0).items_center().px(space::ROW_PAD).min_h(ROW_H).child(check).child(text(label).font(ty::LABEL).color(c.ink).wrap().grow(1.0).min_w(0.0))
         }
-        Row::KelvinModelCache => {
+        Row::FalconModelCache => {
             let line = match p.stock_models {
                 0 => "Downloaded 3D models: none. The 3D view offers to get missing stock models from KiCad's library.".to_owned(),
-                bytes => format!("Downloaded 3D models: {} from KiCad's library, used by the 3D view and the studio exports.", kelvin_engine::pcb::model3d::stock::megabytes(bytes)),
+                bytes => format!("Downloaded 3D models: {} from KiCad's library, used by the 3D view and the studio exports.", falcon_engine::pcb::model3d::stock::megabytes(bytes)),
             };
             let clear = (p.stock_models > 0).then(|| chip("preferences-stock-models-clear".to_owned(), "Delete downloaded 3D models".to_owned(), false, c).on_press(|s: &mut State| s.preferences_clear_stock_models()));
             let forget = (p.stock_absent > 0).then(|| {
@@ -364,7 +364,7 @@ fn body_row(s: &State, p: &Preferences, at: (usize, usize), layer: &mut Vec<El>)
                 let on = choice == p.adapter;
                 chip(format!("preferences-adapter-{n}"), name, on, c).on_press(move |s: &mut State| s.preferences_adapter(choice.clone()))
             });
-            let note = text("Takes effect the next time Kelvin starts.").font(ty::LABEL).color(c.ink_muted).wrap().min_w(0.0);
+            let note = text("Takes effect the next time Falcon starts.").font(ty::LABEL).color(c.ink_muted).wrap().min_w(0.0);
             col().child(labelled(c, "Graphics adapter", row().role("radiogroup").label("Graphics adapter").flex_wrap().gap(6.0).grow(1.0).min_w(0.0).children(chips))).child(note.px(space::ROW_PAD)).pb(8.0)
         }
         Row::ApiStatus => text(p.api_status()).font(ty::LABEL).color(c.ink_muted).wrap().px(space::ROW_PAD),

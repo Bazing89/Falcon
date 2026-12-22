@@ -1,8 +1,8 @@
 const part = params.part.trim();
 if (params.datasheet) {
   if (part) throw new Error("give a part or a datasheet, not both");
-  const reading = kelvin.parts.specFromDatasheet({ file: params.datasheet, package: params.package, mpn: params.mpn });
-  const report = kelvin.parts.create({ spec: reading.spec, replace: params.replace });
+  const reading = falcon.parts.specFromDatasheet({ file: params.datasheet, package: params.package, mpn: params.mpn });
+  const report = falcon.parts.create({ spec: reading.spec, replace: params.replace });
   return {
     summary: summarize(report, reading.notes.concat(report.notes)),
     symbol: report.symbol_id,
@@ -17,14 +17,14 @@ if (params.datasheet) {
 if (!part) throw new Error("paste an LCSC number such as C25804, its product page or a part number, or choose a datasheet PDF");
 let number = part;
 if (!/^c\d+$/i.test(part) && !part.includes("lcsc.com/")) {
-  const found = kelvin.parts.search(part, 8);
+  const found = falcon.parts.search(part, 8);
   if (!found.exact) {
     const near = found.parts.map((row) => `${row.number} ${row.mpn} (${row.package}, stock ${row.stock})`);
     throw new Error(near.length === 0 ? `no part is called ${part}` : `no part is exactly ${part}; paste one of: ${near.join("; ")}`);
   }
   number = found.parts[0].number;
 }
-const report = kelvin.parts.import({ number, replace: params.replace });
+const report = falcon.parts.import({ number, replace: params.replace });
 return {
   summary: summarize(report, report.notes),
   number: report.number,

@@ -1,5 +1,5 @@
 use crate::shell::explain::{ErrorKind, Explained, explain};
-use kelvin_engine::core::CommandError;
+use falcon_engine::core::CommandError;
 use rune::{LiveRegion, Tx};
 
 use super::State;
@@ -311,7 +311,7 @@ pub(crate) fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::core::{Call, COMMANDS};
+    use falcon_engine::core::{Call, COMMANDS};
     use serde_json::json;
 
     use super::*;

@@ -71,7 +71,7 @@ pub fn write_ply(bodies: &[Body], origin: V2, name: &OutputName<'_>, generator: 
         }
     }
     let header = format!(
-        "ply\nformat ascii 1.0\ncomment Exported by Kelvin\ncomment pcb_name:comment {}\ncomment source_pcb_file:comment {}\ncomment generator:comment {generator}\ncomment generated_at:comment {}\nelement vertex {vertex_count}\nproperty float x\nproperty float y\nproperty float z\nproperty float nx\nproperty float ny\nproperty float nz\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nelement face {face_count}\nproperty list uchar uint vertex_indices\nproperty uint SurfaceID\nend_header\n",
+        "ply\nformat ascii 1.0\ncomment Exported by Falcon\ncomment pcb_name:comment {}\ncomment source_pcb_file:comment {}\ncomment generator:comment {generator}\ncomment generated_at:comment {}\nelement vertex {vertex_count}\nproperty float x\nproperty float y\nproperty float z\nproperty float nx\nproperty float ny\nproperty float nz\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nelement face {face_count}\nproperty list uchar uint vertex_indices\nproperty uint SurfaceID\nend_header\n",
         name.stem,
         name.file_name,
         DateTime::now().iso8601()
@@ -156,7 +156,7 @@ pub fn write_glb(bodies: &[Body], origin: V2, name: &OutputName<'_>, generator: 
     pad_to_four(&mut binary, 0);
     let document = json!({
         "accessors": accessors,
-        "asset": { "generator": "Kelvin", "version": "2.0", "extras": { "pcb_name": name.stem, "source_pcb_file": name.file_name, "generator": generator, "generated_at": DateTime::now().iso8601() } },
+        "asset": { "generator": "Falcon", "version": "2.0", "extras": { "pcb_name": name.stem, "source_pcb_file": name.file_name, "generator": generator, "generated_at": DateTime::now().iso8601() } },
         "bufferViews": views,
         "buffers": [{ "byteLength": binary.len() }],
         "materials": materials,

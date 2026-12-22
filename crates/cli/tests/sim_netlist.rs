@@ -4,19 +4,19 @@ use std::process::{Command, Output};
 const RLC: &str = "series RLC\nVin in 0 AC 1\nL1 in a 10m\nC1 a out 1u\nR1 out 0 10\n.ac dec 200 100 10k\n.print ac v(out)\n.end\n";
 
 fn folder(name: &str) -> PathBuf {
-    let folder = std::env::temp_dir().join(format!("kelvin-sim-netlist-{name}-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("falcon-sim-netlist-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::write(folder.join("rlc.cir"), RLC).unwrap();
     folder
 }
 
 fn sim(folder: &PathBuf, library: Option<&str>) -> Output {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_kelvin"));
-    command.args(["sim", "netlist", "rlc.cir", "--signal", "V(out)"]).current_dir(folder).env_remove("KELVIN_LEVEL");
+    let mut command = Command::new(env!("CARGO_BIN_EXE_falcon"));
+    command.args(["sim", "netlist", "rlc.cir", "--signal", "V(out)"]).current_dir(folder).env_remove("FALCON_LEVEL");
     if let Some(library) = library {
         command.env("KELVIN_NGSPICE", library);
     }
-    command.output().expect("kelvin starts")
+    command.output().expect("falcon starts")
 }
 
 #[test]
@@ -26,9 +26,9 @@ fn a_divider_retains_measured_json_readings_and_refuses_extrapolation() {
     let data = "DC divider\nV1 in 0 DC 0\nR1 in out 1k\nR2 out 0 1k\n.dc V1 0 5 1\n.end\n";
     std::fs::write(folder.join("divider.cir"), data).unwrap();
     for (extra, code) in [(vec![], 0), (vec!["--at", "7V"], 2)] {
-        let output = Command::new(env!("CARGO_BIN_EXE_kelvin"))
+        let output = Command::new(env!("CARGO_BIN_EXE_falcon"))
             .current_dir(&folder)
-            .env_remove("KELVIN_LEVEL")
+            .env_remove("FALCON_LEVEL")
             .args(["sim", "netlist", "divider.cir", "--json", "--signal", "V(out)", "--at", "2.5V", "--cross", "1V"])
             .args(extra)
             .output()
@@ -66,7 +66,7 @@ fn contract_a_missing_simulator_is_an_error_and_gives_no_number() {
 fn contract_a_spiceinit_beside_the_netlist_is_refused_and_a_clean_folder_gives_the_resonance() {
     let folder = folder("real");
     let clean = sim(&folder, None);
-    std::fs::write(folder.join(".spiceinit"), "echo kelvin_marker\n").unwrap();
+    std::fs::write(folder.join(".spiceinit"), "echo falcon_marker\n").unwrap();
     let planted = sim(&folder, None);
     std::fs::remove_dir_all(&folder).unwrap();
     let (text, error) = (String::from_utf8_lossy(&clean.stdout), String::from_utf8_lossy(&clean.stderr));
@@ -76,7 +76,7 @@ fn contract_a_spiceinit_beside_the_netlist_is_refused_and_a_clean_folder_gives_t
     assert!((peak - resonance).abs() < 0.01 * resonance, "{text}");
     let printed = format!("{}{}", String::from_utf8_lossy(&planted.stdout), String::from_utf8_lossy(&planted.stderr));
     assert!(!planted.status.success() && planted.stdout.is_empty(), "{printed}");
-    assert!(printed.contains("would run '.spiceinit'") && !printed.contains("kelvin_marker"), "{printed}");
+    assert!(printed.contains("would run '.spiceinit'") && !printed.contains("falcon_marker"), "{printed}");
 }
 
 #[test]
@@ -85,11 +85,11 @@ fn differential_probes_subtract_complex_samples_before_measuring_magnitude() {
     let dir = folder("differential");
     std::fs::write(dir.join("pair.cir"), "pair\nV1 a 0 DC 4 AC 1 90\nV2 b 0 DC 1 AC 1 0\nR1 a b 1k\n.ac dec 10 1 10\n.end\n").unwrap();
     let measure = |extra: &[&str]| {
-        let output = Command::new(env!("CARGO_BIN_EXE_kelvin"))
+        let output = Command::new(env!("CARGO_BIN_EXE_falcon"))
             .args(["sim", "netlist", "pair.cir", "--signal", "V(A, b)", "--signal", "V(b,a)"])
             .args(extra)
             .current_dir(&dir)
-            .env_remove("KELVIN_LEVEL")
+            .env_remove("FALCON_LEVEL")
             .output()
             .unwrap();
         assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
@@ -107,9 +107,9 @@ fn differential_probes_subtract_complex_samples_before_measuring_magnitude() {
 fn ac_gain_uses_complex_input_and_refuses_zero_reference_without_partial_output() {
     let dir = folder("gain");
     std::fs::write(dir.join("gain.cir"), "gain\nV1 a 0 AC 2 90\nV2 b 0 AC 1\nR1 a b 1k\n.ac dec 10 10 1k\n.end\n").unwrap();
-    let run = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_kelvin"))
+    let run = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_falcon"))
         .args(["sim", "netlist", "gain.cir", "--signal", "V(b) / V(A)"])
-        .args(args).current_dir(&dir).env_remove("KELVIN_LEVEL").output().unwrap();
+        .args(args).current_dir(&dir).env_remove("FALCON_LEVEL").output().unwrap();
     let full = run(&["--signal", "V(a,b)/V(a)"]);
     let brief = run(&["--brief"]);
     let zero = run(&["--signal", "V(a)/V(b,b)"]);
@@ -132,12 +132,12 @@ fn ac_gain_uses_complex_input_and_refuses_zero_reference_without_partial_output(
 fn requested_ac_samples_report_gain_and_phase_and_label_complex_interpolation() {
     let dir = folder("at-ac");
     std::fs::write(dir.join("low.cir"), "low pass\nVin in 0 AC 2\nR1 in out 1k\nC1 out 0 159.154943n\n.ac lin 3 1k 3k\n.end\n").unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_kelvin"))
+    let output = Command::new(env!("CARGO_BIN_EXE_falcon"))
         .args(["sim", "netlist", "low.cir", "--signal", "V(out)/V(in)", "--at", "1kHz", "--at", "1500", "--signal", "V(out,out)"])
-        .current_dir(&dir).env_remove("KELVIN_LEVEL").output().unwrap();
-    let both = Command::new(env!("CARGO_BIN_EXE_kelvin"))
+        .current_dir(&dir).env_remove("FALCON_LEVEL").output().unwrap();
+    let both = Command::new(env!("CARGO_BIN_EXE_falcon"))
         .args(["sim", "netlist", "low.cir", "--signal", "V(out)/V(in)", "--signal", "V(out,out)", "--brief", "--at", "1kHz", "--cross", "0.70710678"])
-        .current_dir(&dir).env_remove("KELVIN_LEVEL").output().unwrap();
+        .current_dir(&dir).env_remove("FALCON_LEVEL").output().unwrap();
     std::fs::remove_dir_all(dir).unwrap();
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     let text = String::from_utf8(output.stdout).unwrap();
@@ -159,9 +159,9 @@ fn requested_ac_samples_report_gain_and_phase_and_label_complex_interpolation() 
 fn readings_follow_a_descending_sweep_and_refuse_wrong_units_or_extrapolation() {
     let dir = folder("at-dc");
     std::fs::write(dir.join("divider.cir"), "divider\nV1 in 0 DC 4\nR1 in out 1k\nR2 out 0 1k\n.dc V1 4 -2 -1\n.end\n").unwrap();
-    let run = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_kelvin"))
+    let run = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_falcon"))
         .args(["sim", "netlist", "divider.cir", "--signal", "V(out)"])
-        .args(args).current_dir(&dir).env_remove("KELVIN_LEVEL").output().unwrap();
+        .args(args).current_dir(&dir).env_remove("FALCON_LEVEL").output().unwrap();
     let crossing = run(&["--cross", "0.75V", "--cross", "3V"]);
     let dc = run(&["--at", "1.5V", "--at", "-1"]);
     let combined = run(&["--at", "1.5V", "--brief"]);

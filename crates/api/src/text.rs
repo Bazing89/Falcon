@@ -1,13 +1,13 @@
 // Port of KiCad 10.0.8 common/api/api_handler_common.cpp (handleGetTextExtents, handleGetTextAsShapes) and
 // common/eda_text.cpp (EDA_TEXT::Deserialize, GetTextBox, GetEffectiveTextShape).
 
-use kelvin_engine::core::pcb_item_reads::text_extents;
-use kelvin_engine::font::strings::unescape_string;
-use kelvin_engine::font::get_font;
-use kelvin_engine::geom::shape::Shape;
-use kelvin_engine::pcb::shape::{EdaShape, LineStyle, ShapeType, Stroke};
-use kelvin_engine::pcb::text::EdaText;
-use kelvin_engine::pcb::text_polygons::effective_shown_text_shape;
+use falcon_engine::core::pcb_item_reads::text_extents;
+use falcon_engine::font::strings::unescape_string;
+use falcon_engine::font::get_font;
+use falcon_engine::geom::shape::Shape;
+use falcon_engine::pcb::shape::{EdaShape, LineStyle, ShapeType, Stroke};
+use falcon_engine::pcb::text::EdaText;
+use falcon_engine::pcb::text_polygons::effective_shown_text_shape;
 
 use crate::kiapi::common::commands as cmd;
 use crate::kiapi::common::types as ct;
@@ -27,7 +27,7 @@ pub fn handle_get_text_extents(request: &cmd::GetTextExtents) -> Result<ct::Box2
     Ok(ct::Box2 { position: pack_vector2(bbox.position()), size: Some(ct::Vector2 { x_nm: bbox.width(), y_nm: bbox.height() }) })
 }
 
-fn segment(start: kelvin_engine::geom::V2, end: kelvin_engine::geom::V2, width: i32) -> ct::GraphicShape {
+fn segment(start: falcon_engine::geom::V2, end: falcon_engine::geom::V2, width: i32) -> ct::GraphicShape {
     let mut shape = EdaShape::new(ShapeType::Segment);
     shape.start = start;
     shape.end = end;
@@ -35,7 +35,7 @@ fn segment(start: kelvin_engine::geom::V2, end: kelvin_engine::geom::V2, width: 
     pack_shape(&shape)
 }
 
-fn border_segment(start: kelvin_engine::geom::V2, end: kelvin_engine::geom::V2, width: i64) -> ct::GraphicShape {
+fn border_segment(start: falcon_engine::geom::V2, end: falcon_engine::geom::V2, width: i64) -> ct::GraphicShape {
     ct::GraphicShape {
         attributes: Some(ct::GraphicAttributes {
             stroke: Some(ct::StrokeAttributes { width: Some(ct::Distance { value_nm: width }), ..ct::StrokeAttributes::default() }),
@@ -59,7 +59,7 @@ pub fn handle_get_text_as_shapes(request: &cmd::GetTextAsShapes) -> Result<cmd::
         };
         let base = deserialize(&text)?;
         if get_font(&base.font_name, base.bold, base.italic, &[]).is_outline() {
-            return Err(status(ApiStatusCode::AsUnimplemented, "Kelvin does not return the outlines of an outline font as shapes yet".to_string()));
+            return Err(status(ApiStatusCode::AsUnimplemented, "Falcon does not return the outlines of an outline font as shapes yet".to_string()));
         }
         let shown = unescape_string(&base.text);
         let compound = effective_shown_text_shape(&base, &shown, base.angle.normalized());
@@ -78,8 +78,8 @@ pub fn handle_get_text_as_shapes(request: &cmd::GetTextAsShapes) -> Result<cmd::
             let width = textbox.attributes.as_ref().and_then(|attributes| attributes.stroke_width.as_ref()).map_or(0, |distance| distance.value_nm);
             let top_left = unpack_vector2(textbox.top_left.as_ref(), "top_left")?;
             let bottom_right = unpack_vector2(textbox.bottom_right.as_ref(), "bottom_right")?;
-            let top_right = kelvin_engine::geom::V2::new(bottom_right.x, top_left.y);
-            let bottom_left = kelvin_engine::geom::V2::new(top_left.x, bottom_right.y);
+            let top_right = falcon_engine::geom::V2::new(bottom_right.x, top_left.y);
+            let bottom_left = falcon_engine::geom::V2::new(top_left.x, bottom_right.y);
             shapes.push(border_segment(top_left, top_right, width));
             shapes.push(border_segment(top_right, bottom_right, width));
             shapes.push(border_segment(bottom_right, bottom_left, width));

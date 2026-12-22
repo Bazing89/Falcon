@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 eeschema/import_gfx/dialog_import_gfx_sch_base.cpp (the options of the dialog and their order of use).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::{ArgDef, ArgKind};
 use serde_json::{Value, json};
 
 use crate::dialogs::{Control, Dialog, Values, no_check, no_close, unchanged};

@@ -3,13 +3,13 @@ import re
 import sys
 
 KICAD = sys.argv[1] if len(sys.argv) > 1 else "docs/parity/kicad-context.json"
-KELVIN = sys.argv[2] if len(sys.argv) > 2 else "D:/kelvin/output-hold/kelvin-context.json"
+FALCON = sys.argv[2] if len(sys.argv) > 2 else "D:/kelvin/output-hold/falcon-context.json"
 OUT = sys.argv[3] if len(sys.argv) > 3 else "D:/kelvin/output-hold/reach-context.md"
 
 kicad = json.load(open(KICAD, encoding="utf-8"))
-kelvin = json.load(open(KELVIN, encoding="utf-8"))
+falcon = json.load(open(FALCON, encoding="utf-8"))
 
-KELVIN_KINDS = {
+FALCON_KINDS = {
     "board": {
         "Footprint": ["footprint"],
         "Pad": [],
@@ -69,7 +69,7 @@ lines = ["", "# Context menus by item kind", ""]
 lines += [
     "KiCad side: `xtask/src/context_reach.py` reads every `AddItem`, `AddCheckItem` and `AddMenu` of a menu object in the tool files of the editor, in source order, with the condition text and the type tokens that the condition names (directly or through a named condition of the same file). An entry shows for an item kind when it names no type or the type of the kind. KiCad builds the real menu from these conditions at run time, in the order of the tool registration; the source order of one file is exact, the order across files is not proven.",
     "",
-    "Kelvin side: `shell::menu_reach_tests::write_the_context_menus_of_kelvin_by_item_kind` loads the pic_programmer project, selects one item of each kind and lists `palette::menu::rows`. Kinds that the project does not hold are not probed.",
+    "Falcon side: `shell::menu_reach_tests::write_the_context_menus_of_falcon_by_item_kind` loads the pic_programmer project, selects one item of each kind and lists `palette::menu::rows`. Kinds that the project does not hold are not probed.",
     "",
     "Run: `python xtask/src/context_reach.py`, then the ignored test, then `python xtask/src/context_reach_md.py`.",
     "",
@@ -85,15 +85,15 @@ for editor in ["board", "schematic", "footprint", "symbol"]:
         lines += [f"### {editor}: {kind}", "", f"KiCad, main context menu object, {len(main)} actions in source order:", ""]
         lines += ["```", *main, "```", ""]
         lines += [f"KiCad, all menu objects (submenus included), {len(everything)} actions.", ""]
-        kelvin_kinds = KELVIN_KINDS.get(editor, {}).get(kind, [])
+        falcon_kinds = FALCON_KINDS.get(editor, {}).get(kind, [])
         mine = None
-        for name in kelvin_kinds:
-            if name in kelvin.get(editor, {}):
-                mine = kelvin[editor][name]
-                lines += [f"Kelvin, item `{name}`:", "", "```", *mine[:80], "```", ""]
+        for name in falcon_kinds:
+            if name in falcon.get(editor, {}):
+                mine = falcon[editor][name]
+                lines += [f"Falcon, item `{name}`:", "", "```", *mine[:80], "```", ""]
                 break
         if mine is None:
-            lines += ["Kelvin: not probed (the project holds no item of this kind).", ""]
+            lines += ["Falcon: not probed (the project holds no item of this kind).", ""]
             summary.append((editor, kind, len(main), None, None, None))
             continue
         mine_ids = ids_in_order(mine)
@@ -103,12 +103,12 @@ for editor in ["board", "schematic", "footprint", "symbol"]:
         order_ref = [i for i in main if i in mine_ids]
         same_order = order_common == order_ref
         summary.append((editor, kind, len(main), len(mine_ids), len(missing), same_order))
-        lines += [f"Entries of KiCad's main menu that Kelvin's menu lacks: {len(missing)}", ""]
+        lines += [f"Entries of KiCad's main menu that Falcon's menu lacks: {len(missing)}", ""]
         if missing:
             lines += ["```", *missing, "```", ""]
         lines += [f"Order of the common entries equals KiCad's source order: {'yes' if same_order else 'no'}", ""]
 
-table = ["", "## Summary", "", "| editor | kind | KiCad main-menu actions | Kelvin entries | missing in Kelvin | same order |", "| --- | --- | --- | --- | --- | --- |"]
+table = ["", "## Summary", "", "| editor | kind | KiCad main-menu actions | Falcon entries | missing in Falcon | same order |", "| --- | --- | --- | --- | --- | --- |"]
 for editor, kind, count, mine, missing, order in summary:
     table.append(f"| {editor} | {kind} | {count} | {'-' if mine is None else mine} | {'-' if missing is None else missing} | {'-' if order is None else ('yes' if order else 'no')} |")
 lines = lines[:3] + table + lines[3:]

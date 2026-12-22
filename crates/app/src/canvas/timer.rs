@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::time::{Duration, Instant};
 
-use kelvin_render::{PassStamps, Renderer, stamp_span};
+use falcon_render::{PassStamps, Renderer, stamp_span};
 
 const QUERIES: u32 = 1024;
 const BYTES: u64 = QUERIES as u64 * 8;

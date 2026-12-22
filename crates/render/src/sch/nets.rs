@@ -4,18 +4,18 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::project::project_file::{NetClass, NetSettings, ProjectFile};
-use kelvin_engine::sch::common::LineStyle;
-use kelvin_engine::sch::connectivity::design::Design;
-use kelvin_engine::sch::connectivity::graph::ConnectionGraph;
-use kelvin_engine::sch::connectivity::items::{ItemType, build_items};
-use kelvin_engine::sch::connectivity::netclass::{NetClasses, label_assignments};
-use kelvin_engine::sch::connectivity::rule_area::screen_rule_areas;
-use kelvin_engine::sch::hierarchy::Schematic;
-use kelvin_engine::sch::label::{Label, LabelKind};
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::settings::color4d::Color4d;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::project::project_file::{NetClass, NetSettings, ProjectFile};
+use falcon_engine::sch::common::LineStyle;
+use falcon_engine::sch::connectivity::design::Design;
+use falcon_engine::sch::connectivity::graph::ConnectionGraph;
+use falcon_engine::sch::connectivity::items::{ItemType, build_items};
+use falcon_engine::sch::connectivity::netclass::{NetClasses, label_assignments};
+use falcon_engine::sch::connectivity::rule_area::screen_rule_areas;
+use falcon_engine::sch::hierarchy::Schematic;
+use falcon_engine::sch::label::{Label, LabelKind};
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::settings::color4d::Color4d;
 
 use super::context::{LabelVars, Owner, SheetContext};
 use super::inputs::{Connectivity, LabelNet, NetStyle};
@@ -101,7 +101,7 @@ fn intersheet_refs(schematic: &Schematic, settings: &SchematicSettings, format: 
 }
 
 pub(super) fn with_graph<R>(schematic: &Schematic, settings: &SchematicSettings, f: impl FnOnce(&ConnectionGraph) -> R) -> R {
-    let aliases = kelvin_engine::sch::bus_aliases::bus_alias_cache(&schematic.bus_aliases);
+    let aliases = falcon_engine::sch::bus_aliases::bus_alias_cache(&schematic.bus_aliases);
     let top_names = schematic
         .top_levels
         .iter()
@@ -118,16 +118,16 @@ pub(super) fn with_graph<R>(schematic: &Schematic, settings: &SchematicSettings,
 }
 
 pub fn sheet_nets(schematic: &Schematic, project: Option<&ProjectFile>, settings: &SchematicSettings) -> Vec<SheetNets> {
-    kelvin_engine::trace::mark("sheet nets: start");
+    falcon_engine::trace::mark("sheet nets: start");
     let mut out = with_graph(schematic, settings, |graph| {
-        kelvin_engine::trace::mark("sheet nets: graph");
+        falcon_engine::trace::mark("sheet nets: graph");
         let out = graph_nets(schematic, project, settings, graph);
-        kelvin_engine::trace::mark("sheet nets: per item");
+        falcon_engine::trace::mark("sheet nets: per item");
         out
     });
-    kelvin_engine::trace::mark("sheet nets: styles");
+    falcon_engine::trace::mark("sheet nets: styles");
     intersheet_refs(schematic, settings, &IntersheetFormat::from_project(project), &mut out);
-    kelvin_engine::trace::mark("sheet nets: intersheet refs");
+    falcon_engine::trace::mark("sheet nets: intersheet refs");
     out
 }
 
@@ -137,7 +137,7 @@ fn graph_nets(schematic: &Schematic, project: Option<&ProjectFile>, settings: &S
     let design = graph.design;
     let rule_areas: Vec<_> = schematic.screens.iter().map(|s| screen_rule_areas(&s.screen.items)).collect();
     let classes = NetClasses::new(&net_settings, label_assignments(graph, &rule_areas));
-    kelvin_engine::trace::mark("sheet nets: classes");
+    falcon_engine::trace::mark("sheet nets: classes");
     let mut by_net: HashMap<&str, (String, NetStyle)> = HashMap::new();
     let mut out = vec![SheetNets::default(); design.sheets.len()];
     let mut ids_of_screen: Vec<Vec<usize>> = vec![Vec::new(); schematic.screens.len()];

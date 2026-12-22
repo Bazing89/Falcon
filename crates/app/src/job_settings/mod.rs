@@ -10,8 +10,8 @@ mod tests;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use kelvin_engine::jobs::{Job, expand_env_substitutions, project_path_variables};
-use kelvin_engine::project::env_vars::versioned_env_var_name;
+use falcon_engine::jobs::{Job, expand_env_substitutions, project_path_variables};
+use falcon_engine::project::env_vars::versioned_env_var_name;
 use rune::TextEdit;
 use rune_kit::Kit;
 

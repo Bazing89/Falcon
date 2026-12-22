@@ -265,7 +265,7 @@ pub struct Layers {
 }
 
 pub fn plotted(board: &Board, path: &Path) -> Result<Layers, FabError> {
-    let staging = Staging::create(std::env::temp_dir().join(format!("kelvin-ibom-{}", Kiid::random())))?;
+    let staging = Staging::create(std::env::temp_dir().join(format!("falcon-ibom-{}", Kiid::random())))?;
     let wanted: Vec<PcbLayerId> = [EDGE_CUTS, F_SILKS, B_SILKS, F_FAB, B_FAB].into_iter().filter(|&layer| board.enabled_layers.contains(layer)).collect();
     let job = super::super::house::plain_gerber_job(path, &wanted, staging.path(), false);
     let outcome = crate::pcb::plot::jobs::run(&Job::ExportPcbGerbers(job)).filter(|outcome| outcome.code == 0);

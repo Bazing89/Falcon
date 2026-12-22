@@ -20,7 +20,7 @@ mod mode;
 mod fab_report;
 
 use crate::shell::chrome::Cut;
-use kelvin_engine::core::{COMMANDS, CommandDef, find_command};
+use falcon_engine::core::{COMMANDS, CommandDef, find_command};
 use rune::{Cursor, El, Icon, Key, Span, TextEdit, Tx, col, el, icon, rich, row, spacer, text, text_input};
 
 use super::classified::classified;
@@ -157,9 +157,9 @@ fn natives(s: &State) -> Vec<Runnable> {
     }
     let listed = s.native.listed().map(|plugin| {
         let meta = match plugin.scope {
-            kelvin_plugins::Scope::Project => "Project plugin",
-            kelvin_plugins::Scope::User => "Plugin",
-            kelvin_plugins::Scope::BuiltIn => "Built-in",
+            falcon_plugins::Scope::Project => "Project plugin",
+            falcon_plugins::Scope::User => "Plugin",
+            falcon_plugins::Scope::BuiltIn => "Built-in",
         };
         Runnable { target: Target::Native(plugin.manifest.id.clone()), label: plugin.manifest.name.clone(), name: None, aliases: Vec::new(), meta: meta.to_owned() }
     });
@@ -422,7 +422,7 @@ pub fn search(s: &State) -> Vec<Group> {
         };
         let recent: Vec<Target> = s.palette.recent.iter().filter(|t| !matches!(t, Target::Engine(_))).cloned().collect();
         groups.push(Group { title: "Recent".to_owned(), hits: pick(&recent) });
-        let coming = (s.keymap.preset == Preset::Kelvin && !s.palette.saw_kicad_keys).then_some(Action::ComingFromKicad);
+        let coming = (s.keymap.preset == Preset::Falcon && !s.palette.saw_kicad_keys).then_some(Action::ComingFromKicad);
         let suggested: Vec<Target> = SUGGESTED.into_iter().chain(coming).map(Target::Command).filter(|t| !s.palette.recent.contains(t)).collect();
         groups.push(Group { title: "Suggested".to_owned(), hits: pick(&suggested) });
         let plugins: Vec<Target> = natives(s).into_iter().map(|r| r.target).filter(|t| !s.palette.recent.contains(t)).take(RECENT).collect();

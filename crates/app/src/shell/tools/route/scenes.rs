@@ -1,4 +1,4 @@
-use kelvin_engine::core::job::Phase;
+use falcon_engine::core::job::Phase;
 
 use super::*;
 
@@ -27,7 +27,7 @@ pub fn scene(s: &mut State, kind: &str) {
     };
     s.tools.active = Some(Active::Route(Route { dragging: kind.starts_with("drag"), free_angle: kind == "drag-free", diff_pair: kind == "pair", ..Route::default() }));
     let Some(layer) = s.doc.layer(s.doc.active_layer).map(|l| l.name.clone()) else {
-        eprintln!("kelvin: scene set-up route {kind}: no active layer");
+        eprintln!("falcon: scene set-up route {kind}: no active layer");
         return;
     };
     let mode = s.tools.router_mode.name();
@@ -160,7 +160,7 @@ fn scene_autoroute_running(s: &mut State, phase: Phase, stopped: bool) {
     s.tools.active = None;
     let (id, _) = unrouted_pad(s);
     s.set_selection(std::collections::HashSet::from([id]));
-    let job = std::sync::Arc::new(kelvin_engine::core::job::Job::default());
+    let job = std::sync::Arc::new(falcon_engine::core::job::Job::default());
     job.begin_phase(phase, 12);
     for _ in 0..5 {
         job.step();
@@ -304,7 +304,7 @@ fn scene_autoroute_review(s: &mut State, kind: &str) {
     s.ui.toasts.clear();
     let input = s.engine.as_ref().unwrap().autoroute_input(&args).unwrap();
     let pairs = super::super::autoroute_panel::pairs_of(&input.describe().unwrap());
-    let job = std::sync::Arc::new(kelvin_engine::core::job::Job::default());
+    let job = std::sync::Arc::new(falcon_engine::core::job::Job::default());
     job.freeze_elapsed(std::time::Duration::from_millis(4200));
     let done = if kind == "autoroute-review-stopped" {
         let mut result = None;
@@ -349,13 +349,13 @@ fn scene_autoroute_review(s: &mut State, kind: &str) {
     }
 }
 
-fn frame_routes(s: &mut State, area: kelvin_engine::geom::box2::Box2I) {
+fn frame_routes(s: &mut State, area: falcon_engine::geom::box2::Box2I) {
     let centre = area.centre();
     let span = area.width().max(area.height()).max(8_000_000) as f64;
     s.canvases[crate::shell::BOARD].jump_to(([centre.x.into(), centre.y.into()], 390. / span));
 }
 
-pub(super) fn two_route_box(s: &State) -> (kelvin_engine::geom::box2::Box2I, std::collections::BTreeSet<String>) {
+pub(super) fn two_route_box(s: &State) -> (falcon_engine::geom::box2::Box2I, std::collections::BTreeSet<String>) {
     let entries = s.tools.autoroute.review.as_ref().unwrap().done.entries();
     let frames: Vec<_> = entries
         .iter()
@@ -380,7 +380,7 @@ fn scene_selected(s: &mut State) {
         _ => None,
     }));
     let Some(track) = track else {
-        eprintln!("kelvin: scene set-up route-selected: the board has no long track");
+        eprintln!("falcon: scene set-up route-selected: the board has no long track");
         return;
     };
     s.set_selection(std::collections::HashSet::from([track]));
@@ -409,7 +409,7 @@ fn scene_pairs(s: &State, across: bool) -> Vec<(V2, V2)> {
 
 fn scene_pair(s: &mut State, layer: &str, mode: &str) {
     let Some(start) = super::super::pair_fixture::add_pads(s) else {
-        eprintln!("kelvin: scene set-up route-pair: the pair fixture made no pads");
+        eprintln!("falcon: scene set-up route-pair: the pair fixture made no pads");
         return;
     };
     if step(s, "route.start", json!({ "at": [start.x, start.y], "layer": layer, "mode": mode, "diff_pair": true })) {

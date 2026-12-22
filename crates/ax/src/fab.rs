@@ -1,11 +1,11 @@
 use std::path::PathBuf;
 
-use kelvin_engine::fab::bundle::{build, Options};
-use kelvin_engine::fab::house::House;
+use falcon_engine::fab::bundle::{build, Options};
+use falcon_engine::fab::house::House;
 
 use crate::cli::Outcome;
 
-const USAGE: &str = "usage: kelvin pcb fab BOARD --preset jlcpcb|pcbway|oshpark [-o DIR] [--no-refill] [--smd-only] [--no-drc]\n\
+const USAGE: &str = "usage: falcon pcb fab BOARD --preset jlcpcb|pcbway|oshpark [-o DIR] [--no-refill] [--smd-only] [--no-drc]\n\
 \n\
 Writes the files a board house asks for: Gerbers and drill files (also zipped), BOM and placement CSV,\n\
 a preflight sheet that renders every produced layer, and a report. The default DIR is fab/<preset> next to the board.\n\
@@ -72,8 +72,8 @@ pub fn run(args: &[String]) -> Outcome {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::jobs::Job;
-    use kelvin_engine::pcb::layer::{Lset, EDGE_CUTS, F_MASK, F_PASTE, F_SILKS};
+    use falcon_engine::jobs::Job;
+    use falcon_engine::pcb::layer::{Lset, EDGE_CUTS, F_MASK, F_PASTE, F_SILKS};
 
     use super::*;
     use crate::cli::execute_to_job;

@@ -4,14 +4,14 @@ use std::process::{self, Command, Stdio};
 use std::time::{Duration, Instant};
 use std::{env, fs, io};
 
-use kelvin_app::canvas::{CANVAS_MARK, slot_rect};
+use falcon_app::canvas::{CANVAS_MARK, slot_rect};
 use rune::compose::Frame;
 use rune::{Key, KeyEvent, Mods};
 use serde_json::{Value, json};
 
 use crate::shell::{self, State};
 
-const PROJECT: &str = "KELVIN_SMOKE_PROJECT";
+const PROJECT: &str = "FALCON_SMOKE_PROJECT";
 
 pub fn start() -> Option<Smoke> {
     let args: Vec<_> = env::args_os().skip(1).collect();
@@ -20,7 +20,7 @@ pub fn start() -> Option<Smoke> {
             [_, project, flag, out] if flag == "--smoke-out" => (project, false, out),
             [_, project, first, flag, out] if first == "--smoke-first-run" && flag == "--smoke-out" => (project, true, out),
             _ => {
-                eprintln!("usage: kelvin-app --smoke PROJECT [--smoke-first-run] --smoke-out FILE.json");
+                eprintln!("usage: falcon-app --smoke PROJECT [--smoke-first-run] --smoke-out FILE.json");
                 process::exit(2);
             }
         };
@@ -39,9 +39,9 @@ pub fn start() -> Option<Smoke> {
 fn launch(project: &Path, first: bool, output: &Path) -> io::Result<bool> {
     let project = project.canonicalize()?;
     let board = fs::read_to_string(project.with_extension("kicad_pcb"))?;
-    let expected = kelvin_engine::sexpr::parse(&board).map_err(io::Error::other)?.children()
+    let expected = falcon_engine::sexpr::parse(&board).map_err(io::Error::other)?.children()
         .filter(|item| matches!(item.name(), "footprint" | "module")).count();
-    let home = env::temp_dir().join(format!("kelvin-smoke-{}", process::id()));
+    let home = env::temp_dir().join(format!("falcon-smoke-{}", process::id()));
     fs::create_dir(&home)?;
     let result = run(&project, first, expected, output, &home);
     fs::remove_dir_all(home)?;
@@ -81,7 +81,7 @@ fn run(project: &Path, first: bool, expected: usize, output: &Path, home: &Path)
         }
     }
     let text = fs::read_to_string(stdout)?;
-    let mut report: Value = text.lines().find_map(|line| line.strip_prefix("kelvin-smoke: "))
+    let mut report: Value = text.lines().find_map(|line| line.strip_prefix("falcon-smoke: "))
         .and_then(|json| serde_json::from_str(json).ok()).unwrap_or_else(|| json!({}));
     if report["adapter"].as_str().is_none_or(str::is_empty) {
         errors.push("no GPU adapter reported".into());
@@ -205,7 +205,7 @@ impl Smoke {
                     "board_footprints": rt.state.engine.as_ref().unwrap().design().pcb().footprints.len(),
                     "distinct_colors_in_canvas": colors(&pixels, *width, *pitch),
                 });
-                println!("kelvin-smoke: {report}");
+                println!("falcon-smoke: {report}");
                 process::exit(0);
             }
         }

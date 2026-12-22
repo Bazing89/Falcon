@@ -35,7 +35,7 @@ const JOBS: &[JobSpec] = &[
             ("errors-mils", &["--severity-error", "--units", "mils"]),
             ("json-warnings-exclusions", &["--format", "json", "--severity-warning", "--severity-exclusions"]),
             ("json-parity-exit", &["--format", "json", "--schematic-parity", "--exit-code-violations", "-o", "out/parity.json"]),
-            ("json-all-track-errors-var", &["--format", "json", "--severity-all", "--all-track-errors", "-D", "KELVIN_TEST=1", "-o", "out/drc-${KELVIN_TEST}.json"]),
+            ("json-all-track-errors-var", &["--format", "json", "--severity-all", "--all-track-errors", "-D", "FALCON_TEST=1", "-o", "out/drc-${FALCON_TEST}.json"]),
             ("json-refill-save", &["--format", "json", "--refill-zones", "--save-board"]),
         ],
     },
@@ -48,7 +48,7 @@ const JOBS: &[JobSpec] = &[
             ("missing-input", &[]),
             ("errors-inch", &["--severity-error", "--units", "in"]),
             ("all-mils", &["--severity-all", "--units", "mils", "-o", "out/erc.rpt"]),
-            ("json-warnings-exclusions-var", &["--format", "json", "--severity-warning", "--severity-exclusions", "-D", "KELVIN_TEST=1", "-o", "out/erc-${KELVIN_TEST}.json"]),
+            ("json-warnings-exclusions-var", &["--format", "json", "--severity-warning", "--severity-exclusions", "-D", "FALCON_TEST=1", "-o", "out/erc-${FALCON_TEST}.json"]),
         ],
     },
     JobSpec {

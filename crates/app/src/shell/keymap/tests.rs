@@ -1,32 +1,32 @@
 use super::platform::save_preset_in;
 use super::*;
-use kelvin_engine::action::{default_bindings, hotkeys_basic::*};
+use falcon_engine::action::{default_bindings, hotkeys_basic::*};
 use rune::{KeyEvent, Tx};
 
 #[test]
 fn a_saved_kicad_choice_brings_the_users_keys_back_at_start() {
     let dir = crate::test_ref::scratch("keymap-at-start");
     let routes_on_q = |keymap: &Keymap| keymap.actions(&key_event("q"), &Tx::default(), Area::Board).contains(&Action::RouteSingleTrack);
-    assert!(!routes_on_q(&Keymap::at_start(Some(&dir))), "nothing saved starts on the keys of Kelvin");
+    assert!(!routes_on_q(&Keymap::at_start(Some(&dir))), "nothing saved starts on the keys of Falcon");
     std::fs::write(dir.join("user.hotkeys"), "pcbnew.InteractiveRouter.SingleTrack\tQ\t\n").unwrap();
     save_preset_in(&dir, Preset::KiCad);
     let start = Keymap::at_start(Some(&dir));
     assert_eq!(start.preset, Preset::KiCad);
     assert!(routes_on_q(&start), "the start reads the saved choice and then the user's hotkey file");
-    save_preset_in(&dir, Preset::Kelvin);
+    save_preset_in(&dir, Preset::Falcon);
     assert!(!routes_on_q(&Keymap::at_start(Some(&dir))));
 }
 
 #[test]
 fn a_settings_folder_with_user_hotkeys_starts_in_kicad_keys_when_nothing_is_saved() {
     let dir = crate::test_ref::scratch("veteran-default");
-    assert_eq!(Keymap::at_start(Some(&dir)).preset, Preset::Kelvin, "an empty folder starts on the keys of Kelvin");
+    assert_eq!(Keymap::at_start(Some(&dir)).preset, Preset::Falcon, "an empty folder starts on the keys of Falcon");
     std::fs::write(dir.join("user.hotkeys"), "pcbnew.InteractiveRouter.SingleTrack\tQ\t\n").unwrap();
     assert_eq!(Keymap::at_start(Some(&dir)).preset, Preset::KiCad, "a folder with the user's KiCad hotkeys starts on KiCad keys");
     std::fs::write(dir.join("kelvin.json"), "{\"keymap\":{\"preset\":42}}").unwrap();
-    assert_eq!(Keymap::at_start(Some(&dir)).preset, Preset::Kelvin, "a bad saved value starts on the keys of Kelvin");
-    save_preset_in(&dir, Preset::Kelvin);
-    assert_eq!(Keymap::at_start(Some(&dir)).preset, Preset::Kelvin, "a saved choice of Kelvin keys wins over the folder");
+    assert_eq!(Keymap::at_start(Some(&dir)).preset, Preset::Falcon, "a bad saved value starts on the keys of Falcon");
+    save_preset_in(&dir, Preset::Falcon);
+    assert_eq!(Keymap::at_start(Some(&dir)).preset, Preset::Falcon, "a saved choice of Falcon keys wins over the folder");
 }
 
 fn bound_chord(keymap: &Keymap, id: &str) -> Option<rune::Chord> {
@@ -53,7 +53,7 @@ fn a_user_key_on_a_shifted_symbol_is_kept() {
 #[test]
 fn kicad_chord_converts_every_default_key_of_the_action_table() {
     let numpad = |code: i32| matches!(code & !MD_MODIFIER_MASK, WXK_NUMPAD0..=WXK_NUMPAD9 | WXK_NUMPAD_F1..=WXK_NUMPAD_F4 | WXK_NUMPAD_MULTIPLY | WXK_NUMPAD_ADD | WXK_NUMPAD_SEPARATOR | WXK_NUMPAD_SUBTRACT | WXK_NUMPAD_DIVIDE);
-    for action in kelvin_engine::action::table::ACTIONS {
+    for action in falcon_engine::action::table::ACTIONS {
         for code in [action.default_hotkey, action.default_hotkey_mac.unwrap_or(0), action.default_hotkey_alt] {
             assert!(code == 0 || numpad(code) || kicad_chord(code).is_some(), "{} has key code {}", action.name, code);
         }
@@ -80,8 +80,8 @@ fn mac_chords(keymap: &Keymap, id: &str) -> Vec<rune::Chord> {
 }
 
 #[test]
-fn a_kicad_veteran_key_works_in_kelvin_keys() {
-    let keymap = Keymap::with_hotkeys(Preset::Kelvin, None);
+fn a_kicad_veteran_key_works_in_falcon_keys() {
+    let keymap = Keymap::with_hotkeys(Preset::Falcon, None);
     let added: &[(&str, &str)] = &[
         ("common.Control.zoomFitScreen", "mod+0"),
         ("common.Control.zoomIn", "mod+plus"),
@@ -106,7 +106,7 @@ fn a_kicad_veteran_key_works_in_kelvin_keys() {
     ];
     for (id, spec) in kept {
         let want = spec.parse::<rune::Chord>().unwrap();
-        assert!(mac_chords(&keymap, id).contains(&want), "{id} lost its Kelvin key {spec}");
+        assert!(mac_chords(&keymap, id).contains(&want), "{id} lost its Falcon key {spec}");
     }
     let repeat = keymap.binds.iter().find(|bind| bind.id == "eeschema.InteractiveEdit.repeatDrawItem").unwrap();
     assert!(repeat.keys.chords_on(KeyPlatform::Windows).contains(&"insert".parse().unwrap()), "Insert stays off the Mac");
@@ -117,7 +117,7 @@ fn a_kicad_veteran_key_works_in_kelvin_keys() {
 fn no_default_key_on_a_macbook_needs_insert_or_menu() {
     use rune::ChordKey;
     for (preset, keymap) in [
-        (Preset::Kelvin, Keymap::with_hotkeys(Preset::Kelvin, None)),
+        (Preset::Falcon, Keymap::with_hotkeys(Preset::Falcon, None)),
         (Preset::KiCad, Keymap::with_hotkeys(Preset::KiCad, Some(kicad_hotkeys_of(default_bindings())))),
     ] {
         for bind in &keymap.binds {
@@ -163,7 +163,7 @@ fn a_frame_action_that_the_user_bound_to_a_key_goes_before_a_common_action_on_th
 #[test]
 fn no_key_in_either_preset_is_reserved_on_mac() {
     for (preset, keymap) in [
-        (Preset::Kelvin, Keymap::with_hotkeys(Preset::Kelvin, None)),
+        (Preset::Falcon, Keymap::with_hotkeys(Preset::Falcon, None)),
         (Preset::KiCad, Keymap::with_hotkeys(Preset::KiCad, Some(kicad_hotkeys_of(default_bindings())))),
     ] {
         for bind in &keymap.binds {
@@ -193,7 +193,7 @@ fn no_key_in_either_preset_is_reserved_on_mac() {
 
 #[test]
 fn no_two_rows_of_one_view_share_a_key() {
-    use kelvin_engine::action::ActionScope;
+    use falcon_engine::action::ActionScope;
     const DOUBLE_BOUND: &[&[&str]] = &[
         &["pcbnew.InteractiveDrawing.incWidth", "pcbnew.Control.changeTrackLayerNext"],
         &["pcbnew.InteractiveDrawing.decWidth", "pcbnew.Control.changeTrackLayerPrev"],
@@ -206,7 +206,7 @@ fn no_two_rows_of_one_view_share_a_key() {
         &["pcbnew.InteractiveSelection.unrouteSegment", "pcbnew.InteractiveRouter.UndoLastSegment", "pcbnew.InteractiveDrawing.deleteLastPoint"],
         &["pcbnew.LengthTuner.Settings", "common.Control.libraryTreeSearch"],
     ];
-    for preset in [Preset::Kelvin, Preset::KiCad] {
+    for preset in [Preset::Falcon, Preset::KiCad] {
         let keymap = Keymap::new(preset);
         for platform in [KeyPlatform::Windows, KeyPlatform::Mac] {
             for area in [Area::Board, Area::Schematic, Area::Symbol, Area::Manager, Area::Gerber, Area::DrawingSheet, Area::Viewer3d] {

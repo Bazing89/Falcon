@@ -5,14 +5,14 @@ mod view_agents;
 #[cfg(test)]
 mod tests;
 
-use kelvin_ax::ax::{Client, Machine, Preview, preview};
+use falcon_ax::ax::{Client, Machine, Preview, preview};
 
 use crate::shell::State;
 
 pub use agents::{Agents, poll};
 pub use view_agents::view;
 
-pub const TITLE: &str = "Agents outside Kelvin";
+pub const TITLE: &str = "Agents outside Falcon";
 
 #[derive(Default)]
 pub struct ConnectAgents {
@@ -47,7 +47,7 @@ impl State {
             return;
         }
         let (Some(machine), Some(exe)) = (&open.agents.machine, &open.agents.exe) else { return };
-        let change = preview(machine, client, exe, &kelvin_ax::ax::shell::skill()).map_err(|error| error.cause.to_string());
+        let change = preview(machine, client, exe, &falcon_ax::ax::shell::skill()).map_err(|error| error.cause.to_string());
         open.preview = Some((client, change));
     }
 
@@ -62,14 +62,14 @@ pub fn scene(s: &mut State) {
     use crate::shell::keymap::Action;
 
     s.run(Action::ConnectAgentOutside);
-    let home = std::env::temp_dir().join(format!("kelvin-outside-{}", std::process::id()));
+    let home = std::env::temp_dir().join(format!("falcon-outside-{}", std::process::id()));
     let mut machine = Machine::at(&home);
-    machine.os = kelvin_ax::ax::Os::Mac;
+    machine.os = falcon_ax::ax::Os::Mac;
     machine.app_data = home.join("Library/Application Support");
     std::fs::create_dir_all(home.join(".claude")).expect("Claude fixture");
     std::fs::create_dir_all(home.join(".cursor")).expect("Cursor fixture");
-    std::fs::write(Client::Cursor.config(&machine), r#"{"mcpServers":{"kelvin":{"command":"/usr/local/bin/kelvin-old","args":["mcp"]}}}"#).expect("Cursor entry");
-    let mut agents = Agents::of(machine, Some("/Applications/Kelvin.app/Contents/MacOS/kelvin".to_owned()));
+    std::fs::write(Client::Cursor.config(&machine), r#"{"mcpServers":{"falcon":{"command":"/usr/local/bin/falcon-old","args":["mcp"]}}}"#).expect("Cursor entry");
+    let mut agents = Agents::of(machine, Some("/Applications/Falcon.app/Contents/MacOS/falcon".to_owned()));
     agents.keep_only(&[]);
     s.connect_agents = Some(Box::new(ConnectAgents { agents, replacing: Some(Client::Cursor), preview: None }));
 }

@@ -43,7 +43,7 @@ pub fn pin_functions(s: &mut State) {
     let at = s.assign.as_ref().and_then(|assign| assign.model.netlist.components.iter().position(|component| component.nets.iter().any(|net| !net.pin_function.is_empty())));
     match at {
         Some(at) => s.fp_select(at),
-        None => eprintln!("kelvin: scene set-up footprint-assignment-pins: no component carries a pin function"),
+        None => eprintln!("falcon: scene set-up footprint-assignment-pins: no component carries a pin function"),
     }
     let word = s.assign.as_ref().and_then(|assign| assign.model.netlist.components.get(assign.cursor)).map(|component| component.fpid.item.clone()).filter(|name| !name.is_empty()).unwrap_or_else(|| "SOD".to_string());
     s.assign.as_mut().expect("the tool is open").search = rune::TextEdit::new(&word);
@@ -52,7 +52,7 @@ pub fn pin_functions(s: &mut State) {
         s.fp_toggle_filter(0);
     }
     if s.assign.as_ref().is_some_and(|assign| assign.candidates.is_empty()) {
-        eprintln!("kelvin: scene set-up footprint-assignment-pins: the search {word} matches no footprint");
+        eprintln!("falcon: scene set-up footprint-assignment-pins: the search {word} matches no footprint");
         return;
     }
     s.fp_choose(0);

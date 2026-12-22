@@ -177,7 +177,7 @@ fn slots_in_use() -> u32 {
         return other_seats(Path::new("C:/kelvin-build/pc-sh-run"), seat.unwrap_or("")).unwrap_or(u32::MAX);
     }
     let Some(home) = env::var_os("HOME") else { return u32::MAX };
-    match fs::read_dir(PathBuf::from(home).join("kelvin-build").join("slots")) {
+    match fs::read_dir(PathBuf::from(home).join("falcon-build").join("slots")) {
         Ok(entries) => u32::try_from(entries.count()).unwrap_or(u32::MAX),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => 0,
         Err(_) => u32::MAX,
@@ -301,7 +301,7 @@ fn window(dir: &str) -> Result<bool, String> {
     fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let evidence = dir.canonicalize().map_err(|e| e.to_string())?;
     let mut command = Command::new("cargo");
-    command.args(["test", "-p", "kelvin-engine", "--lib"]);
+    command.args(["test", "-p", "falcon-engine", "--lib"]);
     if !cfg!(debug_assertions) {
         command.args(["--profile", "perf"]);
     }
@@ -311,7 +311,7 @@ fn window(dir: &str) -> Result<bool, String> {
         return Err(format!("{} already exists, use a fresh evidence directory", path.display()));
     }
     sample_load(&mut id);
-    let status = command.env("KELVIN_ROUTE_EVIDENCE", &evidence).status().map_err(|e| e.to_string())?;
+    let status = command.env("FALCON_ROUTE_EVIDENCE", &evidence).status().map_err(|e| e.to_string())?;
     sample_load(&mut id);
     if !status.success() {
         return Ok(false);
@@ -492,7 +492,7 @@ pub fn run(args: &[&str]) -> ExitCode {
 
 #[test]
 fn a_changed_file_fails_determinism_even_when_copper_matches() {
-    use kelvin_engine::project::backup::sha256_hex;
+    use falcon_engine::project::backup::sha256_hex;
     let record = |board: &[u8]| json!({"repeat":{"file_sha256":sha256_hex(board), "result_hash":"same"}});
     let mut records = [record(b"(kicad_pcb)"), record(b"(kicad_pcb)")];
     compare_repeats(&mut records, Some(1));

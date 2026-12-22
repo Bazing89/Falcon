@@ -400,7 +400,7 @@ fn the_default_handler_talks_http_to_a_local_server_with_headers_a_form_body_and
     assert_eq!(tokens.access_token, "served-token");
     let seen = routes.lock().unwrap().clone();
     assert!(seen[0].0.starts_with("GET /.well-known/kicad-remote-provider ") && seen[0].1.contains("Accept: application/json") && seen[0].1.contains("User-Agent: KiCad-RemoteProvider/1.0"), "{:?}", seen[0]);
-    assert!(!seen[0].1.contains("User-Agent: Kelvin"));
+    assert!(!seen[0].1.contains("User-Agent: Falcon"));
     assert!(seen[1].0.starts_with("POST /oauth/token ") && seen[1].1.to_ascii_lowercase().contains("content-type: application/x-www-form-urlencoded") && seen[1].1.contains("Cache-Control: no-store"));
     assert_eq!(seen[1].2, "grant_type=authorization_code&code=c%20o%20d%20e&client_id=kicad-desktop&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Fcb&code_verifier=v");
     let (status, body) = crate::http_lib::transport::post_bytes(&format!("http://127.0.0.1:{port}/redirect"), &[], b"x=1").unwrap();

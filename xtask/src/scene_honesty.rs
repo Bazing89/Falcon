@@ -79,7 +79,7 @@ fn check(args: &[&str], dir: &Path) -> Result<(), String> {
         _ => return Err("usage: scene-honesty [--size WxH] [filter]".into()),
     };
     let app = PathBuf::from(env::var_os("CARGO_TARGET_DIR").ok_or("set CARGO_TARGET_DIR")?)
-        .join("debug").join(format!("kelvin-app{}", env::consts::EXE_SUFFIX));
+        .join("debug").join(format!("falcon-app{}", env::consts::EXE_SUFFIX));
     let fixtures = SceneFixtures::load(dir)?;
     let mut allowed = fs::read_to_string("xtask/checks/scene-twins.txt").map_err(|e| e.to_string())?;
     for (left, right) in fixtures.aliases() {
@@ -107,7 +107,7 @@ fn check(args: &[&str], dir: &Path) -> Result<(), String> {
 }
 
 pub fn run(args: &[&str]) -> ExitCode {
-    let dir = env::temp_dir().join(format!("kelvin-scene-honesty-{}", std::process::id()));
+    let dir = env::temp_dir().join(format!("falcon-scene-honesty-{}", std::process::id()));
     let result = fs::create_dir(&dir).map_err(|e| e.to_string()).and_then(|()| {
         let checked = check(args, &dir);
         fs::remove_dir_all(dir).map_err(|e| e.to_string())?;

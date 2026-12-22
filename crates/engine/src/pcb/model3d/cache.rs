@@ -22,9 +22,9 @@ use super::resolver::FilenameResolver;
 use super::s3d_model::{S3dModel, SMaterial, SMesh};
 use super::stock;
 
-const CACHE_MAGIC: &[u8] = b"KELVIN-3DC\n";
+const CACHE_MAGIC: &[u8] = b"FALCON-3DC\n";
 const CACHE_FORMAT_VERSION: u32 = 1;
-const SOURCE_HASH: &str = env!("KELVIN_ENGINE_SOURCE_HASH");
+const SOURCE_HASH: &str = env!("FALCON_ENGINE_SOURCE_HASH");
 
 struct CacheEntry {
     mod_time: Option<SystemTime>,
@@ -47,7 +47,7 @@ fn modified(path: &Path) -> Option<SystemTime> {
 }
 
 fn model_cache_dir() -> Option<PathBuf> {
-    Some(user_cache_base()?.join("kelvin").join("10.0").join("3d"))
+    Some(user_cache_base()?.join("falcon").join("10.0").join("3d"))
 }
 
 impl ModelCache {

@@ -1,10 +1,10 @@
 use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::fab::ibom::{Line, Placed, lines};
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::item_bbox::footprint_bbox;
+use falcon_engine::fab::ibom::{Line, Placed, lines};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::item_bbox::footprint_bbox;
 use rune::{Cursor, El, Key, KeyEvent, LineCap, ScrollSpec, Shape, TextEdit, Tx, canvas, col, el, icon, row, spacer, text, text_input};
 use rune_kit::{SegmentedControl, glyphs};
 use serde_json::{Value, json};
@@ -102,7 +102,7 @@ impl Assembly {
         let Some(path) = record(&self.board) else { return };
         self.details_open = false;
         let text = self.marks();
-        self.unsaved = kelvin_engine::atomic_file::write(&path, text.as_bytes()).err().map(|error| format!("{}: {error}", path.display()));
+        self.unsaved = falcon_engine::atomic_file::write(&path, text.as_bytes()).err().map(|error| format!("{}: {error}", path.display()));
     }
 
     fn mark(&mut self, references: &[String]) {
@@ -157,7 +157,7 @@ impl State {
     fn copy_assembly_marks(&mut self, tx: &mut Tx) {
         self.choose_project_folder(tx, |s, folder, _| {
             let (Some(assembly), Some(engine)) = (&s.native.assembly, &s.engine) else { return };
-            let result = kelvin_plugins::copy_assembly_marks(engine, folder, &assembly.board, &assembly.marks());
+            let result = falcon_plugins::copy_assembly_marks(engine, folder, &assembly.board, &assembly.marks());
             match result {
                 Ok(()) => s.say(Kind::Info, "Saved a copy of the placement marks", "Move the copy beside the board to restore these marks next time."),
                 Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => s.say(Kind::Refusal { near: None }, "Placement file already exists", "Choose another folder to keep both copies."),

@@ -1,4 +1,4 @@
-use kelvin_engine::geom::V2;
+use falcon_engine::geom::V2;
 use serde_json::json;
 
 use super::*;
@@ -40,7 +40,7 @@ fn the_meter_follows_the_head_and_names_the_copper_it_comes_near() {
     route::session_step(&mut s, "route.move", json!({ "at": [aside.x, aside.y] }), "Move").unwrap();
     let open = hud(&s).meter().unwrap().clone();
     let on_board: i64 = s.engine.as_ref().unwrap().design().pcb().tracks.iter().filter_map(|track| match track {
-        kelvin_engine::pcb::track::BoardTrack::Track(track) if track.net == open.nets[0].code => Some(i64::from((track.end - track.start).euclidean_norm())),
+        falcon_engine::pcb::track::BoardTrack::Track(track) if track.net == open.nets[0].code => Some(i64::from((track.end - track.start).euclidean_norm())),
         _ => None,
     }).sum();
     assert!(on_board > 0 && (open.nets[0].length - on_board - open.length).abs() < 1_000, "{} = {on_board} already there + {} drawn", open.nets[0].length, open.length);
@@ -92,7 +92,7 @@ fn a_pair_continued_from_its_own_stubs_counts_them_in_both_net_lengths() {
     assert!(fixed.applied.is_some(), "the router commits the fixed leg of a pair");
     let copper = |s: &State, code: i32| -> Vec<(V2, V2)> {
         s.engine.as_ref().unwrap().design().pcb().tracks.iter().filter_map(|track| match track {
-            kelvin_engine::pcb::track::BoardTrack::Track(track) if track.net == code => Some((track.start, track.end)),
+            falcon_engine::pcb::track::BoardTrack::Track(track) if track.net == code => Some((track.start, track.end)),
             _ => None,
         }).collect()
     };
@@ -118,7 +118,7 @@ fn scene_pads(s: &State, meter: &RouteMeter, cursor: V2) -> (Vec<Rect>, Vec<Rect
     let (mut targets, mut pads) = (Vec::new(), Vec::new());
     for (f, footprint) in host.board.footprints.iter().enumerate().filter(|&(f, _)| board::footprint_shown(&host, f)) {
         for (p, pad) in footprint.pads.iter().enumerate() {
-            let handles = host.pcb.handles(kelvin_render::pcb::ItemId::FpPad(f, p));
+            let handles = host.pcb.handles(falcon_render::pcb::ItemId::FpPad(f, p));
             let Some(bounds) = crate::shell::sheets::box_of(scene, handles).filter(|&bounds| near(bounds)) else { continue };
             let rect = spanned(screen(s, bounds.0), screen(s, bounds.1));
             if meter.nets.iter().any(|net| net.code > 0 && net.code == pad.net) { targets.push(rect) } else { pads.push(rect) }
@@ -128,7 +128,7 @@ fn scene_pads(s: &State, meter: &RouteMeter, cursor: V2) -> (Vec<Rect>, Vec<Rect
 }
 
 
-fn crowded() -> kelvin_engine::core::Engine {
+fn crowded() -> falcon_engine::core::Engine {
     let dir = crate::test_ref::scratch("hud-index");
     let footprints: String = (0..500)
         .map(|f| {
@@ -138,7 +138,7 @@ fn crowded() -> kelvin_engine::core::Engine {
         .collect();
     let file = dir.join("t.kicad_pcb");
     std::fs::write(&file, format!("(kicad_pcb (version 20260206) (generator \"pcbnew\") (generator_version \"10.0\") (general (thickness 1.6)) (paper \"A4\") (layers (0 \"F.Cu\" signal) (2 \"B.Cu\" signal) (25 \"Edge.Cuts\" user)) (net 0 \"\") {footprints})")).unwrap();
-    kelvin_engine::core::Engine::open(&file).unwrap()
+    falcon_engine::core::Engine::open(&file).unwrap()
 }
 
 fn scanned_by_hand(board: &Board, around: Neighbourhood) -> Vec<(usize, (V2, V2), i32)> {

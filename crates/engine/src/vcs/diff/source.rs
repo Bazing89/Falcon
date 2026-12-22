@@ -54,7 +54,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new() -> Result<Scratch, DiffError> {
         static COUNTER: AtomicU32 = AtomicU32::new(0);
-        let dir = std::env::temp_dir().join("kelvin-diff").join(format!("{}-{}", std::process::id(), COUNTER.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join("falcon-diff").join(format!("{}-{}", std::process::id(), COUNTER.fetch_add(1, Ordering::Relaxed)));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).map_err(|error| DiffError::Io { path: dir.clone(), error })?;
         Ok(Scratch(dir))
@@ -135,7 +135,7 @@ impl Side {
         }
         if self.shown.extension().is_some_and(|extension| extension.eq_ignore_ascii_case("brd")) {
             let shown = self.shown.display();
-            return Err(DiffError::Argument(format!("{shown} ({}) is a .brd file that is not a KiCad legacy board; convert it with `kelvin pcb import {shown}` and compare the .kicad_pcb", self.label())));
+            return Err(DiffError::Argument(format!("{shown} ({}) is a .brd file that is not a KiCad legacy board; convert it with `falcon pcb import {shown}` and compare the .kicad_pcb", self.label())));
         }
         crate::pcb::parse_board(&crate::richio::utf8_text(&bytes)).map_err(|error| failed(error.to_string()))
     }
@@ -196,8 +196,8 @@ fn design_file(kind: DocKind, path: PathBuf) -> Result<PathBuf, DiffError> {
     }
     match path.extension().and_then(|extension| extension.to_str()) {
         Some("kicad_pro") => Ok(path.with_extension(kind.extension())),
-        Some("kicad_pcb" | "brd") if kind == DocKind::Schematic => Err(DiffError::Argument(format!("{} is a board; use `kelvin pcb diff`", path.display()))),
-        Some("kicad_sch" | "sch") if kind == DocKind::Board => Err(DiffError::Argument(format!("{} is a schematic; use `kelvin sch diff`", path.display()))),
+        Some("kicad_pcb" | "brd") if kind == DocKind::Schematic => Err(DiffError::Argument(format!("{} is a board; use `falcon pcb diff`", path.display()))),
+        Some("kicad_sch" | "sch") if kind == DocKind::Board => Err(DiffError::Argument(format!("{} is a schematic; use `falcon sch diff`", path.display()))),
         _ => Ok(path),
     }
 }

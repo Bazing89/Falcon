@@ -19,14 +19,14 @@ use super::PluginManager;
 pub const REPOSITORY: &str = "https://gitlab.com/api/v4/projects/kicad%2Flibraries%2Fkicad-packages3D/repository/files/";
 pub const LIBRARY_TAG: &str = "10.0.8";
 const MANIFEST: &str = "stock.tsv";
-const PARTIAL: &str = ".kelvin-part.";
+const PARTIAL: &str = ".falcon-part.";
 const NOT_IN_LIBRARY: &str = "not in KiCad's model library";
 const WORKERS: usize = 4;
 pub const MAX_MODEL_BYTES: u64 = 100_000_000;
 static PARTIALS: AtomicUsize = AtomicUsize::new(0);
 
 pub fn cache_dir() -> Option<PathBuf> {
-    Some(user_cache_base()?.join("kelvin").join("10.0").join("3d").join("stock"))
+    Some(user_cache_base()?.join("falcon").join("10.0").join("3d").join("stock"))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

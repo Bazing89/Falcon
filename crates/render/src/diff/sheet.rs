@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::vcs::diff::{Diff, ItemKind, Status};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::vcs::diff::{Diff, ItemKind, Status};
 
 use super::{ghost, DiffColors, Overlay, Role};
 use crate::sch::{sheet_item_prims, Connectivity, SchRenderSettings, SchematicSettings, SheetContext, SheetScene};

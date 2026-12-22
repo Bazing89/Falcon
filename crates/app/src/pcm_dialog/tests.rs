@@ -2,7 +2,7 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::project::pcm::PackageState;
+use falcon_engine::project::pcm::PackageState;
 
 use super::scenes::{package_zip, setup_at, write_repository};
 use super::{Category, Kind, Setup};
@@ -152,7 +152,7 @@ fn a_failed_install_stays_in_the_footer_after_done_closes_the_progress() {
 
 #[test]
 fn an_install_adds_the_library_to_the_global_table_and_an_uninstall_removes_the_row() {
-    use kelvin_engine::project::library_table::{LibraryTable, LibraryTableType};
+    use falcon_engine::project::library_table::{LibraryTable, LibraryTableType};
     let (mut s, root) = opened("library-table");
     let table = root.join("settings").join("fp-lib-table");
     std::fs::create_dir_all(table.parent().unwrap()).unwrap();
@@ -176,7 +176,7 @@ fn an_install_adds_the_library_to_the_global_table_and_an_uninstall_removes_the_
 #[test]
 fn cancelling_after_the_last_download_byte_leaves_the_old_footprint_intact() {
     use std::sync::atomic::{AtomicBool, Ordering};
-    use kelvin_engine::project::pcm::{PcmError, repository_id};
+    use falcon_engine::project::pcm::{PcmError, repository_id};
 
     let mut s = State::blank();
     let setup = super::scenes::local_setup(&mut s, "cancel-update");

@@ -1,6 +1,6 @@
 # Checks
 
-This page shows how to run KiCad's three design checks in Kelvin (**DRC** for the board, **ERC** for the schematic, and **Parity** between the two), work through findings on the canvas, manage exclusions and rule severities, and export reports.
+This page shows how to run KiCad's three design checks in Falcon (**DRC** for the board, **ERC** for the schematic, and **Parity** between the two), work through findings on the canvas, manage exclusions and rule severities, and export reports.
 
 All three checks live in the **Checks** panel on the right side of the window. You can also run the same checks headlessly from the shell; see [Command line](command-line.md#run-checks-and-exports-without-the-app).
 
@@ -16,7 +16,7 @@ Use the segmented control at the top of the panel to switch between **DRC**, **E
 
 Click **Run DRC** or **Run ERC** at the bottom of the panel. You can also start them from **Inspect > Design Rules Checker** in the board editor, **Inspect > Electrical Rules Checker** in the schematic editor, or the command palette.
 
-While a check runs, the panel displays the current phase and a **Cancel** button. If you edit the design while a check is running, Kelvin discards the result and prompts you to run it again.
+While a check runs, the panel displays the current phase and a **Cancel** button. If you edit the design while a check is running, Falcon discards the result and prompts you to run it again.
 
 Click the options button at the bottom right (**Options, reports, rules and markers**) to configure the check, save a report, clear markers, or edit design rules:
 
@@ -46,7 +46,7 @@ Findings are grouped by rule. For DRC, the groups are **Violations**, **Unconnec
 
 ## Exclusions and severities
 
-Right-click a finding for its context menu, or use the buttons below the selected finding. Kelvin saves severities and exclusions in the project files so KiCad 10 reads them.
+Right-click a finding for its context menu, or use the buttons below the selected finding. Falcon saves severities and exclusions in the project files so KiCad 10 reads them.
 
 - **Exclude or restore one finding:** Click **Exclude** under the finding, or choose **Exclude this violation** in the menu, so it no longer counts. Use **Exclude with comment** to record a reason, and **Add comment** or **Edit comment** to update the note later. Choose **Remove exclusion** to restore an excluded finding.
 - **Exclude or restore in bulk:** Choose **Exclude every '<rule>' violation** or **Remove every exclusion of '<rule>'** to change an entire rule at once. To act on a subset, select several findings and choose **Exclude N violations** or **Remove N exclusions**.
@@ -63,4 +63,4 @@ To see why a clearance or rule applies to the current selection, open **Inspect 
 
 ## Checks and agents
 
-When an agent saves through the MCP server or `kelvin do --save`, Kelvin refuses the save if the checks find new errors, changed rules, or unchecked files. See [Working with AI](ai.md).
+When an agent saves through the MCP server or `falcon do --save`, Falcon refuses the save if the checks find new errors, changed rules, or unchecked files. See [Working with AI](ai.md).

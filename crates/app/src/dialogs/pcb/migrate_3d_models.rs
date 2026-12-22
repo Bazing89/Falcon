@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/dialog_migrate_3d_models.cpp (the missing WRL references, the ranked STEP candidates, Add Search Directory, Replace Models).
 
-use kelvin_engine::core::{ArgDef, ArgKind, Engine};
+use falcon_engine::core::{ArgDef, ArgKind, Engine};
 use serde_json::{Value, json};
 
 use crate::dialogs::{Button, Control, Dialog, Values, no_check, no_close, title_key};
@@ -71,7 +71,7 @@ impl State {
         if self.engine.as_ref().is_none_or(|engine| engine.design().board.is_none()) {
             return;
         }
-        self.engine_call(kelvin_engine::core::Call { command: "board.auto_migrate_3d_models".into(), args: json!({}) });
+        self.engine_call(falcon_engine::core::Call { command: "board.auto_migrate_3d_models".into(), args: json!({}) });
         let Some(engine) = self.engine.as_ref() else { return };
         let count = engine.query("board.unresolved_wrl_references", &json!({})).ok().and_then(|found| found["count"].as_i64()).unwrap_or(0);
         if count > 0 {

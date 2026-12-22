@@ -37,7 +37,7 @@ pub const HATCH_OFFSETS: CommandDef = CommandDef {
                   page of Board Setup does. Each entry names an enabled copper layer (F.Cu, In1.Cu, ...) with \
                   offset [x, y] in nanometres, or null for no offset. Every enabled copper layer is written, as \
                   KiCad writes every row of the page. The setup query with page zone_hatch_offsets returns them. A \
-                  layer that is not listed keeps its offset. An entry without offset clears it. KiCad 10.0.8 and Kelvin write these defaults but ignore them on reload. Use per-zone properties for persistent offsets.",
+                  layer that is not listed keeps its offset. An entry without offset clears it. KiCad 10.0.8 and Falcon write these defaults but ignore them on reload. Use per-zone properties for persistent offsets.",
     args: &[ArgDef::new("layers", ArgKind::Json, "List of {\"layer\": enabled copper layer name, \"offset\": [x, y] integer nm or null}. An entry with null or no offset clears it; unlisted layers are kept. Example: [{\"layer\":\"F.Cu\",\"offset\":[100000,0]}].").required()],
     kicad_actions: &[],
     run: hatch_offsets_set,
@@ -69,7 +69,7 @@ fn hatch_offsets_set(commit: &mut Commit, args: &Args) -> Result<(), CommandErro
     if !active.is_empty() {
         commit.output(json!({
             "layers": active,
-            "warning": "KiCad 10.0.8 and Kelvin write these hatch defaults but ignore them after reopening. Use per-zone hatch positions for lasting offsets."
+            "warning": "KiCad 10.0.8 and Falcon write these hatch defaults but ignore them after reopening. Use per-zone hatch positions for lasting offsets."
         }));
     }
     commit.edit_board_settings(|settings| {

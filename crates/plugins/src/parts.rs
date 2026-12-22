@@ -1,17 +1,17 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::parse_footprint;
-use kelvin_engine::sch::{SymbolLib, parse_symbol_lib};
-use kelvin_engine::parts::datasheet::text::Page;
-use kelvin_engine::parts::datasheet::{Hint, interpret};
-use kelvin_engine::parts::{Fetcher, FileWrite, ImportOptions, PartError, PartLibrary, PartNumber, parse_spec, plan_import, plan_part, prepare_import, write_all};
-use kelvin_render::library::{Preview, footprint_preview, symbol_preview};
-use kelvin_render::pcb::Palette;
-use kelvin_render::render_rgba;
+use falcon_engine::core::Engine;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::parse_footprint;
+use falcon_engine::sch::{SymbolLib, parse_symbol_lib};
+use falcon_engine::parts::datasheet::text::Page;
+use falcon_engine::parts::datasheet::{Hint, interpret};
+use falcon_engine::parts::{Fetcher, FileWrite, ImportOptions, PartError, PartLibrary, PartNumber, parse_spec, plan_import, plan_part, prepare_import, write_all};
+use falcon_render::library::{Preview, footprint_preview, symbol_preview};
+use falcon_render::pcb::Palette;
+use falcon_render::render_rgba;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -21,7 +21,7 @@ use crate::outputs::{self, Outputs, Reach};
 use crate::picture::{self, Image};
 use crate::policy::Permissions;
 
-const OP: &str = "kelvin.parts.specFromDatasheet";
+const OP: &str = "falcon.parts.specFromDatasheet";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -68,7 +68,7 @@ fn refused(op: &str, error: PartError) -> Failure {
 
 fn library(engine: &Engine, op: &str) -> Result<PartLibrary, Failure> {
     if engine.parts_library_has_unsaved_edits() {
-        return Err(Failure::new("the library has unsaved edits", op, "libs/kelvin-parts is open with changes", "save or revert it in the symbol editor first"));
+        return Err(Failure::new("the library has unsaved edits", op, "libs/falcon-parts is open with changes", "save or revert it in the symbol editor first"));
     }
     PartLibrary::open(&outputs::project_dir(engine, op)?).map_err(|error| refused(op, error))
 }
@@ -78,7 +78,7 @@ fn confined(engine: &Engine, op: &str, writes: &[FileWrite]) -> Result<(), Failu
 }
 
 fn added<T: serde::Serialize>(engine: &mut Engine, written: &mut Outputs, report: &T, files: &[PathBuf], picture: bool) -> Value {
-    written.added_pair(engine, kelvin_engine::parts::LIBRARY_NICKNAME, files);
+    written.added_pair(engine, falcon_engine::parts::LIBRARY_NICKNAME, files);
     let report = serde_json::to_value(report).expect("a part report serializes");
     let id = |key: &str| report.get(key).and_then(Value::as_str);
     if picture && !written.asked_to_show && let Some((symbol, footprint)) = id("symbol_id").zip(id("footprint_id")) {
@@ -88,7 +88,7 @@ fn added<T: serde::Serialize>(engine: &mut Engine, written: &mut Outputs, report
 }
 
 pub(crate) fn import(engine: &mut Engine, written: &mut Outputs, args: ImportArgs) -> Result<Value, Failure> {
-    const OP: &str = "kelvin.parts.import";
+    const OP: &str = "falcon.parts.import";
     let library = library(engine, OP)?;
     let number = PartNumber::parse(&args.number).map_err(|error| refused(OP, error))?;
     library.check_tables().map_err(|error| refused(OP, error))?;
@@ -105,7 +105,7 @@ pub(crate) fn import(engine: &mut Engine, written: &mut Outputs, args: ImportArg
 }
 
 pub(crate) fn create(engine: &mut Engine, reach: &Reach, written: &mut Outputs, args: CreateArgs) -> Result<Value, Failure> {
-    const OP: &str = "kelvin.parts.create";
+    const OP: &str = "falcon.parts.create";
     if args.spec.get("library").is_some() {
         return named::create(engine, reach, written, &args);
     }
@@ -196,13 +196,13 @@ pub(crate) fn editor_sheet(engine: &Engine, outputs: &mut Outputs, ids: [String;
     Value::from("symbol unit 1 and footprint")
 }
 
-fn paired(symbol: &kelvin_engine::sch::lib_symbol::LibSymbol, mut footprint: Footprint, symbol_name: &str, footprint_name: &str) -> Option<Vec<u8>> {
+fn paired(symbol: &falcon_engine::sch::lib_symbol::LibSymbol, mut footprint: Footprint, symbol_name: &str, footprint_name: &str) -> Option<Vec<u8>> {
     footprint.fields.iter_mut().for_each(|field| field.text.base.visible = false);
     footprint.drawings.retain(|drawing| !matches!(drawing, Drawing::Text(_)));
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let size = if footprint.pads.len() <= 8 { (380, 300) } else { (720, 560) };
         let left = pane(symbol_preview(symbol, 1, 1, size, |_| {})?, size);
-        let right = pane(footprint_preview(&footprint, Palette::Kelvin, size)?, size);
+        let right = pane(footprint_preview(&footprint, Palette::Falcon, size)?, size);
         let title = format!("{symbol_name}: symbol and footprint {footprint_name}");
         picture::beside(&title, &left, &right).ok()
     }))

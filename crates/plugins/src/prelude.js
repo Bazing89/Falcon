@@ -1,9 +1,9 @@
 "use strict";
 (() => {
-  const host = globalThis.__kelvinHost;
-  const write = globalThis.__kelvinLog;
-  delete globalThis.__kelvinHost;
-  delete globalThis.__kelvinLog;
+  const host = globalThis.__falconHost;
+  const write = globalThis.__falconLog;
+  delete globalThis.__falconHost;
+  delete globalThis.__falconLog;
 
   const lazy = (load) => {
     let api;
@@ -33,17 +33,17 @@
   };
   const settings = lazy(globalThis.__loadSetup);
   const inspection = lazy(globalThis.__loadInspect);
-  const resultBytes = globalThis.__kelvinScriptBytes;
-  delete globalThis.__kelvinScriptBytes;
+  const resultBytes = globalThis.__falconScriptBytes;
+  delete globalThis.__falconScriptBytes;
   delete globalThis.__loadBuild;
   delete globalThis.__loadSetup;
   delete globalThis.__loadInspect;
 
-  class KelvinError extends Error {
+  class FalconError extends Error {
     constructor(failure) {
       const target = failure.target ? ` (${failure.target})` : "";
       super(`${failure.error}${target}: ${failure.cause}`);
-      this.name = "KelvinError";
+      this.name = "FalconError";
       this.error = failure.error;
       this.target = failure.target || "";
       this.cause = failure.cause;
@@ -56,12 +56,12 @@
 
   const call = (op, args) => {
     const reply = JSON.parse(host(op, JSON.stringify(args ?? {})));
-    if (reply.err) throw new KelvinError(reply.err);
+    if (reply.err) throw new FalconError(reply.err);
     return reply.ok;
   };
 
   const bad = (target, cause, hint, memory = "unchanged") =>
-    new KelvinError({ error: "bad arguments", target, cause, hint, reason: "bad_argument", operation: target, effects: { memory, disk: "unchanged", exports: "none" }, next: `kelvin.help(${JSON.stringify(target)})` });
+    new FalconError({ error: "bad arguments", target, cause, hint, reason: "bad_argument", operation: target, effects: { memory, disk: "unchanged", exports: "none" }, next: `falcon.help(${JSON.stringify(target)})` });
 
   const plain = (_, value) => {
     if (typeof value === "bigint") return Number.isSafeInteger(Number(value)) ? Number(value) : String(value);
@@ -114,7 +114,7 @@
     try {
       return call("query", { name, args: args ?? {} });
     } catch (error) {
-      if (error instanceof KelvinError && error.error === "unknown query") {
+      if (error instanceof FalconError && error.error === "unknown query") {
         const instead = guessed_call(name, args ?? {});
         if (instead !== undefined) {
           error.hint = `did you mean ${instead}? use it directly`;
@@ -130,21 +130,21 @@
     const ids = args.ids ?? args.id ?? args.uuid ?? args.handle;
     const ref = args.reference ?? args.ref ?? args.refs ?? args.name;
     const text = (value) => JSON.stringify(value);
-    if (/^items?$/.test(word) && ids !== undefined) return `kelvin.item(${text(ids)})`;
+    if (/^items?$/.test(word) && ids !== undefined) return `falcon.item(${text(ids)})`;
     if (/^(footprint|part|component)s?$/.test(word)) {
-      if (ids !== undefined) return `kelvin.item(${text(ids)})`;
-      if (ref !== undefined) return `kelvin.find({kind: "part", ref: ${text(ref)}})`;
+      if (ids !== undefined) return `falcon.item(${text(ids)})`;
+      if (ref !== undefined) return `falcon.find({kind: "part", ref: ${text(ref)}})`;
     }
-    if (/^(footprint|part|component)s$/.test(word)) return "kelvin.footprints()";
-    if (word === "symbols" && ref === undefined) return "kelvin.symbols()";
-    if (/^symbols?$/.test(word) && ref !== undefined) return `kelvin.find({kind: "symbol", ref: ${text(ref)}})`;
+    if (/^(footprint|part|component)s$/.test(word)) return "falcon.footprints()";
+    if (word === "symbols" && ref === undefined) return "falcon.symbols()";
+    if (/^symbols?$/.test(word) && ref !== undefined) return `falcon.find({kind: "symbol", ref: ${text(ref)}})`;
     if (/^(tracks?|vias?|pads?|zones?|nets?|wires?)$/.test(word) && ids === undefined) {
       const kind = kinds[word] ?? word;
       const extra = args.net !== undefined ? `, net: ${text(args.net)}` : args.ref !== undefined ? `, ref: ${text(args.ref)}` : "";
-      return `kelvin.find({kind: "${kind}"${extra}})`;
+      return `falcon.find({kind: "${kind}"${extra}})`;
     }
-    if (word === "layers") return "kelvin.layers()";
-    if (word === "drc" || word === "erc") return `kelvin.${word}()`;
+    if (word === "layers") return "falcon.layers()";
+    if (word === "drc" || word === "erc") return `falcon.${word}()`;
     return undefined;
   };
 
@@ -157,7 +157,7 @@
     } else if (first && !Array.isArray(first)) {
       calls = [first];
     }
-    if (!Array.isArray(calls)) throw bad("kelvin.apply", "expected a call or a list of calls", 'kelvin.apply([{command: "item.move", args: {...}}])');
+    if (!Array.isArray(calls)) throw bad("falcon.apply", "expected a call or a list of calls", 'falcon.apply([{command: "item.move", args: {...}}])');
     return call("apply", { calls, preview: Boolean(options && options.preview) });
   };
 
@@ -234,11 +234,11 @@
   };
 
   const createPart = (spec) => {
-    const manual = 'kelvin.lib.create({library:"Local",name:"Header",reference:"J",pad:{size_mm:[1.6,1.6],drill_mm:0.8},pins:[{number:1,type:"passive",at_mm:[0,0]}]})';
-    const registered = 'kelvin.lib.create({register:true,name:"Probe",reference:"J",package:{type:"connector",rows:2,columns:2,pitch:2.54,body:[5.08,5.08],pad:[1.7,1.7],drill:1},pin_type:"passive",pins:["GND","SDA","SCL","VCC"]})';
-    const namedManual = 'kelvin.lib.create({library:"Local",register:true,name:"Header",reference:"J",pad:{size_mm:[1.6,1.6],drill_mm:0.8},pins:[{number:1,type:"passive",at_mm:[0,0]}]})';
-    const namedPackage = 'kelvin.lib.create({library:"Local",register:true,name:"Probe",reference:"J",package:{type:"connector",rows:1,columns:2,pitch:2.54,body:[5.08,2.54],pad:[1.7,1.7],drill:1},pin_type:"passive",pins:["A","B"]})';
-    if (!spec || typeof spec !== "object" || Array.isArray(spec)) throw bad("kelvin.lib.create", "expected a part object", manual);
+    const manual = 'falcon.lib.create({library:"Local",name:"Header",reference:"J",pad:{size_mm:[1.6,1.6],drill_mm:0.8},pins:[{number:1,type:"passive",at_mm:[0,0]}]})';
+    const registered = 'falcon.lib.create({register:true,name:"Probe",reference:"J",package:{type:"connector",rows:2,columns:2,pitch:2.54,body:[5.08,5.08],pad:[1.7,1.7],drill:1},pin_type:"passive",pins:["GND","SDA","SCL","VCC"]})';
+    const namedManual = 'falcon.lib.create({library:"Local",register:true,name:"Header",reference:"J",pad:{size_mm:[1.6,1.6],drill_mm:0.8},pins:[{number:1,type:"passive",at_mm:[0,0]}]})';
+    const namedPackage = 'falcon.lib.create({library:"Local",register:true,name:"Probe",reference:"J",package:{type:"connector",rows:1,columns:2,pitch:2.54,body:[5.08,2.54],pad:[1.7,1.7],drill:1},pin_type:"passive",pins:["A","B"]})';
+    if (!spec || typeof spec !== "object" || Array.isArray(spec)) throw bad("falcon.lib.create", "expected a part object", manual);
     const { library, name, description = "", reference = "U", footprint_library = library, footprint_name = name, pad = {}, pins, pads, package: dimensions, pin_type, register = false, picture, brief, pin1_mark_mm, ...extra } = spec;
     const allowed = ["library", "name", "description", "reference", "footprint_library", "footprint_name", "pad", "pins", "pads", "package", "pin_type", "register", "picture", "brief", "pin1_mark_mm"];
     const problems = [];
@@ -252,11 +252,11 @@
     const named = register === true && library !== undefined;
     if (named) {
       if (typeof library === "string" && !/^[A-Za-z0-9_-]{1,64}$/.test(library)) flag("library", "library names libs/<library>.kicad_sym and libs/<library>.pretty, so it takes 1 to 64 letters, digits, - or _");
-      else if (typeof library === "string" && library.toLowerCase() === "kelvin-parts") flag("library", "kelvin-parts belongs to register:true without library. Name another library, or omit library");
+      else if (typeof library === "string" && library.toLowerCase() === "falcon-parts") flag("library", "falcon-parts belongs to register:true without library. Name another library, or omit library");
       if (spec.footprint_library !== undefined && spec.footprint_library !== library) flag("footprint_library", "register:true with library writes the symbol and the footprint into one library. Omit footprint_library, or give the same name");
     } else if (register === true) {
-      if (dimensions === undefined) flag("package", "register:true needs a package, and writes to the project's kelvin-parts library. To write manual pads, name a library: register:true with library", "missing");
-      if (spec.footprint_library !== undefined) flag("footprint_library", "footprint_library is not used with register:true, which writes to the project's kelvin-parts library. Omit it");
+      if (dimensions === undefined) flag("package", "register:true needs a package, and writes to the project's falcon-parts library. To write manual pads, name a library: register:true with library", "missing");
+      if (spec.footprint_library !== undefined) flag("footprint_library", "footprint_library is not used with register:true, which writes to the project's falcon-parts library. Omit it");
       if (footprint_name !== name) flag("footprint_name", "footprint_name is not used with register:true, the footprint is named from the package. Omit it");
     }
     const names = register === true && !named ? { name } : { library, name, ...(spec.footprint_library === undefined ? {} : { footprint_library }), ...(spec.footprint_name === undefined ? {} : { footprint_name }) };
@@ -297,7 +297,7 @@
     }
     const wantsPackage = register === true || dimensions !== undefined;
     const example = named ? (dimensions === undefined ? namedManual : namedPackage) : registered;
-    refuse("kelvin.lib.create", problems, named && dimensions === undefined ? namedManual : wantsPackage ? `${example}. ${packageNote(body?.type ?? dimensions?.type ?? dimensions?.kind)}` : manual);
+    refuse("falcon.lib.create", problems, named && dimensions === undefined ? namedManual : wantsPackage ? `${example}. ${packageNote(body?.type ?? dimensions?.type ?? dimensions?.kind)}` : manual);
     if (pads !== undefined) {
       for (const row of pads) layout.push({ ...pad, ...row });
     }
@@ -316,13 +316,13 @@
         { command: "lib_symbol.from_pins", args: { library, name, reference, description, pins: contacts, footprint } },
       ]);
     } catch (error) {
-      const unknown = error instanceof KelvinError && (/^no footprint library table names the library "(.*)"/.exec(error.cause) ?? /^no symbol library is named "(.*)"/.exec(error.cause));
+      const unknown = error instanceof FalconError && (/^no footprint library table names the library "(.*)"/.exec(error.cause) ?? /^no symbol library is named "(.*)"/.exec(error.cause));
       if (!unknown) throw error;
       const own = `to create the library "${unknown[1]}" in this project and add this part, repeat the call with register:true and keep library: "${unknown[1]}"; that writes libs/${unknown[1]}.kicad_sym and libs/${unknown[1]}.pretty and adds both library table rows, and nothing is written until you do`;
       const note = body === undefined
-        ? `${own}; or name a library the project already registers (kelvin.lib.libraries() lists them)`
-        : `${own}. To register kelvin-parts instead, repeat the call with register:true and without library, footprint_library and footprint_name`;
-      throw bad("kelvin.lib.create", `the project does not register a library named "${unknown[1]}", so nothing was created`, note);
+        ? `${own}; or name a library the project already registers (falcon.lib.libraries() lists them)`
+        : `${own}. To register falcon-parts instead, repeat the call with register:true and without library, footprint_library and footprint_name`;
+      throw bad("falcon.lib.create", `the project does not register a library named "${unknown[1]}", so nothing was created`, note);
     }
     const part = { symbol: library + ":" + name, footprint, pins: contacts.length };
     if (picture) part.picture = call("editor_sheet", [part.symbol, footprint]);
@@ -335,7 +335,7 @@
     if (!spec || typeof spec !== "object" || Array.isArray(spec) || spec.package === undefined) return options ?? {};
     const problems = [];
     const body = packaged(spec.package, problems);
-    refuse("kelvin.parts.create", problems, packageNote(spec.package?.type ?? spec.package?.kind));
+    refuse("falcon.parts.create", problems, packageNote(spec.package?.type ?? spec.package?.kind));
     return { ...options, spec: { ...spec, package: body } };
   };
 
@@ -344,10 +344,10 @@
     let value;
     try {
       value = body();
-      if (value && typeof value.then === "function") throw new TypeError("kelvin.attempt takes a function that is not async");
+      if (value && typeof value.then === "function") throw new TypeError("falcon.attempt takes a function that is not async");
     } catch (error) {
       call("rewind", { mark });
-      if (error instanceof KelvinError) return { ok: false, error };
+      if (error instanceof FalconError) return { ok: false, error };
       throw error;
     }
     if (value === false) {
@@ -374,8 +374,8 @@
   const inNm = (point) => {
     const pair = Array.isArray(point) ? point : [point?.x, point?.y];
     return pair.map((v) => {
-      if (!Number.isInteger(v)) throw bad("kelvin.board.zonesAt", `${v} is not a whole number of nanometres`, "board coordinates are whole nanometres; write 12.5 mm as 12500000, or round");
-      if (v !== 0 && Math.abs(v) < 1000) throw bad("kelvin.board.zonesAt", `${v} looks like millimetres`, "this looks like millimetres; zonesAt takes nanometres, write 50 mm as 50000000");
+      if (!Number.isInteger(v)) throw bad("falcon.board.zonesAt", `${v} is not a whole number of nanometres`, "board coordinates are whole nanometres; write 12.5 mm as 12500000, or round");
+      if (v !== 0 && Math.abs(v) < 1000) throw bad("falcon.board.zonesAt", `${v} looks like millimetres`, "this looks like millimetres; zonesAt takes nanometres, write 50 mm as 50000000");
       return v;
     });
   };
@@ -390,10 +390,10 @@
     return "ref";
   };
 
-  const noRatsnest = () => bad("kelvin.find", "ratsnest is not a kind of row; the open connections of a net come from kelvin.board.opens()", 'kelvin.board.opens({net: "GND"}) lists each open connection with both ends; kelvin.board.opens() covers every net');
+  const noRatsnest = () => bad("falcon.find", "ratsnest is not a kind of row; the open connections of a net come from falcon.board.opens()", 'falcon.board.opens({net: "GND"}) lists each open connection with both ends; falcon.board.opens() covers every net');
 
   const filterOf = (first, second) => {
-    const shape = 'kelvin.find({kind: "pad", ref: "U1"}), kelvin.find("track", {net: "GND"})';
+    const shape = 'falcon.find({kind: "pad", ref: "U1"}), falcon.find("track", {net: "GND"})';
     let given = first ?? {};
     if (typeof given === "string") {
       if (own(kinds, given)) {
@@ -404,10 +404,10 @@
       } else if (given === "ratsnest" || given === "ratsnests") {
         throw noRatsnest();
       } else {
-        throw bad("kelvin.find", `${shown(given)} is neither a kind nor a reference`, shape);
+        throw bad("falcon.find", `${shown(given)} is neither a kind nor a reference`, shape);
       }
     }
-    if (typeof given !== "object" || Array.isArray(given)) throw bad("kelvin.find", `expected an object of filters, got ${shown(given)}`, shape);
+    if (typeof given !== "object" || Array.isArray(given)) throw bad("falcon.find", `expected an object of filters, got ${shown(given)}`, shape);
     const filter = { ...given };
     const take = (name) => {
       const value = filter[name];
@@ -416,7 +416,7 @@
     };
     const into = (name, from) => {
       if (filter[from] === undefined) return;
-      if (filter[name] !== undefined) throw bad("kelvin.find", `${from} and ${name} both say which ${name}`, `pass ${name} alone`);
+      if (filter[name] !== undefined) throw bad("falcon.find", `${from} and ${name} both say which ${name}`, `pass ${name} alone`);
       filter[name] = take(from);
     };
     into("kind", "type");
@@ -428,7 +428,7 @@
       if (value === undefined) continue;
       const text = String(value);
       const name = text.includes(".") || text.includes(":") || filter.ref === undefined ? text : `${filter.ref}.${text}`;
-      if (filter.ref !== undefined && !name.startsWith(`${filter.ref}.`) && !name.startsWith(`${filter.ref}:`)) throw bad("kelvin.find", `ref ${shown(filter.ref)} and ${alias} ${shown(value)} name different parts`, 'kelvin.find({kind: "pad", ref: "U1.14"})');
+      if (filter.ref !== undefined && !name.startsWith(`${filter.ref}.`) && !name.startsWith(`${filter.ref}:`)) throw bad("falcon.find", `ref ${shown(filter.ref)} and ${alias} ${shown(value)} name different parts`, 'falcon.find({kind: "pad", ref: "U1.14"})');
       filter.ref = name;
       if (!drilled) filter.kind = "pad";
     }
@@ -524,12 +524,12 @@
         (filter.document === "board" && board.includes(filter.kind))) delete filter.document;
     if (filter.kind === "ratsnest" || filter.kind === "ratsnests") throw noRatsnest();
     if (filter.kind === "violation" || filter.kind === "violations") {
-      throw bad("kelvin.find", "Use kelvin.drc() for board violations or kelvin.erc() for schematic violations.", "For a full review return kelvin.inspect({refill:true}).");
+      throw bad("falcon.find", "Use falcon.drc() for board violations or falcon.erc() for schematic violations.", "For a full review return falcon.inspect({refill:true}).");
     }
     if (filter.document !== undefined) {
       const {document, kind, ref, from = 0, limit = Number.MAX_SAFE_INTEGER, ...rest} = filter;
       if (kind !== "pad" || Object.keys(rest).length || !Number.isSafeInteger(from) || from < 0 || !Number.isSafeInteger(limit) || limit < 1) {
-        throw bad("kelvin.find", "library pads take document, number via ref, from and limit", 'kelvin.find({kind:"pad", document:"Local:Header"})');
+        throw bad("falcon.find", "library pads take document, number via ref, from and limit", 'falcon.find({kind:"pad", document:"Local:Header"})');
       }
       const numbers = ref === undefined ? null : new Set([].concat(ref).map(String));
       const rows = query("footprint.pad_table", {document}).pads.filter(p => !numbers || numbers.has(p.number));
@@ -554,7 +554,7 @@
       if (!many) continue;
       const { from = 0, limit = Number.MAX_SAFE_INTEGER, ...rest } = filter;
       if (!Number.isSafeInteger(from) || from < 0 || !Number.isSafeInteger(limit) || limit < 1) {
-        throw bad("kelvin.find", "from must be a nonnegative integer and limit a positive integer", "kelvin.find({from: 0, limit: 10})");
+        throw bad("falcon.find", "from must be a nonnegative integer and limit a positive integer", "falcon.find({from: 0, limit: 10})");
       }
       const kind = filter.kind ?? "part";
       const keys = identityFields(kind);
@@ -584,7 +584,7 @@
     }
     if (reply.matches === 0) {
       const asked = ["ref", "net", "value"].filter((name) => typeof filter[name] === "string" && !/[*?]/.test(filter[name])).map((name) => `${name} ${shown(filter[name])}`);
-      if (asked.length) log(`kelvin.find: no ${filter.kind ?? "part"} matches ${asked.join(", ")}; check the spelling with kelvin.find({kind: "net"}) or {kind: "part"}`);
+      if (asked.length) log(`falcon.find: no ${filter.kind ?? "part"} matches ${asked.join(", ")}; check the spelling with falcon.find({kind: "net"}) or {kind: "part"}`);
     }
     return reply;
   };
@@ -596,7 +596,7 @@
   const symbols = parts("symbol");
   const footprint = (ref) => {
     const hits = footprints(ref);
-    if (hits.length !== 1) throw bad("kelvin.footprint", `${shown(ref)} names ${hits.length} footprints`, "use kelvin.footprints for lists");
+    if (hits.length !== 1) throw bad("falcon.footprint", `${shown(ref)} names ${hits.length} footprints`, "use falcon.footprints for lists");
     return hits[0];
   };
   const properties = (id) => call("properties", { id });
@@ -637,8 +637,8 @@
   };
 
   const cornerPair = (point, what) => {
-    if (!Array.isArray(point) || point.length !== 2) throw bad("kelvin.board.setOutline", `${what} is ${shown(point)}; expected [x, y] in mm`, "kelvin.board.setOutline({rect: [100, 100, 130, 145]})");
-    return [finite("kelvin.board.setOutline", point[0]), finite("kelvin.board.setOutline", point[1])];
+    if (!Array.isArray(point) || point.length !== 2) throw bad("falcon.board.setOutline", `${what} is ${shown(point)}; expected [x, y] in mm`, "falcon.board.setOutline({rect: [100, 100, 130, 145]})");
+    return [finite("falcon.board.setOutline", point[0]), finite("falcon.board.setOutline", point[1])];
   };
 
   const copperState = () => {
@@ -707,7 +707,7 @@
     for (const choice of choices) {
       if (!base.copper.complete || Date.now() > until) break;
       if (!attempt(() => tune(choice) && safe(measure())).ok) continue;
-      note(`kelvin.board.pour: ${net} thermal reliefs use gap ${choice.g} mm and spokes ${choice.w} mm, not ${gap} and ${width}, to clear ${base.starved} starved_thermal. DRC checked.`);
+      note(`falcon.board.pour: ${net} thermal reliefs use gap ${choice.g} mm and spokes ${choice.w} mm, not ${gap} and ${width}, to clear ${base.starved} starved_thermal. DRC checked.`);
       return;
     }
     const zones = ids.map((id, i) => {
@@ -717,11 +717,11 @@
     });
     const added = bridge && base.copper.complete && bridgePads(net, base, zones, measure, noWorse, refill, until);
     if (added) {
-      note(`kelvin.board.pour: added ${added.map(link => `a ${link.kind} at ${link.pad} ${link.layer}`).join(", ")} to clear ${base.starved} starved_thermal on ${net}; thermal settings are unchanged. DRC checked.`);
+      note(`falcon.board.pour: added ${added.map(link => `a ${link.kind} at ${link.pad} ${link.layer}`).join(", ")} to clear ${base.starved} starved_thermal on ${net}; thermal settings are unchanged. DRC checked.`);
       return { bridges: added.map(({ kind, pad, layer }) => ({ kind, pad, layer })) };
     }
     const held = base.rows.map(row => ({ pad: row.pad, layer: zones[row.zone].layer, at_mm: [row.x, row.y], cause: String(row.detail).match(/\(layer [^;)]+; (.*)\)$/)?.[1] ?? row.detail }));
-    note(`kelvin.board.pour: ${base.starved} starved_thermal remain on ${net}: ${held.slice(0, 8).map(one => `${one.pad} ${one.layer} (${one.cause})`).join(", ")}. ${bridge ? "No checked adjustment cleared them all." : "Set bridge:true to try checked tracks or vias."}${held.some(onIsland) ? " An isolated island needs a second ground connection: a via from that pour piece to another pour of the net." : ""}${held.every(onIsland) ? "" : " A short spoke count needs another open side: move that footprint or the copper beside it."}`);
+    note(`falcon.board.pour: ${base.starved} starved_thermal remain on ${net}: ${held.slice(0, 8).map(one => `${one.pad} ${one.layer} (${one.cause})`).join(", ")}. ${bridge ? "No checked adjustment cleared them all." : "Set bridge:true to try checked tracks or vias."}${held.some(onIsland) ? " An isolated island needs a second ground connection: a via from that pour piece to another pour of the net." : ""}${held.every(onIsland) ? "" : " A short spoke count needs another open side: move that footprint or the copper beside it."}`);
     return { starved_thermal: held };
   };
 
@@ -815,8 +815,8 @@
   };
 
   const pour = (spec, note = log) => {
-    const hint = 'kelvin.board.pour({net:"GND",layers:["F.Cu","B.Cu"],clearance_mm:0.2})';
-    const fail = cause => { throw bad("kelvin.board.pour", cause, hint); };
+    const hint = 'falcon.board.pour({net:"GND",layers:["F.Cu","B.Cu"],clearance_mm:0.2})';
+    const fail = cause => { throw bad("falcon.board.pour", cause, hint); };
     if (!spec || typeof spec !== "object" || Array.isArray(spec)) fail("Supply a net and copper layers");
     const {net, layers, pad_connection, bridge = false, ...sizes} = spec;
     if (typeof bridge !== "boolean") fail("Set bridge to true to try adding a checked track or via, or false to leave tracks and vias alone");
@@ -856,25 +856,25 @@
   const addedId = (applied) => applied?.diff?.added?.find((one) => one && typeof one.id === "string")?.id;
 
   const setOutline = (spec) => {
-    if (typeof spec !== "object" || spec === null || Array.isArray(spec)) throw bad("kelvin.board.setOutline", `expected {rect: [x1, y1, x2, y2]} or {points: [[x, y], ...]}, found ${shown(spec)}`, "kelvin.board.setOutline({rect: [100, 100, 130, 145]})");
-    if (spec.radius !== undefined && spec.radius !== null && Number(spec.radius) !== 0) throw bad("kelvin.board.setOutline", "round corners are not supported yet", "leave radius out, or pass radius: 0");
-    if (spec.width !== undefined && (typeof spec.width !== "number" || !Number.isFinite(spec.width) || spec.width < 0)) throw bad("kelvin.board.setOutline", `width is ${shown(spec.width)}; expected a line width in mm, 0 or more`, "kelvin.board.setOutline({rect: [100, 100, 130, 145], width: 0.1})");
+    if (typeof spec !== "object" || spec === null || Array.isArray(spec)) throw bad("falcon.board.setOutline", `expected {rect: [x1, y1, x2, y2]} or {points: [[x, y], ...]}, found ${shown(spec)}`, "falcon.board.setOutline({rect: [100, 100, 130, 145]})");
+    if (spec.radius !== undefined && spec.radius !== null && Number(spec.radius) !== 0) throw bad("falcon.board.setOutline", "round corners are not supported yet", "leave radius out, or pass radius: 0");
+    if (spec.width !== undefined && (typeof spec.width !== "number" || !Number.isFinite(spec.width) || spec.width < 0)) throw bad("falcon.board.setOutline", `width is ${shown(spec.width)}; expected a line width in mm, 0 or more`, "falcon.board.setOutline({rect: [100, 100, 130, 145], width: 0.1})");
     let polygon;
     let box;
     if (spec.rect !== undefined && spec.points !== undefined) {
-      throw bad("kelvin.board.setOutline", "rect and points both say what the outline is", "pass rect or points alone");
+      throw bad("falcon.board.setOutline", "rect and points both say what the outline is", "pass rect or points alone");
     } else if (spec.rect !== undefined) {
-      if (!Array.isArray(spec.rect) || spec.rect.length !== 4) throw bad("kelvin.board.setOutline", `rect is ${shown(spec.rect)}; expected [x1, y1, x2, y2] in mm`, "kelvin.board.setOutline({rect: [100, 100, 130, 145]})");
-      const [x1, y1, x2, y2] = spec.rect.map((value) => finite("kelvin.board.setOutline", value));
-      if (x1 === x2 || y1 === y2) throw bad("kelvin.board.setOutline", "a rectangle needs different x1 and x2, and different y1 and y2", "kelvin.board.setOutline({rect: [100, 100, 130, 145]})");
+      if (!Array.isArray(spec.rect) || spec.rect.length !== 4) throw bad("falcon.board.setOutline", `rect is ${shown(spec.rect)}; expected [x1, y1, x2, y2] in mm`, "falcon.board.setOutline({rect: [100, 100, 130, 145]})");
+      const [x1, y1, x2, y2] = spec.rect.map((value) => finite("falcon.board.setOutline", value));
+      if (x1 === x2 || y1 === y2) throw bad("falcon.board.setOutline", "a rectangle needs different x1 and x2, and different y1 and y2", "falcon.board.setOutline({rect: [100, 100, 130, 145]})");
       box = [Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2)];
       polygon = [[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]]];
     } else if (spec.points !== undefined) {
-      if (!Array.isArray(spec.points) || spec.points.length < 3) throw bad("kelvin.board.setOutline", "points needs at least three [x, y] corners in mm", "kelvin.board.setOutline({points: [[100, 100], [130, 100], [130, 145], [100, 145]]})");
+      if (!Array.isArray(spec.points) || spec.points.length < 3) throw bad("falcon.board.setOutline", "points needs at least three [x, y] corners in mm", "falcon.board.setOutline({points: [[100, 100], [130, 100], [130, 145], [100, 145]]})");
       polygon = spec.points.map((point) => cornerPair(point, "a corner"));
       box = [Math.min(...polygon.map((point) => point[0])), Math.min(...polygon.map((point) => point[1])), Math.max(...polygon.map((point) => point[0])), Math.max(...polygon.map((point) => point[1]))];
     } else {
-      throw bad("kelvin.board.setOutline", "neither rect nor points says what the outline is", "kelvin.board.setOutline({rect: [100, 100, 130, 145]})");
+      throw bad("falcon.board.setOutline", "neither rect nor points says what the outline is", "falcon.board.setOutline({rect: [100, 100, 130, 145]})");
     }
     if (spec.allow_cut !== true) {
       const outside = [];
@@ -887,7 +887,7 @@
         if (!corners && [part.x1, part.y1, part.x2, part.y2].every((value) => typeof value === "number")) corners = [[part.x1, part.y1], [part.x2, part.y1], [part.x2, part.y2], [part.x1, part.y2]];
         if (corners && corners.some((corner) => !inPolygon(corner, polygon))) outside.push(part.ref);
       }
-      if (outside.length) throw bad("kelvin.board.setOutline", `parts outside the new outline: ${outside.join(", ")}`, "enlarge the outline, or pass allow_cut: true to cut through them");
+      if (outside.length) throw bad("falcon.board.setOutline", `parts outside the new outline: ${outside.join(", ")}`, "enlarge the outline, or pass allow_cut: true to cut through them");
     }
     const shapes = find({ kind: "shape", layer: "Edge.Cuts", fields: ["id", "layer", "shape", "width", "x1", "y1", "x2", "y2", "points", "closed", "filled"] });
     const holeBoxes = [];
@@ -929,22 +929,22 @@
   };
 
   const setPoints = (id, points) => {
-    if (!Array.isArray(points) || points.length === 0) throw bad("kelvin.shape.setPoints", `points is ${shown(points)}; expected a list of [x, y] corners in mm`, "kelvin.shape.setPoints(id, [[100, 100], [130, 100], [130, 145]])");
+    if (!Array.isArray(points) || points.length === 0) throw bad("falcon.shape.setPoints", `points is ${shown(points)}; expected a list of [x, y] corners in mm`, "falcon.shape.setPoints(id, [[100, 100], [130, 100], [130, 145]])");
     const corners = points.map((point) => {
-      if (!Array.isArray(point) || point.length !== 2) throw bad("kelvin.shape.setPoints", `a corner is ${shown(point)}; expected [x, y] in mm`, "kelvin.shape.setPoints(id, [[100, 100], [130, 100], [130, 145]])");
-      return [finite("kelvin.shape.setPoints", point[0]), finite("kelvin.shape.setPoints", point[1])];
+      if (!Array.isArray(point) || point.length !== 2) throw bad("falcon.shape.setPoints", `a corner is ${shown(point)}; expected [x, y] in mm`, "falcon.shape.setPoints(id, [[100, 100], [130, 100], [130, 145]])");
+      return [finite("falcon.shape.setPoints", point[0]), finite("falcon.shape.setPoints", point[1])];
     });
     const row = item(id);
-    if (!row || row.kind !== "shape") throw bad("kelvin.shape.setPoints", `${shown(id)} is not a shape`, 'kelvin.find({kind: "shape"}) lists shapes with ids');
-    if (row.shape !== "poly" && row.shape !== "line") throw bad("kelvin.shape.setPoints", `a ${row.shape} has no point list to set`, row.shape === "rect" || row.shape === "circle" ? 'edit it with kelvin.apply("item.set", {id, property: "Start X", value: mm(100)})' : "only a poly or a line takes new corners");
-    if (row.shape === "line" && corners.length !== 2) throw bad("kelvin.shape.setPoints", `a line takes exactly two points, not ${corners.length}`, "kelvin.shape.setPoints(id, [[100, 100], [130, 145]])");
+    if (!row || row.kind !== "shape") throw bad("falcon.shape.setPoints", `${shown(id)} is not a shape`, 'falcon.find({kind: "shape"}) lists shapes with ids');
+    if (row.shape !== "poly" && row.shape !== "line") throw bad("falcon.shape.setPoints", `a ${row.shape} has no point list to set`, row.shape === "rect" || row.shape === "circle" ? 'edit it with falcon.apply("item.set", {id, property: "Start X", value: mm(100)})' : "only a poly or a line takes new corners");
+    if (row.shape === "line" && corners.length !== 2) throw bad("falcon.shape.setPoints", `a line takes exactly two points, not ${corners.length}`, "falcon.shape.setPoints(id, [[100, 100], [130, 145]])");
     const nm = corners.map(([x, y]) => [Math.round(x * 1e6), Math.round(y * 1e6)]);
-    if (nm.some((point) => point.some((value) => Math.abs(value) > 2147000000))) throw bad("kelvin.shape.setPoints", "a corner is outside the board's coordinate range", "give corners in mm");
+    if (nm.some((point) => point.some((value) => Math.abs(value) > 2147000000))) throw bad("falcon.shape.setPoints", "a corner is outside the board's coordinate range", "give corners in mm");
     const same = (a, b) => a[0] === b[0] && a[1] === b[1];
     const distinct = nm.filter((point, at) => at === 0 || !same(point, nm[at - 1]));
     if (distinct.length > 1 && same(distinct[0], distinct[distinct.length - 1])) distinct.pop();
-    if (row.shape === "poly" && distinct.length < 3) throw bad("kelvin.shape.setPoints", "a polygon needs three different corners", "kelvin.shape.setPoints(id, [[100, 100], [130, 100], [130, 145]])");
-    if (row.shape === "line" && distinct.length < 2) throw bad("kelvin.shape.setPoints", "a line of length 0 is not drawn", "kelvin.shape.setPoints(id, [[100, 100], [130, 145]])");
+    if (row.shape === "poly" && distinct.length < 3) throw bad("falcon.shape.setPoints", "a polygon needs three different corners", "falcon.shape.setPoints(id, [[100, 100], [130, 100], [130, 145]])");
+    if (row.shape === "line" && distinct.length < 2) throw bad("falcon.shape.setPoints", "a line of length 0 is not drawn", "falcon.shape.setPoints(id, [[100, 100], [130, 145]])");
     apply("item.replace", { id: row.id, text: withPoints(query("item", { id: row.id }).text, row.shape, distinct) });
     return { id: row.id, old_id: row.id, id_changed: false, layer: row.layer, shape: row.shape, width: row.width, filled: Boolean(row.filled) };
   };
@@ -959,7 +959,7 @@
         || (names !== undefined && (!Array.isArray(names) || !names.length || names.some(n => typeof n !== "string" || !n.trim())))
         || (net !== undefined && names === undefined && (typeof net !== "string" || !net.trim()))
         || !Number.isSafeInteger(from) || from < 0 || !Number.isInteger(limit) || limit < 0 || limit > 100) {
-      throw bad("kelvin.board.opens", "expected net or nets, nonnegative from and limit 0 to 100", 'kelvin.board.opens({nets:["GND","SDA"],limit:10})');
+      throw bad("falcon.board.opens", "expected net or nets, nonnegative from and limit 0 to 100", 'falcon.board.opens({nets:["GND","SDA"],limit:10})');
     }
     const filter = names ? {nets:names} : net === undefined ? {} : {net};
     const out = query("board.ratsnest", {...filter, from, limit});
@@ -974,14 +974,14 @@
     },
   ));
 
-  const kelvin = Object.freeze({
+  const falcon = Object.freeze({
     query,
     apply,
     attempt,
     tryLabels: request => {
       const {candidates, labels, ...rest} = request ?? {};
       if (labels !== undefined) {
-        const fail = why => { throw bad("kelvin.tryLabels", why, 'Use {labels:[{text:"OUT",layer:"F.SilkS",positions_mm:[[10,5],[10,8]]}]}'); };
+        const fail = why => { throw bad("falcon.tryLabels", why, 'Use {labels:[{text:"OUT",layer:"F.SilkS",positions_mm:[[10,5],[10,8]]}]}'); };
         if (candidates !== undefined || !Array.isArray(labels) || !labels.length || labels.length > 8) fail("Give 1 to 8 labels or a list of complete candidate layouts");
         const choices = labels.map((label, i) => {
           const {positions_mm, ...args} = label ?? {};
@@ -994,15 +994,15 @@
         return call("label_positions", {...rest, candidates:choices});
       }
       if (!Array.isArray(candidates) || !candidates.every(Array.isArray))
-        throw bad("kelvin.tryLabels", "Expected a list of layouts", 'Use {candidates:[[{layer:"F.SilkS",text:"IN",at:[mm(1),mm(2)]}]]}');
+        throw bad("falcon.tryLabels", "Expected a list of layouts", 'Use {candidates:[[{layer:"F.SilkS",text:"IN",at:[mm(1),mm(2)]}]]}');
       return call("try_labels", {...rest, candidates:candidates.map(layout => layout.map(args => ({command:"board.add_text",args})))});
     },
     tryCopper: (request) => call("try_copper", request ?? {}),
     checkpoint: (name) => call("checkpoint", { name }),
     changes: (since) => call("changes", since === undefined || since === "disk" ? {} : { since }),
     brief: (summary, details) => {
-      if (summary === undefined || details === undefined) throw bad("kelvin.brief", "give a summary and details", "return kelvin.brief(rows.length, rows)");
-      return {$kelvin: "brief", summary, details};
+      if (summary === undefined || details === undefined) throw bad("falcon.brief", "give a summary and details", "return falcon.brief(rows.length, rows)");
+      return {$falcon: "brief", summary, details};
     },
     inspect: (options) => {
       const report = inspection()(options, samples => call("routing", samples), resultBytes);
@@ -1089,14 +1089,14 @@
   });
 
   Object.defineProperties(globalThis, {
-    kelvin: { value: kelvin, enumerable: true },
-    KelvinError: { value: KelvinError },
-    __kelvinSetupBrief: { value: (patch) => settings().brief(patch) },
-    __kelvinRun: {
+    falcon: { value: falcon, enumerable: true },
+    FalconError: { value: FalconError },
+    __falconSetupBrief: { value: (patch) => settings().brief(patch) },
+    __falconRun: {
       value: async (body) => {
         const given = globalThis.params;
-        let value = await body(kelvin, given);
-        if (typeof value === "function") value = await value(kelvin, given);
+        let value = await body(falcon, given);
+        if (typeof value === "function") value = await value(falcon, given);
         return stringify(value);
       },
     },

@@ -1,11 +1,11 @@
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use serde_json::json;
 
 use crate::shell::{State, View};
 
 pub fn open(s: &mut State) {
     s.set_view(View::Board);
-    let dir = std::env::temp_dir().join(format!("kelvin-embedded-scene-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-embedded-scene-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("scene embedded_files open: create fixture directory");
     for (name, size) in [("pic_programmer_datasheet.pdf", 12_000usize), ("lm7805.step", 40_000), ("notes.txt", 300)] {
         let path = dir.join(name);
@@ -18,7 +18,7 @@ pub fn open(s: &mut State) {
 
 pub fn error(s: &mut State) {
     open(s);
-    let dir = std::env::temp_dir().join("kelvin-embedded-scene-missing");
+    let dir = std::env::temp_dir().join("falcon-embedded-scene-missing");
     s.embedded_files_select("pic_programmer_datasheet.pdf");
     s.embedded_files_remove();
     s.embedded_files_add(&dir.join("deleted_datasheet.pdf"));
@@ -29,10 +29,10 @@ pub fn footprint(s: &mut State) {
     s.show_footprint_editor();
     s.open_library_footprint("Package_SO:SOIC-8_3.9x4.9mm_P1.27mm".into(), true);
     let Some(document) = s.footprint_editor.open.clone() else {
-        eprintln!("kelvin: scene set-up embedded-files-footprint: the footprint editor has no document open");
+        eprintln!("falcon: scene set-up embedded-files-footprint: the footprint editor has no document open");
         return;
     };
-    let dir = std::env::temp_dir().join(format!("kelvin-embedded-scene-fp-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-embedded-scene-fp-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("scene embedded_files footprint: create fixture directory");
     let path = dir.join("soic8_datasheet.pdf");
     std::fs::write(&path, vec![0x6b_u8; 9_000]).expect("scene embedded_files footprint: write fixture file");

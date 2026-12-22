@@ -1,5 +1,5 @@
-use kelvin_engine::ax::DocArg;
-use kelvin_engine::sch::netlist::spice::OPTION_DEFAULT_FLAGS;
+use falcon_engine::ax::DocArg;
+use falcon_engine::sch::netlist::spice::OPTION_DEFAULT_FLAGS;
 
 use super::argparse::{Arg, Command, Kind};
 
@@ -11,8 +11,8 @@ pub(super) fn of_command(line: &str, command: &Command) -> Vec<DocArg> {
     of_arguments(line, &command.arguments)
 }
 
-pub(super) fn of_kelvin(name: &str) -> Vec<DocArg> {
-    of_arguments(&format!("kelvin {name}"), &kelvin_arguments(name))
+pub(super) fn of_falcon(name: &str) -> Vec<DocArg> {
+    of_arguments(&format!("falcon {name}"), &falcon_arguments(name))
 }
 
 fn of_arguments(line: &str, arguments: &[Arg]) -> Vec<DocArg> {
@@ -52,30 +52,30 @@ fn doc_arg(line: &str, arg: &Arg) -> DocArg {
 
 fn note(line: &str, key: &str) -> Option<&'static str> {
     Some(match (line, key) {
-        ("kelvin pcb drc", "--format") => {
-            "For counts run `kelvin pcb drc --format json --exit-code-violations -o drc.json board.kicad_pcb`. \
+        ("falcon pcb drc", "--format") => {
+            "For counts run `falcon pcb drc --format json --exit-code-violations -o drc.json board.kicad_pcb`. \
              Count the entries of violations, unconnected_items and schematic_parity, each with its severity. \
              schematic_parity needs --schematic-parity. Exit code 5 means violations"
         }
-        ("kelvin sch erc", "--format") => {
-            "For counts run `kelvin sch erc --format json --exit-code-violations -o erc.json top.kicad_sch`. \
+        ("falcon sch erc", "--format") => {
+            "For counts run `falcon sch erc --format json --exit-code-violations -o erc.json top.kicad_sch`. \
              Count the entries of sheets[].violations, each with its severity. Exit code 5 means violations"
         }
-        ("kelvin pcb drc" | "kelvin sch erc", "--severity-all") => "With no severity flag, errors and warnings are reported",
-        ("kelvin pcb export dxf", "--exclude-value") => "In this command the value text is plotted only with this flag, as in KiCad 10",
-        ("kelvin sch export bom", "--labels") => "With --fields and no --labels this default is not used",
-        ("kelvin pcb export gerbers", "input") => "Example `kelvin pcb export gerbers -o out/ board.kicad_pcb`",
-        ("kelvin pcb export drill", "input") => "Example `kelvin pcb export drill -o out/ board.kicad_pcb`",
-        ("kelvin pcb export step", "input") => "Example `kelvin pcb export step --force -o board.step board.kicad_pcb`",
-        ("kelvin sch export bom", "input") => "Example `kelvin sch export bom -o bom.csv top.kicad_sch`",
-        ("kelvin sim netlist", "file") => "Example `kelvin sim netlist circuit.cir --signal 'V(out)' --brief`",
-        ("kelvin sch sim", "input") => "Example `kelvin sch sim --command '.op' --signal 'V(/out)' --brief top.kicad_sch`. With one simulation directive in the schematic, `kelvin sch sim --signal 'V(/out)' --brief top.kicad_sch`",
-        ("kelvin sch sim", "--brief" | "--json" | "--at" | "--cross") => "Needs --signal. The analysis is --command, else the schematic's one simulation directive",
+        ("falcon pcb drc" | "falcon sch erc", "--severity-all") => "With no severity flag, errors and warnings are reported",
+        ("falcon pcb export dxf", "--exclude-value") => "In this command the value text is plotted only with this flag, as in KiCad 10",
+        ("falcon sch export bom", "--labels") => "With --fields and no --labels this default is not used",
+        ("falcon pcb export gerbers", "input") => "Example `falcon pcb export gerbers -o out/ board.kicad_pcb`",
+        ("falcon pcb export drill", "input") => "Example `falcon pcb export drill -o out/ board.kicad_pcb`",
+        ("falcon pcb export step", "input") => "Example `falcon pcb export step --force -o board.step board.kicad_pcb`",
+        ("falcon sch export bom", "input") => "Example `falcon sch export bom -o bom.csv top.kicad_sch`",
+        ("falcon sim netlist", "file") => "Example `falcon sim netlist circuit.cir --signal 'V(out)' --brief`",
+        ("falcon sch sim", "input") => "Example `falcon sch sim --command '.op' --signal 'V(/out)' --brief top.kicad_sch`. With one simulation directive in the schematic, `falcon sch sim --signal 'V(/out)' --brief top.kicad_sch`",
+        ("falcon sch sim", "--brief" | "--json" | "--at" | "--cross") => "Needs --signal. The analysis is --command, else the schematic's one simulation directive",
         _ => return None,
     })
 }
 
-fn kelvin_arguments(name: &str) -> Vec<Arg> {
+fn falcon_arguments(name: &str) -> Vec<Arg> {
     match name {
         "sim netlist" => {
             let mut signal = Arg::list(&["--signal"], "SIGNAL", "V(node), V(plus,minus), I(name) or AC gain V(out)/V(in). Give 1 to 8");

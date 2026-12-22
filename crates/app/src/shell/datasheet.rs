@@ -3,14 +3,14 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::import::common::embedded_files::decompress_and_decode;
-use kelvin_engine::jobs::resolve_uri_by_env_vars;
-use kelvin_engine::project::EMBED_PREFIX;
-use kelvin_engine::project::env_vars::stock_data_dir;
+use falcon_engine::import::common::embedded_files::decompress_and_decode;
+use falcon_engine::jobs::resolve_uri_by_env_vars;
+use falcon_engine::project::EMBED_PREFIX;
+use falcon_engine::project::env_vars::stock_data_dir;
 use rune::{FileDialogOptions, Tx};
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::sch::field::FieldId;
-use kelvin_engine::sch::connectivity::design::Design as TextResolver;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::sch::field::FieldId;
+use falcon_engine::sch::connectivity::design::Design as TextResolver;
 
 use super::{State, View};
 use crate::shell::feedback::Kind;
@@ -151,7 +151,7 @@ impl State {
 
     fn embedded_datasheet(&self, name: &str) -> Option<Embedded> {
         let design = self.engine.as_ref()?.design();
-        let taken = |file: &kelvin_engine::sch::embedded::EmbeddedFile| Embedded { compressed_encoded_data: file.compressed_encoded_data.clone(), data_hash: file.data_hash.clone() };
+        let taken = |file: &falcon_engine::sch::embedded::EmbeddedFile| Embedded { compressed_encoded_data: file.compressed_encoded_data.clone(), data_hash: file.data_hash.clone() };
         match self.ui.view {
             View::Footprint => {
                 let doc = self.footprint_document(self.footprint_editor.open.as_deref()?)?;
@@ -270,7 +270,7 @@ echo \"$1\" > \"{}\"
         let mut child = run_pdf_viewer(&viewer.to_string_lossy(), &file).expect("the viewer starts");
         assert!(child.wait().unwrap().success());
         assert!(std::fs::read_to_string(&marker).unwrap().contains("part.pdf"), "the viewer got the file as its argument");
-        assert!(run_pdf_viewer("kelvin-no-such-viewer-program", &file).is_err(), "a program that does not start is an error, which the toast reports");
+        assert!(run_pdf_viewer("falcon-no-such-viewer-program", &file).is_err(), "a program that does not start is an error, which the toast reports");
     }
 
     #[test]
@@ -305,7 +305,7 @@ echo \"$1\" > \"{}\"
 
     #[test]
     fn an_embedded_address_writes_the_file_of_the_stack_to_the_cache_and_a_missing_name_opens_nothing() {
-        let (compressed_encoded_data, data_hash) = kelvin_engine::import::common::embedded_files::compress_and_encode(b"datasheet text");
+        let (compressed_encoded_data, data_hash) = falcon_engine::import::common::embedded_files::compress_and_encode(b"datasheet text");
         let found = |name: &str| (name == "part.txt").then(|| Embedded { compressed_encoded_data: compressed_encoded_data.clone(), data_hash: data_hash.clone() });
         let Ok(Document::File(file)) = document("kicad-embed://part.txt", &[], &BTreeMap::new(), "none", &found) else { panic!("the embedded file opens") };
         assert_eq!(std::fs::read(&file).unwrap(), b"datasheet text");
@@ -318,9 +318,9 @@ echo \"$1\" > \"{}\"
     #[ignore = "opens a text file in the program of the system on the desktop of the user and closes the window again: run C:/kelvin-build/run-interactive-tests.cmd one interactive_show_datasheet; do not touch the keyboard for 20 seconds"]
     fn interactive_show_datasheet_opens_a_local_file_in_the_program_of_the_system() {
         use crate::shell::send_input::{close_windows_titled_containing, visible_titles_containing, wait_for_title_containing};
-        let name = format!("kelvin-datasheet-{}", std::process::id());
+        let name = format!("falcon-datasheet-{}", std::process::id());
         let file = crate::test_ref::scratch("datasheet").join(format!("{name}.txt"));
-        std::fs::write(&file, "Kelvin datasheet test file.
+        std::fs::write(&file, "Falcon datasheet test file.
 ").unwrap();
         let Ok(found) = document(&file.to_string_lossy(), &[], &BTreeMap::new(), NO_DATASHEET, &|_| None) else { panic!("the file is found") };
         State::blank().launch_document(found);

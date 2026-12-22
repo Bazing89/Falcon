@@ -1,8 +1,8 @@
 use super::*;
 
 pub fn scene_unfold(s: &mut State, chain: bool, label: &str) {
-    use kelvin_engine::sch::items::LineLayer;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::items::LineLayer;
+    use falcon_engine::sch::screen::SchItem;
     s.set_view(View::Schematic);
     let Some(document) = sheet_of(s).0 else { return };
     let (start, end) = (V2::new(1_270_000, 1_016_000), V2::new(2_540_000, 1_016_000));
@@ -40,7 +40,7 @@ pub fn scene_unfold(s: &mut State, chain: bool, label: &str) {
 }
 
 pub fn scene_next_unit(s: &mut State) {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     s.set_view(View::Schematic);
     let Some(document) = sheet_of(s).0 else { return };
     let at = V2::new(1_270_000, 1_016_000);
@@ -62,7 +62,7 @@ pub fn scene_next_unit(s: &mut State) {
 }
 
 pub fn scene_drag(s: &mut State) {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     s.set_view(View::Schematic);
     let Some(document) = sheet_of(s).0 else { return };
     let symbol = {
@@ -107,7 +107,7 @@ pub fn scene_sheet_import_staged(s: &mut State) {
 pub fn scene_image_staged(s: &mut State) {
     s.set_view(View::Schematic);
     if s.engine.is_none() {
-        eprintln!("kelvin: scene set-up image-staged: no design is open");
+        eprintln!("falcon: scene set-up image-staged: no design is open");
         return;
     }
     let side = 720u32;
@@ -117,9 +117,9 @@ pub fn scene_image_staged(s: &mut State) {
         let ring = ((x as f32 - mid).hypot(y as f32 - mid) as u32 / 48) % 2 == 0;
         if ring { [30, 120, 200, 255] } else { [235, 235, 235, 255] }
     }).collect();
-    let file = std::env::temp_dir().join("kelvin-scene-image.png");
+    let file = std::env::temp_dir().join("falcon-scene-image.png");
     if image::save_buffer(&file, &pixels, side, side, image::ColorType::Rgba8).is_err() {
-        eprintln!("kelvin: scene set-up image-staged: cannot write the scene image");
+        eprintln!("falcon: scene set-up image-staged: cannot write the scene image");
         return;
     }
     start(s, Kind::Image);
@@ -129,7 +129,7 @@ pub fn scene_image_staged(s: &mut State) {
     super::super::selection_tool(s);
     let ids: std::collections::HashSet<Kiid> = s.last_added.iter().copied().collect();
     if ids.is_empty() {
-        eprintln!("kelvin: scene set-up image-staged: the image was not placed");
+        eprintln!("falcon: scene set-up image-staged: the image was not placed");
         return;
     }
     s.set_selection(ids);
@@ -194,7 +194,7 @@ pub fn scene_sheet_form(s: &mut State, browse: bool) {
 }
 
 pub fn scene_sheet_pin(s: &mut State, labelled: bool, typed: &str) {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     s.set_view(View::Schematic);
     let Some(document) = sheet_of(s).0 else { return };
     if !labelled {

@@ -674,7 +674,7 @@ fn a_library_loads_over_a_local_server_on_a_free_port() {
 
 #[test]
 fn the_default_transport_reads_a_reply_over_tls_from_a_local_server() {
-    let identity = native_tls::Identity::from_pkcs12(include_bytes!("../../../../xtask/fixtures/http_lib/localhost.p12"), "kelvin").expect("the fixture identity loads");
+    let identity = native_tls::Identity::from_pkcs12(include_bytes!("../../../../xtask/fixtures/http_lib/localhost.p12"), "falcon").expect("the fixture identity loads");
     let acceptor = native_tls::TlsAcceptor::new(identity).expect("the acceptor is built");
     let mut responses = BTreeMap::new();
     responses.insert("/old".to_string(), "redirect:/new".to_string());

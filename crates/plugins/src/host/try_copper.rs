@@ -1,13 +1,13 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use kelvin_engine::ax::{CheckArgs, RuleGroup, Spot, mm};
-use kelvin_engine::core::{Applied, Call, Engine};
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::connectivity::ConnectivityData;
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::sch::common::unescape_string;
+use falcon_engine::ax::{CheckArgs, RuleGroup, Spot, mm};
+use falcon_engine::core::{Applied, Call, Engine};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::connectivity::ConnectivityData;
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::sch::common::unescape_string;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -24,8 +24,8 @@ pub(super) enum Trial {
 impl Trial {
     fn target(self) -> &'static str {
         match self {
-            Self::Copper => "kelvin.tryCopper",
-            Self::Labels => "kelvin.tryLabels",
+            Self::Copper => "falcon.tryCopper",
+            Self::Labels => "falcon.tryLabels",
         }
     }
 }
@@ -77,7 +77,7 @@ struct State {
 }
 
 fn state(engine: &Engine, trial: Trial) -> Result<State, Failure> {
-    let unverified = |cause: String| Failure::new(if trial == Trial::Copper { "cannot verify copper" } else { "cannot verify labels" }, trial.target(), cause, "fix what the check names; kelvin.drc() shows it");
+    let unverified = |cause: String| Failure::new(if trial == Trial::Copper { "cannot verify copper" } else { "cannot verify labels" }, trial.target(), cause, "fix what the check names; falcon.drc() shows it");
     let report = engine
         .ax()
         .check(&CheckArgs { identities: true, per_rule: Some(usize::MAX), ..CheckArgs::default() })
@@ -260,7 +260,7 @@ impl Host<'_> {
     fn preflight(&mut self, candidates: Vec<Vec<Call>>, preview: bool, trial: Trial) -> Result<Vec<Prepared>, Failure> {
         let shape = |cause: String| if trial == Trial::Labels {
             Failure::new("bad arguments", trial.target(), cause, "pass 1 to 8 layouts of 1 to 64 labels with text, at and layer")
-        } else { Failure::example("bad arguments", trial.target(), cause, "pass 1 to 8 candidates of 1 to 64 calls", "kelvin.tryCopper({candidates: [[{command: \"board.add_via\", args: {at: [mm(10), mm(10)]}}]]})") };
+        } else { Failure::example("bad arguments", trial.target(), cause, "pass 1 to 8 candidates of 1 to 64 calls", "falcon.tryCopper({candidates: [[{command: \"board.add_via\", args: {at: [mm(10), mm(10)]}}]]})") };
         if candidates.is_empty() || candidates.len() > MAX_CANDIDATES {
             return Err(shape(format!("there are {} candidates", candidates.len())));
         }
@@ -291,7 +291,7 @@ impl Host<'_> {
                     let id = id.as_str().unwrap_or_default();
                     if !copper.contains(id) || locked.contains(id) {
                         let cause = if locked.contains(id) { format!("{id} is locked") } else { format!("{id} is not a track or via") };
-                        return Err(Failure::new("not allowed in a candidate", format!("candidates[{index}] calls[{at}] item.delete"), cause, "delete only unlocked tracks, arcs and vias: kelvin.find({kind: \"track\"}) lists them"));
+                        return Err(Failure::new("not allowed in a candidate", format!("candidates[{index}] calls[{at}] item.delete"), cause, "delete only unlocked tracks, arcs and vias: falcon.find({kind: \"track\"}) lists them"));
                     }
                 }
             }
@@ -309,7 +309,7 @@ impl Host<'_> {
         let report = applied.output.first().unwrap_or(&Value::Null);
         if report["refill_converged"] != true || !report["refused"].as_array().is_some_and(Vec::is_empty) {
             let why = report["warnings"][0].as_str().unwrap_or("The zone refill did not converge.");
-            return Err(Failure::new("cannot verify copper", Trial::Copper.target(), why, "No candidate was kept. Inspect kelvin.drc({refill:true}).zone_fill and correct the pours before retrying."));
+            return Err(Failure::new("cannot verify copper", Trial::Copper.target(), why, "No candidate was kept. Inspect falcon.drc({refill:true}).zone_fill and correct the pours before retrying."));
         }
         Ok(())
     }

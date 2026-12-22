@@ -1,7 +1,7 @@
-use kelvin_engine::core::Call;
-use kelvin_engine::pcb::dimension::DimUnits;
-use kelvin_engine::pcb::layer::F_CU;
-use kelvin_engine::pcb::track::BoardTrack;
+use falcon_engine::core::Call;
+use falcon_engine::pcb::dimension::DimUnits;
+use falcon_engine::pcb::layer::F_CU;
+use falcon_engine::pcb::track::BoardTrack;
 use serde_json::json;
 
 use super::*;
@@ -43,7 +43,7 @@ fn move_the_grid_origin(server: &mut ApiServer) {
 }
 
 fn checked_save(server: &mut ApiServer, file: &str) -> ApiResponse {
-    send(server, &bc::KelvinCheckedSave { document: Some(board_document(file)), ..Default::default() })
+    send(server, &bc::FalconCheckedSave { document: Some(board_document(file)), ..Default::default() })
 }
 
 fn holds_unsaved_work(engine: &mut Engine, _: Option<serde_json::Value>) -> Result<(), String> {
@@ -118,11 +118,11 @@ fn a_passed_checked_save_writes_the_open_board_and_no_save_happens_for_another_d
 }
 
 #[test]
-fn kelvin_export_specctra_dsn_answers_the_engine_text_for_the_given_path() {
+fn falcon_export_specctra_dsn_answers_the_engine_text_for_the_given_path() {
     let (mut server, directory) = open_copy("extension-dsn");
     let path = "out/routed.dsn";
     let expected = server.engine.query("board.export_specctra_dsn", &json!({ "path": path })).expect("the query runs");
-    let response: bc::KelvinSpecctraDsnResponse = answer(&send(&mut server, &bc::KelvinExportSpecctraDsn { header: header(), path: path.to_string() }));
+    let response: bc::FalconSpecctraDsnResponse = answer(&send(&mut server, &bc::FalconExportSpecctraDsn { header: header(), path: path.to_string() }));
     assert!(response.text.starts_with("(pcb out/routed.dsn\n"));
     assert_eq!(Some(response.text.as_str()), expected["text"].as_str());
     assert_eq!(response.header, header());
@@ -130,7 +130,7 @@ fn kelvin_export_specctra_dsn_answers_the_engine_text_for_the_given_path() {
 }
 
 #[test]
-fn kelvin_import_specctra_session_changes_the_board_as_the_engine_command_does() {
+fn falcon_import_specctra_session_changes_the_board_as_the_engine_command_does() {
     const SESSION: &str = r#"(session "b.ses"
   (base_design "b.dsn")
   (placement
@@ -168,18 +168,18 @@ fn kelvin_import_specctra_session_changes_the_board_as_the_engine_command_does()
     apply(&mut server, "board.import_specctra_session", json!({ "text": SESSION }));
     let expected = state(&server);
     server.engine.undo().expect("the import is undone");
-    assert_ok(&send(&mut server, &bc::KelvinImportSpecctraSession { header: header(), text: SESSION.to_string() }));
+    assert_ok(&send(&mut server, &bc::FalconImportSpecctraSession { header: header(), text: SESSION.to_string() }));
     let (footprints, tracks) = state(&server);
     assert!(footprints.iter().any(|&(uuid, pos, angle, _)| uuid == moved && pos == V2::new(20_000_000, 10_000_000) && angle == 90.0));
     assert_eq!(tracks.iter().map(|&(start, end, width, layer, _)| (start, end, width, layer)).collect::<Vec<_>>(), [(V2::new(0, 0), V2::new(10_000_000, 0), 250_000, F_CU)]);
     assert_eq!((footprints, tracks), expected);
-    let refused = send(&mut server, &bc::KelvinImportSpecctraSession { header: header(), text: "(session)".to_string() });
+    let refused = send(&mut server, &bc::FalconImportSpecctraSession { header: header(), text: "(session)".to_string() });
     assert_eq!(status_of(&refused), ApiStatusCode::AsBadRequest as i32);
     let _ = fs::remove_dir_all(&directory);
 }
 
 #[test]
-fn kelvin_fill_zones_fills_the_named_zone_as_the_engine_command_does() {
+fn falcon_fill_zones_fills_the_named_zone_as_the_engine_command_does() {
     let (mut server, directory) = open_copy("extension-fill");
     let zone = server.engine.design().pcb().zones[0].uuid;
     apply(&mut server, "zone.unfill", json!({}));
@@ -187,21 +187,21 @@ fn kelvin_fill_zones_fills_the_named_zone_as_the_engine_command_does() {
     let expected = server.engine.design().pcb().zones.to_vec();
     server.engine.undo().expect("the fill is undone");
     assert!(!server.engine.design().pcb().zones[0].is_filled);
-    assert_ok(&send(&mut server, &bc::KelvinFillZones { header: header(), zones: vec![kiid(zone)] }));
+    assert_ok(&send(&mut server, &bc::FalconFillZones { header: header(), zones: vec![kiid(zone)] }));
     let zones = server.engine.design().pcb().zones.to_vec();
     assert!(zones[0].is_filled && zones[0].fills.values().any(|fill| !fill.outlines.is_empty()));
     assert_eq!(zones, expected);
-    let refused = send(&mut server, &bc::KelvinFillZones { header: header(), zones: Vec::new() });
+    let refused = send(&mut server, &bc::FalconFillZones { header: header(), zones: Vec::new() });
     assert_eq!(status_of(&refused), ApiStatusCode::AsBadRequest as i32);
     let _ = fs::remove_dir_all(&directory);
 }
 
 #[test]
-fn kelvin_merge_primitives_answers_the_outline_of_a_custom_pad_in_pad_coordinates() {
+fn falcon_merge_primitives_answers_the_outline_of_a_custom_pad_in_pad_coordinates() {
     use ct::poly_line_node::Geometry;
     let (mut server, directory) = open_copy("extension-merge");
-    let request = |pad: &str| bc::KelvinMergePrimitives { header: header(), pad: Some(kiid(pad)), layer: bt::BoardLayer::BlBCu as i32, error_outside: false };
-    let response: bc::KelvinMergePrimitivesResponse = answer(&send(&mut server, &request("3acb5a29-7227-4ce2-8aa0-d92094ccdfdc")));
+    let request = |pad: &str| bc::FalconMergePrimitives { header: header(), pad: Some(kiid(pad)), layer: bt::BoardLayer::BlBCu as i32, error_outside: false };
+    let response: bc::FalconMergePrimitivesResponse = answer(&send(&mut server, &request("3acb5a29-7227-4ce2-8aa0-d92094ccdfdc")));
     let merged = response.merged.expect("a polygon set");
     assert_eq!(merged.polygons.len(), 1);
     assert!(merged.polygons[0].holes.is_empty());
@@ -224,13 +224,13 @@ fn kelvin_merge_primitives_answers_the_outline_of_a_custom_pad_in_pad_coordinate
 }
 
 #[test]
-fn kelvin_set_item_settings_reaches_the_next_text_box_and_dimension_that_name_the_id() {
+fn falcon_set_item_settings_reaches_the_next_text_box_and_dimension_that_name_the_id() {
     const TEXT_BOX: &str = "11111111-2222-4333-8444-555555555555";
     const DIMENSION: &str = "66666666-7777-4888-8999-aaaaaaaaaaaa";
     let (mut server, directory) = open_copy("extension-settings");
     let distance = |value_nm| Some(ct::Distance { value_nm });
     let point = |x_nm, y_nm| Some(ct::Vector2 { x_nm, y_nm });
-    let box_settings = bc::KelvinTextBoxSettings {
+    let box_settings = bc::FalconTextBoxSettings {
         border_enabled: true,
         border_width: distance(123_000),
         margin_left: distance(11_000),
@@ -238,9 +238,9 @@ fn kelvin_set_item_settings_reaches_the_next_text_box_and_dimension_that_name_th
         margin_right: distance(33_000),
         margin_bottom: distance(44_000),
     };
-    assert_ok(&send(&mut server, &bc::KelvinSetItemSettings { header: header(), item: Some(kiid(TEXT_BOX)), text_box: Some(box_settings), dimension_units: 0 }));
+    assert_ok(&send(&mut server, &bc::FalconSetItemSettings { header: header(), item: Some(kiid(TEXT_BOX)), text_box: Some(box_settings), dimension_units: 0 }));
     let units = bt::DimensionUnit::DuMils as i32;
-    assert_ok(&send(&mut server, &bc::KelvinSetItemSettings { header: header(), item: Some(kiid(DIMENSION)), text_box: None, dimension_units: units }));
+    assert_ok(&send(&mut server, &bc::FalconSetItemSettings { header: header(), item: Some(kiid(DIMENSION)), text_box: None, dimension_units: units }));
     let text_box = bt::BoardTextBox {
         id: Some(kiid(TEXT_BOX)),
         textbox: Some(ct::TextBox { top_left: point(100_000_000, 100_000_000), bottom_right: point(120_000_000, 110_000_000), text: "note".to_string(), ..Default::default() }),
@@ -270,7 +270,7 @@ fn kelvin_set_item_settings_reaches_the_next_text_box_and_dimension_that_name_th
     );
     let Drawing::Dimension(made) = found(DIMENSION) else { panic!("not a dimension") };
     assert_eq!((made.auto_units, made.units), (true, DimUnits::Mils));
-    let refused = send(&mut server, &bc::KelvinSetItemSettings { header: header(), item: Some(kiid("no-uuid")), text_box: None, dimension_units: 0 });
+    let refused = send(&mut server, &bc::FalconSetItemSettings { header: header(), item: Some(kiid("no-uuid")), text_box: None, dimension_units: 0 });
     assert_eq!(status_of(&refused), ApiStatusCode::AsBadRequest as i32);
     let _ = fs::remove_dir_all(&directory);
 }

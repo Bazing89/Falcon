@@ -109,16 +109,16 @@ impl Detail {
             Reason::Limit => "split the work into smaller runs",
             Reason::Io => "inspect the output folder and fix the cause before a retry",
             Reason::Script => "fix the script before running it again",
-            Reason::Internal => "report this as a Kelvin bug and inspect the design before any retry",
+            Reason::Internal => "report this as a Falcon bug and inspect the design before any retry",
             Reason::Refused => "the call is refused as given",
             Reason::BadArgument | Reason::UnknownName | Reason::NotFound | Reason::Ambiguous | Reason::Deadline | Reason::Cancelled => "",
         };
         let next = match reason {
-            Reason::BadArgument if operation.contains('.') => Some(format!("kelvin.help({operation:?})")),
-            Reason::BadArgument | Reason::UnknownName => Some("kelvin.commands()".to_string()),
-            Reason::NotFound => Some("kelvin.summary()".to_string()),
-            Reason::Ambiguous => Some("kelvin.find({kind: \"part\"})".to_string()),
-            Reason::Deadline | Reason::Cancelled => Some("kelvin.changes()".to_string()),
+            Reason::BadArgument if operation.contains('.') => Some(format!("falcon.help({operation:?})")),
+            Reason::BadArgument | Reason::UnknownName => Some("falcon.commands()".to_string()),
+            Reason::NotFound => Some("falcon.summary()".to_string()),
+            Reason::Ambiguous => Some("falcon.find({kind: \"part\"})".to_string()),
+            Reason::Deadline | Reason::Cancelled => Some("falcon.changes()".to_string()),
             _ => None,
         };
         let stop = (!stop.is_empty()).then(|| stop.to_string());

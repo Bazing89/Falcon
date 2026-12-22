@@ -10,7 +10,7 @@ fn demo_path() -> &'static str {
 
 fn demo_copy(name: &str) -> (PathBuf, State) {
     let source = Path::new(demo_path());
-    kelvin_engine::sim::simulator::ngspice::Ngspice::locate().expect("the simulator tests need libngspice: KELVIN_NGSPICE names it");
+    falcon_engine::sim::simulator::ngspice::Ngspice::locate().expect("the simulator tests need libngspice: KELVIN_NGSPICE names it");
     let directory = crate::test_ref::scratch(&format!("simulator-test-{name}"));
     for entry in std::fs::read_dir(source).unwrap().filter_map(Result::ok).filter(|e| e.path().is_file()) {
         std::fs::copy(entry.path(), directory.join(entry.file_name())).unwrap();
@@ -22,7 +22,7 @@ fn demo_copy(name: &str) -> (PathBuf, State) {
 }
 
 fn missing_library() -> String {
-    std::env::temp_dir().join("kelvin-no-such-ngspice.dll").display().to_string()
+    std::env::temp_dir().join("falcon-no-such-ngspice.dll").display().to_string()
 }
 
 #[test]
@@ -224,7 +224,7 @@ fn an_operating_point_run_puts_the_values_on_the_schematic_until_the_simulator_c
 #[test]
 #[ignore = "release: each case spawns a real ngspice run on a copied demo; numeric traces are independently checked but far too costly per edit"]
 fn the_plot_goes_to_a_png_the_clipboard_text_and_the_schematic_as_an_image_item() {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     let (directory, mut s) = demo_copy("export");
     s.open_simulator();
     sim(&mut s).command = rune::TextEdit::new(".ac dec 20 10 10meg");

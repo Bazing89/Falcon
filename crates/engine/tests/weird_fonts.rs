@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use kelvin_engine::font::add_font_files;
-use kelvin_engine::pcb::{parse_board, parse_footprint, write_board, write_footprint};
+use falcon_engine::font::add_font_files;
+use falcon_engine::pcb::{parse_board, parse_footprint, write_board, write_footprint};
 
 fn plex() {
     add_font_files(&[PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../app/assets/fonts/IBMPlexMono-Regular.ttf")]);

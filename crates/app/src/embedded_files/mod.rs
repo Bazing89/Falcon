@@ -7,8 +7,8 @@ mod view;
 
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::Call;
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::core::Call;
+use falcon_engine::kiid::Kiid;
 use rune_kit::Kit;
 use serde_json::json;
 
@@ -102,7 +102,7 @@ fn type_label(name: &str) -> &'static str {
     }
 }
 
-pub fn files_of(engine: &kelvin_engine::core::Engine, target: &Target) -> Vec<(String, &'static str)> {
+pub fn files_of(engine: &falcon_engine::core::Engine, target: &Target) -> Vec<(String, &'static str)> {
     match target {
         Target::Footprint(document) => engine
             .design()
@@ -274,7 +274,7 @@ pub(crate) fn stage_remove(ops: &mut Vec<Op>, name: String) {
     }
 }
 
-pub(crate) fn extract_status(engine: &kelvin_engine::core::Engine, target: &Target, ops: &[Op], name: &str, path: &Path) -> (String, bool) {
+pub(crate) fn extract_status(engine: &falcon_engine::core::Engine, target: &Target, ops: &[Op], name: &str, path: &Path) -> (String, bool) {
     let staged = ops.iter().rev().find_map(|op| match op {
         Op::Add(source) if file_name(source) == name => Some(source.clone()),
         _ => None,

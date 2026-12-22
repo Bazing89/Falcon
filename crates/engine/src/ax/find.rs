@@ -168,7 +168,7 @@ pub struct Query {
 fn kind_or_guidance<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Kind>, D::Error> {
     let Some(value) = Option::<Value>::deserialize(deserializer)? else { return Ok(None) };
     if matches!(value.as_str(), Some("ratsnest" | "ratsnests")) {
-        return Err(serde::de::Error::custom("ratsnest is not a kind of row; the open connections of a net come from the board.ratsnest query, kelvin.board.opens({net: \"GND\"}) in code mode, which lists each open connection with both ends"));
+        return Err(serde::de::Error::custom("ratsnest is not a kind of row; the open connections of a net come from the board.ratsnest query, falcon.board.opens({net: \"GND\"}) in code mode, which lists each open connection with both ends"));
     }
     Kind::deserialize(value).map(Some).map_err(serde::de::Error::custom)
 }
@@ -955,7 +955,7 @@ mod tests {
     #[test]
     fn ratsnest_points_to_the_opens_and_other_unknown_kinds_keep_the_variant_list() {
         let ratsnest = kind_of("ratsnest").unwrap_err();
-        assert!(ratsnest.contains("kelvin.board.opens") && !ratsnest.contains("expected one of"), "{ratsnest}");
+        assert!(ratsnest.contains("falcon.board.opens") && !ratsnest.contains("expected one of"), "{ratsnest}");
         let unknown = kind_of("gizmo").unwrap_err();
         assert!(unknown.contains("unknown variant `gizmo`") && unknown.contains("`part`"), "{unknown}");
     }

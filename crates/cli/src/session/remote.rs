@@ -2,8 +2,8 @@ use std::io::{BufRead, BufReader, Write};
 use std::net::TcpStream;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use kelvin_ax::attach::MAX_LINE_BYTES;
-use kelvin_engine::core::job::Job;
+use falcon_ax::attach::MAX_LINE_BYTES;
+use falcon_engine::core::job::Job;
 use serde_json::{Value, json};
 
 use super::attach_token;
@@ -24,7 +24,7 @@ pub(crate) struct Remote {
     line: Arc<Mutex<Line>>,
     port: u16,
     hello: Value,
-    pub(crate) keys: kelvin_ax::do_keys::Keys,
+    pub(crate) keys: falcon_ax::do_keys::Keys,
     observed: Observations,
 }
 
@@ -78,7 +78,7 @@ impl Remote {
     }
 
     fn reconnect(&mut self) -> Result<(), String> {
-        let lost = || format!("Kelvin is not running on port {}; start it and call again", self.port);
+        let lost = || format!("Falcon is not running on port {}; start it and call again", self.port);
         let mut hello = self.hello.clone();
         if let Ok(token) = attach_token(self.port) {
             hello["token"] = json!(token);
@@ -187,7 +187,7 @@ fn resend(remote: &mut Remote, request: &str) -> Result<ToolOutput, String> {
     match attempt(remote, request) {
         Attempt::Replied(line) => reply_of(line),
         Attempt::Cancelled => Err(withheld()),
-        Attempt::WriteFailed => Err(format!("Kelvin is not running on port {}; start it and call again", remote.port)),
+        Attempt::WriteFailed => Err(format!("Falcon is not running on port {}; start it and call again", remote.port)),
         Attempt::ReadFailed => Err(lost_reply()),
     }
 }

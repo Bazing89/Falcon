@@ -29,12 +29,12 @@ export function buildSpeed(): HTMLElement {
     const cap = place(el('p', 'cap', r.job), { x: X0, y: y0 - 4, fs: T.small });
     cap.dataset.row = String(i);
 
-    const kelvin = place(el('p', 'lab lab--kelvin'), { x: barEnd(r.kelvin / r.kicad), y: y0 + 57, fs: T.small, vc: true });
-    kelvin.dataset.row = String(i);
+    const falcon = place(el('p', 'lab lab--falcon'), { x: barEnd(r.falcon / r.kicad), y: y0 + 57, fs: T.small, vc: true });
+    falcon.dataset.row = String(i);
     const kBar = el('i', 'mbar');
-    kBar.style.setProperty('--p', String(r.kelvin / r.kicad));
-    kBar.style.setProperty('--d', `${((BAR_S * r.kelvin) / r.kicad).toFixed(3)}s`);
-    kelvin.append(kBar, label('Kelvin', r.kelvin));
+    kBar.style.setProperty('--p', String(r.falcon / r.kicad));
+    kBar.style.setProperty('--d', `${((BAR_S * r.falcon) / r.kicad).toFixed(3)}s`);
+    falcon.append(kBar, label('Falcon', r.falcon));
 
     const kicad = place(el('p', 'lab lab--kicad'), { x: barEnd(1), y: y0 + 33, fs: T.small, vc: true });
     kicad.dataset.row = String(i);
@@ -46,7 +46,7 @@ export function buildSpeed(): HTMLElement {
     const mult = place(times(el('p', 'mult'), r.times), { x: MULT_X, y: y0 + 45, fs: T.figure, vc: true, align: 'r' });
     mult.dataset.row = String(i);
 
-    row.append(cap, kicad, kelvin, mult);
+    row.append(cap, kicad, falcon, mult);
     stage.append(row);
   });
 

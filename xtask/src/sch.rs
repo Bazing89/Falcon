@@ -4,10 +4,10 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 use std::{env, fs};
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::richio::text_mode;
-use kelvin_engine::sch::{self, SchError};
-use kelvin_engine::sexpr;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::richio::text_mode;
+use falcon_engine::sch::{self, SchError};
+use falcon_engine::sexpr;
 
 enum Outcome {
     Identical,

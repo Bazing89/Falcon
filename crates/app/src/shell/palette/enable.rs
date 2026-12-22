@@ -5,7 +5,7 @@ use super::super::{State, View};
 use super::Target;
 
 fn has_carry_over_ledger() -> bool {
-    kelvin_engine::project::user_settings_dir().is_some_and(|dir| dir.join("carry-over.json").exists())
+    falcon_engine::project::user_settings_dir().is_some_and(|dir| dir.join("carry-over.json").exists())
 }
 
 fn has_elements(s: &State) -> bool {
@@ -27,8 +27,8 @@ pub fn disabled(s: &State, target: &Target) -> Option<&'static str> {
     let action = match target {
         Target::Command(action) => *action,
         Target::Engine(_) if !open => return Some("Open a project first."),
-        Target::Menu("pcbnew.EditorControl.rescueAutosave") => return Some("Kelvin offers to recover a newer autosave when you open the project."),
-        Target::Menu(_) => return Some("Kelvin does not have this command yet."),
+        Target::Menu("pcbnew.EditorControl.rescueAutosave") => return Some("Falcon offers to recover a newer autosave when you open the project."),
+        Target::Menu(_) => return Some("Falcon does not have this command yet."),
         Target::Native(_) if !open => return Some("Open a project first."),
         Target::Native(_) if s.native.running() => return Some("A plugin is running."),
         Target::Native(_) if s.agents.pending.is_some() => return Some("Review the proposal first."),
@@ -41,7 +41,7 @@ pub fn disabled(s: &State, target: &Target) -> Option<&'static str> {
         Action::KicadImport if !has_carry_over_ledger() => Some("Nothing was brought over."),
         Action::Undo | Action::Redo | Action::Save | Action::SelectAll | Action::Delete | Action::RunErc | Action::RunDrc if !open => Some("Open a project first."),
         Action::WorkLikeKicad if s.keymap.preset == Preset::KiCad && s.ui.habits == Habits::KICAD => Some("Already on."),
-        Action::WorkLikeKelvin if s.keymap.preset == Preset::Kelvin && s.ui.habits == Habits::KELVIN => Some("Already on."),
+        Action::WorkLikeFalcon if s.keymap.preset == Preset::Falcon && s.ui.habits == Habits::FALCON => Some("Already on."),
         Action::Revert if !open => Some("Open a project first."),
         Action::ShowDatasheet if s.datasheet().is_none() => Some(if s.ui.view == View::Footprint { "Open a footprint first." } else { "Select a symbol first." }),
         Action::Revert if !engine.is_some_and(super::super::plot::unsaved) => Some("The project has no unsaved changes."),

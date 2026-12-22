@@ -97,7 +97,7 @@ class Header:
 TYPES = types.SimpleNamespace(ItemHeader=Header, KIID=Value)
 
 
-class KelvinQuery:
+class FalconQuery:
     name = arguments = ""
 
 
@@ -108,7 +108,7 @@ class Server:
         self.queries = 0
 
     def send(self, command, _response_type):
-        if isinstance(command, KelvinQuery):
+        if isinstance(command, FalconQuery):
             self.queries += 1
             return types.SimpleNamespace(result='{"points": [%d]}' % self.queries)
         if type(command).__name__ == self.fail:
@@ -157,12 +157,12 @@ class Server:
 
 class Fake(unittest.TestCase):
     def setUp(self):
-        kelvin = types.ModuleType("pcbnew._kelvin")
-        kelvin.KelvinQuery, kelvin.KelvinQueryResponse = KelvinQuery, None
+        falcon = types.ModuleType("pcbnew._falcon")
+        falcon.FalconQuery, falcon.FalconQueryResponse = FalconQuery, None
         common = types.ModuleType("kipy.proto.common.types")
         common.base_types_pb2 = TYPES
         for patch in (
-            mock.patch.dict(sys.modules, {"pcbnew._kelvin": kelvin, "kipy.proto.common.types": common}),
+            mock.patch.dict(sys.modules, {"pcbnew._falcon": falcon, "kipy.proto.common.types": common}),
             mock.patch.object(_session, "editor_commands_pb2", EDITOR),
             mock.patch.object(_session, "base_types_pb2", TYPES),
             mock.patch.object(_session.Session, "unpack", staticmethod(lambda message: message)),

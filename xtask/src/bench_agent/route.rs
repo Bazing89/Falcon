@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
-use kelvin_engine::sexpr;
+use falcon_engine::sexpr;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -125,7 +125,7 @@ mod tests {
             let path = corpus().join(folder).join(format!("{name}.kicad_pcb"));
             let all: BTreeSet<String> = parse_pcb(&path).unwrap().tracks.into_iter().map(|track| track.net).filter(|net| !net.is_empty()).collect();
             let stripped = strip(&read(&path).unwrap(), &all).unwrap();
-            let left = std::env::temp_dir().join(format!("kelvin-strip-{}-{name}.kicad_pcb", std::process::id()));
+            let left = std::env::temp_dir().join(format!("falcon-strip-{}-{name}.kicad_pcb", std::process::id()));
             fs::write(&left, stripped).unwrap();
             assert_eq!(routed(&parse_pcb(&left).unwrap(), &all), (0.0, 0), "{name}");
             fs::remove_file(&left).unwrap();

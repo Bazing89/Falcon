@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 eeschema/dialogs/dialog_edit_symbols_libid_base.cpp: the grid of Symbols, Current Library Reference and New Library Reference with its buttons in Kelvin's look.
+// Port of KiCad 10.0.8 eeschema/dialogs/dialog_edit_symbols_libid_base.cpp: the grid of Symbols, Current Library Reference and New Library Reference with its buttons in Falcon's look.
 
 use rune::{El, col, row, text};
 use rune_kit::{Button, ButtonVariant, Checkbox, ControlSize, TextInput};

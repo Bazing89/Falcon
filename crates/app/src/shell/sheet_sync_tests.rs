@@ -1,9 +1,9 @@
 use std::path::Path;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::label::LabelKind;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::Call;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::label::LabelKind;
+use falcon_engine::sch::screen::SchItem;
 use serde_json::json;
 
 use super::keymap::Action;
@@ -59,7 +59,7 @@ fn pins(s: &State) -> Vec<(String, &'static str)> {
         .flat_map(|loaded| loaded.screen.items.iter())
         .find_map(|item| match item {
             SchItem::Sheet(sheet) if sheet.name() == "Power" => {
-                Some(sheet.pins.iter().map(|pin| (pin.text.text.clone(), if pin.side == kelvin_engine::sch::sheet::SheetSide::Right { "right" } else { "left" })).collect())
+                Some(sheet.pins.iter().map(|pin| (pin.text.text.clone(), if pin.side == falcon_engine::sch::sheet::SheetSide::Right { "right" } else { "left" })).collect())
             }
             _ => None,
         })

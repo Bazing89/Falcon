@@ -11,7 +11,7 @@ fn gerber(dir: &Path, part: &str) -> PathBuf {
 }
 
 fn check(engine: &mut Engine, compact: bool) -> Value {
-    value(go(engine, &format!("return kelvin.fab.check({{folder: 'fab', compact: {compact}}})"), Mode::Apply))
+    value(go(engine, &format!("return falcon.fab.check({{folder: 'fab', compact: {compact}}})"), Mode::Apply))
 }
 
 fn flagged(reply: &Value) -> Vec<(String, Value)> {
@@ -29,7 +29,7 @@ fn layered(test: &str, board: &str) -> (Engine, PathBuf) {
         .replace(r#"(layers "F.Cu" "B.Cu") (net 1 "A")"#, r#"(layers "F.Cu" "B.Cu" "F.Mask") (net 1 "A")"#);
     std::fs::write(&file, board).unwrap();
     let mut engine = Engine::open(&file).unwrap();
-    value(go(&mut engine, "return kelvin.fab({folder: 'fab', drc: false, refill: false})", Mode::Apply));
+    value(go(&mut engine, "return falcon.fab({folder: 'fab', drc: false, refill: false})", Mode::Apply));
     let dir = engine.design().dir.clone();
     (engine, dir)
 }

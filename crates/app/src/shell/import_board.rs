@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::{ArgDef, Engine, project_op};
+use falcon_engine::core::{ArgDef, Engine, project_op};
 use serde_json::{Value, json};
 
 use super::palette::form::{ExportSpec, Form, JobSpec, Runner, always, no_preview};
@@ -103,7 +103,7 @@ pub(super) fn layers_settled(s: &mut State, args: &Value) {
     let keep = args["keep_kicad_layer_names"].as_bool().unwrap_or(false);
     pending.chosen = Some((args["layers"].clone(), keep));
     s.ui.pcbnew.import_keep_kicad_layer_names = keep;
-    crate::dialogs::save_app_settings(kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings, &s.ui.pcbnew);
+    crate::dialogs::save_app_settings(falcon_engine::settings::pcbnew_settings::new_pcbnew_settings, &s.ui.pcbnew);
     s.palette.form = Some(*form);
     super::palette::form::check(s);
     super::palette::form_export::run(s);
@@ -133,12 +133,12 @@ pub mod scenes {
 
     fn staged(s: &mut State, scene: &str, relative: &str) -> Option<std::path::PathBuf> {
         let Some(reference) = std::env::var_os("KELVIN_REF").map(std::path::PathBuf::from) else {
-            eprintln!("kelvin: scene set-up {scene}: KELVIN_REF is not set");
+            eprintln!("falcon: scene set-up {scene}: KELVIN_REF is not set");
             return None;
         };
         let source = reference.join(relative);
         if !source.is_file() {
-            eprintln!("kelvin: scene set-up {scene}: {} is missing", source.display());
+            eprintln!("falcon: scene set-up {scene}: {} is missing", source.display());
             return None;
         }
         let Some(project_dir) = s
@@ -147,12 +147,12 @@ pub mod scenes {
             .and_then(|engine| engine.project.as_ref())
             .and_then(|project| project.path.parent().map(std::path::Path::to_path_buf))
         else {
-            eprintln!("kelvin: scene set-up {scene}: no project is open");
+            eprintln!("falcon: scene set-up {scene}: no project is open");
             return None;
         };
         let target = project_dir.join(source.file_name().expect("the staged file has a name"));
         if let Err(error) = std::fs::copy(&source, &target) {
-            eprintln!("kelvin: scene set-up {scene}: cannot stage {}: {error}", source.display());
+            eprintln!("falcon: scene set-up {scene}: cannot stage {}: {error}", source.display());
             return None;
         }
         Some(target)
@@ -161,7 +161,7 @@ pub mod scenes {
     fn fill(s: &mut State, scene: &str, relative: &str) -> bool {
         let Some(staged) = staged(s, scene, relative) else { return false };
         let Some(export) = s.palette.form.as_mut().and_then(|f| f.export.as_mut()) else {
-            eprintln!("kelvin: scene set-up {scene}: the import form is not open");
+            eprintln!("falcon: scene set-up {scene}: the import form is not open");
             return false;
         };
         export.path = TextEdit::new(staged.to_string_lossy().into_owned());

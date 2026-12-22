@@ -1,15 +1,15 @@
 use std::path::PathBuf;
 
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::fab::stackup::{default_planes, widths, Line, Preset, PRESETS};
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::fab::stackup::{default_planes, widths, Line, Preset, PRESETS};
 use serde_json::json;
 
 use crate::cli::Outcome;
 use crate::fab::failure;
 
-const USAGE: &str = "usage: kelvin pcb stackup --list\n\
-       kelvin pcb stackup [BOARD] --preset ID [--planes LAYER,LAYER] [--gap MM] [-o FILE.kicad_pcb]\n\
-       kelvin pcb stackup BOARD [--preset ID] --target CLASS=OHMS[d] ... [--planes LAYER,LAYER] [-o FILE]\n\
+const USAGE: &str = "usage: falcon pcb stackup --list\n\
+       falcon pcb stackup [BOARD] --preset ID [--planes LAYER,LAYER] [--gap MM] [-o FILE.kicad_pcb]\n\
+       falcon pcb stackup BOARD [--preset ID] --target CLASS=OHMS[d] ... [--planes LAYER,LAYER] [-o FILE]\n\
 \n\
 Lists the board house stackups, and for one of them the track widths for 50 ohm single and 90 and\n\
 100 ohm differential lines on each signal layer, from KiCad's transmission line calculator at 1 GHz.\n\

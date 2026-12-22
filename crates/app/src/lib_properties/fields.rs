@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_lib_symbol_properties.cpp (OnAddField, OnDeleteField, OnMoveUp, OnMoveDown and the part of TransferDataFromWindow that saves the fields grid).
 
-use kelvin_engine::sch::common::{HAlign, VAlign};
-use kelvin_engine::sch::field::Field;
+use falcon_engine::sch::common::{HAlign, VAlign};
+use falcon_engine::sch::field::Field;
 use rune::TextEdit;
 use serde_json::{Value, json};
 
@@ -9,7 +9,7 @@ use super::{LibProperties, props};
 use crate::shell::State;
 use crate::shell::model::{Units, field_length};
 use crate::shell::palette::form::length_nm;
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 
 pub const H_ALIGN: [&str; 3] = ["left", "center", "right"];
 pub const V_ALIGN: [&str; 3] = ["top", "center", "bottom"];

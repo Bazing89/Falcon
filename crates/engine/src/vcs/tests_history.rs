@@ -85,7 +85,7 @@ fn files_in_a_nested_project_and_in_a_backup_directory_stay_out() {
 #[test]
 fn an_interrupted_checkpoint_releases_the_history_lock_on_process_exit() {
     use super::local_history::HistoryLock;
-    const CHILD: &str = "KELVIN_TEST_HISTORY_LOCK_DIR";
+    const CHILD: &str = "FALCON_TEST_HISTORY_LOCK_DIR";
     if let Some(dir) = std::env::var_os(CHILD) {
         let _guard = HistoryLock::acquire(Path::new(&dir)).unwrap();
         assert!(HistoryLock::acquire(Path::new(&dir)).is_err());

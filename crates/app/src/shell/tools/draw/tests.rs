@@ -137,7 +137,7 @@ fn a_zone_asks_for_its_properties_at_the_first_corner_and_commits_them_with_the_
     click(&mut s, true);
     assert_eq!(zones(&s), before + 1);
     let zone = s.engine.as_ref().unwrap().design().pcb().zones.last().unwrap().clone();
-    assert_eq!((zone.name.as_str(), zone.fill_mode), ("Shield", kelvin_engine::pcb::zone::ZoneFillMode::HatchPattern));
+    assert_eq!((zone.name.as_str(), zone.fill_mode), ("Shield", falcon_engine::pcb::zone::ZoneFillMode::HatchPattern));
     s.engine.as_mut().unwrap().undo().unwrap();
     assert_eq!(zones(&s), before, "the zone and its settings are one undo step");
 }
@@ -216,7 +216,7 @@ fn constrained_draw_cases() {
 #[test]
 fn the_via_tool_places_a_via_per_click_stays_active_and_one_undo_takes_the_via_back() {
     let mut s = board_state();
-    let vias = |s: &State| s.engine.as_ref().unwrap().design().pcb().tracks.iter().filter(|track| matches!(track, kelvin_engine::pcb::track::BoardTrack::Via(_))).count();
+    let vias = |s: &State| s.engine.as_ref().unwrap().design().pcb().tracks.iter().filter(|track| matches!(track, falcon_engine::pcb::track::BoardTrack::Via(_))).count();
     let before = vias(&s);
     start(&mut s, Kind::Via);
     click_at(&mut s, 100, 80);
@@ -269,8 +269,8 @@ fn a_via_beside_the_outline_of_an_unfilled_copper_polygon_snaps_onto_its_nearest
 
 #[test]
 fn a_via_clicked_beside_a_track_snaps_onto_it_takes_its_net_and_splits_it() {
-    use kelvin_engine::geom::seg::Seg;
-    use kelvin_engine::pcb::track::BoardTrack;
+    use falcon_engine::geom::seg::Seg;
+    use falcon_engine::pcb::track::BoardTrack;
     let mut s = board_state();
     let count = |s: &State| {
         let tracks = &s.engine.as_ref().unwrap().design().pcb().tracks;

@@ -8,7 +8,7 @@ use super::super::State;
 use super::select::{Modifiers, Picked, apply};
 use crate::shell::keymap::Action;
 use crate::theme::{motion, radius, space, text as ty};
-use kelvin_render::Emphasis;
+use falcon_render::Emphasis;
 
 const MAX_ITEMS: usize = 100;
 const MENU_W: f32 = 320.0;
@@ -182,8 +182,8 @@ pub fn view(s: &State, menu: &Menu) -> El {
 }
 
 pub fn highlight_scene(s: &mut State) {
-    use kelvin_engine::pcb::text::FieldId;
-    use kelvin_render::pcb::ItemId as Painted;
+    use falcon_engine::pcb::text::FieldId;
+    use falcon_render::pcb::ItemId as Painted;
 
     s.ui.view = super::super::View::Board;
     let Some(board) = s.engine.as_ref().map(|engine| std::sync::Arc::new(engine.design().pcb().clone())) else { return };
@@ -192,7 +192,7 @@ pub fn highlight_scene(s: &mut State) {
         let centre = field.text.base.pos;
         s.canvases[super::super::BOARD].jump_to(([f64::from(centre.x), f64::from(centre.y)], 14.0 / 1_000_000.0));
         let accuracy = 3.0 * super::per_point(s);
-        let on_a_stroke = (-40..=40).flat_map(|dx| (-10..=10).map(move |dy| centre + kelvin_engine::geom::V2::new(dx * 50_000, dy * 50_000))).find(|&at| {
+        let on_a_stroke = (-40..=40).flat_map(|dx| (-10..=10).map(move |dy| centre + falcon_engine::geom::V2::new(dx * 50_000, dy * 50_000))).find(|&at| {
             let under = super::board::under(s, at, accuracy);
             super::board::host(s).is_some_and(|host| under.iter().any(|hit| host.pcb.item_of(hit.0) == Some(Painted::FpField(f, k))))
         });

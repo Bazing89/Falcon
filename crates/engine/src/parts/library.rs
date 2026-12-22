@@ -10,7 +10,7 @@ use crate::sch::field::FieldId;
 use crate::sch::lib_symbol::{LibSymbol, SymbolLib};
 use crate::sch::{GENERATOR_VERSION, SEXPR_SYMBOL_LIB_FILE_VERSION, parse_symbol_lib, write_symbol_lib};
 
-const TABLE_DESCRIPTION: &str = "Parts imported or created in Kelvin";
+const TABLE_DESCRIPTION: &str = "Parts imported or created in Falcon";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PartLibrary {

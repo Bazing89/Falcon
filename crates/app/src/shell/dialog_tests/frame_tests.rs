@@ -58,7 +58,7 @@ fn a_notice_raised_while_a_dialog_is_open_is_shown_inside_the_dialog() {
 #[test]
 fn a_preview_of_a_cleanup_does_not_say_that_nothing_changed() {
     let mut s = board();
-    s.engine_call(kelvin_engine::core::Call { command: "board.add_track".into(), args: serde_json::json!({ "layer": "F.Cu", "start": [100_000_000, 90_000_000], "end": [105_000_000, 90_000_000], "width": 250_000 }) });
+    s.engine_call(falcon_engine::core::Call { command: "board.add_track".into(), args: serde_json::json!({ "layer": "F.Cu", "start": [100_000_000, 90_000_000], "end": [105_000_000, 90_000_000], "width": 250_000 }) });
     crate::dialogs::open(&mut s, &crate::dialogs::pcb::CLEANUP_TRACKS_AND_VIAS);
     (crate::dialogs::pcb::CLEANUP_TRACKS_AND_VIAS.buttons[0].press)(&mut s);
     assert!(s.palette.form.as_ref().is_some_and(|form| !form.messages.is_empty()), "the preview lists changes");

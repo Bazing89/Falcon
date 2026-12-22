@@ -35,29 +35,29 @@ use std::sync::{Arc, Mutex};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Instant;
 
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::export::vrml::loaded_board;
-use kelvin_engine::pcb::export::{Reporter, Severity};
-use kelvin_engine::pcb::item_bbox::footprint_bbox;
-use kelvin_engine::pcb::model3d::cache::ModelCache;
-use kelvin_engine::pcb::model3d::stock;
-use kelvin_engine::pcb::model3d::viewer::board_item_ref::BoardItemRef;
-use kelvin_engine::pcb::net_settings::NetSettings;
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::pcb::model3d::viewer::board_adapter::{BoardAdapter, DEFAULT_BACKGROUND_BOT, DEFAULT_BACKGROUND_TOP, RANGE_SCALE_3D};
-use kelvin_engine::project::project_file::ProjectFile;
-use kelvin_engine::settings::color_settings::{ColorSettings, create_builtin_color_settings};
-use kelvin_engine::settings::eda_3d_viewer_settings::Eda3dViewerSettings;
-use kelvin_render::model3d::camera::{CameraInterpolation, ProjectionType, TrackBall, View3dType};
-use kelvin_render::model3d::glm::{self, Vec3};
-use kelvin_render::model3d::pbr::StudioScene;
-use kelvin_render::model3d::raytracing::ray::Ray;
-use kelvin_render::model3d::raytracing::render::{TraceSettings, intersect_board_item};
-use kelvin_render::model3d::raytracing::scene::{self as raytrace_scene, RaytraceScene};
-use kelvin_render::model3d::render_3d_opengl::SceneLists;
-use kelvin_render::model3d::spheres_gizmo::SpheresGizmo;
-use kelvin_render::model3d::synth::StandIn;
-use kelvin_render::model3d::{create_scene, dimension_shapes};
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::export::vrml::loaded_board;
+use falcon_engine::pcb::export::{Reporter, Severity};
+use falcon_engine::pcb::item_bbox::footprint_bbox;
+use falcon_engine::pcb::model3d::cache::ModelCache;
+use falcon_engine::pcb::model3d::stock;
+use falcon_engine::pcb::model3d::viewer::board_item_ref::BoardItemRef;
+use falcon_engine::pcb::net_settings::NetSettings;
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::pcb::model3d::viewer::board_adapter::{BoardAdapter, DEFAULT_BACKGROUND_BOT, DEFAULT_BACKGROUND_TOP, RANGE_SCALE_3D};
+use falcon_engine::project::project_file::ProjectFile;
+use falcon_engine::settings::color_settings::{ColorSettings, create_builtin_color_settings};
+use falcon_engine::settings::eda_3d_viewer_settings::Eda3dViewerSettings;
+use falcon_render::model3d::camera::{CameraInterpolation, ProjectionType, TrackBall, View3dType};
+use falcon_render::model3d::glm::{self, Vec3};
+use falcon_render::model3d::pbr::StudioScene;
+use falcon_render::model3d::raytracing::ray::Ray;
+use falcon_render::model3d::raytracing::render::{TraceSettings, intersect_board_item};
+use falcon_render::model3d::raytracing::scene::{self as raytrace_scene, RaytraceScene};
+use falcon_render::model3d::render_3d_opengl::SceneLists;
+use falcon_render::model3d::spheres_gizmo::SpheresGizmo;
+use falcon_render::model3d::synth::StandIn;
+use falcon_render::model3d::{create_scene, dimension_shapes};
 
 use super::keymap::Action;
 use super::{HEADLESS_OPEN_AT, State, View};
@@ -427,7 +427,7 @@ impl Viewer3d {
         clicked.is_some()
     }
 
-    pub fn highlighted_footprints(&self, built: &Built, selected: &std::collections::HashSet<kelvin_engine::kiid::Kiid>) -> Vec<usize> {
+    pub fn highlighted_footprints(&self, built: &Built, selected: &std::collections::HashSet<falcon_engine::kiid::Kiid>) -> Vec<usize> {
         let rollover = match self.hovered {
             Some(BoardItemRef::Footprint(index)) if self.cfg.render_opengl_highlight_on_rollover => Some(index as usize),
             _ => None,
@@ -519,14 +519,14 @@ impl State {
         };
         #[cfg(test)]
         let started = if SPAWN_FAILURE.with(|flag| flag.get()) {
-            kelvin_engine::threads::spawn_or_give_back_with_stack("kelvin-3d-view", usize::MAX >> 1, work)
+            falcon_engine::threads::spawn_or_give_back_with_stack("falcon-3d-view", usize::MAX >> 1, work)
         } else {
-            kelvin_engine::threads::spawn_or_give_back("kelvin-3d-view", work)
+            falcon_engine::threads::spawn_or_give_back("falcon-3d-view", work)
         };
         #[cfg(not(test))]
-        let started = kelvin_engine::threads::spawn_or_give_back("kelvin-3d-view", work);
+        let started = falcon_engine::threads::spawn_or_give_back("falcon-3d-view", work);
         if started.is_err() {
-            viewer.failed = Some("Kelvin could not start a thread for the 3D view. Close other programs and try again.".to_owned());
+            viewer.failed = Some("Falcon could not start a thread for the 3D view. Close other programs and try again.".to_owned());
             return;
         }
         viewer.stale = false;
@@ -641,7 +641,7 @@ impl State {
         viewer.running = None;
         match result {
             Ok(mut built) => {
-                eprintln!("kelvin: 3D view built in {:.0} ms, {} triangles", built.seconds * 1000.0, built.lists.vertices.len() / 3);
+                eprintln!("falcon: 3D view built in {:.0} ms, {} triangles", built.seconds * 1000.0, built.lists.vertices.len() / 3);
                 built.adapter.cfg = viewer.cfg.clone();
                 viewer.camera.set_board_look_at_pos(built.adapter.board_center);
                 viewer.generation += 1;

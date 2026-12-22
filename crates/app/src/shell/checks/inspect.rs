@@ -1,13 +1,13 @@
 // Port of KiCad 10.0.8 pcbnew/tools/board_inspection_tool.cpp for the checks panel: the book reporter dialogs of
 // InspectDRCError, InspectClearance and InspectConstraints, as a report under the marker detail.
 
-use kelvin_engine::pcb::drc::code::DrcCode;
-use kelvin_engine::pcb::drc::inspection::{InspectKind, Inspector};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::lib_symbol::LibSymbol;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_render::library::{footprints_preview_tinted, symbol_preview};
+use falcon_engine::pcb::drc::code::DrcCode;
+use falcon_engine::pcb::drc::inspection::{InspectKind, Inspector};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::lib_symbol::LibSymbol;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_render::library::{footprints_preview_tinted, symbol_preview};
 use serde_json::{Value, json};
 
 use super::super::model::Units;
@@ -59,7 +59,7 @@ fn forced_transparency(blend: u8) -> [u8; 2] {
     [board, library].map(|value| value.round() as u8)
 }
 
-fn packed(color: kelvin_engine::settings::color4d::Color4d) -> u32 {
+fn packed(color: falcon_engine::settings::color4d::Color4d) -> u32 {
     let byte = |value: f64| (value.clamp(0.0, 1.0) * 255.0).round() as u32;
     (byte(color.r) << 16) | (byte(color.g) << 8) | byte(color.b)
 }
@@ -459,7 +459,7 @@ impl State {
     }
 }
 
-fn visual_of(engine: &kelvin_engine::core::Engine, id: Kiid) -> Option<VisualDiff> {
+fn visual_of(engine: &falcon_engine::core::Engine, id: Kiid) -> Option<VisualDiff> {
     let schematic = engine.design().schematic.as_ref()?;
     let (screen, symbol) = schematic.screens.iter().find_map(|screen| {
         screen.screen.items.iter().find_map(|item| match item {

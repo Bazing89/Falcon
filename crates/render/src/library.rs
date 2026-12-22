@@ -4,20 +4,20 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::connectivity::build_connectivity;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::item_bbox::footprint_bbox;
-use kelvin_engine::project::drawing_sheet::DrawingSheet;
-use kelvin_engine::sch::hierarchy::{LoadedScreen, Schematic, TopLevel};
-use kelvin_engine::sch::lib_symbol::LibItem;
-use kelvin_engine::sch::screen::{PageInfo, SchItem, Screen, TitleBlock};
-use kelvin_engine::sch::symbol::{Symbol, SymbolPin};
-use kelvin_engine::sch::LibSymbol;
-use kelvin_engine::settings::layer_ids::LAYER_DRAWINGSHEET;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::connectivity::build_connectivity;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::item_bbox::footprint_bbox;
+use falcon_engine::project::drawing_sheet::DrawingSheet;
+use falcon_engine::sch::hierarchy::{LoadedScreen, Schematic, TopLevel};
+use falcon_engine::sch::lib_symbol::LibItem;
+use falcon_engine::sch::screen::{PageInfo, SchItem, Screen, TitleBlock};
+use falcon_engine::sch::symbol::{Symbol, SymbolPin};
+use falcon_engine::sch::LibSymbol;
+use falcon_engine::settings::layer_ids::LAYER_DRAWINGSHEET;
 
 use crate::pcb::{BoardScene, Inputs, Palette, ViewOptions};
 use crate::sch::{build_sheet_scene, Connectivity, PartHandles, SchRenderSettings, SchematicSettings, SheetContext};
@@ -39,7 +39,7 @@ pub fn symbol_preview(lib: &LibSymbol, unit: i32, body_style: i32, size: (u32, u
 }
 
 pub fn schematic_preview(file: &std::path::Path, size: (u32, u32), style: impl FnOnce(&mut SchRenderSettings)) -> Option<Preview> {
-    let schematic = kelvin_engine::sch::hierarchy::load_schematic(file, "").ok()?;
+    let schematic = falcon_engine::sch::hierarchy::load_schematic(file, "").ok()?;
     let mut context = SheetContext::new(&schematic, 0, &[]);
     context.drawing_sheet = DrawingSheet::empty_sheet();
     let schematic_settings = SchematicSettings::default();
@@ -88,7 +88,7 @@ pub fn page_preview(page: &PageInfo, title_block: &TitleBlock, drawing_sheet: Dr
 const COLOR_PREVIEW_SHEET: &str = include_str!("color_preview_sheet.kicad_sch");
 
 pub fn color_preview_sheet(drawing_sheet: DrawingSheet, size: (u32, u32), style: impl FnOnce(&mut SchRenderSettings)) -> Option<Preview> {
-    let screen = kelvin_engine::sch::parse_schematic(COLOR_PREVIEW_SHEET).ok()?;
+    let screen = falcon_engine::sch::parse_schematic(COLOR_PREVIEW_SHEET).ok()?;
     let uuid = screen.uuid;
     let mut schematic = Schematic {
         screens: vec![LoadedScreen { file: PathBuf::new(), screen: screen.into() }],
@@ -234,7 +234,7 @@ fn preview_of(footprints: Vec<(Footprint, u8, u32)>, nets: Vec<String>, palette:
     Some(Preview { scene, camera })
 }
 
-pub fn zone_preview(board: &Board, zones: &[&kelvin_engine::pcb::zone::Zone], chosen: Kiid, palette: Palette, size: (u32, u32)) -> Option<Preview> {
+pub fn zone_preview(board: &Board, zones: &[&falcon_engine::pcb::zone::Zone], chosen: Kiid, palette: Palette, size: (u32, u32)) -> Option<Preview> {
     let index = zones.iter().position(|zone| zone.uuid == chosen)?;
     let mut points = zones.iter().flat_map(|zone| &zone.outline).flat_map(|chain| chain.points.iter().copied());
     let first = points.next()?;
@@ -247,7 +247,7 @@ pub fn zone_preview(board: &Board, zones: &[&kelvin_engine::pcb::zone::Zone], ch
         copper_layer_count: board.copper_layer_count,
         design: board.design.clone(),
         nets: board.nets.clone(),
-        drawings: board.drawings.iter().filter(|drawing| drawing.layer() == kelvin_engine::pcb::layer::EDGE_CUTS).cloned().collect::<Vec<_>>().into(),
+        drawings: board.drawings.iter().filter(|drawing| drawing.layer() == falcon_engine::pcb::layer::EDGE_CUTS).cloned().collect::<Vec<_>>().into(),
         zones: zones.iter().copied().cloned().collect::<Vec<_>>().into(),
         ..Board::default()
     };
@@ -261,14 +261,14 @@ pub fn zone_preview(board: &Board, zones: &[&kelvin_engine::pcb::zone::Zone], ch
 const COLOR_PREVIEW_BOARD: &str = include_str!("color_preview_board.kicad_pcb");
 
 pub fn color_preview(view: ViewOptions, size: (u32, u32)) -> Option<Preview> {
-    let mut board = kelvin_engine::pcb::parse_board(COLOR_PREVIEW_BOARD).ok()?;
+    let mut board = falcon_engine::pcb::parse_board(COLOR_PREVIEW_BOARD).ok()?;
     board.page.set_width_mils(6000.0);
     board.page.set_height_mils(5000.0);
     board.title_block.title = "Color Preview".to_owned();
-    let view = ViewOptions { drawing_sheet: kelvin_engine::project::read_drawing_sheet(None).ok().map(std::sync::Arc::new), ..view };
+    let view = ViewOptions { drawing_sheet: falcon_engine::project::read_drawing_sheet(None).ok().map(std::sync::Arc::new), ..view };
     let connectivity = build_connectivity(&mut board);
     let inputs = Inputs::from_connectivity(&board, &connectivity);
-    let bbox = kelvin_engine::pcb::footprint_bbox::compute_bounding_box(&board, &kelvin_engine::pcb::footprint_bbox::BoardVisibility::default(), false, false);
+    let bbox = falcon_engine::pcb::footprint_bbox::compute_bounding_box(&board, &falcon_engine::pcb::footprint_bbox::BoardVisibility::default(), false, false);
     let camera = fit(&bbox, size)?;
     let scene = BoardScene::build(&board, &inputs, view, camera.pixels_per_nm).scene;
     Some(Preview { scene, camera })
@@ -276,10 +276,10 @@ pub fn color_preview(view: ViewOptions, size: (u32, u32)) -> Option<Preview> {
 
 pub fn board_preview(file: &std::path::Path, palette: Palette, size: (u32, u32)) -> Option<Preview> {
     let text = std::fs::read_to_string(file).ok()?;
-    let mut board = kelvin_engine::pcb::parse_board(&text).ok()?;
+    let mut board = falcon_engine::pcb::parse_board(&text).ok()?;
     let connectivity = build_connectivity(&mut board);
     let inputs = Inputs::from_connectivity(&board, &connectivity);
-    let bbox = kelvin_engine::pcb::footprint_bbox::compute_bounding_box(&board, &kelvin_engine::pcb::footprint_bbox::BoardVisibility::default(), false, false);
+    let bbox = falcon_engine::pcb::footprint_bbox::compute_bounding_box(&board, &falcon_engine::pcb::footprint_bbox::BoardVisibility::default(), false, false);
     let camera = fit(&bbox, size)?;
     let scene = BoardScene::build(&board, &inputs, ViewOptions { palette, ..ViewOptions::default() }, camera.pixels_per_nm).scene;
     Some(Preview { scene, camera })

@@ -27,7 +27,7 @@ pub fn open(s: &mut State) {
 pub fn edited(s: &mut State) {
     open_on_footprint(s, "footprints:TO-92");
     if s.fp_fields.is_none() {
-        eprintln!("kelvin: scene set-up fp-fields-edited: the fields table is not open");
+        eprintln!("falcon: scene set-up fp-fields-edited: the fields table is not open");
         return;
     }
     let mut tx = Tx::default();

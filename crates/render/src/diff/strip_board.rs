@@ -1,12 +1,12 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::connectivity::ConnectivityData;
-use kelvin_engine::pcb::layer::PcbLayerId;
-use kelvin_engine::settings::layer_ids::{B_CU, F_CU};
-use kelvin_engine::vcs::diff::{layer_name, Change, Diff, Entry};
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::connectivity::ConnectivityData;
+use falcon_engine::pcb::layer::PcbLayerId;
+use falcon_engine::settings::layer_ids::{B_CU, F_CU};
+use falcon_engine::vcs::diff::{layer_name, Change, Diff, Entry};
 
 use super::strip::{compose, Document, StripOptions, Which};
 use super::{board_overlay, DiffColors, Overlay};
@@ -22,9 +22,9 @@ pub fn inputs(board: &Board) -> Inputs {
 }
 
 pub fn view_options(dark: bool) -> ViewOptions {
-    let theme = if dark { crate::pcb::kelvin::theme() } else { crate::pcb::kelvin::porcelain_theme() };
+    let theme = if dark { crate::pcb::falcon::theme() } else { crate::pcb::falcon::porcelain_theme() };
     ViewOptions {
-        palette: if dark { Palette::Kelvin } else { Palette::Porcelain },
+        palette: if dark { Palette::Falcon } else { Palette::Porcelain },
         theme: Some(Arc::new(theme)),
         display: DisplayOptions { net_names: 0, ..DisplayOptions::default() },
         ..ViewOptions::default()

@@ -98,7 +98,7 @@ impl Schematic {
         let target = target.canonicalize().ok()?;
         let failure = failures.find(|failure| failure.file.canonicalize().is_ok_and(|file| same_file(&file, &target)))?;
         Some(format!(
-            "{}. Kelvin did not write over this file: it did not load completely, and a save would lose the rest. Fix the file and open it again, or use Save As to write what was loaded under another name.",
+            "{}. Falcon did not write over this file: it did not load completely, and a save would lose the rest. Fix the file and open it again, or use Save As to write what was loaded under another name.",
             failure.error.trim_end_matches('.')
         ))
     }

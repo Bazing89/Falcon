@@ -16,7 +16,7 @@ fn checkpoint_of<'a>(engine: &'a Engine, since: Option<&str>, draft: Option<&'a 
     engine.checkpoint_in(name, draft).map(Some).ok_or_else(|| {
         let known: Vec<&str> = engine.checkpoint_names().collect();
         let known = if known.is_empty() { "none was made".to_owned() } else { format!("the checkpoints are {}", known.join(", ")) };
-        AxError::new(Fault::NotFound, Some(name), format!("there is no checkpoint named {name:?}"), format!("{known}; kelvin.checkpoint(name) names the current point"))
+        AxError::new(Fault::NotFound, Some(name), format!("there is no checkpoint named {name:?}"), format!("{known}; falcon.checkpoint(name) names the current point"))
     })
 }
 

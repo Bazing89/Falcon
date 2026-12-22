@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/panel_setup_teardrops.cpp.
 
-use kelvin_engine::core::setup::TEARDROP_TARGETS;
-use kelvin_engine::libeval::units::EdaUnits;
+use falcon_engine::core::setup::TEARDROP_TARGETS;
+use falcon_engine::libeval::units::EdaUnits;
 use rune::{El, TextEdit, col, text};
 use rune_kit::{Checkbox, Kit};
 use serde_json::{Map, Value, json};

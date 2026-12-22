@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/dialog_table_properties.cpp (the grid of cell contents: its cells in the order that
 // the table is seen, the cells that another cell covers, and the size of the grid from the size of the table).
 
-use kelvin_engine::pcb::table::Table;
+use falcon_engine::pcb::table::Table;
 use rune::{El, Key, TextEdit, col, edit_access, el, row, text, text_input};
 
 use super::super::{State, parts};
@@ -62,7 +62,7 @@ impl TableDraft {
         TableDraft { columns, widths, rows, covered, cells }
     }
 
-    pub fn of_sch(table: &kelvin_engine::sch::items::Table, shown: impl Fn(&str) -> String) -> TableDraft {
+    pub fn of_sch(table: &falcon_engine::sch::items::Table, shown: impl Fn(&str) -> String) -> TableDraft {
         let columns = usize::try_from(table.column_count).unwrap_or(0);
         let rows = usize::try_from(table.row_count()).unwrap_or(0);
         let (covered, cells) = table

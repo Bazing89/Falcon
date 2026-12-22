@@ -1,6 +1,6 @@
-use kelvin_app::canvas::CANVAS_MARK;
-use kelvin_engine::vcs::diff::{Category, DocKind, Entry, Status};
-use kelvin_engine::vcs::review::Pin;
+use falcon_app::canvas::CANVAS_MARK;
+use falcon_engine::vcs::diff::{Category, DocKind, Entry, Status};
+use falcon_engine::vcs::review::Pin;
 use rune::{Color, Cursor, Cx, Drag, El, Key, KeyEvent, MagnifyEvent, Phase, PointerButton, Tx, WheelEvent, col, el, icon, row, spacer, text};
 use rune_kit::{Button, ButtonVariant, Kit, SegmentedControl, TextArea};
 

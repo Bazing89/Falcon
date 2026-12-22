@@ -84,7 +84,7 @@ fn ok_with_a_new_interpreter_makes_the_stale_environment_of_a_python_plugin_agai
     std::fs::write(plugin.join("requirements.txt"), "requests
 ").unwrap();
     let environment = folder.join("environments").join("org.example.python");
-    let mut manager = kelvin_api::plugin::PluginManager::new(&schema, std::path::Path::new("C:/old-python/python.exe"), &folder.join("environments")).expect("the schema loads");
+    let mut manager = falcon_api::plugin::PluginManager::new(&schema, std::path::Path::new("C:/old-python/python.exe"), &folder.join("environments")).expect("the schema loads");
     manager.set_offline(false);
     assert!(manager.reload_plugins(&[folder.join("plugins")]).is_empty());
     std::fs::create_dir_all(&environment).unwrap();
@@ -110,7 +110,7 @@ version = 3.11.4
 
 #[test]
 fn the_api_server_starts_with_the_box_names_its_socket_on_the_page_and_answers_a_client_through_the_session() {
-    use kelvin_api::nng::RequestClient;
+    use falcon_api::nng::RequestClient;
     let mut s = State::blank();
     s.waker = Some(std::sync::Arc::new(|| {}));
     s.ui.common.api_enable_server = true;

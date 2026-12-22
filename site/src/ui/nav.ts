@@ -65,7 +65,7 @@ export function buildNav(): HTMLElement {
 
   const mark = link('nav-mark', '#top', '');
   mark.id = 'nav-mark';
-  mark.setAttribute('aria-label', 'Kelvin');
+  mark.setAttribute('aria-label', 'Falcon');
   mark.append(wordmark());
 
   const nav = el('nav', 'nav-links');

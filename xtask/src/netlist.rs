@@ -4,9 +4,9 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;
 use std::fs;
 
-use kelvin_engine::jobs::SchNetlistFormat;
+use falcon_engine::jobs::SchNetlistFormat;
 use crate::oracle_run::{is_known_failure, run_logged};
-use kelvin_engine::sch;
+use falcon_engine::sch;
 
 const PYTHON_BOM: &str = "pythonbom";
 
@@ -39,7 +39,7 @@ struct Tally {
     equal: usize,
     different: Vec<(String, String)>,
     kicad_failed: Vec<String>,
-    kelvin_failed: Vec<(String, String)>,
+    falcon_failed: Vec<(String, String)>,
 }
 
 impl Tally {
@@ -67,7 +67,7 @@ pub fn compare(args: &[&str]) -> ExitCode {
                     continue;
                 }
                 Err(error) => {
-                    tally.kelvin_failed.push((display(root), format!("oracle: {error}")));
+                    tally.falcon_failed.push((display(root), format!("oracle: {error}")));
                     continue;
                 }
             };
@@ -80,28 +80,28 @@ pub fn compare(args: &[&str]) -> ExitCode {
                         Some(reason) => tally.different.push((display(root), reason)),
                     }
                 }
-                Err(error) => tally.kelvin_failed.push((display(root), error.to_string())),
+                Err(error) => tally.falcon_failed.push((display(root), error.to_string())),
             }
         }
         println!(
-            "{name}: equal {}, different {}, kicad failed {} ({} not known), kelvin failed {}",
+            "{name}: equal {}, different {}, kicad failed {} ({} not known), falcon failed {}",
             tally.equal,
             tally.different.len(),
             tally.kicad_failed.len(),
             tally.new_kicad_failures(name).len(),
-            tally.kelvin_failed.len()
+            tally.falcon_failed.len()
         );
         for (path, reason) in &tally.different {
             println!("  DIFF {path}: {reason}");
         }
-        for (path, reason) in &tally.kelvin_failed {
-            println!("  KELVIN {path}: {reason}");
+        for (path, reason) in &tally.falcon_failed {
+            println!("  FALCON {path}: {reason}");
         }
         for path in &tally.kicad_failed {
             let known = if is_known_failure(&format!("netlist {name}"), path) { "known" } else { "NEW" };
             println!("  KICAD {known} {path}: {}", failure_reason(path, name));
         }
-        failed |= !tally.different.is_empty() || !tally.kelvin_failed.is_empty() || !tally.new_kicad_failures(name).is_empty();
+        failed |= !tally.different.is_empty() || !tally.falcon_failed.is_empty() || !tally.new_kicad_failures(name).is_empty();
     }
     println!("{}", crate::oracle_run::child_process_line());
     if failed { ExitCode::FAILURE } else { ExitCode::SUCCESS }

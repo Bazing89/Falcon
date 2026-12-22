@@ -292,7 +292,7 @@ impl Engine {
                 let index = commit.current_call;
                 let command = calls.get(index).map_or_else(String::new, |call| call.command.clone());
                 let text = crate::threads::panic_message(&panic);
-                eprintln!("kelvin: command {command} panicked: {text}");
+                eprintln!("falcon: command {command} panicked: {text}");
                 commit.revert();
                 self.route.restore(saved);
                 if self.drafting.is_some() {

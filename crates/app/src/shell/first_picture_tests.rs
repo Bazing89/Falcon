@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
-use kelvin_app::canvas::picture::Capture;
-use kelvin_engine::cache::kpic;
-use kelvin_engine::core::Call;
+use falcon_app::canvas::picture::Capture;
+use falcon_engine::cache::kpic;
+use falcon_engine::core::Call;
 
 use super::first_picture::{Lookup, Shown};
 use super::layout_tests::rect_of;

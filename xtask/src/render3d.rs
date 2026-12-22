@@ -3,7 +3,7 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::{Duration, Instant};
 use std::{env, fs};
 
-use kelvin_engine::jobs::Job;
+use falcon_engine::jobs::Job;
 
 use crate::model3d::{prepare, Models, BOARDS, MODEL_BOARDS, STEP_BOARDS};
 
@@ -262,30 +262,30 @@ pub fn compare(gate: Gate, filter: Option<&str>) -> ExitCode {
                     continue;
                 }
             }
-            let actual_path = work.join(format!("kelvin-{side}.png"));
+            let actual_path = work.join(format!("falcon-{side}.png"));
             let _ = fs::remove_file(&actual_path);
             let started = Instant::now();
-            let argv: Vec<String> = ["kelvin", "pcb", "render"]
+            let argv: Vec<String> = ["falcon", "pcb", "render"]
                 .into_iter()
                 .chain(options.iter().copied())
                 .chain(["-o"])
                 .map(|s| s.to_string())
                 .chain([actual_path.to_string_lossy().into_owned(), copy.to_string_lossy().into_owned()])
                 .collect();
-            let outcome = kelvin_ax::cli::execute(&argv);
+            let outcome = falcon_ax::cli::execute(&argv);
             let seconds = started.elapsed().as_secs_f64();
             let (Some(theirs), Some(ours)) = (read_png(&expected_path), read_png(&actual_path)) else {
-                failed.push(format!("{name}: an output is missing (Kelvin exit {}: {}{})", outcome.code, outcome.stdout, outcome.stderr));
+                failed.push(format!("{name}: an output is missing (Falcon exit {}: {}{})", outcome.code, outcome.stdout, outcome.stderr));
                 continue;
             };
             if ours.size != theirs.size {
-                failed.push(format!("{name}: Kelvin {:?} pixels, kicad-cli {:?}", ours.size, theirs.size));
+                failed.push(format!("{name}: Falcon {:?} pixels, kicad-cli {:?}", ours.size, theirs.size));
                 continue;
             }
             write_comparison(&ours, &theirs, &work.join(format!("compare-{side}.png")));
             let (coverage, colour) = difference(&ours, &theirs, if models { MODELS_COVERAGE_ALPHA } else { COVERAGE_ALPHA });
             largest = largest.max(colour);
-            println!("{name}: coverage differs in {:.2} %, colour difference {colour:.1} (Kelvin {seconds:.1} s)", coverage * 100.0);
+            println!("{name}: coverage differs in {:.2} %, colour difference {colour:.1} (Falcon {seconds:.1} s)", coverage * 100.0);
             if coverage > COVERAGE_TOLERANCE {
                 failed.push(format!("{name}: coverage differs in {:.2} %", coverage * 100.0));
             }
@@ -312,8 +312,8 @@ pub fn compare(gate: Gate, filter: Option<&str>) -> ExitCode {
 pub fn bench(board: Option<&str>) -> ExitCode {
     let demos = PathBuf::from(env::var("KELVIN_REF").expect("KELVIN_REF is set in .cargo/config.toml")).join("kicad/demos");
     let board = board.map_or_else(|| demos.join("jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_pcb"), PathBuf::from);
-    let argv: Vec<String> = ["kelvin", "pcb", "render", "-o", "bench.png"].iter().map(|s| s.to_string()).chain([board.to_string_lossy().into_owned()]).collect();
-    let job = match kelvin_ax::cli::job_from_argv(&argv) {
+    let argv: Vec<String> = ["falcon", "pcb", "render", "-o", "bench.png"].iter().map(|s| s.to_string()).chain([board.to_string_lossy().into_owned()]).collect();
+    let job = match falcon_ax::cli::job_from_argv(&argv) {
         Ok(Job::PcbRender(job)) => job,
         Ok(_) => unreachable!("pcb render makes a render job"),
         Err(failure) => {
@@ -321,7 +321,7 @@ pub fn bench(board: Option<&str>) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let times = match kelvin_ax::cli::pcb_render::frame_times(&job, BENCH_FRAMES, std::f32::consts::TAU / BENCH_FRAMES as f32) {
+    let times = match falcon_ax::cli::pcb_render::frame_times(&job, BENCH_FRAMES, std::f32::consts::TAU / BENCH_FRAMES as f32) {
         Ok(times) => times,
         Err(messages) => {
             eprintln!("render3d-bench: {messages}");

@@ -1,13 +1,13 @@
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 
-use kelvin_app::canvas::fit_scale;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::board::Board as PcbBoard;
-use kelvin_engine::project::carry_over::Found;
-use kelvin_engine::settings::layer_ids::{LAYER_ANCHOR, LAYER_CURSOR, LAYER_DRAWINGSHEET, LAYER_DRAWINGSHEET_PAGE1, LAYER_DRAWINGSHEET_PAGEN, LAYER_PAGE_LIMITS, LAYER_POINTS, LAYER_RATSNEST};
-use kelvin_render::fit_margin_px;
-use kelvin_render::pcb::{BoardScene, Inputs, ViewOptions, Visibility};
+use falcon_app::canvas::fit_scale;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::board::Board as PcbBoard;
+use falcon_engine::project::carry_over::Found;
+use falcon_engine::settings::layer_ids::{LAYER_ANCHOR, LAYER_CURSOR, LAYER_DRAWINGSHEET, LAYER_DRAWINGSHEET_PAGE1, LAYER_DRAWINGSHEET_PAGEN, LAYER_PAGE_LIMITS, LAYER_POINTS, LAYER_RATSNEST};
+use falcon_render::fit_margin_px;
+use falcon_render::pcb::{BoardScene, Inputs, ViewOptions, Visibility};
 use rune::{Pixels, Waker};
 
 use crate::project_manager::plate;
@@ -100,7 +100,7 @@ impl Thumbs {
             self.drawn = Some(drawn);
             for board in boards.iter_mut().filter(|board| matches!(board.plate, Plate::Drawing)) {
                 let (send, waker, file, project) = (send.clone(), waker.clone(), board.board_file(), board.project.clone());
-                let spawned = rune::task::spawn("kelvin-first-run-picture", move || {
+                let spawned = rune::task::spawn("falcon-first-run-picture", move || {
                     let _ = send.send((project, plate_of(&file)));
                     waker();
                 });
@@ -173,7 +173,7 @@ pub fn poll_preview(s: &mut State, waker: Option<Waker>) -> bool {
         open.preview.asked = Some(file.clone());
         let (send, loading) = channel();
         open.preview.loading = Some(loading);
-        let spawned = rune::task::spawn("kelvin-first-run-board", move || {
+        let spawned = rune::task::spawn("falcon-first-run-board", move || {
             let loaded = plate::load(&file);
             let _ = send.send((file, loaded));
             waker();

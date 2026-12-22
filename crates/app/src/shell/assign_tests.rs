@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::core::sch_cvpcb::read_components;
-use kelvin_engine::library::footprint::FootprintLibrary;
-use kelvin_engine::library::tables::{LibraryRow, LibraryScopeName};
-use kelvin_engine::sch::cvpcb::footprints::FootprintList;
+use falcon_engine::core::Call;
+use falcon_engine::core::sch_cvpcb::read_components;
+use falcon_engine::library::footprint::FootprintLibrary;
+use falcon_engine::library::tables::{LibraryRow, LibraryScopeName};
+use falcon_engine::sch::cvpcb::footprints::FootprintList;
 use serde_json::json;
 
 use crate::footprint_assignment::Ask;
@@ -29,7 +29,7 @@ pub(super) fn assignment_tool(name: &str) -> (State, std::path::PathBuf) {
         "(kicad_sch (version 20260306) (generator \"eeschema\") (generator_version \"10.0\") (uuid \"dddddddd-0000-4000-8000-0000000000ff\") (paper \"A4\") (lib_symbols) (sheet_instances (path \"/\" (page \"1\"))) (embedded_fonts no))\n",
     )
     .unwrap();
-    std::fs::write(dir.join("p.kicad_pcb"), kelvin_engine::pcb::write_board(&kelvin_engine::pcb::board::Board::default())).unwrap();
+    std::fs::write(dir.join("p.kicad_pcb"), falcon_engine::pcb::write_board(&falcon_engine::pcb::board::Board::default())).unwrap();
     let mut s = State::blank();
     s.install(crate::shell::open::open(&dir.join("p.kicad_pro"), s.look(), None).unwrap());
     s.set_view(View::Schematic);
@@ -106,7 +106,7 @@ fn the_equivalence_files_pane_adds_orders_and_removes_files_of_the_project() {
         "(kicad_sch (version 20260306) (generator \"eeschema\") (generator_version \"10.0\") (uuid \"dddddddd-0000-4000-8000-0000000000ff\") (paper \"A4\") (lib_symbols) (sheet_instances (path \"/\" (page \"1\"))) (embedded_fonts no))\n",
     )
     .unwrap();
-    std::fs::write(dir.join("p.kicad_pcb"), kelvin_engine::pcb::write_board(&kelvin_engine::pcb::board::Board::default())).unwrap();
+    std::fs::write(dir.join("p.kicad_pcb"), falcon_engine::pcb::write_board(&falcon_engine::pcb::board::Board::default())).unwrap();
     let mut s = State::blank();
     s.install(crate::shell::open::open(&dir.join("p.kicad_pro"), s.look(), None).unwrap());
     s.set_view(View::Schematic);

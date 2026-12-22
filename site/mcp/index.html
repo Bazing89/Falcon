@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MCP server for KiCad: edit PCBs in Claude Code | Kelvin</title>
-    <meta name="description" content="Connect Claude Code, Codex, or Cursor to Kelvin's 4-tool MCP server to edit KiCad 10 PCBs with live previews, DRC diffs, undo, and 56.3% fewer tokens." />
+    <title>MCP server for KiCad: edit PCBs in Claude Code | Falcon</title>
+    <meta name="description" content="Connect Claude Code, Codex, or Cursor to Falcon's 4-tool MCP server to edit KiCad 10 PCBs with live previews, DRC diffs, undo, and 56.3% fewer tokens." />
     <style>html { background: #ededee; }</style>
     <script type="module" src="/src/docs/main.ts"></script>
   </head>
@@ -12,10 +12,10 @@
     <main id="doc" class="doc">
       <h1>Let Claude Code, Codex, or Cursor edit a KiCad&nbsp;10 PCB</h1>
       <p class="doc-lead">
-        To let Claude Code edit a KiCad PCB, connect it to Kelvin's built-in MCP server. It reads and writes KiCad 10 files without KiCad installed. <strong>Four tools</strong> let Claude Code, Codex, or Cursor inspect a board, propose edits on live copper, run DRC, and render PNGs.
+        To let Claude Code edit a KiCad PCB, connect it to Falcon's built-in MCP server. It reads and writes KiCad 10 files without KiCad installed. <strong>Four tools</strong> let Claude Code, Codex, or Cursor inspect a board, propose edits on live copper, run DRC, and render PNGs.
       </p>
       <div class="doc-cta">
-        <a class="btn btn--primary" href="/#download">Download Kelvin</a>
+        <a class="btn btn--primary" href="/#download">Download Falcon</a>
         <a class="btn btn--secondary" href="#connect">Connect a client</a>
       </div>
 
@@ -30,37 +30,37 @@
 
       <figure class="shot doc-hero">
         <div class="shot-frame">
-          <img src="/docs/review.webp" width="1440" height="706" alt="A proposal from Claude in Kelvin's board editor: set U1 to do not populate, with Reject and Accept buttons" fetchpriority="high" />
+          <img src="/docs/review.webp" width="1440" height="706" alt="A proposal from Claude in Falcon's board editor: set U1 to do not populate, with Reject and Accept buttons" fetchpriority="high" />
         </div>
         <figcaption>A proposal from Claude in live attach mode. The edit waits on the board, with its field changes and DRC state, until you press Accept or Reject. One undo takes it back.</figcaption>
       </figure>
 
       <h2 id="connect">Connect an MCP client</h2>
-      <p>The setup command registers Kelvin in Claude Code, Codex, Cursor, or Droid. Any other MCP client takes the JSON config.</p>
+      <p>The setup command registers Falcon in Claude Code, Codex, Cursor, or Droid. Any other MCP client takes the JSON config.</p>
       <div class="doc-tabs" data-label="MCP client">
         <section class="tab-panel" id="client-claude" data-tab="Claude Code">
           <h3 class="tab-h">Claude Code</h3>
           <div class="term" data-name="setup claude-code">
             <div class="term-head"><span>Terminal</span></div>
-            <pre><code><span class="p">$ </span><span class="cmd">/Applications/Kelvin.app/Contents/MacOS/kelvin ax setup --install claude-code</span></code></pre>
+            <pre><code><span class="p">$ </span><span class="cmd">/Applications/Falcon.app/Contents/MacOS/falcon ax setup --install claude-code</span></code></pre>
           </div>
-          <p>Run it once. To register by hand instead, use <code>claude mcp add --scope user kelvin -- /Applications/Kelvin.app/Contents/MacOS/kelvin mcp</code>.</p>
+          <p>Run it once. To register by hand instead, use <code>claude mcp add --scope user falcon -- /Applications/Falcon.app/Contents/MacOS/falcon mcp</code>.</p>
         </section>
         <section class="tab-panel" id="client-codex" data-tab="Codex">
           <h3 class="tab-h">Codex</h3>
           <div class="term" data-name="setup codex">
             <div class="term-head"><span>Terminal</span></div>
-            <pre><code><span class="p">$ </span><span class="cmd">/Applications/Kelvin.app/Contents/MacOS/kelvin ax setup --install codex</span></code></pre>
+            <pre><code><span class="p">$ </span><span class="cmd">/Applications/Falcon.app/Contents/MacOS/falcon ax setup --install codex</span></code></pre>
           </div>
-          <p>Run it once to register Kelvin in Codex. For Droid, use <code>--install droid</code>.</p>
+          <p>Run it once to register Falcon in Codex. For Droid, use <code>--install droid</code>.</p>
         </section>
         <section class="tab-panel" id="client-cursor" data-tab="Cursor">
           <h3 class="tab-h">Cursor</h3>
           <div class="term" data-name="setup cursor">
             <div class="term-head"><span>Terminal</span></div>
-            <pre><code><span class="p">$ </span><span class="cmd">/Applications/Kelvin.app/Contents/MacOS/kelvin ax setup --install cursor</span></code></pre>
+            <pre><code><span class="p">$ </span><span class="cmd">/Applications/Falcon.app/Contents/MacOS/falcon ax setup --install cursor</span></code></pre>
           </div>
-          <p>Run it once to register Kelvin in Cursor.</p>
+          <p>Run it once to register Falcon in Cursor.</p>
         </section>
         <section class="tab-panel" id="client-json" data-tab="Any client">
           <h3 class="tab-h">Any MCP client</h3>
@@ -68,26 +68,26 @@
             <div class="term-head"><span>mcp.json</span></div>
             <pre><code>{
   <span class="k">"mcpServers"</span>: {
-    <span class="k">"kelvin"</span>: {
-      "command": "/full/path/to/kelvin",
+    <span class="k">"falcon"</span>: {
+      "command": "/full/path/to/falcon",
       "args": ["mcp"]
     }
   }
 }</code></pre>
           </div>
-          <p>Put the full path to <code>kelvin</code> in <code>command</code>.</p>
+          <p>Put the full path to <code>falcon</code> in <code>command</code>.</p>
         </section>
       </div>
 
       <h3>Where the binary lives</h3>
-      <p>The installer leaves your <code>PATH</code> unchanged, so call <code>kelvin</code> by its path. <code>kelvin version</code> prints <code>0.2.0</code>.</p>
+      <p>The installer leaves your <code>PATH</code> unchanged, so call <code>falcon</code> by its path. <code>falcon version</code> prints <code>0.2.0</code>.</p>
       <div class="table-wrap">
         <table class="dt">
           <thead><tr><th scope="col">Platform</th><th scope="col">Binary</th></tr></thead>
           <tbody>
-            <tr><th scope="row">macOS</th><td><code>/Applications/Kelvin.app/Contents/MacOS/kelvin</code></td></tr>
-            <tr><th scope="row">Windows</th><td><code>Kelvin\bin\kelvin.exe</code></td></tr>
-            <tr><th scope="row">Linux</th><td><code>Kelvin/bin/kelvin</code></td></tr>
+            <tr><th scope="row">macOS</th><td><code>/Applications/Falcon.app/Contents/MacOS/falcon</code></td></tr>
+            <tr><th scope="row">Windows</th><td><code>Falcon\bin\falcon.exe</code></td></tr>
+            <tr><th scope="row">Linux</th><td><code>Falcon/bin/falcon</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -97,17 +97,17 @@
         <div>
           <h3>File mode</h3>
           <p>Headless edits, CI checks, boards built from scratch and batch exports, straight on disk. The desktop app stays closed.</p>
-          <span class="run">kelvin mcp</span>
+          <span class="run">falcon mcp</span>
         </div>
         <div>
           <h3>Live attach</h3>
           <p>Edits preview on live copper with a DRC diff and wait for Accept or Reject. One undo reverts them.</p>
-          <span class="run">kelvin mcp --attach · Cmd+J</span>
+          <span class="run">falcon mcp --attach · Cmd+J</span>
         </div>
       </div>
 
       <h2 id="tools">Four tools instead of 686</h2>
-      <p>Hundreds of raw CAD commands fill an agent's context before it reads a single net. <code>kelvin mcp</code> lists four tools by default. <code>kelvin mcp --full-tools</code> lists all 686 commands for clients that need them.</p>
+      <p>Hundreds of raw CAD commands fill an agent's context before it reads a single net. <code>falcon mcp</code> lists four tools by default. <code>falcon mcp --full-tools</code> lists all 686 commands for clients that need them.</p>
       <dl class="tools">
         <div><dt>open</dt><dd>Loads a KiCad 10 project and returns nets, parts, layers, constraints and violation counts.<span>idempotent · closed world</span></dd></div>
         <div><dt>search</dt><dd>Looks up exact engine commands, flags, footprints and symbols on demand.<span>read-only · idempotent · closed world</span></dd></div>
@@ -116,7 +116,7 @@
       </dl>
 
       <h3>One session on the PIC programmer demo</h3>
-      <p>Kelvin 0.2.0, started in the demo folder. <code>open</code> returns the digest the agent works from.</p>
+      <p>Falcon 0.2.0, started in the demo folder. <code>open</code> returns the digest the agent works from.</p>
       <div class="term" data-name="open digest">
         <div class="term-head"><span>open {path: "."}</span></div>
         <pre><code><span class="o">project: pic_programmer
@@ -137,7 +137,7 @@ board:
 schematic:
   symbols: 66</span></code></pre>
       </div>
-      <p>Then one edit: mark U1 as do not populate. Kelvin refills the GND pour, runs DRC on the result and reports what got worse.</p>
+      <p>Then one edit: mark U1 as do not populate. Falcon refills the GND pour, runs DRC on the result and reports what got worse.</p>
       <div class="term" data-name="do reply">
         <div class="term-head"><span>do {plan: [board.set_footprint_properties U1 dnp], verify: "drc"}</span></div>
         <pre><code><span class="o">applied: true
@@ -158,26 +158,26 @@ next[2]{call,why}:
 
       <figure class="shot">
         <div class="shot-pair">
-          <div class="shot-frame"><img src="/docs/render-board.webp" width="2000" height="1239" alt="Kelvin's render of the whole PIC programmer board" loading="lazy" decoding="async" /></div>
-          <div class="shot-frame"><img src="/docs/render-u1.webp" width="1384" height="1400" alt="Kelvin's render zoomed on U1, with pad numbers" loading="lazy" decoding="async" /></div>
+          <div class="shot-frame"><img src="/docs/render-board.webp" width="2000" height="1239" alt="Falcon's render of the whole PIC programmer board" loading="lazy" decoding="async" /></div>
+          <div class="shot-frame"><img src="/docs/render-u1.webp" width="1384" height="1400" alt="Falcon's render zoomed on U1, with pad numbers" loading="lazy" decoding="async" /></div>
         </div>
         <figcaption><code>render</code> on the same board: the whole board saved at 2000 pixels, and a crop around U1. The inline image an agent receives is 640 by 396.</figcaption>
       </figure>
 
       <h2 id="wire">Protocol and attach wire</h2>
-      <p><code>kelvin mcp</code> speaks MCP 2025-06-18 over stdio: one JSON-RPC 2.0 message per line on stdin, answers on stdout. One call runs at a time and up to 16 wait in order. <code>ping</code>, <code>tools/list</code> and cancellation are answered at once.</p>
-      <p>Start <code>kelvin mcp</code> in a project folder and <code>do {path:"."}</code> opens that project.</p>
-      <p>In live attach, the desktop app listens on <code>127.0.0.1</code> port 47913, only while AI is on. It writes a fresh 64-hex-digit token each time it starts listening. <code>kelvin mcp --attach</code> reads that token, or <code>KELVIN_ATTACH_TOKEN</code> when it is set.</p>
+      <p><code>falcon mcp</code> speaks MCP 2025-06-18 over stdio: one JSON-RPC 2.0 message per line on stdin, answers on stdout. One call runs at a time and up to 16 wait in order. <code>ping</code>, <code>tools/list</code> and cancellation are answered at once.</p>
+      <p>Start <code>falcon mcp</code> in a project folder and <code>do {path:"."}</code> opens that project.</p>
+      <p>In live attach, the desktop app listens on <code>127.0.0.1</code> port 47913, only while AI is on. It writes a fresh 64-hex-digit token each time it starts listening. <code>falcon mcp --attach</code> reads that token, or <code>FALCON_ATTACH_TOKEN</code> when it is set.</p>
 
       <h2 id="tokens">Measured token savings</h2>
-      <p>On December 17, 2026, Claude Sonnet 5.5 ran the same 8 PCB tasks twice in a paired blind evaluation: once with Kelvin's 4-tool MCP server, once with KiCad 10.0.7. Both passed all 8. All 18 exported copper, outline and drill layers matched fresh KiCad geometry.</p>
+      <p>On December 17, 2026, Claude Sonnet 5.5 ran the same 8 PCB tasks twice in a paired blind evaluation: once with Falcon's 4-tool MCP server, once with KiCad 10.0.7. Both passed all 8. All 18 exported copper, outline and drill layers matched fresh KiCad geometry.</p>
       <div class="race" style="--race-ms: 1400ms">
-        <p class="race-key"><span>KiCad 10.0.7</span><span>Kelvin MCP</span></p>
+        <p class="race-key"><span>KiCad 10.0.7</span><span>Falcon MCP</span></p>
         <div class="race-row">
           <p class="race-name">Total tokens<small>8 tasks, cache reads included</small></p>
           <div class="race-bars">
             <div class="race-lane" style="--w: 1"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">2,334,646</span></div>
-            <div class="race-lane is-kelvin" style="--w: 0.4372"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">1,020,715</span></div>
+            <div class="race-lane is-falcon" style="--w: 0.4372"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">1,020,715</span></div>
           </div>
           <p class="race-gain">−56.3%</p>
         </div>
@@ -185,7 +185,7 @@ next[2]{call,why}:
           <p class="race-name">Tokens without cache reads</p>
           <div class="race-bars">
             <div class="race-lane" style="--w: 1"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">350,416</span></div>
-            <div class="race-lane is-kelvin" style="--w: 0.3741"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">131,091</span></div>
+            <div class="race-lane is-falcon" style="--w: 0.3741"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">131,091</span></div>
           </div>
           <p class="race-gain">−62.6%</p>
         </div>
@@ -193,7 +193,7 @@ next[2]{call,why}:
           <p class="race-name">API cost</p>
           <div class="race-bars">
             <div class="race-lane" style="--w: 1"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">$2.12</span></div>
-            <div class="race-lane is-kelvin" style="--w: 0.3160"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">$0.67</span></div>
+            <div class="race-lane is-falcon" style="--w: 0.3160"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">$0.67</span></div>
           </div>
           <p class="race-gain">3.2×</p>
         </div>
@@ -201,25 +201,25 @@ next[2]{call,why}:
           <p class="race-name">Wall-clock time</p>
           <div class="race-bars">
             <div class="race-lane" style="--w: 1"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">13m 23s</span></div>
-            <div class="race-lane is-kelvin" style="--w: 0.2478"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">3m 19s</span></div>
+            <div class="race-lane is-falcon" style="--w: 0.2478"><div class="race-track"><i class="race-bar"></i></div><span class="race-val">3m 19s</span></div>
           </div>
           <p class="race-gain">4.0×</p>
         </div>
       </div>
       <div class="note">
-        <p>KiCad used fewer tokens on two tasks, checking fabrication files and configuring a board, because Kelvin's opening digest has a fixed cost. Most of the savings came from layout, routing and DRC fixes. On task 02, a board layout, KiCad took 926k tokens and 6 tool errors; Kelvin took 131k tokens and none.</p>
+        <p>KiCad used fewer tokens on two tasks, checking fabrication files and configuring a board, because Falcon's opening digest has a fixed cost. Most of the savings came from layout, routing and DRC fixes. On task 02, a board layout, KiCad took 926k tokens and 6 tool errors; Falcon took 131k tokens and none.</p>
       </div>
       <p>Per-task numbers are in <a href="https://github.com/hridaya423/kelvin/blob/main/docs/ax/agent-tokens.md">agent-tokens.md</a>. Cost, time and the counts without cache reads come from the <a href="https://github.com/hridaya423/kelvin/blob/main/docs/audit/2026-12-16/round5/README.md">round 5 receipts</a>.</p>
 
       <h2 id="limits">Current limits</h2>
       <ul class="dots">
-        <li>Kelvin 0.2.0 is an early beta maintained by one person. Keep every real board in git or a backup before an agent edits it.</li>
+        <li>Falcon 0.2.0 is an early beta maintained by one person. Keep every real board in git or a backup before an agent edits it.</li>
         <li>The Windows and Linux packages are unsigned. On Windows, choose More info, then Run anyway. The macOS app and disk image are signed and notarized.</li>
         <li>An agent can still make bad electrical choices: wrong decoupling values, poor return paths, unsafe clearances. Read the DRC diff and the rendered copper in live attach before you order boards.</li>
       </ul>
       <div class="note">
-        <p><strong>Not a KiCad plugin.</strong> <code>kelvin mcp</code> runs on Kelvin's own Rust engine and reads and writes standard KiCad 10 files (<code>.kicad_pro</code>, <code>.kicad_sch</code>, <code>.kicad_pcb</code>). Skip MCP and Cmd+J entirely and Kelvin designs, checks and exports boards with no AI, no account and no internet connection.</p>
-        <p>This Kelvin is a PCB design tool. It is unrelated to the industrial automation platform at kelvin.ai and its MCP server.</p>
+        <p><strong>Not a KiCad plugin.</strong> <code>falcon mcp</code> runs on Falcon's own Rust engine and reads and writes standard KiCad 10 files (<code>.kicad_pro</code>, <code>.kicad_sch</code>, <code>.kicad_pcb</code>). Skip MCP and Cmd+J entirely and Falcon designs, checks and exports boards with no AI, no account and no internet connection.</p>
+        <p>This Falcon is a PCB design tool. It is unrelated to the industrial automation platform at falcon.ai and its MCP server.</p>
       </div>
     </main>
   </body>

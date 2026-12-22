@@ -1,10 +1,10 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/panel_fp_properties_3d_model.cpp: the 3D Models page of Footprint Properties (the grid of models and the offset, rotation, scale and opacity of the selected one).
 
-use kelvin_engine::core::Call;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::model3d::resolver::FilenameResolver;
-use kelvin_engine::project::env_vars::Environment;
-use kelvin_engine::pcb::footprint::Model3d;
+use falcon_engine::core::Call;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::model3d::resolver::FilenameResolver;
+use falcon_engine::project::env_vars::Environment;
+use falcon_engine::pcb::footprint::Model3d;
 use rune::{El, Key, TextEdit, Tx, col, el, row, spacer, text};
 use rune_kit::{Button, ButtonVariant, Kit, Select, SelectAppearance, TextInput};
 use serde_json::json;
@@ -212,7 +212,7 @@ impl State {
             Some(_) => self.footprint_editor.board.as_ref().and_then(|board| board.footprints.first()),
             None => self.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).and_then(|(_, board)| board.footprints.iter().find(|footprint| footprint.uuid == panel.footprint)),
         };
-        let footprint = found.map(|footprint| kelvin_engine::pcb::footprint::Footprint::clone(footprint)).map(|mut footprint| {
+        let footprint = found.map(|footprint| falcon_engine::pcb::footprint::Footprint::clone(footprint)).map(|mut footprint| {
             footprint.models = models;
             Ok(footprint)
         });

@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/panel_setup_formatting.cpp.
 
-use kelvin_engine::core::setup::STYLE_FLAGS;
+use falcon_engine::core::setup::STYLE_FLAGS;
 use rune::{El, col, text};
 use rune_kit::{Checkbox, Kit};
 use serde_json::{Value, json};

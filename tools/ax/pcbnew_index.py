@@ -10,11 +10,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "crates" / "api" / "python"
 INDEX = ROOT / "crates" / "ax" / "src" / "ax" / "ipc_docs" / "pcbnew_index.tsv"
 FILE_CALLS = {f"_files.{name}" for name in ("write", "copy", "move", "remove", "remove_folder", "make_folder", "tracking")} | {"os.makedirs", "self._plotter._run"}
-KELVIN_CALLS = {"_host.run", "Session.serve", "subprocess.Popen", "self._plotter._run"}
+FALCON_CALLS = {"_host.run", "Session.serve", "subprocess.Popen", "self._plotter._run"}
 BOARD_CALLS = {"_touch", "_mark_changed", "_title_block_changed", "update_items", "create_items", "delete_items", "set_title_block", "set_item_settings",
                "move_items", "rotate_items", "flip_items", "refill_zones", "fill_zones", "import_specctra_session"}
 # A read reaches these to refresh a cache or to answer a query, so the effect named here does not pass to the caller.
-CACHE_ONLY = {"_flush": {"files", "kelvin", "board"}, "_sync_outline": {"board"}, "_dim_slots": {"board"}, "GetField": {"board"}, "_query": {"files"}}
+CACHE_ONLY = {"_flush": {"files", "falcon", "board"}, "_sync_outline": {"board"}, "_dim_slots": {"board"}, "GetField": {"board"}, "_query": {"files"}}
 
 
 class _Stub:
@@ -175,8 +175,8 @@ def _effects():
             name = name or getattr(call.func, "attr", "")
             if dotted in FILE_CALLS:
                 effects.add("files")
-            if dotted in KELVIN_CALLS:
-                effects.add("kelvin")
+            if dotted in FALCON_CALLS:
+                effects.add("falcon")
             if name == "query" and any(keyword.arg == "output" for keyword in call.keywords):
                 effects.add("files")
             edited = name in BOARD_CALLS and not (name == "_touch" and module == "_netclass.py")

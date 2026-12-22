@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
-use kelvin_engine::threads::Job;
+use falcon_engine::threads::Job;
 
-use kelvin_engine::core::{DocId, Editor, Engine, LaterWrites, TextKind};
+use falcon_engine::core::{DocId, Editor, Engine, LaterWrites, TextKind};
 
 use super::{BoardChange, State, View, layers_panel, words};
 
@@ -68,7 +68,7 @@ impl State {
         if !self.waits_for_the_backup() {
             return false;
         }
-        self.after_the_backup("Saving", "Kelvin saves as soon as its backup of the project as it was is ready.", then);
+        self.after_the_backup("Saving", "Falcon saves as soon as its backup of the project as it was is ready.", then);
         true
     }
 
@@ -99,7 +99,7 @@ impl State {
         }
         if let Some(saving) = self.saving.as_mut().filter(|saving| saving.writing.as_ref().is_some_and(|writing| !writing.is_finished())) {
             saving.again = Some(editor);
-            self.say(super::feedback::Kind::Info, "Saving", "Kelvin saves again as soon as the running save ends.");
+            self.say(super::feedback::Kind::Info, "Saving", "Falcon saves again as soon as the running save ends.");
             return true;
         }
         self.save_without_waiting(editor)
@@ -163,7 +163,7 @@ impl State {
                     if let Some((path, settings)) = &local {
                         let text = settings.write();
                         note(path, &text);
-                        if let Err(error) = kelvin_engine::atomic_file::write(path, text.as_bytes()) {
+                        if let Err(error) = falcon_engine::atomic_file::write(path, text.as_bytes()) {
                             failure = Some(format!("{}: {error}", path.display()));
                         }
                     }
@@ -257,7 +257,7 @@ impl State {
         } else {
             self.written(written);
         }
-        eprintln!("kelvin: save failed: {error}");
+        eprintln!("falcon: save failed: {error}");
         super::confirm::display_save_error(self, &failure_message(&error, written));
     }
 
@@ -303,17 +303,17 @@ impl State {
         let writing = saving.writing.take()?;
         let started = std::time::Instant::now();
         if !writing.is_finished() {
-            kelvin_engine::frame_guard::touch("wait for a thread", || "the save".into());
+            falcon_engine::frame_guard::touch("wait for a thread", || "the save".into());
         }
         let written = writing.join().unwrap_or_else(|_| Written { files: Vec::new(), failure: Some("The save stopped before it finished.".into()), unrecorded: None });
         if rune::is_headless() {
-            eprintln!("kelvin: headless save wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
+            eprintln!("falcon: headless save wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
         }
         match written.failure {
             None => {
                 self.saved(&saving.files);
                 if let Some(error) = written.unrecorded {
-                    self.say(super::feedback::Kind::Refusal { near: None }, "Recovery record not written", format!("Your files are saved. Kelvin could not write the record it uses to recover an interrupted save.\n{error}"));
+                    self.say(super::feedback::Kind::Refusal { near: None }, "Recovery record not written", format!("Your files are saved. Falcon could not write the record it uses to recover an interrupted save.\n{error}"));
                 }
                 saving.again
             }
@@ -338,7 +338,7 @@ impl State {
         }
         let symbols = self.ui.view == View::Symbol;
         let Some(engine) = self.engine.as_mut() else { return };
-        let copy = engine.design().library(kelvin_engine::core::design::SCHEMATIC_COPY);
+        let copy = engine.design().library(falcon_engine::core::design::SCHEMATIC_COPY);
         let docs: Vec<DocId> = engine.modified().iter().copied().filter(|doc| Some(*doc) != copy).filter(|doc| if symbols { matches!(doc, DocId::SymbolLib(_)) } else { matches!(doc, DocId::Footprint(_)) }).collect();
         let mut written = Vec::new();
         let mut failure = None;
@@ -405,7 +405,7 @@ mod tests {
     }
 
     fn retitle(s: &mut State, title: &str) {
-        let call = kelvin_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": title }) };
+        let call = falcon_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": title }) };
         s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
     }
 
@@ -451,7 +451,7 @@ mod tests {
         assert!(asked.elapsed() < Duration::from_secs(2), "the interface does not wait for the backup");
         assert!(!s.poll_backup() && s.saving.is_none());
         assert_eq!(std::fs::read_to_string(directory.join(SCHEMATIC)).unwrap(), before, "nothing is written before the backup holds the files");
-        assert!(s.ui.toasts.iter().any(|toast| toast.detail.starts_with("Kelvin saves as soon as its backup")));
+        assert!(s.ui.toasts.iter().any(|toast| toast.detail.starts_with("Falcon saves as soon as its backup")));
         std::fs::remove_file(&lock).unwrap();
         while !s.poll_backup() {
             assert!(asked.elapsed() < Duration::from_secs(20), "the backup did not end");
@@ -459,7 +459,7 @@ mod tests {
         }
         s.finish_saving();
         assert!(std::fs::read_to_string(directory.join(SCHEMATIC)).unwrap().contains("Saved after the backup"));
-        let held = std::process::Command::new("git").arg("-C").arg(directory.join(".history")).args(["show", &format!("Save_before-kelvin_1:{SCHEMATIC}")]).output().unwrap();
+        let held = std::process::Command::new("git").arg("-C").arg(directory.join(".history")).args(["show", &format!("Save_before-falcon_1:{SCHEMATIC}")]).output().unwrap();
         assert_eq!(String::from_utf8_lossy(&held.stdout), before);
         let _ = std::fs::remove_dir_all(&directory);
     }
@@ -475,7 +475,7 @@ mod tests {
         s.open_for_test(&directory.join("pic_programmer.kicad_pro"));
         let engine = s.engine.as_mut().unwrap();
         let footprint = engine.design().pcb().footprints[0].uuid.to_string();
-        let call = kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint], "dx": 1_270_000 }) };
+        let call = falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint], "dx": 1_270_000 }) };
         engine.apply_batch(&[call]).unwrap();
         engine.backup_before_first_save().unwrap();
         std::fs::create_dir(&local).unwrap();
@@ -500,7 +500,7 @@ mod tests {
         s.open_for_test(&directory.join("pic_programmer.kicad_pro"));
         let mut hidden = Vec::new();
         for row in &mut s.doc.layers {
-            if row.id == crate::shell::model::LayerId::F_SILKS || i32::from(row.id.0) == kelvin_engine::pcb::layer::F_CRTYD.0 {
+            if row.id == crate::shell::model::LayerId::F_SILKS || i32::from(row.id.0) == falcon_engine::pcb::layer::F_CRTYD.0 {
                 row.visible = false;
                 hidden.push(row.id.0);
             }
@@ -512,7 +512,7 @@ mod tests {
         let mut again = State::blank();
         again.open_for_test(&directory.join("pic_programmer.kicad_pro"));
         let board = again.engine.as_ref().unwrap().project.as_ref().unwrap().local_settings.as_ref().unwrap().board();
-        let bits = kelvin_engine::pcb::layer::parse_hex_bits(&board.visible_layers, kelvin_engine::settings::layer_ids::PCB_LAYER_ID_COUNT as u32).unwrap();
+        let bits = falcon_engine::pcb::layer::parse_hex_bits(&board.visible_layers, falcon_engine::settings::layer_ids::PCB_LAYER_ID_COUNT as u32).unwrap();
         for layer in hidden {
             assert_eq!(bits & (1u128 << layer), 0, "layer {layer} stays hidden");
         }
@@ -573,7 +573,7 @@ mod tests {
         s.engine.as_mut().unwrap().backup_before_first_save().unwrap();
         s.autosave.writer().queue(|| std::thread::sleep(Duration::from_millis(1500)));
         let retitle = |s: &mut State, title: &str| {
-            let call = kelvin_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": title }) };
+            let call = falcon_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": title }) };
             s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
         };
         retitle(&mut s, "first of two");
@@ -601,7 +601,7 @@ mod tests {
         s.engine.as_mut().unwrap().backup_before_first_save().unwrap();
         s.autosave.writer().queue(|| std::thread::sleep(Duration::from_millis(500)));
         let retitle = |s: &mut State, title: &str| {
-            let call = kelvin_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": title }) };
+            let call = falcon_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": title }) };
             s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
         };
         retitle(&mut s, "first of two");

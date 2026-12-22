@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 pcbnew/dialogs/dialog_footprint_properties_fp_editor_base.cpp (the Fields page): the grid of fields and its buttons in Kelvin's look.
+// Port of KiCad 10.0.8 pcbnew/dialogs/dialog_footprint_properties_fp_editor_base.cpp (the Fields page): the grid of fields and its buttons in Falcon's look.
 
 use crate::shell::chrome::Cut;
 use std::borrow::Cow;

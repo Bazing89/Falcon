@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use kelvin_engine::project::tree::{FileKind, kind_extension};
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::common_settings::new_common_settings;
+use falcon_engine::project::tree::{FileKind, kind_extension};
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::common_settings::new_common_settings;
 
 use super::{NameKind, Prompt};
 use crate::shell::State;
@@ -135,7 +135,7 @@ fn rename(s: &mut State, path: &Path, name: &str) -> Result<(), String> {
     if new == path {
         return Ok(());
     }
-    if new.exists() && !kelvin_engine::same_file_on_disk(path, &new) {
+    if new.exists() && !falcon_engine::same_file_on_disk(path, &new) {
         return Err("A file with this name already exists.".to_owned());
     }
     let kind = s.manager.files.as_ref().and_then(|files| files.rows.iter().find(|row| row.item.path == path)).map(|row| row.item.kind);
@@ -171,9 +171,9 @@ fn move_to_trash(path: &Path) -> Result<(), String> {
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($env:KELVIN_TRASH, 'OnlyErrorDialogs', 'SendToRecycleBin')",
+            "Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($env:FALCON_TRASH, 'OnlyErrorDialogs', 'SendToRecycleBin')",
         ]);
-        command.env("KELVIN_TRASH", path);
+        command.env("FALCON_TRASH", path);
         command
     } else if cfg!(target_os = "macos") {
         let mut command = Command::new("osascript");
@@ -268,8 +268,8 @@ mod tests {
     #[test]
     fn a_name_with_a_separator_is_not_a_rename_into_another_folder() {
         let (dir, a, _) = two_files();
-        let escaped = Escaped(std::env::temp_dir().join(format!("kelvin-tree-escape-{}.txt", std::process::id())));
-        let escape_name = format!("../kelvin-tree-escape-{}.txt", std::process::id());
+        let escaped = Escaped(std::env::temp_dir().join(format!("falcon-tree-escape-{}.txt", std::process::id())));
+        let escape_name = format!("../falcon-tree-escape-{}.txt", std::process::id());
         let mut s = State::blank();
         for bad in [escape_name.as_str(), "a/b", "a\\b", "..", ".", ""] {
             assert_eq!(rename(&mut s, &a, bad), Err("Names cannot contain path separators.".to_owned()), "{bad:?}");

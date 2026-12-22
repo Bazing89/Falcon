@@ -2,24 +2,24 @@
 // GetEffectiveShape, TransformShapeToPolygon, MergePrimitivesAsPolygon, IsBackdrilledOrPostMachined, GetPostMachiningKnockout,
 // ViewGetLayers, ViewGetLOD).
 
-use kelvin_engine::geom::convert_basic_shapes_to_polygon::{
+use falcon_engine::geom::convert_basic_shapes_to_polygon::{
     transform_circle_to_polygon, transform_circle_to_polygon_min_segs, transform_oval_to_polygon, transform_round_chamfered_rect_to_polygon,
     transform_trapezoid_to_polygon,
 };
-use kelvin_engine::geom::corner_strategy::CornerStrategy;
-use kelvin_engine::geom::eda_angle::EdaAngle as GeomAngle;
-use kelvin_engine::geom::shape::ErrorLoc;
-use kelvin_engine::geom::shape_line_chain::ShapeLineChain;
-use kelvin_engine::geom::shape_poly_set::ShapePolySet;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::layer::{PcbLayerId, B_CU, B_MASK, B_PASTE, F_CU, F_MASK, F_PASTE};
-use kelvin_engine::pcb::pad::{Pad, PadAttrib};
-use kelvin_engine::pcb::padstack::PadShape;
-use kelvin_engine::pcb::post_machining::post_machining_knockout;
-use kelvin_engine::pcb::shape::ShapeType;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::geom::corner_strategy::CornerStrategy;
+use falcon_engine::geom::eda_angle::EdaAngle as GeomAngle;
+use falcon_engine::geom::shape::ErrorLoc;
+use falcon_engine::geom::shape_line_chain::ShapeLineChain;
+use falcon_engine::geom::shape_poly_set::ShapePolySet;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::layer::{PcbLayerId, B_CU, B_MASK, B_PASTE, F_CU, F_MASK, F_PASTE};
+use falcon_engine::pcb::pad::{Pad, PadAttrib};
+use falcon_engine::pcb::padstack::PadShape;
+use falcon_engine::pcb::post_machining::post_machining_knockout;
+use falcon_engine::pcb::shape::ShapeType;
+use falcon_engine::settings::layer_ids::*;
 
 use super::geometry::*;
 use super::shape::{effective_parts, Part};
@@ -634,7 +634,7 @@ impl Painter<'_> {
     fn draw_pad_netname(&mut self, pad: &Pad, layer: PcbLayerId, bbox: (V2, V2)) {
         let display = self.st.display;
         let mut netname = String::new();
-        let pad_number = if display.pad_numbers { kelvin_engine::font::strings::unescape_string(&pad.number) } else { String::new() };
+        let pad_number = if display.pad_numbers { falcon_engine::font::strings::unescape_string(&pad.number) } else { String::new() };
         if display.net_names == 1 || display.net_names == 3 {
             netname = self.display_netname(pad.net);
         }
@@ -731,9 +731,9 @@ impl Painter<'_> {
 
     pub fn display_netname(&self, net: i32) -> String {
         if let Some(name) = self.st.inputs.net_names.get(&net) {
-            return kelvin_engine::font::strings::unescape_string(name);
+            return falcon_engine::font::strings::unescape_string(name);
         }
         let name = self.net_name(net);
-        kelvin_engine::font::strings::unescape_string(name.rsplit('/').next().unwrap_or(&name))
+        falcon_engine::font::strings::unescape_string(name.rsplit('/').next().unwrap_or(&name))
     }
 }

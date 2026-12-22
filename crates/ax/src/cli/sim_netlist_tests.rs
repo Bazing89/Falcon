@@ -1,5 +1,5 @@
-use kelvin_engine::sim::simulator::ngspice::Plot;
-use kelvin_engine::sim::simulator::raw::{Data, RawPlot, Vector};
+use falcon_engine::sim::simulator::ngspice::Plot;
+use falcon_engine::sim::simulator::raw::{Data, RawPlot, Vector};
 use serde_json::{Value, json};
 
 use super::*;
@@ -44,7 +44,7 @@ fn contract_the_netlist_is_rewritten_from_typed_values_only() {
     let text = "*#shell echo title\n*#shell echo body\nV1 IN 0 DC 0\n+ AC 1 ; shell\nR1 in out 1k\nC1 out 0 100nF\n.print ac v(out)\n.ac dec 10 10 1Meg\n.end\n";
     assert_eq!(
         prepared(text, &["V(OUT)", "I(v1)"], None).unwrap(),
-        "kelvin netlist\nv1 in 0 dc 0e0 ac 1e0 0e0\nr1 in out 1e3\nc1 out 0 1.0000000000000001e-7\n.ac dec 10 1e1 1e6\n.end\n"
+        "falcon netlist\nv1 in 0 dc 0e0 ac 1e0 0e0\nr1 in out 1e3\nc1 out 0 1.0000000000000001e-7\n.ac dec 10 1e1 1e6\n.end\n"
     );
 }
 
@@ -168,7 +168,7 @@ fn contract_a_refused_device_or_model_names_the_schematic_run_and_a_refused_prog
     for line in ["D1 out 0 D1N4148", "Q1 out in 0 npn", "X1 in out sub", ".model D1N4148 D(Is=2.52n)", ".subckt amp a b", ".param r=1"] {
         let text = format!("title\nV1 in 0 AC 1\nR1 in out 1k\n{line}\n.ac dec 10 1 1k\n");
         let error = prepared(&text, &["V(out)"], None).unwrap_err();
-        assert!(error.starts_with("line 4:") && error.contains("kelvin sch sim FILE.kicad_sch --signal"), "{line}: {error}");
+        assert!(error.starts_with("line 4:") && error.contains("falcon sch sim FILE.kicad_sch --signal"), "{line}: {error}");
     }
     for line in [".control", ".include /etc/hosts", ".inc x.cir", ".lib x.lib tt", ".csparam x=1"] {
         let text = format!("title\nV1 in 0 AC 1\nR1 in out 1k\n{line}\n.ac dec 10 1 1k\n");
@@ -239,7 +239,7 @@ fn contract_a_failed_or_short_run_is_never_reported_as_json_numbers_and_one_bad_
     let probes = [probe("V(out)", "v(out)", "V"), probe("V(gone)", "v(gone)", "V")];
     let entries = measure_json(&transient("", &[0.0, 3.0, 1.0]), &tran(2e-3), &probes, &[], &[]).unwrap();
     assert_eq!((&entries[0]["status"], &entries[1]["status"]), (&json!("ok"), &json!("failed")));
-    let (text, ok) = json::reply("kelvin sim netlist", json::analysis("tran", ".tran 1e-6 2e-3 0e0", "s"), entries, vec!["Ignored: .print".to_string()]);
+    let (text, ok) = json::reply("falcon sim netlist", json::analysis("tran", ".tran 1e-6 2e-3 0e0", "s"), entries, vec!["Ignored: .print".to_string()]);
     let reply: Value = serde_json::from_str(&text).unwrap();
     assert!(!ok);
     assert_eq!((&reply["ok"], &reply["exit_code"], &reply["notes"]), (&json!(false), &json!(2), &json!(["Ignored: .print"])));
@@ -252,7 +252,7 @@ fn logic_json_operating_point_is_the_divider_value() {
     let op = results("op", "", vec![("v(out)", vec![2.5])]);
     let entries = measure_json(&op, &Analysis::Op, &[probe("V(out)", "v(out)", "V")], &[], &[]).unwrap();
     assert_eq!(entries[0], json!({ "signal": "V(out)", "unit": "V", "status": "ok", "value": 2.5, "warnings": [], "problems": [] }));
-    let (text, ok) = json::reply("kelvin sim netlist", json::analysis("op", ".op", ""), entries, Vec::new());
+    let (text, ok) = json::reply("falcon sim netlist", json::analysis("op", ".op", ""), entries, Vec::new());
     assert!(ok && serde_json::from_str::<Value>(&text).unwrap()["exit_code"] == 0);
 }
 
@@ -304,5 +304,5 @@ fn contract_json_is_one_optional_flag_and_its_errors_are_json_while_text_errors_
     assert_eq!((refused.code, refused.stderr.as_str(), &reply["ok"], &reply["exit_code"], &reply["signals"]), (ERR_ARGS, "", &json!(false), &json!(1), &json!([])));
     assert!(reply["problems"][0].as_str().unwrap().starts_with("give --signal 1 to 8 times"), "{reply}");
     let text = run(&argv(&[]));
-    assert!(text.code == ERR_ARGS && text.stdout.is_empty() && text.stderr.contains("give --signal 1 to 8 times") && text.stderr.contains("Usage: kelvin sim netlist"), "{text:?}");
+    assert!(text.code == ERR_ARGS && text.stdout.is_empty() && text.stderr.contains("give --signal 1 to 8 times") && text.stderr.contains("Usage: falcon sim netlist"), "{text:?}");
 }

@@ -21,10 +21,10 @@ fn kicad(s: &State, path: &str) -> Option<serde_json::Value> {
 
 
 #[test]
-fn the_kelvin_update_check_is_kelvins_own_switch_and_never_the_setting_of_kicad() {
+fn the_falcon_update_check_is_falcons_own_switch_and_never_the_setting_of_kicad() {
     let mut s = opened(*PACKAGES);
     assert!(!s.preferences.as_ref().unwrap().updates, "unanswered means off");
-    s.preferences_toggle(*PACKAGES, row(*PACKAGES, "Check for Kelvin updates on startup"));
+    s.preferences_toggle(*PACKAGES, row(*PACKAGES, "Check for Falcon updates on startup"));
     let preferences = s.preferences.as_ref().unwrap();
     assert!(preferences.updates);
     assert!(!preferences.touched[File::Kicad as usize], "the kicad file is not written for it");

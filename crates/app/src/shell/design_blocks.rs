@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 common/widgets/panel_design_block_chooser.cpp over the engine's design block queries: the
 // library tree with its search and the actions of the design block panel.
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_app::canvas::CANVAS_MARK;
+use falcon_engine::kiid::Kiid;
+use falcon_app::canvas::CANVAS_MARK;
 use rune::{Color, Cursor, El, TextEdit, col, edit_access, el, row, spacer, text, text_input};
 use serde_json::{Value, json};
 
@@ -155,7 +155,7 @@ pub(super) fn has_linked_group(s: &State) -> bool {
 }
 
 fn linked_sheet_group(s: &State) -> Option<Kiid> {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     let group = s.selected_group()?;
     let design = s.engine.as_ref()?.design();
     let (doc, _) = design.find_one(group).ok()?;
@@ -418,15 +418,15 @@ fn second_block(s: &mut State) {
         let schematic = design.schematic.as_ref()?;
         let sheets = s.sheets.as_ref()?;
         Some(sheets.screen(schematic).items.iter().filter_map(|item| match item {
-            kelvin_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.uuid.to_string()),
+            falcon_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.uuid.to_string()),
             _ => None,
         }).take(3).collect())
     }).unwrap_or_default();
     if symbols.len() < 3 {
-        eprintln!("kelvin: scene set-up sheet-design-blocks: the sheet holds fewer than three symbols to save");
+        eprintln!("falcon: scene set-up sheet-design-blocks: the sheet holds fewer than three symbols to save");
         return;
     }
-    s.engine_call(kelvin_engine::core::Call { command: "design_block.save_selection".into(), args: json!({ "ids": symbols, "library": "Blocks", "name": "Programmer", "description": "The first three symbols of the programmer", "keywords": "pic programmer", "overwrite": true }) });
+    s.engine_call(falcon_engine::core::Call { command: "design_block.save_selection".into(), args: json!({ "ids": symbols, "library": "Blocks", "name": "Programmer", "description": "The first three symbols of the programmer", "keywords": "pic programmer", "overwrite": true }) });
 }
 
 pub fn scene(s: &mut State) {
@@ -434,7 +434,7 @@ pub fn scene(s: &mut State) {
     second_block(s);
     toggle(s);
     if s.design_blocks.as_ref().is_some_and(|panel| panel.blocks.is_empty()) {
-        eprintln!("kelvin: scene set-up sheet-design-blocks: the Blocks library holds no design block");
+        eprintln!("falcon: scene set-up sheet-design-blocks: the Blocks library holds no design block");
     }
     let first = s.design_blocks.as_ref().and_then(|panel| panel.blocks.first()).map(|block| block.id.clone());
     if let Some(id) = first {
@@ -462,7 +462,7 @@ pub fn board_scene(s: &mut State) {
         ("design_block.save_board", json!({ "library": "Blocks", "name": "Programmer", "description": "The whole programmer board", "keywords": "pic programmer", "overwrite": true })),
         ("design_block.save_board", json!({ "library": "Blocks", "name": "Sockets", "description": "The sockets of the programmer", "keywords": "socket connector", "overwrite": true })),
     ] {
-        s.engine_call(kelvin_engine::core::Call { command: command.into(), args });
+        s.engine_call(falcon_engine::core::Call { command: command.into(), args });
     }
     toggle(s);
     select(s, "Blocks:Programmer");

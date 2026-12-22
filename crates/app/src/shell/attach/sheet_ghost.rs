@@ -1,13 +1,13 @@
 use std::collections::HashSet;
 use std::thread::JoinHandle;
 
-use kelvin_engine::core::{Call, Design, Engine};
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::eeschema_settings::EeschemaSettings;
-use kelvin_render::sch::SheetScene;
-use kelvin_render::{Emphasis, Handle, Scene};
+use falcon_engine::core::{Call, Design, Engine};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::eeschema_settings::EeschemaSettings;
+use falcon_render::sch::SheetScene;
+use falcon_render::{Emphasis, Handle, Scene};
 
 use super::super::plugins::Change;
 use super::super::sheets::{Sheets, box_of};
@@ -149,7 +149,7 @@ impl State {
         let (sheets, eeschema, changed, first) = (sheets.detached(), self.ui.eeschema.clone(), pending.changed.clone(), pending.was.is_none());
         let waker = self.waker.clone().or_else(|| self.agents.wake_window.clone());
         let run = std::thread::Builder::new()
-            .name("kelvin-sheet-ghost".into())
+            .name("falcon-sheet-ghost".into())
             .stack_size(STACK)
             .spawn(move || {
                 let built = build(&sheets, proposed, colors, &eeschema, &changed, first);

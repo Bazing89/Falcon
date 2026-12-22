@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use kelvin_engine::ax::toon;
+use falcon_engine::ax::toon;
 use serde_json::{Map, Value, json};
 
 use crate::ax::{Format, Out, Syntax};
@@ -60,7 +60,7 @@ fn with_why(mut args: Value, why: &Option<String>) -> Value {
 fn script_of(plan: &[Value]) -> Result<String, String> {
     let steps = serde_json::to_string(plan).map_err(|error| error.to_string())?;
     Ok(format!(
-        "const plan = {steps}; const made = [];\nplan.forEach((step, at) => {{ try {{ const done = kelvin.apply(step); if (done.output !== undefined) made.push({{step: at, command: step.command, output: done.output}}); }} catch (e) {{ if (e && typeof e === 'object') e.target = 'plan[' + at + '] ' + step.command; throw e; }} }});\nreturn made.length ? made : undefined;"
+        "const plan = {steps}; const made = [];\nplan.forEach((step, at) => {{ try {{ const done = falcon.apply(step); if (done.output !== undefined) made.push({{step: at, command: step.command, output: done.output}}); }} catch (e) {{ if (e && typeof e === 'object') e.target = 'plan[' + at + '] ' + step.command; throw e; }} }});\nreturn made.length ? made : undefined;"
     ))
 }
 
@@ -292,7 +292,7 @@ fn run_request<S>(state: &mut S, keys: &mut Keys, inner: Inner<S>, args: Value, 
     let limit = args["limit"].as_u64().unwrap_or(LIMIT_SECONDS);
     plan::exports::preflight(state, inner, &exports, &why)?;
     if let Some(name) = &checkpoint {
-        let code = format!("kelvin.checkpoint({})", Value::from(name.as_str()));
+        let code = format!("falcon.checkpoint({})", Value::from(name.as_str()));
         inner(state, "execute", with_why(with_json(json!({ "code": code, "preview": false })), &why))?;
     }
     let mut plan_stopped: Option<String> = None;
@@ -677,7 +677,7 @@ mod tests {
     #[test]
     fn the_refusal_of_the_gate_comes_back_unchanged() {
         let mut log = Log::new();
-        let error = run(&mut log, &mut Keys::default(), refused, json!({ "code": "kelvin.apply({})" })).err().unwrap();
+        let error = run(&mut log, &mut Keys::default(), refused, json!({ "code": "falcon.apply({})" })).err().unwrap();
         assert_eq!(error, "error: the design has unaccepted changes");
         assert!(log.iter().all(|call| call.0 != "save"));
     }
@@ -762,7 +762,7 @@ mod tests {
         let reply = run(&mut log, &mut Keys::default(), worse_drc, json!({ "code": "x", "save": true })).unwrap().text;
         assert!(reply.contains("next[3]{call,why}"), "{reply}");
         assert!(reply.contains("render {violation: 7}"), "{reply}");
-        assert!(reply.contains("kelvin.drc.local({parts: ['U1']})"), "{reply}");
+        assert!(reply.contains("falcon.drc.local({parts: ['U1']})"), "{reply}");
         assert!(reply.contains(r#"do {undo: \"undo\"}"#), "{reply}");
         assert!(!reply.contains("check {"), "{reply}");
         let mut log = Log::new();

@@ -6,18 +6,18 @@ use std::process::{Command, ExitCode};
 use std::sync::Arc;
 use std::time::Instant;
 
-use kelvin_engine::geom::memo::{Hasher, Memo};
-use kelvin_engine::geom::shape_poly_set::{ShapePolySet, Threads};
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::layer::{Lset, PcbLayerId, EDGE_CUTS};
-use kelvin_engine::pcb::polyline::LineChain;
-use kelvin_engine::pcb::shape::ShapeType;
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::pcb::zone::{CornerSmoothing, IslandRemovalMode, Zone, ZoneConnection, ZoneFillMode};
-use kelvin_engine::pcb::zone_fill::{fill_board_zones, fill_memo_for_board, fill_memo_stats, release_all_fill_memos, release_idle_fill_memos, set_fill_memo_enabled, set_fill_memo_min_vertices};
+use falcon_engine::geom::memo::{Hasher, Memo};
+use falcon_engine::geom::shape_poly_set::{ShapePolySet, Threads};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::layer::{Lset, PcbLayerId, EDGE_CUTS};
+use falcon_engine::pcb::polyline::LineChain;
+use falcon_engine::pcb::shape::ShapeType;
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::pcb::zone::{CornerSmoothing, IslandRemovalMode, Zone, ZoneConnection, ZoneFillMode};
+use falcon_engine::pcb::zone_fill::{fill_board_zones, fill_memo_for_board, fill_memo_stats, release_all_fill_memos, release_idle_fill_memos, set_fill_memo_enabled, set_fill_memo_min_vertices};
 
 fn scratch() -> PathBuf {
     let dir = std::env::temp_dir().join(format!("zones-attack-{}", std::process::id()));
@@ -121,7 +121,7 @@ fn make_work(shown: &str, tag: &str) -> Option<(Work, State)> {
         }
     }
     let pcb = dir.join(format!("{stem}.kicad_pcb"));
-    let board = kelvin_engine::pcb::parse_board(&fs::read_to_string(&pcb).ok()?).ok()?;
+    let board = falcon_engine::pcb::parse_board(&fs::read_to_string(&pcb).ok()?).ok()?;
     let pro = fs::read_to_string(pcb.with_extension("kicad_pro")).ok();
     let dru = fs::read_to_string(pcb.with_extension("kicad_dru")).ok();
     Some((Work { dir, pcb }, State { board, pro, dru }))
@@ -170,8 +170,8 @@ fn compare(source: &str, a: &Board, b: &Board) -> Vec<String> {
             problems.push(format!("is_filled of zone {index} differs"));
         }
     }
-    let ta = crate::zones::without_new_uuids(source, &kelvin_engine::pcb::write_board(a));
-    let tb = crate::zones::without_new_uuids(source, &kelvin_engine::pcb::write_board(b));
+    let ta = crate::zones::without_new_uuids(source, &falcon_engine::pcb::write_board(a));
+    let tb = crate::zones::without_new_uuids(source, &falcon_engine::pcb::write_board(b));
     if ta != tb {
         problems.push(format!("written boards differ ({:016x} vs {:016x})", fnv1a(ta.as_bytes()), fnv1a(tb.as_bytes())));
     }
@@ -416,7 +416,7 @@ fn apply_edit(kind: usize, state: &mut State, random: &mut Random) -> bool {
             zone.do_not_allow_zone_fills = true;
             zone.net = 0;
             zone.layers = Lset::of(&[layers[random.below(layers.len())]]);
-            zone.outline = vec![LineChain { shapes: kelvin_engine::geom::point_shapes::PointShapes::plain(points.len()), points, arcs: Vec::new(), closed: true }];
+            zone.outline = vec![LineChain { shapes: falcon_engine::geom::point_shapes::PointShapes::plain(points.len()), points, arcs: Vec::new(), closed: true }];
             board.zones.push(zone);
             true
         }
@@ -432,7 +432,7 @@ fn apply_edit(kind: usize, state: &mut State, random: &mut Random) -> bool {
             let mut chain = LineChain { closed: false, ..LineChain::default() };
             chain.append(V2::new(center.x - half, center.y - half));
             chain.append(V2::new(center.x + half, center.y - half));
-            chain.append_arc(kelvin_engine::pcb::polyline::ShapeArc::new(V2::new(center.x + half, center.y - half), V2::new(center.x + half + mm(2.0), center.y), V2::new(center.x + half, center.y + half)));
+            chain.append_arc(falcon_engine::pcb::polyline::ShapeArc::new(V2::new(center.x + half, center.y - half), V2::new(center.x + half + mm(2.0), center.y), V2::new(center.x + half, center.y + half)));
             chain.append(V2::new(center.x - half, center.y + half));
             chain.closed = true;
             let mut zone = Zone::new();
@@ -534,7 +534,7 @@ fn edits(run: &Run) -> Outcome {
     {
         let (plain, _) = fill_state(&work, &state, true);
         let (with, _) = fill_state(&work, &state, false);
-        let source = kelvin_engine::pcb::write_board(&state.board);
+        let source = falcon_engine::pcb::write_board(&state.board);
         let problems = compare(&source, &with, &plain);
         if !problems.is_empty() {
             outcome.mismatches += 1;
@@ -571,7 +571,7 @@ fn edits(run: &Run) -> Outcome {
             }
         }
         outcome.steps += 1;
-        let source = kelvin_engine::pcb::write_board(&next.board);
+        let source = falcon_engine::pcb::write_board(&next.board);
         let (plain, _) = fill_state(&work, &next, true);
         let before = counters(&work.pcb);
         let (with, _) = fill_state(&work, &next, false);

@@ -3,7 +3,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 
-use kelvin_engine::project::backup::sha256_hex;
+use falcon_engine::project::backup::sha256_hex;
 use serde_json::{Value, json};
 
 const HINT_FILES: [&str; 17] = [
@@ -54,8 +54,8 @@ pub(crate) fn tool_counts(root: &Path) -> Result<(usize, usize), String> {
     Ok((count(Surface::Default)?, count(Surface::Full)?))
 }
 
-fn spawn_mcp(kelvin: Option<&Path>, surface: Surface, root: &Path) -> Result<Served, String> {
-    let mut command = match kelvin {
+fn spawn_mcp(falcon: Option<&Path>, surface: Surface, root: &Path) -> Result<Served, String> {
+    let mut command = match falcon {
         Some(binary) => {
             let mut command = Command::new(binary);
             command.arg("mcp");
@@ -64,38 +64,38 @@ fn spawn_mcp(kelvin: Option<&Path>, surface: Surface, root: &Path) -> Result<Ser
         None => {
             let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
             let mut command = Command::new(cargo);
-            command.args(["run", "-q", "-p", "kelvin-cli", "--bin", "kelvin", "--", "mcp"]);
+            command.args(["run", "-q", "-p", "falcon-cli", "--bin", "falcon", "--", "mcp"]);
             command
         }
     };
-    command.current_dir(root).env_remove("KELVIN_MCP_INSTRUCTIONS").env_remove("KELVIN_MCP_TOOLS");
+    command.current_dir(root).env_remove("FALCON_MCP_INSTRUCTIONS").env_remove("FALCON_MCP_TOOLS");
     match surface {
         Surface::Default => {}
-        Surface::Legacy => { command.env("KELVIN_MCP_TOOLS", "legacy"); }
+        Surface::Legacy => { command.env("FALCON_MCP_TOOLS", "legacy"); }
         Surface::Full => { command.arg("--full-tools"); }
     }
     command.stdin(Stdio::piped()).stdout(Stdio::piped());
-    let mut child = command.spawn().map_err(|e| format!("start the kelvin MCP server: {e}"))?;
+    let mut child = command.spawn().map_err(|e| format!("start the falcon MCP server: {e}"))?;
     let mut stdin = child.stdin.take().expect("the server stdin is piped");
     let initialize = json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": { "name": "agent-text", "version": "0" } } });
     let list = json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {} });
-    writeln!(stdin, "{initialize}").map_err(|e| format!("write initialize to the kelvin server: {e}"))?;
-    writeln!(stdin, "{list}").map_err(|e| format!("write tools/list to the kelvin server: {e}"))?;
-    stdin.flush().map_err(|e| format!("flush to the kelvin server: {e}"))?;
+    writeln!(stdin, "{initialize}").map_err(|e| format!("write initialize to the falcon server: {e}"))?;
+    writeln!(stdin, "{list}").map_err(|e| format!("write tools/list to the falcon server: {e}"))?;
+    stdin.flush().map_err(|e| format!("flush to the falcon server: {e}"))?;
     let mut reader = BufReader::new(child.stdout.take().expect("the server stdout is piped"));
     let read_reply = |reader: &mut BufReader<std::process::ChildStdout>| -> Result<Value, String> {
         let mut line = String::new();
-        reader.read_line(&mut line).map_err(|e| format!("read the kelvin server reply: {e}"))?;
+        reader.read_line(&mut line).map_err(|e| format!("read the falcon server reply: {e}"))?;
         if line.trim().is_empty() {
-            return Err("the kelvin server closed its stdout without a reply".into());
+            return Err("the falcon server closed its stdout without a reply".into());
         }
-        serde_json::from_str(&line).map_err(|e| format!("the kelvin server replied with non-JSON {line:?}: {e}"))
+        serde_json::from_str(&line).map_err(|e| format!("the falcon server replied with non-JSON {line:?}: {e}"))
     };
     let mut collect = || -> Result<Served, String> {
         let first = read_reply(&mut reader)?;
         let second = read_reply(&mut reader)?;
         let (init, listed) = if first["id"] == 1 { (first, second) } else { (second, first) };
-        let instructions = init["result"]["instructions"].as_str().ok_or("the kelvin server sent no instructions in its initialize reply")?.to_string();
+        let instructions = init["result"]["instructions"].as_str().ok_or("the falcon server sent no instructions in its initialize reply")?.to_string();
         let mut tools = listed["result"].clone();
         let mut seen = std::collections::HashSet::new();
         let mut cursor = tools.as_object_mut().and_then(|object| object.remove("nextCursor"));
@@ -122,31 +122,31 @@ fn sources(root: &Path, served: &Served, legacy: &Served) -> Result<Vec<SourceTe
     let mut out = vec![
         SourceText { name: "instructions".into(), text: served.instructions.clone() },
         SourceText { name: "instructions legacy".into(), text: legacy.instructions.clone() },
-        SourceText { name: "instructions attached".into(), text: kelvin_ax::do_tool::instructions(true) },
+        SourceText { name: "instructions attached".into(), text: falcon_ax::do_tool::instructions(true) },
         SourceText { name: "tools/list".into(), text: serde_json::to_string(&served.tools).map_err(|e| e.to_string())? },
         SourceText { name: "tools/list legacy".into(), text: serde_json::to_string(&legacy.tools).map_err(|e| e.to_string())? },
     ];
-    for def in kelvin_ax::ax::TOOLS {
+    for def in falcon_ax::ax::TOOLS {
         out.push(SourceText { name: format!("tool {} description", def.name), text: def.description.to_string() });
         out.push(SourceText { name: format!("tool {} schema", def.name), text: serde_json::to_string(&(def.schema)()).map_err(|e| e.to_string())? });
     }
-    out.push(SourceText { name: "tool execute description".into(), text: kelvin_ax::codemode::EXECUTE.to_string() });
-    out.push(SourceText { name: "tool execute schema".into(), text: serde_json::to_string(&kelvin_ax::codemode::execute_schema()).map_err(|e| e.to_string())? });
-    out.push(SourceText { name: "tool plugin description".into(), text: kelvin_ax::codemode::PLUGIN.to_string() });
-    out.push(SourceText { name: "tool plugin schema".into(), text: serde_json::to_string(&kelvin_ax::codemode::plugin_schema()).map_err(|e| e.to_string())? });
+    out.push(SourceText { name: "tool execute description".into(), text: falcon_ax::codemode::EXECUTE.to_string() });
+    out.push(SourceText { name: "tool execute schema".into(), text: serde_json::to_string(&falcon_ax::codemode::execute_schema()).map_err(|e| e.to_string())? });
+    out.push(SourceText { name: "tool plugin description".into(), text: falcon_ax::codemode::PLUGIN.to_string() });
+    out.push(SourceText { name: "tool plugin schema".into(), text: serde_json::to_string(&falcon_ax::codemode::plugin_schema()).map_err(|e| e.to_string())? });
     let mut search = String::new();
-    for doc in kelvin_ax::codemode::docs() {
+    for doc in falcon_ax::codemode::docs() {
         search.push_str(&format!("{} {} {}\n", doc.name, doc.via, doc.about));
         for arg in &doc.args {
             search.push_str(&format!("{} {} {} {}\n", arg.name, arg.kind, arg.need, arg.about));
         }
     }
     out.push(SourceText { name: "search docs".into(), text: search });
-    out.push(SourceText { name: "skill".into(), text: kelvin_ax::ax::shell::skill() });
-    out.push(SourceText { name: "workflows".into(), text: kelvin_ax::ax::shell::workflows() });
-    let types_path = root.join("crates/plugins/kelvin.d.ts");
+    out.push(SourceText { name: "skill".into(), text: falcon_ax::ax::shell::skill() });
+    out.push(SourceText { name: "workflows".into(), text: falcon_ax::ax::shell::workflows() });
+    let types_path = root.join("crates/plugins/falcon.d.ts");
     let types = fs::read_to_string(&types_path).map_err(|e| format!("read {}: {e}", types_path.display()))?;
-    out.push(SourceText { name: "kelvin.d.ts".into(), text: types });
+    out.push(SourceText { name: "falcon.d.ts".into(), text: types });
     let surface_path = root.join("crates/cli/src/surface.rs");
     let surface_text = fs::read_to_string(&surface_path).map_err(|e| format!("read {}: {e}", surface_path.display()))?;
     out.push(SourceText { name: "crates/cli/src/surface.rs (whole)".into(), text: surface_text });
@@ -240,13 +240,13 @@ fn evaluate_hash(sha256: &str, tools_bytes: usize, instructions_bytes: usize, pi
     problems
 }
 
-fn check_at(root: &Path, kelvin: Option<&Path>) -> Result<(Vec<String>, Served), String> {
+fn check_at(root: &Path, falcon: Option<&Path>) -> Result<(Vec<String>, Served), String> {
     let mut problems = Vec::new();
     let denied_path = root.join("xtask/checks/agent-text-deny.txt");
     let denied_text = fs::read_to_string(&denied_path).map_err(|e| format!("read {}: {e}", denied_path.display()))?;
     let denied = parse_deny(&denied_text);
-    let served = spawn_mcp(kelvin, Surface::Default, root)?;
-    let legacy = spawn_mcp(kelvin, Surface::Legacy, root)?;
+    let served = spawn_mcp(falcon, Surface::Default, root)?;
+    let legacy = spawn_mcp(falcon, Surface::Legacy, root)?;
     problems.extend(deny_matches(&sources(root, &served, &legacy)?, &denied));
     let pin_path = root.join("xtask/checks/agent-text-hash.txt");
     let pin_text = fs::read_to_string(&pin_path).map_err(|e| format!("read {}: {e}", pin_path.display()))?;
@@ -259,8 +259,8 @@ fn check_at(root: &Path, kelvin: Option<&Path>) -> Result<(Vec<String>, Served),
     Ok((problems, served))
 }
 
-fn update_at(root: &Path, kelvin: Option<&Path>) -> Result<(), String> {
-    let served = spawn_mcp(kelvin, Surface::Default, root)?;
+fn update_at(root: &Path, falcon: Option<&Path>) -> Result<(), String> {
+    let served = spawn_mcp(falcon, Surface::Default, root)?;
     let (sha256, tools_bytes, instructions_bytes) = served_info(&served)?;
     let pin_path = root.join("xtask/checks/agent-text-hash.txt");
     let existing = fs::read_to_string(&pin_path).ok().and_then(|text| parse_pin(&text).ok());
@@ -279,17 +279,17 @@ pub fn run(args: &[&str]) -> ExitCode {
         }
     };
     let mut update = false;
-    let mut kelvin: Option<PathBuf> = None;
+    let mut falcon: Option<PathBuf> = None;
     let mut words = args.iter().copied();
     let parsed = loop {
         match words.next() {
             None => break Ok(()),
             Some("--update") => update = true,
-            Some("--kelvin") => match words.next() {
-                Some(binary) => kelvin = Some(PathBuf::from(binary)),
-                None => break Err("usage: cargo xtask agent-text [--kelvin BIN] [--update]".to_string()),
+            Some("--falcon") => match words.next() {
+                Some(binary) => falcon = Some(PathBuf::from(binary)),
+                None => break Err("usage: cargo xtask agent-text [--falcon BIN] [--update]".to_string()),
             },
-            Some(other) => break Err(format!("unexpected argument {other:?}; usage: cargo xtask agent-text [--kelvin BIN] [--update]")),
+            Some(other) => break Err(format!("unexpected argument {other:?}; usage: cargo xtask agent-text [--falcon BIN] [--update]")),
         }
     };
     if let Err(error) = parsed {
@@ -297,9 +297,9 @@ pub fn run(args: &[&str]) -> ExitCode {
         return ExitCode::FAILURE;
     }
     let outcome = if update {
-        update_at(&root, kelvin.as_deref()).map(|()| ExitCode::SUCCESS)
+        update_at(&root, falcon.as_deref()).map(|()| ExitCode::SUCCESS)
     } else {
-        match check_at(&root, kelvin.as_deref()) {
+        match check_at(&root, falcon.as_deref()) {
             Ok((problems, served)) => {
                 for problem in &problems {
                     println!("{problem}");
@@ -334,7 +334,7 @@ mod tests {
     use std::path::PathBuf;
 
     fn fixture_root() -> PathBuf {
-        let root = std::env::temp_dir().join(format!("kelvin-agent-text-a9c-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("falcon-agent-text-a9c-{}", std::process::id()));
         if root.exists() {
             fs::remove_dir_all(&root).unwrap();
         }
@@ -344,7 +344,7 @@ mod tests {
             fs::write(&path, text).unwrap();
         };
         write("crates/cli/src/surface.rs", "plain surface text, attached tools included\n");
-        write("crates/plugins/kelvin.d.ts", "declare const kelvin: object;\n");
+        write("crates/plugins/falcon.d.ts", "declare const falcon: object;\n");
         for relative in HINT_FILES {
             write(relative, "a hint sentence lives here\n");
         }
@@ -360,7 +360,7 @@ mod tests {
         let root = fixture_root();
         let collected = sources(&root, &hand_served("hand instructions"), &hand_served("legacy instructions")).unwrap();
         let names: BTreeSet<&str> = collected.iter().map(|source| source.name.as_str()).collect();
-        for expected in ["instructions", "instructions legacy", "instructions attached", "crates/ax/src/do_tool.rs (whole)", "tools/list", "tools/list legacy", "tool execute description", "tool plugin description", "search docs", "skill", "kelvin.d.ts", "crates/cli/src/surface.rs (whole)", "crates/engine/src/ax/error.rs (whole)"] {
+        for expected in ["instructions", "instructions legacy", "instructions attached", "crates/ax/src/do_tool.rs (whole)", "tools/list", "tools/list legacy", "tool execute description", "tool plugin description", "search docs", "skill", "falcon.d.ts", "crates/cli/src/surface.rs (whole)", "crates/engine/src/ax/error.rs (whole)"] {
             assert!(names.contains(expected), "collector is missing {expected}: {names:?}");
         }
         let mut mutated = collected.clone();
@@ -371,7 +371,7 @@ mod tests {
         let hit: BTreeSet<&str> = problems.iter().map(|problem| problem.split(':').next().unwrap_or_default()).collect();
         assert_eq!(hit.len(), collected.len(), "{problems:?}");
         assert!(problems.iter().all(|problem| problem.contains("C50")), "{problems:?}");
-        let neutral = SourceText { name: "neutral".into(), text: "board.route {from:\"R4.1\", to:\"U7.3\"} kelvin.drc.local({parts:[\"Q2\"]}) nets:{\"1\":\"SIG\"} ref C501".into() };
+        let neutral = SourceText { name: "neutral".into(), text: "board.route {from:\"R4.1\", to:\"U7.3\"} falcon.drc.local({parts:[\"Q2\"]}) nets:{\"1\":\"SIG\"} ref C501".into() };
         assert!(deny_matches(&[neutral], &["C50".to_string()]).is_empty());
         fs::remove_dir_all(&root).unwrap();
     }

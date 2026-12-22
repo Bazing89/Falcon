@@ -20,12 +20,12 @@ fn every_command_and_handled_action_is_reachable() {
         .flat_map(|def| [(def.title.to_owned(), Target::Engine(def.name)), (def.name.to_owned(), Target::Engine(def.name))]);
     for dialog in crate::dialogs::pcb::DIALOGS {
         let by_properties = COMMANDS.iter().any(|def| def.name == dialog.command && def.kicad_actions.contains(&"pcbnew.InteractiveEdit.properties"));
-        let by_query = kelvin_engine::core::find_query(dialog.command).is_some() && s.keymap.binds.iter().any(|b| b.id == "pcbnew.InteractiveSelection.FilterSelection");
+        let by_query = falcon_engine::core::find_query(dialog.command).is_some() && s.keymap.binds.iter().any(|b| b.id == "pcbnew.InteractiveSelection.FilterSelection");
         let by_action = COMMANDS.iter().any(|def| def.name == dialog.command && def.kicad_actions.iter().any(|id| s.keymap.binds.iter().any(|b| b.id == *id)));
         assert!(by_properties || by_query || by_action || s.keymap.binds.iter().any(|b| b.command == Some(dialog.command)), "{} has no action row", dialog.title);
     }
     let sheet = crate::test_ref::scratch("palette-sheet").join("palette-sheet.kicad_wks");
-    std::fs::write(&sheet, kelvin_engine::project::drawing_sheet::DEFAULT_DRAWING_SHEET).expect("the drawing sheet is written");
+    std::fs::write(&sheet, falcon_engine::project::drawing_sheet::DEFAULT_DRAWING_SHEET).expect("the drawing sheet is written");
     let mut editing_sheet = State::blank();
     crate::shell::drawing_sheet_editor::open(&mut editing_sheet, &sheet).expect("the drawing sheet opens");
     let _ = std::fs::remove_file(&sheet);
@@ -103,7 +103,7 @@ fn the_ascii_path_of_the_search_scores_and_marks_exactly_as_the_general_path_doe
 
 #[test]
 fn subsequence_takes_word_starts_and_runs_only() {
-    assert!(fuzzy("lay", "Switch between Kelvin and KiCad keys").is_none());
+    assert!(fuzzy("lay", "Switch between Falcon and KiCad keys").is_none());
     assert!(fuzzy("necl", "Next copper layer").is_some());
     assert!(fuzzy("nxcl", "Next copper layer").is_none());
     assert_eq!(fuzzy("lay", "Next copper layer").map(|h| h.1), Some(vec![12, 13, 14]));

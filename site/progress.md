@@ -1,6 +1,6 @@
-# Kelvin site: progress
+# Falcon site: progress
 
-Kelvin runs at [trykelvin.app](https://trykelvin.app/). Vercel builds the site from the `site` directory on `main`.
+Falcon runs at [tryfalcon.app](https://trykelvin.app/). Vercel builds the site from the `site` directory on `main`.
 
 ## Run
 
@@ -19,8 +19,8 @@ intro, top (hero), speed, every (all 140 jobs), memory, views, palette, agents, 
 - `bake/slab.py`: draws tracks, wells, pads and the wordmark and writes six maps per slab: copper mask, lit relief of the ceramic (height field, cast shadows, ambient occlusion, lip highlight), distance field, arrival time with group id, and the copper surface normal (x and y).
 - `src/slab/shader.ts`, `engine.ts`: one WebGL2 fragment shader. Ceramic comes from the baked relief; copper is lit live from its normal map against a procedural studio environment that shifts with scroll position and the pointer; molten copper adds emission, ripples and glow. Uniform arrays per group: `uDone` (cooling start), `uHold` (held heat), `uPulse` (a heat pulse that travels along arrival time).
 - `src/slab/index.ts`: GSAP timelines and ScrollTrigger per slab. A slab further than about three viewports away gives up its WebGL context (`park`) and restores it when it comes near, so at most a few contexts are live.
-- DOM to slab events: `kelvin:fire {slab:'palette', group}` sends a pulse down one palette track; `kelvin:hold {slab:'everything', group, on}` heats the lead of the selected feature. The slab code toggles `.step.is-on` in `loop` and writes `.cli-time` in `cli`.
-- The six gallery images and routing preview in `public/shots/` come from Kelvin 0.2.0 on macOS. Capture the PIC programmer demo with `kelvin-app --snap` at 1280 × 800 and scale 2. The Board image also appears in the hero.
+- DOM to slab events: `falcon:fire {slab:'palette', group}` sends a pulse down one palette track; `falcon:hold {slab:'everything', group, on}` heats the lead of the selected feature. The slab code toggles `.step.is-on` in `loop` and writes `.cli-time` in `cli`.
+- The six gallery images and routing preview in `public/shots/` come from Falcon 0.2.0 on macOS. Capture the PIC programmer demo with `falcon-app --snap` at 1280 × 800 and scale 2. The Board image also appears in the hero.
 
 ## Seen in headless Chrome (1440x900 and 390x844) on 2026-12-07
 
@@ -31,15 +31,15 @@ All sixteen blocks at both sizes; `pnpm build` passes; no console errors in the 
 - No deploy, no commit, no domain.
 - Not tested in Safari or Firefox, or on a real phone. The reduced-motion path is written but not checked. Frame rate is not measured.
 - On phones the hero, speed, views, palette, files and everything sections show no copper band.
-- The boards are stylised layouts, not real Kelvin boards.
+- The boards are stylised layouts, not real Falcon boards.
 - The features section maps each feature to a capture in `copy.json` (`everything.features[].shot`); a missing file falls back to the board capture.
 - Captures to judge before publishing (`public/shots/index.json` says what each shows): `pcm` shows the app's placeholder sample packages, `git` is a throwaway repository with a demo author, `welcome` lists KiCad demo boards as recent projects, `checks` shows 237 errors and 68 warnings on the demo board, `3d` is the pic_programmer board while the other views are RoyalBlue54L. Unused so far: `board-dark`, `schematic-dark`, `welcome`, `calc`, `palette`.
-- Capture recipe: on the PC, `C:\kelvin-build\perf-bin\kelvin-app.exe --scene NAME --size 1600x1000 --scale 1 --at SECONDS --snap out.png [--script FILE.json] project.kicad_pro`; scenes used: board, palette, 3d, welcome, pcm, appearance-dark, appearance-dark-sheet, checks-drc, route-shove, simulator-ac, manager-calculator, vcs-ready.
+- Capture recipe: on the PC, `C:\kelvin-build\perf-bin\falcon-app.exe --scene NAME --size 1600x1000 --scale 1 --at SECONDS --snap out.png [--script FILE.json] project.kicad_pro`; scenes used: board, palette, 3d, welcome, pcm, appearance-dark, appearance-dark-sheet, checks-drc, route-shove, simulator-ac, manager-calculator, vcs-ready.
 - The intro ends with a fade and zoom, not the wordmark travelling into the nav.
 
 ## Polish pass (started 2026-12-07, the owner: "ok please work towards fixing all of that")
 
-The audit and the owner's points: the 140-well grid "looks like slop"; the stat row in `open` goes; the name answer in the FAQ gets the Lord Kelvin story. Full list of findings is in the session; the work items:
+The audit and the owner's points: the 140-well grid "looks like slop"; the stat row in `open` goes; the name answer in the FAQ gets the Lord Falcon story. Full list of findings is in the session; the work items:
 
 1. Shared system (done): `stage.ts` exports `X0 = 120` (one left edge) and `T` (the only `fs` values: display 96, title 60, lead 22, body 18, small 15, micro 13.5, figure 40); `section(id, slab, height)` takes any height and the slab is baked at the same height; 12 px floor on placed text; `--ease` is the strong ease-out; `.btn:active` scales to 0.97; hovers gated by `(hover: hover) and (pointer: fine)`; monospace only for commands, file names and figures.
 2. Copy (Neon, writes `src/content/copy-patch.json`, I merge): name answer, repeated facts cut (10.0.8, 7x, 138, 650, licence, 47913), new `every` chart copy, `agents.scene`, beta warning, `open` without facts.
@@ -53,14 +53,14 @@ Tools: `scratchpad/audit/shots.mjs W H outdir` (puppeteer-core, system Chrome he
 Done, each seen in headless Chrome at 1440x900 and 390x844:
 - Every `h2` is 54 px at 1440 and starts at x 108 (`X0`), except the hero and the download close, which stay centred on purpose. No placed text is under 12 px. `measure.mjs` reports no long lines.
 - `every`: chart of 140 pads on a log axis, one row per board, three marks (closest, median, fastest), two dry pads for the jobs KiCad did not finish, tooltip on hover, focus and tap. On touch a tap picks the nearest pad, because a pad is 9 px wide at 390.
-- speed: multipliers sit at the bar ends; on phones the Kelvin bar is copper and the KiCad bar is a grey groove (CSS, no canvas).
+- speed: multipliers sit at the bar ends; on phones the Falcon bar is copper and the KiCad bar is a grey groove (CSS, no canvas).
 - memory, palette, cli: one left edge, heights to content.
 - agents: one scene. Eight traces from a via field to staggered pads; `bake/scenes.py` solves each meander so all eight lengths are equal (manifest `spread` is 3e-7 s), so the pours land together. The task card shows the prompt and three steps that follow `t0`, `tune` and `end` of the manifest. One connect snippet. The terminal card, the fake Pause and Undo keys and the meander ornaments are gone.
 - loop: no step numbers; inactive step names are `--ink-2` and not faded; the return track clears the text and the thermometer label.
 - files: three points as one list on the left, the picture on the right; on phones the picture shows with its two labels.
-- importers: eleven rows fan into one Kelvin pad (the old version ran off the right edge).
+- importers: eleven rows fan into one Falcon pad (the old version ran off the right edge).
 - intro: the wordmark hands off to the nav logo. `ui/intro.ts` `land()` flies a copy of the nav mark from the slab's word box (`introWord()` in `slab/index.ts`) to the nav in 900 ms; the intro canvas fades in 240 ms and the ceramic cover fades from 520 ms.
-- Copy merged from Neon (`copy-patch.json` is deleted): Lord Kelvin answer, repeated facts cut, chart copy, `agents.scene`, beta warning.
+- Copy merged from Neon (`copy-patch.json` is deleted): Lord Falcon answer, repeated facts cut, chart copy, `agents.scene`, beta warning.
 - The Sonnet agent's sections (hero, views, everything, open, faq, download, nav, thermo, index.html) are in. Stage heights it set: views 1080, open 560.
 - Bug fixed: `run()` in `slab/index.ts` replaced the `onUpdate` of the tween it received, so the palette pulse and the feature heat never ran. It now calls the first callback too. Seen: a palette row fires its track; the hot feature pad follows the selected row.
 - Reduced motion: intro skipped, every scene in its end state, no console error. `pnpm build` passes.
@@ -77,7 +77,7 @@ Read as one visitor: a KiCad user on a laptop who followed a link, gives the pag
 
 Done, each seen in headless Chrome:
 - Intro: ends at 2.3 s (was about 3 s before the handoff). The hero is no longer hidden under it: `.reveal` moves only, so the `h1` paints at 0.2 s (measured with a `largest-contentful-paint` observer). It plays once per browser (`localStorage`); `?intro` replays it, `?nointro` skips it. `index.html` sets the ceramic background inline, so there is no dark first frame.
-- Views: on desktop the stage pins for 1.3 screens and the scroll steps through the six views (`scenes.views` in `slab/index.ts` sends `kelvin:view`; `views.ts` selects the tab). No pin on phones, with reduced motion, or when the stage is over 1.1 screens tall.
+- Views: on desktop the stage pins for 1.3 screens and the scroll steps through the six views (`scenes.views` in `slab/index.ts` sends `falcon:view`; `views.ts` selects the tab). No pin on phones, with reduced motion, or when the stage is over 1.1 screens tall.
 - Palette: when it first comes into view it types `drc`, runs the first result (the copper pulse fires) and clears. Focus or a pointer press cancels the demo.
 - Heading and lead of each section rise 16 px and fade in once (`will-arrive` / `is-in` in `main.ts`). Nothing else has a scroll entrance; the slabs are the entrance.
 - The agent-loop section is cut: it repeated the agents section as a five-step list. Its file, scene, slab, styles and copy are removed. A copy of the source before this pass is `assets/brand/site-concepts/site-src-before-pass2.tgz`.
@@ -103,7 +103,7 @@ PortalGL's idea is used, not its package: one WebGL context for the page, and on
 Done:
 - One context. `slab/engine.ts` has one hidden WebGL2 canvas and one program (`Gpu`); each section canvas is a 2D canvas that receives a copy of its slab after the draw. Textures upload one per frame; a far slab frees its textures and its canvas (`park`).
 - Scroll pours the wiring. A track baked with `Slab.rail()` (group 200 in `tim.png`) arrives by position instead of time: its clock is the height of a front line at 76% of the window (`FRONT`), so copper fills as the visitor scrolls, stays filled on the way back, and the head is molten in proportion to scroll speed (`flow.heat`). On load the front sweeps from the top in 1.4 s. At the page end the front rises to the bottom edge so the last section completes.
-- Three buses now join sections (`FEED_A`, `FEED_B`, `feed_c` in `bake/scenes.py`): hero screenshot → left margin through speed, every, memory → views screenshot; views → left margin through palette, agents, cli, files → a five-pad header in features; features → the Kelvin chip in importers. A bus that continues carries its lag so heads do not jump at a seam.
+- Three buses now join sections (`FEED_A`, `FEED_B`, `feed_c` in `bake/scenes.py`): hero screenshot → left margin through speed, every, memory → views screenshot; views → left margin through palette, agents, cli, files → a five-pad header in features; features → the Falcon chip in importers. A bus that continues carries its lag so heads do not jump at a seam.
 - Charts and races keep their timed pours. Phones and reduced motion show every rail filled and cold.
 
 Measured in headless Chrome at 1440x900, DPR 2, one scroll down and up at 30 px a frame, with the intro (script: scratchpad `audit/amb-perf.mjs`; the machine was shared with another agent, so the frame numbers are indicative):
@@ -153,8 +153,8 @@ The user's steer through the day: "try to make it simple. ur making it look like
 - **Hero:** h1, one sentence, one download button (auto-detected OS), the board screenshot. No figures, no second button, no version or size string anywhere.
 - **Header:** three links (Speed, Agents, Features). Star and Sponsor are outlined pills in `cta.css` (`.nav-pill`): the star fills and turns 72 degrees on hover, the heart fills and beats. The star count shows from 50 stars (`STARS_SHOWN_FROM` in `nav.ts`); labels hide between 900 and 1179 px; Sponsor hides under 480 px.
 - **Intro:** the temperature readout is gone. The feed lines stop at the K's edge (`Slab.wordmark_edge`), and the bevel inside the wordmark uses the wordmark's own distance (`Slab.own`), so no line leaves a ridge in the K or the n. The exit lines sit 7 units above the n's base (intro and download).
-- **Speed:** h2 "Faster than KiCad at all 138 jobs." Race rows are sorted by gain (27, 19, 12, 11, 6, 4), KiCad's bar first and Kelvin's second, the multiplier on Kelvin's line. The chart shows the best run per kind of job (`max`), not the median. The tooltip is a three-column table (board, KiCad 10, Kelvin) that opens under its row at the chart's axis.
-- **KiCad is flat disabled grey** (time-map groups 100 to 199, `shader.ts`); Kelvin is the only copper. Memory rows have a copper and a grey bar; memory h2 is "Up to 90% less memory."
+- **Speed:** h2 "Faster than KiCad at all 138 jobs." Race rows are sorted by gain (27, 19, 12, 11, 6, 4), KiCad's bar first and Falcon's second, the multiplier on Falcon's line. The chart shows the best run per kind of job (`max`), not the median. The tooltip is a three-column table (board, KiCad 10, Falcon) that opens under its row at the chart's axis.
+- **KiCad is flat disabled grey** (time-map groups 100 to 199, `shader.ts`); Falcon is the only copper. Memory rows have a copper and a grey bar; memory h2 is "Up to 90% less memory."
 - **Agents:** h2 "Your agent edits the open board.", two figures (650 MCP tools, 12x faster than kicad-cli), the clients line, and a two-line terminal with the same Gerber export under both commands (`copy.agents.lines`). No config card, no copy button.
 - **Feature section:** h2 "A full replacement for KiCad." with a sub about switching back; it replaces "All of KiCad is here" and "Your files stay KiCad files".
 - `watchSections()` in `thermo.ts` only sets `aria-current` on the header links; the side ruler is gone.
@@ -163,26 +163,26 @@ The user's steer through the day: "try to make it simple. ur making it look like
 
 Later the same day:
 - Page order is hero, speed, memory, agents, views, palette, everything, open, faq, download. The `import` section and slab are gone; the importer names are one line under the feature window (`copy.everything.importers`).
-- Race bars are normalised per row: KiCad's bar is always the full span (380 units), Kelvin's is its share. `RACE` in `bake/scenes.py`, `SPAN` in `speed.ts`, per-row counting in the `speed` scene.
+- Race bars are normalised per row: KiCad's bar is always the full span (380 units), Falcon's is its share. `RACE` in `bake/scenes.py`, `SPAN` in `speed.ts`, per-row counting in the `speed` scene.
 - Memory rows show KiCad's bar first. Feature rows show names only. The footer strip under the download section is gone. The FAQ answer on stability says yes, beta because early (the user's statement).
 - Launch work started under `docs/launch/`: `seo-aeo.md` and `seo/` (Sonnet), `outreach.md` and `reddit-rules.md` (Sonnet), `reach.md` (Sonnet), `posts-draft-1.md` (Neon through Droid). None of it is installed in the site yet.
 - The dev server task reached its 2 h limit and was not restarted; `pnpm dev` in `site/` starts it.
 
 ## Sources diagram, footer flicker, SEO install (2026-12-08, state at 15:03)
 
-- `#everything` is the sources-into-Kelvin copper diagram again: KiCad 10 (bold) and the 11 importers on the left, twelve tracks into one Kelvin pad. The ten-row feature list is gone (`everything.features` and `everything.imports` removed from `copy.json`). Scene: `everything()` in `bake/scenes.py`; rows in `src/ui/everything.ts` follow its centre line 540 and pitch 42. Nav "Features" goes to `#views`.
-- Phones show that diagram too: canvas at 2:1, view `[870, 540, 1240]`, the "Kelvin" label placed on the pad with container units (`sections.css`), the twelve names in two columns below. Seen at 390, 360, 820 portrait, 1024 and 1440.
+- `#everything` is the sources-into-Falcon copper diagram again: KiCad 10 (bold) and the 11 importers on the left, twelve tracks into one Falcon pad. The ten-row feature list is gone (`everything.features` and `everything.imports` removed from `copy.json`). Scene: `everything()` in `bake/scenes.py`; rows in `src/ui/everything.ts` follow its centre line 540 and pitch 42. Nav "Features" goes to `#views`.
+- Phones show that diagram too: canvas at 2:1, view `[870, 540, 1240]`, the "Falcon" label placed on the pad with container units (`sections.css`), the twelve names in two columns below. Seen at 390, 360, 820 portrait, 1024 and 1440.
 - Footer hover flicker, root cause: a slab stops drawing 1.2 s after the pointer rests, and the molten ripple read the global ticker time, so on the next move it jumped ahead by the idle time. `Slab` now keeps its own `flowClock` that advances only while it draws (`src/slab/engine.ts`). Mean frame difference between the last frame at rest and the first frame after: 0.853 (max 20) before, 0.163 (max 3) after.
 - SEO drafts from `docs/launch/seo/` are installed:
   - `static-content.ts` (a Vite plugin) writes the whole page as plain HTML from `copy.json` into `#app`; `main.ts` replaces it. Built page without scripts: 1 `h1`, 9 `h2`, 8 `h3`, 2 tables, 835 words. Seen with scripts off (reads top to bottom) and on (1 `h1`, 1 `main`, 10 canvases, no console error).
   - `index.html`: canonical, robots, Open Graph, X card, icons (`favicon-96.png`, `apple-touch-icon.png`), JSON-LD (`WebSite`, `WebPage`, `SoftwareApplication`, `SoftwareSourceCode`, `Person`).
-  - `seo/{robots.txt,sitemap.xml,llms.txt,llms-full.txt}` are templates; the `crawlFiles` plugin in `vite.config.ts` writes them into `dist/` with `VITE_SITE_URL`, `VITE_KELVIN_VERSION` (both in `.env`) and the build date.
+  - `seo/{robots.txt,sitemap.xml,llms.txt,llms-full.txt}` are templates; the `crawlFiles` plugin in `vite.config.ts` writes them into `dist/` with `VITE_SITE_URL`, `VITE_FALCON_VERSION` (both in `.env`) and the build date.
   - `copyMeta` used `replace`, which left the second `{{description}}` in the built page; it uses `replaceAll` now.
 - Claims the SEO agent found false, fixed in `copy.json`:
-  - Views: "KiCad starts a separate program for each of these six" was false (KiCad 10.0.8 opens its editors as windows of one process). Now "Six views, one window." and "KiCad gives each of these six its own window. In Kelvin they are views of one."
-  - Agents: editing the open board needs `kelvin mcp --attach` (`crates/cli/src/main.rs`); the sub and the FAQ answer say so.
+  - Views: "KiCad starts a separate program for each of these six" was false (KiCad 10.0.8 opens its editors as windows of one process). Now "Six views, one window." and "KiCad gives each of these six its own window. In Falcon they are views of one."
+  - Agents: editing the open board needs `falcon mcp --attach` (`crates/cli/src/main.rs`); the sub and the FAQ answer say so.
   - FAQ: "every claim on this page is a measured time or size" is now "every speed and memory figure".
-  - `meta.title` is "Kelvin: PCB design in Rust, compatible with KiCad 10"; `meta.description` has no number.
+  - `meta.title` is "Falcon: PCB design in Rust, compatible with KiCad 10"; `meta.description` has no number.
   - A trademark line (`copy.legal`) closes the page.
 - Headline (state at 15:14): the owner agreed to drop "KiCad, reimagined." for the trademark. Neon wrote 45 candidates in `docs/launch/headlines.md`; the owner chose "PCB design, reimagined." (`hero.h1` and the README tagline). Six candidates were rendered in the real hero (scratchpad `audit/rv8/heroes.png`).
 - Credit to KiCad (found by the reach research: no AUTHORS or NOTICE file, 2,135 ported files name no KiCad author): root `NOTICE`, `docs/credits/KICAD-AUTHORS.txt` (KiCad's `AUTHORS.txt` at tag 10.0.8), The visible credit (README "Credit" section, site credit sentence and "Donate to KiCad" link) was taken out again on the owner's word; whether `NOTICE` and the authors file stay is open. The packager copies `NOTICE` and the authors file into each release's licences folder (`xtask/src/package.rs`, two lines, not built yet: the 0.2.0 packaging run is its first test). Both files must be committed before that run, or the packager stops at "copy NOTICE". Not done: copyright lines in the ported Rust files.
@@ -191,23 +191,23 @@ Later the same day:
 - Owner's decisions of 2026-12-08: release `0.2.0`, every number (the 650 tools included) is updated in one pass after 0.2 is finished.
 - Not changed, the owner decides:
   - "650 MCP tools" (`agents.stats`): the 0.2.0 server lists 4 tools by default and 668 with `--full-tools` (the SEO agent's run of 8 December; `crates/cli/src/session.rs`).
-  - README: `"command": "kelvin"` is not on PATH after an install; README says "extreme beta" while the site says stable beta.
+  - README: `"command": "falcon"` is not on PATH after an install; README says "extreme beta" while the site says stable beta.
 
 ## Deploy (2026-12-08, state at 16:16)
 
 - Initial deployment on the temporary domain and `https://kelvin-five.vercel.app`. Checked with curl: page 200 with the right title, h1 and canonical; `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `favicon.ico`, `og.png`, `shots/board.webp` and a slab manifest all 200.
-- Source on GitHub: branch `site` of `hridaya423/kelvin`, commit `3d21cdee9`. It is a worktree at `/Users/hridyaagrawal/Honey/kelvin-site`, branched from `origin/main`, and holds only `site/` (no `node_modules`, `dist`, `__pycache__`, `progress.md`). The working copy for edits stays `site/` on `v02`, where it is untracked.
-- Vercel: team `hridaya423s-projects`, project `kelvin` (`prj_6Vp0J0JmDNLg7FE7LY6kJIXzgnOa`), root directory `site`, Vite, `pnpm install --frozen-lockfile`, `pnpm build`, output `dist`. Production deployment `dpl_93gNiSdSohXrsAsxRqLNUMSfPqHc`, made by tool from ref `site`.
+- Source on GitHub: branch `site` of `hridaya423/falcon`, commit `3d21cdee9`. It is a worktree at `/Users/hridyaagrawal/Honey/falcon-site`, branched from `origin/main`, and holds only `site/` (no `node_modules`, `dist`, `__pycache__`, `progress.md`). The working copy for edits stays `site/` on `v02`, where it is untracked.
+- Vercel: team `hridaya423s-projects`, project `falcon` (`prj_6Vp0J0JmDNLg7FE7LY6kJIXzgnOa`), root directory `site`, Vite, `pnpm install --frozen-lockfile`, `pnpm build`, output `dist`. Production deployment `dpl_93gNiSdSohXrsAsxRqLNUMSfPqHc`, made by tool from ref `site`.
 - Since 2026-12-09 the site lives in `site/` on `main` (merge 01e13b302); the `site` branch is deleted. The project's production branch is `main`. Ignored build step `git diff --quiet HEAD^ HEAD -- .` skips pushes that do not touch `site/`.
-- To redeploy: `rsync -a --delete --exclude node_modules --exclude dist --exclude __pycache__ --exclude progress.md site/ ../kelvin-site/site/`, then in the worktree (detached at `origin/main`): `git fetch origin main && git checkout --detach origin/main`, rsync, commit, `git push origin HEAD:main`. A push that touches `site/` deploys production.
-- Spaceship delegates `trykelvin.app` to Cloudflare. The apex and `www` use the project target `9d6fa76c70e44c87.vercel-dns-017.com`. Vercel redirects `www` to the apex.
+- To redeploy: `rsync -a --delete --exclude node_modules --exclude dist --exclude __pycache__ --exclude progress.md site/ ../falcon-site/site/`, then in the worktree (detached at `origin/main`): `git fetch origin main && git checkout --detach origin/main`, rsync, commit, `git push origin HEAD:main`. A push that touches `site/` deploys production.
+- Spaceship delegates `tryfalcon.app` to Cloudflare. The apex and `www` use the project target `9d6fa76c70e44c87.vercel-dns-017.com`. Vercel redirects `www` to the apex.
 - `VITE_SITE_URL=https://trykelvin.app` in `.env` supplies the canonical link, Open Graph URLs, sitemap, JSON-LD and llms files.
-- Downloads (since 16:24): every link goes to `releases/download/v$VITE_KELVIN_VERSION/<file>`, now `v0.2.0` (`src/ui/release.ts`, `static-content.ts`, the JSON-LD, the llms files). The tag does not exist yet; the release at 18:00 must use tag `v0.2.0` and the 0.1 asset names `Kelvin-windows-x64.exe`, `Kelvin-macos-arm64.dmg`, `Kelvin-linux-x86_64.tar.xz`, or the buttons answer 404.
+- Downloads (since 16:24): every link goes to `releases/download/v$VITE_FALCON_VERSION/<file>`, now `v0.2.0` (`src/ui/release.ts`, `static-content.ts`, the JSON-LD, the llms files). The tag does not exist yet; the release at 18:00 must use tag `v0.2.0` and the 0.1 asset names `Falcon-windows-x64.exe`, `Falcon-macos-arm64.dmg`, `Falcon-linux-x86_64.tar.xz`, or the buttons answer 404.
 - Speed rows: each multiplier is centred on its pair of bars (`y0 + 45`), right edge at 748 units, 32 units further right between 900 and 1199 px so it clears the KiCad label. Seen at 900, 1024, 1440, 1920.
 
 Open:
 - Numbers wait for the user's new run (hero meta description, speed, memory, the 12x).
-- No measurement supports "more token efficient with our MCP": `docs/ax/scoreboard.md` shows Kelvin's MCP arm using more tokens than KiCad's scripting arm. `copy.agents.stats` takes a third figure when one exists.
+- No measurement supports "more token efficient with our MCP": `docs/ax/scoreboard.md` shows Falcon's MCP arm using more tokens than KiCad's scripting arm. `copy.agents.stats` takes a third figure when one exists.
 - An autorouter section (the user's idea for section 2) waits for a real capture and numbers; the last lane figures are in `docs/progress/v02-orchestrator.md` (2026-12-08 01:58).
 - Dead CSS of the removed parts is still in the files (`.cli-*`, `.files-*`, `.chips`, `.mcp`, `.points`, `.late`). `copy.alts` holds old alternates.
 - `og.png` shows the old copper and type. Screenshots will be retaken by the user (`route.webp` is hazy because the app dims the board while routing).
@@ -221,28 +221,28 @@ Open:
 - Result, same run: 3.85 Mpx per frame; under 4x throttle slow frames 6 to 0 and 1 in two runs, none on an upload. The settled render matches the old one pixel for pixel by eye. Measured with `audit/perf.mjs` in the session scratchpad; a real Safari and a real phone are not measured.
 - Seams between sections (2026-12-08): each section's copper was lit from its own position, so neighbouring sections were lit differently and the copper changed shade at every join. The reflection used `uv`, which restarts at the top of each section, and so did the surface noise; the light offset came from the section's centre. Now the reflection follows screen position (`sp`, `uView`), the noise follows page position (`uPageY`), and the scaled copy during scrolling is inset by half a pixel so no row from outside the drawn area bleeds into a one-pixel line. Checked on six frames captured mid-scroll (`audit/midscroll.mjs`): no seam left.
 - Stale sections while scrolling (2026-12-08): visibility came from an IntersectionObserver, whose callbacks arrive late during fast scrolls, so a section on screen could be skipped and keep an old frame (the cut-off hot band the owner saw). The render loop now measures each canvas with `getBoundingClientRect` when the page moved or a section booted. Debug log over wheel bursts at 1512x982, 2x: 5 stale frames of 1,203 before, 0 of 1,147 and 0 of 1,152 after.
-- Numbers of 2026-12-08 (owner): memory with the Jetson board open, median of 3: `kelvin mcp` 240 MB, pcbnew 594 MB (2.5x), Kelvin app 1,523 MB (0.1: 1,827 MB). Default MCP list 4 tools in 3,179 bytes; full list 670 tools; about 858,000 lines of Rust. The memory pair is now the board-open figure (h2 "2.5× less memory."); the table keeps the per-job peaks of the speed run until new ones arrive. The pair blocks shrank to 440 so the Kelvin block clears the table; `memory.ts` places the labels from the same formula as `bake/scenes.py`. More numbers are coming from the owner.
+- Numbers of 2026-12-08 (owner): memory with the Jetson board open, median of 3: `falcon mcp` 240 MB, pcbnew 594 MB (2.5x), Falcon app 1,523 MB (0.1: 1,827 MB). Default MCP list 4 tools in 3,179 bytes; full list 670 tools; about 858,000 lines of Rust. The memory pair is now the board-open figure (h2 "2.5× less memory."); the table keeps the per-job peaks of the speed run until new ones arrive. The pair blocks shrank to 440 so the Falcon block clears the table; `memory.ts` places the labels from the same formula as `bake/scenes.py`. More numbers are coming from the owner.
 
 ## SEO/AEO pass (2026-12-18, branch `seo-aeo`, uncommitted)
 
 Skill: `~/.agents/skills/seo-aeo` (OpenAEO vendored + Jam's prompts verbatim). Audit data in `../aeo/` (repo root).
 
 Done:
-- Reviewed the earlier agent's uncommitted SEO work (guide pages `public/{mcp,kicad,speed}`, footer guide links, FAQ items, llms.txt). Kept it; fixed its wrong facts: `kelvin pcb fab --house` → `--preset` (`crates/ax/src/fab.rs`); token run was KiCad 10.0.7, not 10.0.8, and non-cache tokens are 131,091 / 350,416 (`docs/audit/2026-12-16/round5/README.md`); "100% offline" claims replaced by what the code supports (HTTP libraries, remote parts, PCM and git remotes use the network); llms.txt lead no longer says "built on KiCad 10's engine".
+- Reviewed the earlier agent's uncommitted SEO work (guide pages `public/{mcp,kicad,speed}`, footer guide links, FAQ items, llms.txt). Kept it; fixed its wrong facts: `falcon pcb fab --house` → `--preset` (`crates/ax/src/fab.rs`); token run was KiCad 10.0.7, not 10.0.8, and non-cache tokens are 131,091 / 350,416 (`docs/audit/2026-12-16/round5/README.md`); "100% offline" claims replaced by what the code supports (HTTP libraries, remote parts, PCM and git remotes use the network); llms.txt lead no longer says "built on KiCad 10's engine".
 - Sitemap `lastmod` per URL from `git log` of its source files (`{{LASTMOD paths}}` in `seo/sitemap.xml`, `lastChanged` in `vite.config.ts`); dirty or untracked paths use the build date.
-- `kelvin-five.vercel.app` 308s to trykelvin.app through the Vercel project's domain setting (a `vercel.json` host redirect did not fire on that host and was removed).
+- `falcon-five.vercel.app` 308s to tryfalcon.app through the Vercel project's domain setting (a `vercel.json` host redirect did not fire on that host and was removed).
 - Test `guide pages repeat the measured figures...` in `scripts/measured.test.mjs`: fails when a guide page's figures drift from copy.json / llms-full.txt / measured.json. Seen red with 9.3→9.4, green restored. `pnpm build` passes; 5/5 tests pass.
 - Live checks: all AI crawlers 200, robots open, homepage schema valid, http/www 308 to apex, 404 correct. Guide pages 404 live until deployed.
 
-- Audit (Claude, 63 runs): Kelvin recommended 0/43; report, findings F1–F28, actions S1–S15 and N1–N11, 60-day plan and three drafted fixes in `../aeo/` (local, not committed: it holds unsent pitches).
-- From the audit: guide page titles and first lines now answer the questions Claude lost (p23 "faster editor that opens KiCad files", p24 "let Claude Code edit a KiCad board", p08 speed); homepage FAQ adds that question and FAQPage JSON-LD; the Mac app is described as notarized (it is); ngspice ships on Windows and macOS; the stability answer matches the release notes; kelvin.ai disambiguation; "not a KiCad MCP server" reworded to what Kelvin is.
-- Google Search Console: domain property trykelvin.app verified by DNS TXT (Cloudflare Domain Connect), sitemap Success. Bing Webmaster Tools: imported from GSC, sitemap submitted. IndexNow key `public/df10b799619672f42225e38b70387928.txt`; run `pnpm indexnow` after each deploy.
+- Audit (Claude, 63 runs): Falcon recommended 0/43; report, findings F1–F28, actions S1–S15 and N1–N11, 60-day plan and three drafted fixes in `../aeo/` (local, not committed: it holds unsent pitches).
+- From the audit: guide page titles and first lines now answer the questions Claude lost (p23 "faster editor that opens KiCad files", p24 "let Claude Code edit a KiCad board", p08 speed); homepage FAQ adds that question and FAQPage JSON-LD; the Mac app is described as notarized (it is); ngspice ships on Windows and macOS; the stability answer matches the release notes; falcon.ai disambiguation; "not a KiCad MCP server" reworded to what Falcon is.
+- Google Search Console: domain property tryfalcon.app verified by DNS TXT (Cloudflare Domain Connect), sitemap Success. Bing Webmaster Tools: imported from GSC, sitemap submitted. IndexNow key `public/df10b799619672f42225e38b70387928.txt`; run `pnpm indexnow` after each deploy.
 
 Deployed 2026-12-18 (`71358c2f7`): four pages 200, IndexNow 202 for 4 URLs.
 
-Analytics (2026-12-18): PostHog, organization "Kelvin", project "Kelvin site" (id 827910, US cloud), the user's own account. `public/analytics.js` holds PostHog's snippet; every page loads it with `defer`. Cookieless (`cookieless_mode: 'always'`, project setting `cookieless_server_hash_mode` 2, IPs anonymized): no cookies, no storage, no banner, no GeoIP. No autocapture, no replay, no surveys. Events: `$pageview` (with referrer and utm) and `download_clicked` (`file`), on any link to `/releases/download/`. `vercel.json` proxies `/a/*` to PostHog so tracker blockers that block posthog.com hosts don't drop the events (the Aside browser blocked `us-assets.i.posthog.com` in a local test).
+Analytics (2026-12-18): PostHog, organization "Falcon", project "Falcon site" (id 827910, US cloud), the user's own account. `public/analytics.js` holds PostHog's snippet; every page loads it with `defer`. Cookieless (`cookieless_mode: 'always'`, project setting `cookieless_server_hash_mode` 2, IPs anonymized): no cookies, no storage, no banner, no GeoIP. No autocapture, no replay, no surveys. Events: `$pageview` (with referrer and utm) and `download_clicked` (`file`), on any link to `/releases/download/`. `vercel.json` proxies `/a/*` to PostHog so tracker blockers that block posthog.com hosts don't drop the events (the Aside browser blocked `us-assets.i.posthog.com` in a local test).
 
-Listings (2026-12-18): AlternativeTo "Kelvin PCB" submitted (free queue, 9 alternatives linked, `alternativeto.net/software/kelvin-pcb/`); Brave URL submit Success for 4 URLs; Glama already indexes `glama.ai/mcp/servers/hridaya423/kelvin` (backlink on `/mcp/` for the awesome-mcp-servers PR). mcpservers.org submitted on the free plan (review within 2 weeks; approval email goes to the user).
+Listings (2026-12-18): AlternativeTo "Falcon PCB" submitted (free queue, 9 alternatives linked, `alternativeto.net/software/falcon-pcb/`); Brave URL submit Success for 4 URLs; Glama already indexes `glama.ai/mcp/servers/hridaya423/falcon` (backlink on `/mcp/` for the awesome-mcp-servers PR). mcpservers.org submitted on the free plan (review within 2 weeks; approval email goes to the user).
 
 Remaining: `../aeo/actions.md` N1–N11; Core Web Vitals (PageSpeed API quota was exhausted on 2026-12-18).
 
@@ -261,9 +261,9 @@ The owner asked for the guide pages to meet the homepage's standard.
 
 - `/mcp/`, `/kicad/`, `/speed/` and the new `/ci/` are Vite pages (`mcp/index.html` and so on), no longer static files in `public/`. Each page holds only its title, description and `<main id="doc">`. `docs-chrome.ts` adds the shared head (canonical, Open Graph, TechArticle and BreadcrumbList JSON-LD, analytics), the homepage header, the docs sidebar, the "On this page" list, the pager and the footer. `DOCS` in that file is the list of pages; `vite.config.ts` builds every page in it that exists.
 - Styles: `src/styles/docs.css` on top of the homepage tokens and `base`, `sections`, `cta`, `polish`. Class names must not clash with the homepage: `.tabs` did, so the docs use `.doc-tabs`.
-- Behaviour: `src/docs/main.ts`. Copy buttons on terminals that hold a command (`.cmd` spans) or carry `data-copy`; client tabs with a sliding chip and arrow keys; a copper via that follows the current section in "On this page"; race bars that grow at one rate so Kelvin's stops first (`--w` is the Kelvin/KiCad ratio, static under reduced motion and without JS).
-- Content is real output: the review screenshot, `render` images of the PIC programmer demo, an `open` digest and a `do` reply from Kelvin 0.2.0, the SHA-256 round trip, and the workflow and timings from a real GitHub Actions run (`aeo/ci-run.md`). Figures were checked against `docs/speed/scoreboard.json`, `site/measured.json` and `docs/ax/agent-tokens.md`.
-- Seen in headless Chrome at 1440, 1024, 768 and 390: layout, tabs by mouse and keyboard, the TOC via, race timing (KiCad bar linear over 1.1 s, Kelvin's done first; static under reduced motion), copied text, queued analytics events. Locally the only console error is the `/a/` PostHog proxy, which exists only on Vercel.
+- Behaviour: `src/docs/main.ts`. Copy buttons on terminals that hold a command (`.cmd` spans) or carry `data-copy`; client tabs with a sliding chip and arrow keys; a copper via that follows the current section in "On this page"; race bars that grow at one rate so Falcon's stops first (`--w` is the Falcon/KiCad ratio, static under reduced motion and without JS).
+- Content is real output: the review screenshot, `render` images of the PIC programmer demo, an `open` digest and a `do` reply from Falcon 0.2.0, the SHA-256 round trip, and the workflow and timings from a real GitHub Actions run (`aeo/ci-run.md`). Figures were checked against `docs/speed/scoreboard.json`, `site/measured.json` and `docs/ax/agent-tokens.md`.
+- Seen in headless Chrome at 1440, 1024, 768 and 390: layout, tabs by mouse and keyboard, the TOC via, race timing (KiCad bar linear over 1.1 s, Falcon's done first; static under reduced motion), copied text, queued analytics events. Locally the only console error is the `/a/` PostHog proxy, which exists only on Vercel.
 
 ## Analytics (2026-12-18)
 

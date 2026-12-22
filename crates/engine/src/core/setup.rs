@@ -112,7 +112,7 @@ pub const NET_CLASSES: CommandDef = CommandDef {
                   others is their priority. Lengths are in nanometres; an absent or null value leaves the class \
                   without it. The setup query with page net_classes returns them in this form; written back \
                   unchanged it changes nothing. The names track_mm, clearance_mm, via_mm, via_drill_mm, \
-                  diff_width_mm and diff_gap_mm of kelvin.rules() are accepted too, in millimetres; two units that \
+                  diff_width_mm and diff_gap_mm of falcon.rules() are accepted too, in millimetres; two units that \
                   disagree are refused. wire_width and bus_width round to whole mils. The class named Default is \
                   required once and keeps its colours. An omitted patterns list removes every assignment.",
     args: &[
@@ -264,7 +264,7 @@ pub const CONSTRAINTS_SET: CommandDef = CommandDef {
     title: "Set design constraints",
     description: "Sets the board's minimum constraints, as the Constraints page of Board Setup does. Lengths are in \
                   nanometres; an absent argument keeps its value. The setup query with page constraints returns them. \
-                  The minima of kelvin.rules() are accepted too, under their _mm names, in millimetres. A value equal to \
+                  The minima of falcon.rules() are accepted too, under their _mm names, in millimetres. A value equal to \
                   the present one is not written.",
     args: &[
         ArgDef::new("min_clearance", ArgKind::Integer, "Minimum copper clearance between nets, integer nm, 0 to 254000000. Omit to keep."),

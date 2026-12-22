@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 pcbnew/tools/drawing_tool.cpp (VIA_PLACER::selectPossibleNetsByPopupMenu: the menu "Select Net:"
 // that opens when filled zones of more than one net cover the via, numbered 1 to 9 as KiCad numbers its rows).
 
-use kelvin_engine::core::Call;
-use kelvin_engine::geom::V2;
+use falcon_engine::core::Call;
+use falcon_engine::geom::V2;
 use rune::{El, Key, KeyEvent, Tx, el, row, spacer, text};
 use serde_json::json;
 
@@ -95,8 +95,8 @@ pub fn view(s: &State) -> Option<El> {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::geom::V2;
-    use kelvin_engine::kiid::Kiid;
+    use falcon_engine::geom::V2;
+    use falcon_engine::kiid::Kiid;
     use rune::{Key, KeyEvent, Mods, Tx};
 
     use super::*;

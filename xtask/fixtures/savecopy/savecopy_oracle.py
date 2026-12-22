@@ -37,9 +37,9 @@ def run_kicad(pcbnew, board, copy):
             process.wait()
 
 
-def run_kelvin(kelvin, board, copy, work):
-    socket_file = os.path.join(work, "kelvin.sock").replace("\\", "/")
-    process = subprocess.Popen([kelvin, "api", "serve", board, "--socket", socket_file], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+def run_falcon(falcon, board, copy, work):
+    socket_file = os.path.join(work, "falcon.sock").replace("\\", "/")
+    process = subprocess.Popen([falcon, "api", "serve", board, "--socket", socket_file], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     try:
         values = {}
         for _ in range(2):
@@ -75,7 +75,7 @@ def main():
     if mode == "kicad":
         run_kicad(program, board, copy)
     else:
-        run_kelvin(program, board, copy, work)
+        run_falcon(program, board, copy, work)
     for suffix in ("kicad_pcb", "kicad_pro", "kicad_prl", "kicad_dru"):
         path = os.path.splitext(copy)[0] + "." + suffix
         print(f"{suffix}: {'written' if os.path.exists(path) else 'absent'}")

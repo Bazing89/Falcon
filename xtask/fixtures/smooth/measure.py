@@ -6,11 +6,11 @@ import sys
 import threading
 import time
 
-APP = os.environ.get("KELVIN_APP", os.path.expanduser("~/kelvin-build/target-smooth/perf/kelvin-app"))
-BOARD = os.environ.get("BOARD", os.path.expanduser("~/kelvin-build/tmp-smooth/jetson/jetson-agx-thor-baseboard.kicad_pro"))
+APP = os.environ.get("FALCON_APP", os.path.expanduser("~/falcon-build/target-smooth/perf/falcon-app"))
+BOARD = os.environ.get("BOARD", os.path.expanduser("~/falcon-build/tmp-smooth/jetson/jetson-agx-thor-baseboard.kicad_pro"))
 FPS = 120.0
-SHOWN = re.compile(r"kelvin: route move shown ([\d.]+) ms after the pointer")
-WAIT = re.compile(r"kelvin: headless (\w+) wait ([\d.]+) ms at ([\d.]+) ms")
+SHOWN = re.compile(r"falcon: route move shown ([\d.]+) ms after the pointer")
+WAIT = re.compile(r"falcon: headless (\w+) wait ([\d.]+) ms at ([\d.]+) ms")
 GESTURE_TYPES = {"drag", "wheel", "click", "key", "move", "magnify", "down", "up", "double-click", "resize", "tap"}
 
 
@@ -38,7 +38,7 @@ def rss_mb(pid):
 
 
 def run(name, script, extra=(), scene=None, tail=1.0, out_dir=None, rest_probe=None):
-    out_dir = out_dir or os.path.expanduser("~/kelvin-build/tmp-smooth/m")
+    out_dir = out_dir or os.path.expanduser("~/falcon-build/tmp-smooth/m")
     os.makedirs(out_dir, exist_ok=True)
     script_path = os.path.join(out_dir, f"{name}.json")
     trace = os.path.join(out_dir, f"{name}.jsonl")
@@ -49,7 +49,7 @@ def run(name, script, extra=(), scene=None, tail=1.0, out_dir=None, rest_probe=N
     args = [APP, BOARD, "--size", "1440x900", "--scale", "2", "--fps", str(FPS), "--frames", str(frames), "--script", script_path, "--trace", trace, *extra]
     if scene:
         args += ["--scene", scene]
-    env = dict(os.environ, KELVIN_OFFLINE="1", TMPDIR=os.path.expanduser("~/kelvin-build/tmp-smooth"))
+    env = dict(os.environ, KELVIN_OFFLINE="1", TMPDIR=os.path.expanduser("~/falcon-build/tmp-smooth"))
     started = time.time()
     proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env, cwd=out_dir)
     lines = []
@@ -86,7 +86,7 @@ def run(name, script, extra=(), scene=None, tail=1.0, out_dir=None, rest_probe=N
     slow = sorted(((r["quality"]["cpu_ms"], r["t"], r["quality"].get("why")) for r in after if r["quality"]["cpu_ms"] > 8.33), reverse=True)[:12]
     canvas = [l.strip() for l in lines if l.startswith("canvas:")]
     rune = [l.strip() for l in lines if l.startswith("rune: ") and "frames" in l]
-    engine = [l.strip() for l in lines if "engine command" in l or "kelvin: connectivity" in l][:20]
+    engine = [l.strip() for l in lines if "engine command" in l or "falcon: connectivity" in l][:20]
     result = {
         "name": name, "frames": len(cpu), "p50": pct(cpu, 0.5), "p95": pct(cpu, 0.95), "max": max(cpu) if cpu else None,
         "t50": pct(thread, 0.5), "t95": pct(thread, 0.95), "tmax": max(thread) if thread else None,

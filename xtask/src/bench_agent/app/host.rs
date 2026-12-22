@@ -20,8 +20,8 @@ pub(crate) struct Host {
 }
 
 impl Host {
-    pub(super) fn start(run: &Path, kelvin: &Path) -> Result<(Host, Endpoint), String> {
-        let app = kelvin.with_file_name(format!("kelvin-app{}", std::env::consts::EXE_SUFFIX));
+    pub(super) fn start(run: &Path, falcon: &Path) -> Result<(Host, Endpoint), String> {
+        let app = falcon.with_file_name(format!("falcon-app{}", std::env::consts::EXE_SUFFIX));
         let home = run.join("client");
         fs::create_dir(&home).map_err(|e| format!("create private host folder {}: {e}", home.display()))?;
         let mut command = Command::new(&app);
@@ -34,7 +34,7 @@ impl Host {
         for key in ["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TEMP", "TMP", "TMPDIR"] {
             command.env(key, &home);
         }
-        let mut child = command.env("KELVIN_OFFLINE", "1").env("GIT_CEILING_DIRECTORIES", run).spawn().map_err(|e| format!("start the private benchmark host {} beside the Kelvin CLI: {e}", app.display()))?;
+        let mut child = command.env("KELVIN_OFFLINE", "1").env("GIT_CEILING_DIRECTORIES", run).spawn().map_err(|e| format!("start the private benchmark host {} beside the Falcon CLI: {e}", app.display()))?;
         let stdout = child.stdout.take().expect("piped host stdout");
         let (send, lines) = channel();
         let host = Host { child, lines };

@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 use rune::{Key, KeyEvent, Mods, Tx};
 
 use super::State;
@@ -60,7 +60,7 @@ fn save_without_them_writes_what_kicad_writes_and_no_project_file() {
 fn the_save_of_the_close_prompt_shows_the_same_notice_and_its_answer_finishes_the_close() {
     let dir = schematic_without_project("close");
     let mut s = opened(&dir);
-    s.engine.as_mut().unwrap().mark_unsaved(kelvin_engine::core::DocId::Screen(0));
+    s.engine.as_mut().unwrap().mark_unsaved(falcon_engine::core::DocId::Screen(0));
     s.run(Action::QuitEditor);
     assert_eq!(confirm::shown_texts(&s).expect("the close prompt").buttons, ["Save", "Discard Changes", "Cancel"]);
     confirm::answer(&mut s, Reply::Yes);
@@ -77,8 +77,8 @@ fn the_save_of_the_close_prompt_shows_the_same_notice_and_its_answer_finishes_th
 
 #[test]
 fn cancelling_assignment_save_from_board_keeps_the_file_and_dirty_sheet_until_retry() {
-    use kelvin_engine::core::{Call, DocId, sch_cvpcb::read_components};
-    use kelvin_engine::sch::cvpcb::{associate::Association, footprints::FootprintList};
+    use falcon_engine::core::{Call, DocId, sch_cvpcb::read_components};
+    use falcon_engine::sch::cvpcb::{associate::Association, footprints::FootprintList};
 
     let dir = schematic_without_project("assign");
     let path = dir.join("alias.kicad_sch");

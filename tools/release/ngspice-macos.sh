@@ -1,7 +1,7 @@
 #!/bin/bash
-# Builds libngspice and its code models for macOS 11.0 into ~/kelvin-build/ngspice-47/stage/lib.
+# Builds libngspice and its code models for macOS 11.0 into ~/falcon-build/ngspice-47/stage/lib.
 set -euo pipefail
-dir=$HOME/kelvin-build/ngspice-47
+dir=$HOME/falcon-build/ngspice-47
 sha=894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f
 export MACOSX_DEPLOYMENT_TARGET=11.0
 flags="-O2 -mmacosx-version-min=11.0"
@@ -25,6 +25,6 @@ for file in stage/lib/libngspice.dylib stage/lib/ngspice/*.cm; do
   strip -S "$file"
   codesign --force --sign - "$file"
 done
-cp -R "$HOME/kelvin-build/stock/lib/ngspice/scripts" stage/lib/ngspice/
+cp -R "$HOME/falcon-build/stock/lib/ngspice/scripts" stage/lib/ngspice/
 chmod -R u+w stage
 rm -rf ngspice-47 root

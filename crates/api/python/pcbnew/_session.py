@@ -31,9 +31,9 @@ ITEM_MESSAGES = {
     "kiapi.board.types.ReferenceImage": board_types_pb2.ReferenceImage,
     "kiapi.board.types.Table": _table_proto.Table,
 }
-from ._kelvin import KelvinTarget  # noqa: E402
+from ._falcon import FalconTarget  # noqa: E402
 
-ITEM_MESSAGES["kiapi.board.commands.KelvinTarget"] = KelvinTarget
+ITEM_MESSAGES["kiapi.board.commands.FalconTarget"] = FalconTarget
 MESSAGE_TYPE_URL = {message: name for name, message in ITEM_MESSAGES.items()}
 DIMENSION_UNIT_OF_EDA_UNITS = {0: board_types_pb2.DU_INCHES, 5: board_types_pb2.DU_MILS, 1: board_types_pb2.DU_MILLIMETERS}
 
@@ -81,7 +81,7 @@ def _check_items(results, verb, *tolerated):
     accepted = (editor_commands_pb2.ItemStatusCode.ISC_OK, *tolerated)
     for result in results:
         if result.status.code not in accepted:
-            raise RuntimeError(f"Kelvin refused to {verb} an item: {result.status.error_message}")
+            raise RuntimeError(f"Falcon refused to {verb} an item: {result.status.error_message}")
 
 
 class Session:
@@ -100,12 +100,12 @@ class Session:
             self._forget_reads_on_write()
 
     def _forget_reads_on_write(self):
-        from ._kelvin import KelvinQuery
+        from ._falcon import FalconQuery
 
         forward, reads = self.client.send, self._reads
 
         def send(command, response_type):
-            if not isinstance(command, KelvinQuery):
+            if not isinstance(command, FalconQuery):
                 reads.clear()
             return forward(command, response_type)
 
@@ -113,7 +113,7 @@ class Session:
 
     @staticmethod
     def attach():
-        kicad = KiCad(timeout_ms=int(os.environ.get("KELVIN_API_TIMEOUT_MS", "120000")))
+        kicad = KiCad(timeout_ms=int(os.environ.get("FALCON_API_TIMEOUT_MS", "120000")))
         board = kicad.get_board()
         session = Session(kicad, board)
         document = board._doc
@@ -125,7 +125,7 @@ class Session:
         binary = _host.program()
         budget = _host.time_left()
         if budget <= 0:
-            raise TimeoutError("the run has no time left to start kelvin api serve")
+            raise TimeoutError("the run has no time left to start falcon api serve")
         socket_folder = tempfile.mkdtemp(prefix="pcbnew-")
         _folders.append(socket_folder)
         error_log = os.path.join(socket_folder, "stderr.log")
@@ -161,12 +161,12 @@ class Session:
             with open(error_log, "rb") as errors:
                 cause = _host.last_lines(errors.read())
             shutil.rmtree(socket_folder, ignore_errors=True)
-            raise RuntimeError(f"kelvin api serve did not print its socket ({binary}, exit {process.returncode}):\n{cause}".rstrip())
+            raise RuntimeError(f"falcon api serve did not print its socket ({binary}, exit {process.returncode}):\n{cause}".rstrip())
         _servers.append(process)
         kicad = KiCad(
             socket_path=values["KICAD_API_SOCKET"],
             kicad_token=values.get("KICAD_API_TOKEN"),
-            timeout_ms=int(os.environ.get("KELVIN_API_TIMEOUT_MS", "120000")),
+            timeout_ms=int(os.environ.get("FALCON_API_TIMEOUT_MS", "120000")),
         )
         session = Session(kicad, kicad.get_board(), process)
         session.filename = filename
@@ -247,54 +247,54 @@ class Session:
         return list(response.net_classes)
 
     def move_items(self, ids, dx, dy):
-        from ._kelvin import KelvinMoveItems, KelvinMoveItemsResponse
+        from ._falcon import FalconMoveItems, FalconMoveItemsResponse
 
-        command = KelvinMoveItems()
+        command = FalconMoveItems()
         for kiid in ids:
             command.items.add().value = kiid
         command.delta.x_nm, command.delta.y_nm = dx, dy
-        return self.send(command, KelvinMoveItemsResponse)
+        return self.send(command, FalconMoveItemsResponse)
 
     def rotate_items(self, ids, center, degrees, set_orientation=False):
-        from ._kelvin import KelvinMoveItemsResponse, KelvinRotateItems
+        from ._falcon import FalconMoveItemsResponse, FalconRotateItems
 
-        command = KelvinRotateItems()
+        command = FalconRotateItems()
         for kiid in ids:
             command.items.add().value = kiid
         command.center.x_nm, command.center.y_nm = center
         command.angle.value_degrees = degrees
         command.set_orientation = set_orientation
-        return self.send(command, KelvinMoveItemsResponse)
+        return self.send(command, FalconMoveItemsResponse)
 
     def merge_primitives(self, pad_id, layer, error_outside):
-        from ._kelvin import KelvinMergePrimitives, KelvinMergePrimitivesResponse
+        from ._falcon import FalconMergePrimitives, FalconMergePrimitivesResponse
 
-        command = KelvinMergePrimitives()
+        command = FalconMergePrimitives()
         command.pad.value = pad_id
         command.layer = layer
         command.error_outside = error_outside
-        return self.send(command, KelvinMergePrimitivesResponse).merged
+        return self.send(command, FalconMergePrimitivesResponse).merged
 
     def query(self, name, **arguments):
         import json
 
-        from ._kelvin import KelvinQuery, KelvinQueryResponse
+        from ._falcon import FalconQuery, FalconQueryResponse
 
-        command = KelvinQuery()
+        command = FalconQuery()
         command.name = name
         command.arguments = json.dumps(arguments)
         key = (name, command.arguments)
         result = self._reads.get(key)
         if result is None:
-            result = self.send(command, KelvinQueryResponse).result
+            result = self.send(command, FalconQueryResponse).result
             if self.process is not None and name.startswith(CACHED_QUERIES):
                 self._reads[key] = result
         return json.loads(result)
 
     def arc_centers(self):
-        from ._kelvin import KelvinArcCentersResponse, KelvinGetArcCenters
+        from ._falcon import FalconArcCentersResponse, FalconGetArcCenters
 
-        response = self.send(KelvinGetArcCenters(), KelvinArcCentersResponse)
+        response = self.send(FalconGetArcCenters(), FalconArcCentersResponse)
         return {arc.id.value: (arc.center.x_nm, arc.center.y_nm) for arc in response.arcs}
 
     def flip_items(self, ids, left_right):
@@ -321,9 +321,9 @@ class Session:
     def fill_zones(self, zone_ids):
         from google.protobuf.empty_pb2 import Empty
 
-        from ._kelvin import KelvinFillZones
+        from ._falcon import FalconFillZones
 
-        command = KelvinFillZones()
+        command = FalconFillZones()
         for zone_id in zone_ids:
             command.zones.add().value = zone_id
         self.send(command, Empty)
@@ -331,9 +331,9 @@ class Session:
     def set_item_settings(self, item_id, text_box=None, dimension_units=None):
         from google.protobuf.empty_pb2 import Empty
 
-        from ._kelvin import KelvinSetItemSettings
+        from ._falcon import FalconSetItemSettings
 
-        command = KelvinSetItemSettings()
+        command = FalconSetItemSettings()
         command.item.value = item_id
         if text_box is not None:
             command.text_box.border_enabled = text_box["border"]
@@ -349,26 +349,26 @@ class Session:
 
         from google.protobuf.empty_pb2 import Empty
 
-        from ._kelvin import KelvinCommand
+        from ._falcon import FalconCommand
 
-        command = KelvinCommand()
+        command = FalconCommand()
         command.name = name
         command.arguments = json.dumps(arguments)
         self.send(command, Empty)
 
     def export_specctra_dsn(self, path):
-        from ._kelvin import KelvinExportSpecctraDsn, KelvinSpecctraDsnResponse
+        from ._falcon import FalconExportSpecctraDsn, FalconSpecctraDsnResponse
 
-        command = KelvinExportSpecctraDsn()
+        command = FalconExportSpecctraDsn()
         command.path = path
-        return self.send(command, KelvinSpecctraDsnResponse).text
+        return self.send(command, FalconSpecctraDsnResponse).text
 
     def import_specctra_session(self, text):
         from google.protobuf.empty_pb2 import Empty
 
-        from ._kelvin import KelvinImportSpecctraSession
+        from ._falcon import FalconImportSpecctraSession
 
-        command = KelvinImportSpecctraSession()
+        command = FalconImportSpecctraSession()
         command.text = text
         self.send(command, Empty)
 

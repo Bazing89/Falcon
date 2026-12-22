@@ -1,9 +1,9 @@
 use std::path::Path;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::Call;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::screen::SchItem;
 use serde_json::json;
 
 use super::select::Modifiers;
@@ -90,7 +90,7 @@ fn shown_of(s: &State, name: &str) -> Option<crate::shell::model::PropValue> {
 fn the_inspector_of_a_sheet_pin_shows_the_fields_of_its_dialog_and_edits_the_pin_with_the_command_of_the_dialog() {
     use rune::{TextEdit, Tx};
 
-    use kelvin_engine::sch::label::LabelShape;
+    use falcon_engine::sch::label::LabelShape;
 
     let mut s = with_sheet_and_table();
     let pin_id = {

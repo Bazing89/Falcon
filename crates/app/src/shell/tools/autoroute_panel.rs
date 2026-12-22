@@ -7,10 +7,10 @@ use std::time::Duration;
 
 use crate::shell::chrome::{Cut, scrolled};
 use crate::shell::net_name::display_net;
-use kelvin_engine::core::Call;
-use kelvin_engine::core::job::Job;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::plot::fmt::fixed;
+use falcon_engine::core::Call;
+use falcon_engine::core::job::Job;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::plot::fmt::fixed;
 use rune::{Cursor, El, KeyEvent, ScrollSpec, TextEdit, Tx, col, el, icon, row, text};
 use rune_kit::{TextInput, glyphs};
 use serde_json::{Value, json};
@@ -173,7 +173,7 @@ fn needs(s: &State) -> (bool, bool, bool) {
     (need_whole, need_selected, need_nets)
 }
 
-fn input_of(s: &mut State, args: &Value) -> Option<kelvin_engine::core::AutorouteInput> {
+fn input_of(s: &mut State, args: &Value) -> Option<falcon_engine::core::AutorouteInput> {
     match s.engine.as_ref().map(|engine| engine.autoroute_input(args)) {
         Some(Ok(input)) => Some(input),
         Some(Err(error)) => {
@@ -184,7 +184,7 @@ fn input_of(s: &mut State, args: &Value) -> Option<kelvin_engine::core::Autorout
     }
 }
 
-fn describe_all(whole: Option<kelvin_engine::core::AutorouteInput>, selected: Option<kelvin_engine::core::AutorouteInput>, nets: Option<kelvin_engine::core::AutorouteInput>) -> PlanReply {
+fn describe_all(whole: Option<falcon_engine::core::AutorouteInput>, selected: Option<falcon_engine::core::AutorouteInput>, nets: Option<falcon_engine::core::AutorouteInput>) -> PlanReply {
     (whole.map(|input| input.describe().map_err(|error| error.to_string())), selected.map(|input| input.describe().map_err(|error| error.to_string())), nets.map(|input| input.describe().map_err(|error| error.to_string())))
 }
 
@@ -254,7 +254,7 @@ pub(super) fn refresh(s: &mut State) {
     }
     let (send, result) = channel();
     let waker = s.waker.clone();
-    let spawned = std::thread::Builder::new().name("kelvin-autoroute-plan".into()).stack_size(ROUTER_STACK).spawn(move || {
+    let spawned = std::thread::Builder::new().name("falcon-autoroute-plan".into()).stack_size(ROUTER_STACK).spawn(move || {
         let _ = send.send(describe_all(whole_input, selected_input, nets_input));
         if let Some(waker) = waker {
             waker();
@@ -459,7 +459,7 @@ pub(super) fn launch(s: &mut State, args: Value) {
     let (send, result) = channel();
     let finished = Arc::new(AtomicBool::new(false));
     let (running, waker, ended) = (job.clone(), s.waker.clone(), finished.clone());
-    let started = std::thread::Builder::new().name("kelvin-autoroute".into()).stack_size(ROUTER_STACK).spawn(move || {
+    let started = std::thread::Builder::new().name("falcon-autoroute".into()).stack_size(ROUTER_STACK).spawn(move || {
         let _ = send.send(input.run(&running).map_err(|error| error.to_string()));
         ended.store(true, Ordering::Release);
         if let Some(waker) = waker {

@@ -1,12 +1,12 @@
 use std::path::PathBuf;
 
-use kelvin_engine::project::paths::installed_stock_data_path;
+use falcon_engine::project::paths::installed_stock_data_path;
 use rune::{El, Player, PlayerState, SurfaceFit, Tx, Waker, el, text};
 
 use crate::shell::State;
 use crate::theme::{Appearance, motion, text as ty};
 
-pub const FILM_VAR: &str = "KELVIN_INTRO_FILM";
+pub const FILM_VAR: &str = "FALCON_INTRO_FILM";
 pub const FILM_FOLDER: &str = "intro";
 pub const FILM: &str = "kelvin-intro.mp4";
 const START_LIMIT: f64 = 1.6;

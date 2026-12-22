@@ -65,7 +65,7 @@ pub fn component(fetcher: &Fetcher, number: &PartNumber) -> Result<Component, Pa
     fetcher
         .fetch(&key, &what, Freshness::Forever, Request::Get(&url), |bytes| parse_component(bytes, number))
         .map(|(component, _)| component)
-        .map_err(|error| error.recover(&format!("kelvin lib import {number} --refresh")))
+        .map_err(|error| error.recover(&format!("falcon lib import {number} --refresh")))
 }
 
 pub fn model_step(fetcher: &Fetcher, model: &ModelRef) -> Result<std::path::PathBuf, PartError> {

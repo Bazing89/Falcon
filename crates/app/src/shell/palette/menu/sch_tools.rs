@@ -2,14 +2,14 @@
 
 use std::collections::HashSet;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::items::LineLayer;
-use kelvin_engine::sch::label::LabelKind;
-use kelvin_engine::sch::lib_symbol::PowerKind;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::sch::shape::ShapeKind;
-use kelvin_engine::sch::symbol_editor::pin_table::{get_body_style_description, get_unit_display_name};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::items::LineLayer;
+use falcon_engine::sch::label::LabelKind;
+use falcon_engine::sch::lib_symbol::PowerKind;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::sch::shape::ShapeKind;
+use falcon_engine::sch::symbol_editor::pin_table::{get_body_style_description, get_unit_display_name};
 
 use super::{Condition, Entry, Kind, Pick, Row, always, below_root_sheet, more_than_one, not_empty, tool_active};
 use crate::shell::confirm;
@@ -359,8 +359,8 @@ fn all_pins_or_sheet_pins(s: &State) -> bool {
     only(s, &PINS_OR_SHEET_PINS)
 }
 
-fn selected_symbol_pin(s: &State) -> Option<(&kelvin_engine::sch::symbol::Symbol, &kelvin_engine::sch::symbol::SymbolPin, &kelvin_engine::sch::lib_symbol::Pin)> {
-    use kelvin_engine::sch::lib_symbol::LibItem;
+fn selected_symbol_pin(s: &State) -> Option<(&falcon_engine::sch::symbol::Symbol, &falcon_engine::sch::symbol::SymbolPin, &falcon_engine::sch::lib_symbol::Pin)> {
+    use falcon_engine::sch::lib_symbol::LibItem;
     let [id] = s.shown_selection()[..] else { return None };
     let schematic = s.engine.as_ref()?.design().schematic.as_ref()?;
     let screen = s.sheets.as_ref()?.screen(schematic);
@@ -708,13 +708,13 @@ pub(in crate::shell) fn same_symbol_multi_unit_selection(s: &State) -> Vec<Kiid>
     let screen = sheets.screen(schematic);
     let path = &schematic.hierarchy[sheets.current].path;
     let mut units: Vec<(i32, Kiid)> = Vec::new();
-    let mut first: Option<(String, &kelvin_engine::sch::common::LibId, usize)> = None;
+    let mut first: Option<(String, &falcon_engine::sch::common::LibId, usize)> = None;
     for id in &selected {
         let Some(SchItem::Symbol(symbol)) = screen.items.iter().find(|item| item.uuid() == *id) else { return Vec::new() };
         if screen.lib_symbols.get(&symbol.sch_symbol_library_name()).is_none_or(|lib| lib.unit_count < 2) {
             return Vec::new();
         }
-        let identity = (kelvin_engine::sch::annotate::symbol_ref(symbol, path), &symbol.lib_id, symbol.pins.len());
+        let identity = (falcon_engine::sch::annotate::symbol_ref(symbol, path), &symbol.lib_id, symbol.pins.len());
         if first.as_ref().is_some_and(|first| *first != identity) {
             return Vec::new();
         }
@@ -729,7 +729,7 @@ fn multiple_units_idle(s: &State) -> bool {
     !same_symbol_multi_unit_selection(s).is_empty() && editing_schematic(s) && idle(s)
 }
 
-fn selected_placed_symbol(s: &State) -> Option<(Kiid, &kelvin_engine::sch::symbol::Symbol, &kelvin_engine::sch::lib_symbol::LibSymbol)> {
+fn selected_placed_symbol(s: &State) -> Option<(Kiid, &falcon_engine::sch::symbol::Symbol, &falcon_engine::sch::lib_symbol::LibSymbol)> {
     let (id, _) = crate::shell::tools::selected_symbol(s)?;
     let design = s.engine.as_ref()?.design();
     let schematic = design.schematic.as_ref()?;
@@ -744,7 +744,7 @@ fn choice(label: String, pick: Pick, checked: Option<bool>) -> Row {
     Row::Item { label, keys: Vec::new(), pick, disabled: None, checked }
 }
 
-fn unit_name(lib: &kelvin_engine::sch::LibSymbol, unit: i32) -> String {
+fn unit_name(lib: &falcon_engine::sch::LibSymbol, unit: i32) -> String {
     let name = get_unit_display_name(lib, unit, false);
     if name.starts_with("Unit ") {
         format!("{name} ({unit})")
@@ -755,7 +755,7 @@ fn unit_name(lib: &kelvin_engine::sch::LibSymbol, unit: i32) -> String {
 
 fn unit_rows(s: &State) -> Vec<Row> {
     let Some((id, symbol, lib)) = selected_placed_symbol(s) else { return Vec::new() };
-    let missing = s.engine.as_ref().and_then(|engine| kelvin_engine::core::sch_symbol::unplaced_units_of_symbol(engine.design(), id)).unwrap_or_default();
+    let missing = s.engine.as_ref().and_then(|engine| falcon_engine::core::sch_symbol::unplaced_units_of_symbol(engine.design(), id)).unwrap_or_default();
     let mut rows: Vec<Row> = (1..=lib.unit_count)
         .map(|unit| {
             let mut label = unit_name(lib, unit);
@@ -774,9 +774,9 @@ fn unit_rows(s: &State) -> Vec<Row> {
 
 pub(super) fn select_unit(s: &mut State, id: Kiid, unit: i32) {
     let set_unit = move |s: &mut State, swap: bool| {
-        s.engine_call(kelvin_engine::core::Call { command: "symbol.set_unit".into(), args: serde_json::json!({ "id": id.to_string(), "unit": unit, "swap": swap }) })
+        s.engine_call(falcon_engine::core::Call { command: "symbol.set_unit".into(), args: serde_json::json!({ "id": id.to_string(), "unit": unit, "swap": swap }) })
     };
-    let other_sheet = s.engine.as_ref().and_then(|engine| kelvin_engine::core::sch_symbol::sheet_of_other_unit(engine.design(), id, unit));
+    let other_sheet = s.engine.as_ref().and_then(|engine| falcon_engine::core::sch_symbol::sheet_of_other_unit(engine.design(), id, unit));
     let (Some(other_sheet), Some((_, symbol, lib))) = (other_sheet, selected_placed_symbol(s)) else { return set_unit(s, false) };
     let target = get_unit_display_name(lib, unit, false);
     let current = get_unit_display_name(lib, symbol.unit, false);

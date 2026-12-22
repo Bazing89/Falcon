@@ -1,9 +1,9 @@
 use std::path::Path;
 
-use kelvin_engine::project::backup::sha256_hex;
-use kelvin_engine::project::pcm::repository_id;
-use kelvin_engine::project::platform::LocalTime;
-use kelvin_engine::project::zip::ZipWriter;
+use falcon_engine::project::backup::sha256_hex;
+use falcon_engine::project::pcm::repository_id;
+use falcon_engine::project::platform::LocalTime;
+use falcon_engine::project::zip::ZipWriter;
 use serde_json::{Value, json};
 
 use super::{Category, Setup};
@@ -210,7 +210,7 @@ pub fn progress_download(s: &mut State) {
     let pcm = s.pcm.as_mut().expect("open");
     pcm.progress = Some(super::Progress {
         steps: vec![("Update Fancy Footprints".to_owned(), super::Step::Done), ("Install Connector Pack".to_owned(), super::Step::Running), ("Install BOM Helper".to_owned(), super::Step::Waiting)],
-        reports: vec![kelvin_engine::project::archiver::Report::Info("Downloading package url: 'https://packages.example.org/connectors-0.9.2.zip'".to_owned())],
+        reports: vec![falcon_engine::project::archiver::Report::Info("Downloading package url: 'https://packages.example.org/connectors-0.9.2.zip'".to_owned())],
         finished: false,
         downloaded: 1_834_000,
         download_total: 4_562_000,

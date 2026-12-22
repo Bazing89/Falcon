@@ -1,12 +1,12 @@
-use kelvin_engine::core::Engine;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::connectivity::ConnectivityData;
-use kelvin_engine::project::drawing_sheet::DrawingSheet;
-use kelvin_engine::project::read_drawing_sheet;
-use kelvin_render::pcb::paint::board_outline_loops;
-use kelvin_render::pcb::{BoardScene, Inputs, Palette, ViewOptions};
-use kelvin_render::sch::{Connectivity, SchRenderSettings, SchematicSettings, SheetContext, build_sheet_scene, sheet_nets};
-use kelvin_render::{Camera, Scene};
+use falcon_engine::core::Engine;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::connectivity::ConnectivityData;
+use falcon_engine::project::drawing_sheet::DrawingSheet;
+use falcon_engine::project::read_drawing_sheet;
+use falcon_render::pcb::paint::board_outline_loops;
+use falcon_render::pcb::{BoardScene, Inputs, Palette, ViewOptions};
+use falcon_render::sch::{Connectivity, SchRenderSettings, SchematicSettings, SheetContext, build_sheet_scene, sheet_nets};
+use falcon_render::{Camera, Scene};
 use serde_json::{Value, json};
 
 use crate::mcp::ToolOutput;
@@ -14,7 +14,7 @@ use crate::mcp::ToolOutput;
 const SCH_IU_PER_MM: f64 = 10_000.0;
 const PCB_IU_PER_MM: f64 = 1_000_000.0;
 const FIT_PIXELS: f64 = 1600.0;
-const MAX_PIXELS: f64 = kelvin_render::MAX_PICTURE_SIDE as f64;
+const MAX_PIXELS: f64 = falcon_render::MAX_PICTURE_SIDE as f64;
 
 pub const DESCRIPTION: &str = "Draws one schematic sheet or the board as a PNG in KiCad's default colours and returns the picture with the sheet, the region, and the size.";
 
@@ -71,7 +71,7 @@ fn render_sheet(engine: &Engine, args: &Value) -> Result<ToolOutput, String> {
 
 fn render_board(engine: &Engine, args: &Value) -> Result<ToolOutput, String> {
     let (_, board) = engine.design().board.as_ref().ok_or("the project has no board")?;
-    let mut connected = kelvin_engine::pcb::board::Board::clone(board);
+    let mut connected = falcon_engine::pcb::board::Board::clone(board);
     let connectivity = ConnectivityData::build(&mut connected);
     let inputs = Inputs::from_connectivity(&connected, &connectivity);
     drop(connected);
@@ -123,7 +123,7 @@ impl Frame {
     fn picture(&self, scene: &Scene) -> (Value, Vec<u8>) {
         let (lo, hi) = (self.lo, self.hi);
         let camera = Camera { center: [(f64::from(lo.x) + f64::from(hi.x)) / 2.0, (f64::from(lo.y) + f64::from(hi.y)) / 2.0], pixels_per_nm: self.pixels_per_iu };
-        let png = kelvin_render::render_png(scene, &camera, self.size);
+        let png = falcon_render::render_png(scene, &camera, self.size);
         let to_mm = |v: i32| f64::from(v) / self.iu_per_mm;
         let numbers = json!({
             "region": [to_mm(lo.x), to_mm(lo.y), to_mm(hi.x), to_mm(hi.y)],
@@ -135,5 +135,5 @@ impl Frame {
 }
 
 fn output(numbers: Value, png: &[u8]) -> ToolOutput {
-    ToolOutput { text: numbers.to_string(), png_base64: vec![kelvin_ax::ax::base64(png)] }
+    ToolOutput { text: numbers.to_string(), png_base64: vec![falcon_ax::ax::base64(png)] }
 }

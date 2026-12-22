@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::project::history::ManagerSettings;
-use kelvin_engine::project::template::{Category, ProjectTemplate};
+use falcon_engine::project::history::ManagerSettings;
+use falcon_engine::project::template::{Category, ProjectTemplate};
 use rune::{Cursor, El, GrowthSpec, ScrollSpec, TextEdit, col, icon, row, text, text_input};
 use rune_kit::{SegmentedControl, glyphs};
 
@@ -69,7 +69,7 @@ fn persist(s: &State) {
 pub fn load(s: &mut State) {
     let settings = ManagerSettings::load();
     let values = &settings.settings.values;
-    s.manager.fab_choice = super::new::fab_index(&values.kelvin_new_project_fab);
+    s.manager.fab_choice = super::new::fab_index(&values.falcon_new_project_fab);
     let browsed = PathBuf::from(&values.template_browsed_path);
     s.manager.template_browsed = (!values.template_browsed_path.is_empty() && browsed.is_dir()).then_some(browsed);
     s.manager.template_filter = Filter::from_choice(values.template_filter);

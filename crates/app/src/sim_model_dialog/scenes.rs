@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::sch::screen::SchItem;
 use serde_json::json;
 
 use crate::shell::{State, View};
@@ -9,11 +9,11 @@ fn open_on(s: &mut State, reference: &str) {
     s.set_view(View::Schematic);
     let found = {
         let Some(schematic) = s.engine.as_ref().and_then(|engine| engine.design().schematic.as_ref()) else {
-            eprintln!("kelvin: scene set-up sim-model-dialog: no schematic is open");
+            eprintln!("falcon: scene set-up sim-model-dialog: no schematic is open");
             return;
         };
         let Some(sheets) = s.sheets.as_ref() else {
-            eprintln!("kelvin: scene set-up sim-model-dialog: no sheet screen is loaded");
+            eprintln!("falcon: scene set-up sim-model-dialog: no sheet screen is loaded");
             return;
         };
         sheets.screen(schematic).items.iter().find_map(|item| match item {
@@ -22,7 +22,7 @@ fn open_on(s: &mut State, reference: &str) {
         })
     };
     let Some(id) = found else {
-        eprintln!("kelvin: scene set-up sim-model-dialog: no symbol {reference} on the sheet");
+        eprintln!("falcon: scene set-up sim-model-dialog: no symbol {reference} on the sheet");
         return;
     };
     s.set_selection(HashSet::from([id]));
@@ -49,7 +49,7 @@ pub fn library(s: &mut State) {
 
 pub fn library_kept(s: &mut State) -> std::path::PathBuf {
     open_on(s, "D1");
-    let path = std::env::temp_dir().join("kelvin-sim-model-scene.lib");
+    let path = std::env::temp_dir().join("falcon-sim-model-scene.lib");
     std::fs::write(&path, ".model DSWITCH D(Is=2.5e-9 Rs=0.5 N=1.7 Cjo=4p)\n.model DFAST D(Is=1e-14 Rs=1.2 Cjo=1p)\n.model DPOWER D(Is=8e-9 Rs=0.02 Cjo=60p)\n").expect("scene sim_model_dialog library: write library file");
     s.sim_model_edit(json!({ "op": "set_source", "source": "library" }));
     s.sim_model_edit(json!({ "op": "set_library", "path": path.to_string_lossy() }));
@@ -158,7 +158,7 @@ pub fn ibis(s: &mut State) {
 
 pub fn ibis_kept(s: &mut State) -> std::path::PathBuf {
     open_on(s, "D1");
-    let path = std::env::temp_dir().join("kelvin-sim-model-scene.ibs");
+    let path = std::env::temp_dir().join("falcon-sim-model-scene.ibs");
     std::fs::write(&path, IBIS_FILE).expect("scene sim_model_dialog ibis: write IBIS file");
     s.sim_model_edit(json!({ "op": "set_source", "source": "library" }));
     s.sim_model_edit(json!({ "op": "set_library", "path": path.to_string_lossy() }));
@@ -169,7 +169,7 @@ pub fn ibis_kept(s: &mut State) -> std::path::PathBuf {
 
 pub fn embedded(s: &mut State) {
     open_on(s, "D1");
-    let path = std::env::temp_dir().join("kelvin-sim-model-embed.lib");
+    let path = std::env::temp_dir().join("falcon-sim-model-embed.lib");
     std::fs::write(&path, ".model DSWITCH D(Is=2.5e-9 Rs=0.5 N=1.7 Cjo=4p)\n.model DFAST D(Is=1e-14 Rs=1.2 Cjo=1p)\n").expect("scene sim_model_dialog embedded: write library file");
     s.sim_model_edit(json!({ "op": "set_source", "source": "library" }));
     s.sim_model_toggle_embed();

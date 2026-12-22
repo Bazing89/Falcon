@@ -18,7 +18,7 @@ fn opened(project: &str, view: View) -> State {
     s
 }
 
-fn first_footprint(s: &State) -> (String, kelvin_engine::kiid::Kiid) {
+fn first_footprint(s: &State) -> (String, falcon_engine::kiid::Kiid) {
     let footprint = &s.engine.as_ref().unwrap().design().pcb().footprints[0];
     (footprint.reference().to_owned(), footprint.uuid)
 }
@@ -128,8 +128,8 @@ fn the_save_mails_write_the_changed_documents_and_answer_success() {
     let (board_before, sheet_before) = (std::fs::read(&board_file).unwrap(), std::fs::read(&sheet_file).unwrap());
     let footprint = s.engine.as_ref().unwrap().design().pcb().footprints[0].uuid;
     let symbol = s.doc.components.iter().flat_map(|component| component.symbols.iter()).next().expect("a symbol").id;
-    let move_item = |s: &mut State, id: kelvin_engine::kiid::Kiid| {
-        let call = kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [id.to_string()], "dx": 2_540_000, "dy": 0 }) };
+    let move_item = |s: &mut State, id: falcon_engine::kiid::Kiid| {
+        let call = falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [id.to_string()], "dx": 2_540_000, "dy": 0 }) };
         s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
     };
 
@@ -166,7 +166,7 @@ fn a_save_mail_saves_as_the_frame_that_it_reaches_not_as_the_view_that_shows() {
     let mut payload = String::new();
     s.express_mail(Frame::Schematic, Mail::SchSave, &mut payload);
     assert_eq!(payload, "success");
-    let version = format!("(version {})", kelvin_engine::sch::SEXPR_SCHEMATIC_FILE_VERSION);
+    let version = format!("(version {})", falcon_engine::sch::SEXPR_SCHEMATIC_FILE_VERSION);
     assert!(read().iter().all(|sheet| sheet.contains(&version)), "eeschema's save writes every sheet in the current format while the board shows");
     let _ = std::fs::remove_dir_all(&directory);
 }
@@ -238,13 +238,13 @@ fn the_assign_footprints_mail_sets_the_footprint_of_each_named_symbol_and_skips_
 
 #[test]
 fn the_get_item_mail_answers_the_reference_of_a_symbol_and_the_friendly_name_of_other_items() {
-    use kelvin_engine::sch::items::LineLayer;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::items::LineLayer;
+    use falcon_engine::sch::screen::SchItem;
     let mut s = opened(hierarchy_path(), View::Schematic);
     let schematic = s.engine.as_ref().unwrap().design().schematic.clone().unwrap();
     let path = &schematic.hierarchy[0];
     let screen = &schematic.screens[path.screen].screen;
-    let mut ask = |s: &mut State, id: kelvin_engine::kiid::Kiid| {
+    let mut ask = |s: &mut State, id: falcon_engine::kiid::Kiid| {
         let mut payload = id.to_string();
         s.express_mail(Frame::Schematic, Mail::SchGetItem, &mut payload);
         payload
@@ -274,13 +274,13 @@ fn the_get_item_mail_answers_the_reference_of_a_symbol_and_the_friendly_name_of_
         }
     }
     assert!(symbols > 0 && sheets > 0 && wires > 0 && junctions > 0, "the demo has every kind: {symbols} {sheets} {wires} {junctions}");
-    let unknown = kelvin_engine::kiid::Kiid::parse("11111111-2222-3333-4444-555555555555").unwrap();
+    let unknown = falcon_engine::kiid::Kiid::parse("11111111-2222-3333-4444-555555555555").unwrap();
     assert_eq!(ask(&mut s, unknown), unknown.to_string(), "an unknown identifier leaves the payload");
 }
 
 #[test]
 fn the_library_edit_mails_open_the_library_in_the_editor_and_refuse_an_unknown_library() {
-    use kelvin_engine::library::LibraryKind;
+    use falcon_engine::library::LibraryKind;
     let mut s = opened(pic_path(), View::Schematic);
     let libraries = s.engine.as_ref().unwrap().libraries();
     let symbol_row = libraries.chooser_rows(LibraryKind::Symbol).next().expect("a symbol library").clone();
@@ -351,10 +351,10 @@ fn a_pad_mail_and_a_p_entry_select_the_pin_and_the_status_line_says_what_was_fou
 
 #[test]
 fn a_pin_of_another_unit_of_a_multi_unit_symbol_is_not_the_target_of_a_pad_mail() {
-    use kelvin_engine::sch::lib_symbol::LibItem;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::lib_symbol::LibItem;
+    use falcon_engine::sch::screen::SchItem;
     let mut s = opened(hierarchy_path(), View::Schematic);
-    let found: Option<(String, String, String, i32, kelvin_engine::kiid::Kiid)> = {
+    let found: Option<(String, String, String, i32, falcon_engine::kiid::Kiid)> = {
         let schematic = s.engine.as_ref().unwrap().design().schematic();
         schematic.screens.iter().find_map(|loaded| {
             loaded.screen.items.iter().find_map(|item| {

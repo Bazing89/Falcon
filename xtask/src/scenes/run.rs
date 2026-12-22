@@ -108,8 +108,8 @@ pub(super) fn project_file(dir: &Path) -> Option<PathBuf> {
 
 fn make_project(dir: &Path, stem: &str) -> Result<(), String> {
     let file = dir.join(format!("{stem}.kicad_pro"));
-    let environment = kelvin_engine::project::env_vars::Environment::from_process();
-    kelvin_engine::project::create::create_new_project(&file, true, &environment)
+    let environment = falcon_engine::project::env_vars::Environment::from_process();
+    falcon_engine::project::create::create_new_project(&file, true, &environment)
         .map_err(|error| error.to_string())
 }
 
@@ -269,7 +269,7 @@ fn render_one(
         .arg("--tree")
         .arg(&tree)
         .env("KELVIN_OFFLINE", "1")
-        .env("KELVIN_SCENE_DIR", scratch.join("scene-dir"))
+        .env("FALCON_SCENE_DIR", scratch.join("scene-dir"))
         .env("KICAD_CONFIG_HOME", &config)
         .env("KICAD_CACHE_HOME", scratch.join("cache"))
         .stdout(Stdio::null())
@@ -366,10 +366,10 @@ pub(crate) fn list_scenes(app: &Path, scratch: &Path) -> Result<Vec<String>, Str
         .output()
         .map_err(|error| format!("cannot run {app}: {error}", app = app.display()))?;
     if !output.status.success() {
-        return Err("kelvin-app --list-scenes failed".to_string());
+        return Err("falcon-app --list-scenes failed".to_string());
     }
     let text = String::from_utf8(output.stdout)
-        .map_err(|_| "kelvin-app --list-scenes printed no UTF-8".to_string())?;
+        .map_err(|_| "falcon-app --list-scenes printed no UTF-8".to_string())?;
     let mut names = Vec::new();
     for line in text.lines() {
         let trimmed = line.trim();
@@ -506,19 +506,19 @@ pub fn run(args: &[&str]) -> ExitCode {
     };
     let app = PathBuf::from(target)
         .join("debug")
-        .join(format!("kelvin-app{}", std::env::consts::EXE_SUFFIX));
+        .join(format!("falcon-app{}", std::env::consts::EXE_SUFFIX));
     if !app.is_file() {
         eprintln!("scenes: {} is missing; build the app first", app.display());
         return ExitCode::FAILURE;
     }
-    let work = std::env::temp_dir().join(format!("kelvin-scenes-{}", std::process::id()));
+    let work = std::env::temp_dir().join(format!("falcon-scenes-{}", std::process::id()));
     remove_quiet(&work);
     if let Err(error) = std::fs::create_dir_all(&work) {
         eprintln!("scenes: cannot make {}: {error}", work.display());
         return ExitCode::FAILURE;
     }
     let out = out_dir.unwrap_or_else(|| {
-        std::env::temp_dir().join(format!("kelvin-scene-snapshots-{}", std::process::id()))
+        std::env::temp_dir().join(format!("falcon-scene-snapshots-{}", std::process::id()))
     });
     if let Err(error) = std::fs::create_dir_all(&out) {
         eprintln!("scenes: cannot make {}: {error}", out.display());

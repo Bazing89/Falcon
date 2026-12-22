@@ -3,10 +3,10 @@
 pub mod scenes;
 mod view;
 
-use kelvin_engine::project::env_vars::{Environment, stock_data_dir, versioned_env_var_name};
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::common_settings::{CommonSettings, new_common_settings};
-use kelvin_engine::settings::json_settings::JsonSettings;
+use falcon_engine::project::env_vars::{Environment, stock_data_dir, versioned_env_var_name};
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::common_settings::{CommonSettings, new_common_settings};
+use falcon_engine::settings::json_settings::JsonSettings;
 use rune::TextEdit;
 use rune_kit::Kit;
 use serde_json::{Map, Value};
@@ -186,7 +186,7 @@ mod tests {
         s.open_configure_paths();
         s.configure_paths_add();
         let row = s.configure_paths.as_ref().unwrap().rows.len() - 1;
-        s.configure_paths.as_mut().unwrap().rows[row].name = rune::TextEdit::new("KELVIN_S1E_TEST");
+        s.configure_paths.as_mut().unwrap().rows[row].name = rune::TextEdit::new("FALCON_S1E_TEST");
         s.configure_paths.as_mut().unwrap().rows[row].value = rune::TextEdit::new("/somewhere/kept");
         let dir = crate::test_ref::scratch("configure-paths-blocked");
         let blocked = dir.join("kicad_common.json");

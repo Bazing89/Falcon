@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_change_symbols.cpp (DIALOG_CHANGE_SYMBOLS in its two modes, Update Symbols from Library and Change Symbols).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::{ArgDef, ArgKind};
 use serde_json::{Value, json};
 
 use super::{on, text};

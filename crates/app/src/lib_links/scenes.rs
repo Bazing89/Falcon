@@ -14,11 +14,11 @@ pub fn open(s: &mut State) {
 pub fn orphans(s: &mut State) {
     open_on_sheet(s);
     let Some(links) = s.lib_links.as_mut() else {
-        eprintln!("kelvin: scene set-up lib-links-orphans: the lib links dialog is not open");
+        eprintln!("falcon: scene set-up lib-links-orphans: the lib links dialog is not open");
         return;
     };
     let Some(first) = links.rows.first_mut() else {
-        eprintln!("kelvin: scene set-up lib-links-orphans: no link rows");
+        eprintln!("falcon: scene set-up lib-links-orphans: no link rows");
         return;
     };
     first.orphan = true;
@@ -29,7 +29,7 @@ pub fn orphans(s: &mut State) {
 pub fn edited(s: &mut State) {
     open_on_sheet(s);
     let Some(links) = s.lib_links.as_mut() else {
-        eprintln!("kelvin: scene set-up lib-links-edited: the lib links dialog is not open");
+        eprintln!("falcon: scene set-up lib-links-edited: the lib links dialog is not open");
         return;
     };
     if let Some(row) = links.rows.get_mut(1) {
@@ -41,7 +41,7 @@ pub fn edited(s: &mut State) {
 pub fn invalid(s: &mut State) {
     open_on_sheet(s);
     let Some(links) = s.lib_links.as_mut() else {
-        eprintln!("kelvin: scene set-up lib-links-invalid: the lib links dialog is not open");
+        eprintln!("falcon: scene set-up lib-links-invalid: the lib links dialog is not open");
         return;
     };
     if let Some(row) = links.rows.first_mut() {

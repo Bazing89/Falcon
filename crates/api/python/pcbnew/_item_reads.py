@@ -112,9 +112,9 @@ class TEARDROP_READS:
             values.update(getattr(self, "_local_teardrop", {}))
             return values
         from ._items import _unknown_message
-        from ._kelvin import KelvinPadTeardropSettings
+        from ._falcon import FalconPadTeardropSettings
 
-        message = _unknown_message(self._proto, self._teardrop_field, KelvinPadTeardropSettings)
+        message = _unknown_message(self._proto, self._teardrop_field, FalconPadTeardropSettings)
         if message.mode:
             values["enabled"] = message.mode == 2
             values["curved"] = message.curved_edges

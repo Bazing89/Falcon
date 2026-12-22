@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::core::{Call, Transaction};
+use falcon_engine::core::{Call, Transaction};
 use serde_json::{Value, json};
 
 use super::*;
@@ -117,7 +117,7 @@ fn a_ghost_of_an_older_design_is_dropped() {
     let (_, _answer) = proposed(&mut s);
     finished(&s);
     let other = symbols(&s)[1];
-    s.engine.as_mut().unwrap().apply(Transaction { label: "user move".into(), author: kelvin_engine::core::Author::Human, calls: vec![moving(other)] }).unwrap();
+    s.engine.as_mut().unwrap().apply(Transaction { label: "user move".into(), author: falcon_engine::core::Author::Human, calls: vec![moving(other)] }).unwrap();
     assert!(!s.take_sheet_ghost(false), "the answer for the older revision is not taken");
     assert!(!s.sheet_ghost_shown() && s.agents.pending.as_ref().unwrap().bounds.is_none());
     assert!(s.sheet_ghost_tick(), "the design moved on, so the sheet is drawn as it is and the ghost starts again");
@@ -159,7 +159,7 @@ fn a_parked_script_ghost_is_built_beside_the_frame() {
     let mut s = opened("parked");
     let here = SCENES_OF_HERE.get();
     let (reply, _answer) = channel();
-    let code = "const parts = kelvin.symbols('R*').slice(0, 3); kelvin.apply(parts.map((p) => ({command: 'item.move', args: {ids: [p.id], dx: 508000}}))); return 3";
+    let code = "const parts = falcon.symbols('R*').slice(0, 3); falcon.apply(parts.map((p) => ({command: 'item.move', args: {ids: [p.id], dx: 508000}}))); return 3";
     s.plugin_agent_call(1, "execute", &json!({ "code": code }), reply);
     let started = Instant::now();
     while s.native.running() {

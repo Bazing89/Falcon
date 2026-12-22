@@ -30,7 +30,7 @@ impl Kiid {
     pub fn random() -> Kiid {
         if let Some(index) = SCENE_ID.get() {
             SCENE_ID.set(Some(index + 1));
-            return Self::from_name(&format!("kelvin.scene.{index}"));
+            return Self::from_name(&format!("falcon.scene.{index}"));
         }
         let mut bytes = [0u8; 16];
         bytes[..8].copy_from_slice(&RandomState::new().build_hasher().finish().to_le_bytes());

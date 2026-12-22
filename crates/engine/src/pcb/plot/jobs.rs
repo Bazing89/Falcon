@@ -647,7 +647,7 @@ fn do_fp_export_svg(job: &FpExportSvg, footprint: &Footprint, out_path: &Path, l
         pad.net = 0;
     }
     if fp.pos != V2::default() || fp.orient.degrees() != 0.0 {
-        reporter.report(format!("The footprint '{}' is not at the origin of its library; Kelvin exports only footprints that are.\n", footprint.fpid.item), Severity::Error);
+        reporter.report(format!("The footprint '{}' is not at the origin of its library; Falcon exports only footprints that are.\n", footprint.fpid.item), Severity::Error);
         return ERR_UNKNOWN;
     }
     board.footprints.push(fp.into());

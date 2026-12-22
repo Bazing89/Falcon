@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use kelvin_engine::pcb::footprint::StackupMode;
+use falcon_engine::pcb::footprint::StackupMode;
 use serde_json::{Value, json};
 
 use super::keymap::Action;
@@ -27,7 +27,7 @@ fn fill(s: &mut State, name: &str, text: &str) {
     form::check(s);
 }
 
-fn footprint(s: &State) -> &kelvin_engine::pcb::footprint::Footprint {
+fn footprint(s: &State) -> &falcon_engine::pcb::footprint::Footprint {
     &s.footprint_editor.board.as_ref().unwrap().footprints[0]
 }
 

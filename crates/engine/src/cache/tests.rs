@@ -640,7 +640,7 @@ fn a_picture_whose_size_does_not_fit_its_pixels_is_refused() {
 }
 
 #[test]
-fn kelvins_own_folder_is_taken_back_when_its_marker_is_gone_and_a_named_folder_is_not() {
+fn falcons_own_folder_is_taken_back_when_its_marker_is_gone_and_a_named_folder_is_not() {
     let (named, _scratch) = scratch("marker");
     let key = key_of(70);
     assert!(named.put(Kind::ZoneTriangulation, &key, b"payload"));

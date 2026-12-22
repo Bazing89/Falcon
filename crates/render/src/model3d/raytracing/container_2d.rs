@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use kelvin_engine::pcb::model3d::viewer::object_2d::RaySeg2d;
+use falcon_engine::pcb::model3d::viewer::object_2d::RaySeg2d;
 
 use super::bbox_2d::BoundingBox2d;
 use super::shapes_2d::Object2dTraced;
@@ -232,7 +232,7 @@ fn at_normalized(seg: &RaySeg2d, t: f32) -> [f32; 2] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kelvin_engine::pcb::model3d::viewer::object_2d::Object2d;
+    use falcon_engine::pcb::model3d::viewer::object_2d::Object2d;
 
     fn circle(x: f32, y: f32, radius: f32) -> Object2dTraced {
         Object2dTraced::from_object(&Object2d::FilledCircle { center: [x, y], radius })

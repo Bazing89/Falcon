@@ -3,25 +3,25 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::time::Duration;
 
-use kelvin_ax::access::{Access, Level, asked_level};
-use kelvin_ax::attach::MAX_LINE_BYTES;
-use kelvin_ax::{ax, do_tool};
-use kelvin_engine::ax::toon;
+use falcon_ax::access::{Access, Level, asked_level};
+use falcon_ax::attach::MAX_LINE_BYTES;
+use falcon_ax::{ax, do_tool};
+use falcon_engine::ax::toon;
 use serde_json::{Value, json};
 
 use crate::mcp::Recover;
 use crate::session::{Session, agent_open};
 use crate::surface::do_once;
 
-pub const USAGE: &str = "usage: kelvin do PROJECT CODE [--save] [--json] [--level LEVEL]
+pub const USAGE: &str = "usage: falcon do PROJECT CODE [--save] [--json] [--level LEVEL]
 
-Runs one JavaScript script on one project, for agents without MCP. The script is the body of a function: return the result, and call kelvin.* as in kelvin mcp's do tool (kelvin ax search QUERY finds the names).
+Runs one JavaScript script on one project, for agents without MCP. The script is the body of a function: return the result, and call falcon.* as in falcon mcp's do tool (falcon ax search QUERY finds the names).
   PROJECT         a .kicad_pro, .kicad_pcb or .kicad_sch file, its name without extension, or a folder holding one design; only this path is opened, nothing is created, and a path outside its folder needs level all.
-  CODE            the script, or - to read it from standard input (at most 4194304 bytes, as in kelvin mcp)
+  CODE            the script, or - to read it from standard input (at most 4194304 bytes, as in falcon mcp)
   --save          run for real and write the project through the checked save, as do {save: true} does; without it the script is a preview, its edits are shown and rolled back, and nothing is written
   --json          print one JSON object: ok, exit, mode, level, saved, dropped_unsaved_edits and the reply or error
-  --level LEVEL   read, design, project or all; the stricter of --level and KELVIN_LEVEL wins, and the project's own pin can only lower it (default project)
-A script runs at most 120 seconds. A save that the checks hold back (new errors, changed rules, unchecked files) is refused, and kelvin do has no accept or expected_rules: use kelvin mcp for that.
+  --level LEVEL   read, design, project or all; the stricter of --level and FALCON_LEVEL wins, and the project's own pin can only lower it (default project)
+A script runs at most 120 seconds. A save that the checks hold back (new errors, changed rules, unchecked files) is refused, and falcon do has no accept or expected_rules: use falcon mcp for that.
 Exit codes: 0 done, 1 failed, 2 bad command line, 3 --save did not save. Unsaved design edits are dropped. Direct file outputs such as registered libraries can survive a refused save. Check the files in the reply. No draft, result id or job outlives this command.";
 
 const FAILED: i32 = 1;
@@ -78,9 +78,9 @@ fn parse(args: &[String], variable: Option<&str>) -> Result<Request, String> {
         }
     }
     let [project, code] = <[String; 2]>::try_from(words).map_err(|words| match words.len() {
-        0 => "kelvin do needs PROJECT and CODE".to_owned(),
-        1 => "kelvin do needs CODE after PROJECT; pass - to read the script from standard input".to_owned(),
-        count => format!("kelvin do takes PROJECT and one CODE argument, not {count} words; quote the script as one argument, or pass - and send it on standard input"),
+        0 => "falcon do needs PROJECT and CODE".to_owned(),
+        1 => "falcon do needs CODE after PROJECT; pass - to read the script from standard input".to_owned(),
+        count => format!("falcon do takes PROJECT and one CODE argument, not {count} words; quote the script as one argument, or pass - and send it on standard input"),
     })?;
     if project.is_empty() {
         return Err("PROJECT is empty".to_owned());
@@ -90,7 +90,7 @@ fn parse(args: &[String], variable: Option<&str>) -> Result<Request, String> {
 
 fn script(bytes: Vec<u8>) -> Result<String, String> {
     if bytes.len() > MAX_LINE_BYTES {
-        return Err(format!("the script is over {MAX_LINE_BYTES} bytes, the most kelvin mcp takes; split the work into smaller scripts"));
+        return Err(format!("the script is over {MAX_LINE_BYTES} bytes, the most falcon mcp takes; split the work into smaller scripts"));
     }
     let text = String::from_utf8(bytes).map_err(|_| "the script is not UTF-8".to_owned())?;
     if text.trim().is_empty() {
@@ -102,7 +102,7 @@ fn script(bytes: Vec<u8>) -> Result<String, String> {
 fn stdin_script() -> Result<String, String> {
     let stdin = std::io::stdin();
     if stdin.is_terminal() {
-        return Err("CODE is - but standard input is a terminal; pipe the script in, for example: cat script.js | kelvin do PROJECT -".to_owned());
+        return Err("CODE is - but standard input is a terminal; pipe the script in, for example: cat script.js | falcon do PROJECT -".to_owned());
     }
     let mut bytes = Vec::new();
     stdin.lock().take(MAX_LINE_BYTES as u64 + 1).read_to_end(&mut bytes).map_err(|error| format!("cannot read the script from standard input: {error}"))?;
@@ -120,7 +120,7 @@ fn cause(panic: &(dyn std::any::Any + Send)) -> &str {
 fn once(request: &Request, code: String) -> Done {
     let asked = Path::new(&request.project);
     if !asked.exists() && ax::design_file(asked).is_none() {
-        return Done::failed(request.level.unwrap_or_default(), format!("no project at {}. kelvin do opens an existing project and never creates one; kelvin mcp creates one with do {{path, create: true}}", request.project));
+        return Done::failed(request.level.unwrap_or_default(), format!("no project at {}. falcon do opens an existing project and never creates one; falcon mcp creates one with do {{path, create: true}}", request.project));
     }
     let mut session = Session::new(None);
     session.access = Access::new(request.level.unwrap_or_default());
@@ -130,10 +130,10 @@ fn once(request: &Request, code: String) -> Done {
     let level = session.access.level();
     if request.save {
         if level < Level::Design {
-            return Done::failed(level, format!("--save needs level design or higher, and this run is at level {} (from --level, KELVIN_LEVEL or the project's .kelvin/agent-level)", level.name()));
+            return Done::failed(level, format!("--save needs level design or higher, and this run is at level {} (from --level, FALCON_LEVEL or the project's .falcon/agent-level)", level.name()));
         }
         if let Err(why) = session.recovery.before_write() {
-            return Done::failed(level, format!("{why} kelvin do keeps no draft and cannot recover one; use kelvin mcp for that."));
+            return Done::failed(level, format!("{why} falcon do keeps no draft and cannot recover one; use falcon mcp for that."));
         }
     }
     let mut draft = None;
@@ -148,7 +148,7 @@ fn once(request: &Request, code: String) -> Done {
         Ok(reply) => reply.and_then(|output| serde_json::from_str::<Value>(&output.text).map_err(|error| format!("could not decode the script report ({error}). Check the project files before retrying"))),
         Err(panic) => {
             panicked = true;
-            let message = format!("Kelvin failed inside do: {}. The run was abandoned; check the project files before relying on them", cause(panic.as_ref()));
+            let message = format!("Falcon failed inside do: {}. The run was abandoned; check the project files before relying on them", cause(panic.as_ref()));
             Recover::recover(&mut session);
             Err(message)
         }
@@ -202,18 +202,18 @@ fn report(request: &Request, done: &Done) {
         (_, false, _) if done.exit != 0 => "preview failed. No design edits were kept.".to_owned(),
         (_, false, _) => "preview only: nothing was written. Run it again with --save to apply it.".to_owned(),
     };
-    eprintln!("kelvin do: {status}");
+    eprintln!("falcon do: {status}");
     if let Some(why) = done.stopped {
-        eprintln!("kelvin do: stopped ({why}); the result is incomplete.");
+        eprintln!("falcon do: stopped ({why}); the result is incomplete.");
     }
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let variable = std::env::var("KELVIN_LEVEL").ok().filter(|word| !word.is_empty());
+    let variable = std::env::var("FALCON_LEVEL").ok().filter(|word| !word.is_empty());
     let request = match parse(args, variable.as_deref()) {
         Ok(request) => request,
         Err(message) => {
-            eprintln!("kelvin do: {message}\nusage: kelvin do PROJECT CODE [--save] [--json] [--level LEVEL]; kelvin do --help explains it");
+            eprintln!("falcon do: {message}\nusage: falcon do PROJECT CODE [--save] [--json] [--level LEVEL]; falcon do --help explains it");
             return USAGE_ERROR;
         }
     };
@@ -221,7 +221,7 @@ pub fn run(args: &[String]) -> i32 {
     let code = match code {
         Ok(code) => code,
         Err(message) => {
-            eprintln!("kelvin do: {message}");
+            eprintln!("falcon do: {message}");
             return USAGE_ERROR;
         }
     };

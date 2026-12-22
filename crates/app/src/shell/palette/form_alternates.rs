@@ -138,7 +138,7 @@ pub mod scenes {
         s.show_symbol_editor();
         s.open_library_symbol("Device:R".into(), true);
         let pin = s.symbol_view("Device", "R").ok().and_then(|view| view.items.iter().find_map(|item| match item {
-            kelvin_engine::sch::lib_symbol::LibItem::Pin(pin) if pin.unit == 1 => Some(pin.uuid),
+            falcon_engine::sch::lib_symbol::LibItem::Pin(pin) if pin.unit == 1 => Some(pin.uuid),
             _ => None,
         }));
         if let Some(pin) = pin {

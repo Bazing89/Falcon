@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use kelvin_engine::ax::{Doc, DocArg};
+use falcon_engine::ax::{Doc, DocArg};
 use serde_json::Value;
 
 use crate::cli::{argparse, execute, shell_docs, tree};
@@ -21,7 +21,7 @@ fn examples(docs: &[Doc]) -> Vec<String> {
     docs.iter()
         .flat_map(|doc| &doc.args)
         .flat_map(|arg| arg.about.split('`').skip(1).step_by(2))
-        .filter(|text| text.starts_with("kelvin ") && !text.ends_with("--help"))
+        .filter(|text| text.starts_with("falcon ") && !text.ends_with("--help"))
         .map(str::to_string)
         .collect()
 }
@@ -29,7 +29,7 @@ fn examples(docs: &[Doc]) -> Vec<String> {
 #[test]
 fn contract_shell_search_offers_no_removed_hpgl_command() {
     let docs = shell_docs();
-    let offered: Vec<&str> = kelvin_engine::ax::search(&docs, "hpgl", 20, 0).1.iter().map(|doc| doc.name.as_str()).filter(|name| name.ends_with(" hpgl")).collect();
+    let offered: Vec<&str> = falcon_engine::ax::search(&docs, "hpgl", 20, 0).1.iter().map(|doc| doc.name.as_str()).filter(|name| name.ends_with(" hpgl")).collect();
     assert_eq!(offered, Vec::<&str>::new());
     assert!(docs.iter().all(|doc| !doc.name.ends_with(" hpgl")));
 }
@@ -37,22 +37,22 @@ fn contract_shell_search_offers_no_removed_hpgl_command() {
 #[test]
 fn contract_shell_docs_carry_flags_and_only_real_defaults() {
     let docs = shell_docs();
-    let step = doc(&docs, "kelvin pcb export step");
+    let step = doc(&docs, "falcon pcb export step");
     assert_eq!(arg(step, "input").need, "required");
     assert_eq!(arg(step, "-f|--force").kind, "flag");
     let output = arg(step, "-o|--output");
     assert!(output.need == "optional" && !output.about.contains("Default") && output.about.contains("OUTPUT_FILE"), "{output:?}");
-    let units = arg(doc(&docs, "kelvin pcb export drill"), "-u|--excellon-units");
+    let units = arg(doc(&docs, "falcon pcb export drill"), "-u|--excellon-units");
     assert!(units.need == "has default" && units.about.ends_with(" Default mm."), "{units:?}");
-    assert!(arg(doc(&docs, "kelvin sim netlist"), "--timeout").about.ends_with(" Default 10."));
-    assert_eq!(arg(doc(&docs, "kelvin sim netlist"), "--signal").need, "required");
-    let gencad = doc(&docs, "kelvin pcb export gencad");
+    assert!(arg(doc(&docs, "falcon sim netlist"), "--timeout").about.ends_with(" Default 10."));
+    assert_eq!(arg(doc(&docs, "falcon sim netlist"), "--signal").need, "required");
+    let gencad = doc(&docs, "falcon pcb export gencad");
     assert_eq!(arg(gencad, "--unique-pins").kind, "flag");
     assert!(docs.iter().flat_map(|doc| &doc.args).all(|arg| arg.name != "-h|--help" && !arg.name.starts_with('|') && arg.name != "--plot-sequence"));
 }
 
 #[test]
-fn contract_the_hand_listed_kelvin_flags_match_the_help_of_their_command() {
+fn contract_the_hand_listed_falcon_flags_match_the_help_of_their_command() {
     let docs = shell_docs();
     for command in ["sim netlist", "sch sim", "fab check"] {
         let mut argv = words(&format!("kicad-cli {command}"));
@@ -62,7 +62,7 @@ fn contract_the_hand_listed_kelvin_flags_match_the_help_of_their_command() {
             .split(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
             .filter(|word| word.starts_with("--") && word.len() > 2 && *word != "--help")
             .collect();
-        let doc = doc(&docs, &format!("kelvin {command}"));
+        let doc = doc(&docs, &format!("falcon {command}"));
         let listed: BTreeSet<&str> = doc.args.iter().flat_map(|arg| arg.name.split('|')).filter(|name| name.starts_with("--")).collect();
         assert_eq!(listed, in_help, "{command}: {help}");
         for arg in doc.args.iter().filter(|arg| arg.need == "has default") {
@@ -125,9 +125,9 @@ fn shell_command(text: &str) -> Vec<String> {
 #[test]
 fn contract_every_shell_command_in_a_search_recipe_is_accepted() {
     let recipes = include_str!("../../../engine/src/ax/recipes.tsv");
-    let found: Vec<Vec<String>> = recipes.lines().flat_map(|row| row.match_indices("kelvin ").map(move |(at, _)| shell_command(&row[at..]))).collect();
+    let found: Vec<Vec<String>> = recipes.lines().flat_map(|row| row.match_indices("falcon ").map(move |(at, _)| shell_command(&row[at..]))).collect();
     for name in ["sch sim", "sim netlist", "fab check"] {
-        assert!(found.iter().any(|argv| argv[1..3].join(" ") == name), "no recipe shows kelvin {name}: {found:?}");
+        assert!(found.iter().any(|argv| argv[1..3].join(" ") == name), "no recipe shows falcon {name}: {found:?}");
     }
     for argv in found {
         assert_parses(&argv, &argv.join(" "));
@@ -136,7 +136,7 @@ fn contract_every_shell_command_in_a_search_recipe_is_accepted() {
 
 #[test]
 fn contract_the_report_keys_named_in_the_check_examples_are_in_the_reports() {
-    let dir = std::env::temp_dir().join(format!("kelvin-doc-args-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-doc-args-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
         dir.join("board.kicad_pcb"),
@@ -154,7 +154,7 @@ fn contract_the_report_keys_named_in_the_check_examples_are_in_the_reports() {
         let argv: Vec<String> = words(&found)
             .into_iter()
             .map(|word| match word.as_str() {
-                "kelvin" => "kicad-cli".to_string(),
+                "falcon" => "kicad-cli".to_string(),
                 "board.kicad_pcb" | "top.kicad_sch" | "drc.json" | "erc.json" => dir.join(&word).to_string_lossy().into_owned(),
                 _ => word,
             })
@@ -163,11 +163,11 @@ fn contract_the_report_keys_named_in_the_check_examples_are_in_the_reports() {
         assert!(outcome.code == 0 || outcome.code == crate::cli::common::ERR_RC_VIOLATIONS, "{found}: {} {}", outcome.code, outcome.stderr);
         serde_json::from_str(&std::fs::read_to_string(dir.join(output)).unwrap()).unwrap()
     };
-    let drc = report("kelvin pcb drc", "drc.json");
+    let drc = report("falcon pcb drc", "drc.json");
     for key in ["violations", "unconnected_items", "schematic_parity"] {
         assert!(drc[key].is_array(), "{key}: {drc}");
     }
-    let erc = report("kelvin sch erc", "erc.json");
+    let erc = report("falcon sch erc", "erc.json");
     assert!(erc["sheets"][0]["violations"].is_array(), "{erc}");
     std::fs::remove_dir_all(dir).unwrap();
 }

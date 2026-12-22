@@ -3,8 +3,8 @@ use std::process::{ExitCode, Stdio};
 use std::time::{Duration, Instant};
 use std::{env, fs};
 
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::sch::screen::SchItem;
 use serde_json::{Value, json};
 
 use crate::netlist::{first_difference, normalize};
@@ -269,7 +269,7 @@ const ALLEGRO_DEVICES: &str = "devices/";
 
 fn read_text(dir: &Path, name: &str) -> String {
     let text = fs::read(dir.join(name)).map(|b| String::from_utf8_lossy(&b).replace("\r\n", "\n")).unwrap_or_default();
-    let text = normalize(&text.replace(kelvin_engine::pcb::export::BUILD_VERSION, "10.0.8"), dir);
+    let text = normalize(&text.replace(falcon_engine::pcb::export::BUILD_VERSION, "10.0.8"), dir);
     text.lines().map(|line| format!("{}\n", mask_design_paths(&mask_design_paths(line, ".kicad_sch"), ".kicad_pcb"))).collect()
 }
 
@@ -297,7 +297,7 @@ fn compare_outputs(case: &Case, ours: &Path, theirs: &Path) -> Result<(), String
     let listed = |dir: &Path| outputs(dir).into_iter().filter(|name| !name.starts_with(ALLEGRO_DEVICES)).collect::<Vec<_>>();
     let (our_files, their_files) = (listed(ours), listed(theirs));
     if our_files != their_files {
-        return Err(format!("files: kicad {their_files:?}, kelvin {our_files:?}"));
+        return Err(format!("files: kicad {their_files:?}, falcon {our_files:?}"));
     }
     for name in &their_files {
         let result = match case.output {
@@ -323,7 +323,7 @@ struct Tally {
 
 fn schematic_variants(input: &Path) -> Vec<String> {
     let mut names = vec![String::new()];
-    if let Ok(loaded) = kelvin_engine::sch::eeschema_helpers::load_schematic(input) {
+    if let Ok(loaded) = falcon_engine::sch::eeschema_helpers::load_schematic(input) {
         names.extend(loaded.schematic.variants.names.iter().cloned());
     }
     names.push(UNKNOWN_VARIANT.to_string());
@@ -332,7 +332,7 @@ fn schematic_variants(input: &Path) -> Vec<String> {
 
 fn board_variants(input: &Path) -> Vec<String> {
     let mut names = vec![String::new()];
-    if let Some(board) = fs::read_to_string(input).ok().and_then(|text| kelvin_engine::pcb::parse_board(&text).ok()) {
+    if let Some(board) = fs::read_to_string(input).ok().and_then(|text| falcon_engine::pcb::parse_board(&text).ok()) {
         names.extend(board.variants.iter().map(|variant| variant.name.clone()));
     }
     names.push(UNKNOWN_VARIANT.to_string());
@@ -372,7 +372,7 @@ pub fn compare(args: &[&str]) -> ExitCode {
         for case in cases {
             let label = format!("{relative} {}", case.name);
             let theirs = Path::new(ORACLE).join("kicad").join(&stem).join(&kind).join(&case.name);
-            let ours = Path::new(ORACLE).join("kelvin").join(&stem).join(&kind).join(&case.name);
+            let ours = Path::new(ORACLE).join("falcon").join(&stem).join(&kind).join(&case.name);
             let code = match oracle(case, &input, &theirs) {
                 Ok(Some(code)) => code,
                 Ok(None) => {
@@ -386,11 +386,11 @@ pub fn compare(args: &[&str]) -> ExitCode {
             };
             let _ = fs::remove_dir_all(&ours);
             fs::create_dir_all(&ours).expect("the output directory can be made");
-            let mut argv = vec!["kelvin".to_string()];
+            let mut argv = vec!["falcon".to_string()];
             argv.extend(expand(&case.args, &input, &ours));
             let outcome = super::execute_in_reference(&argv).unwrap_or_else(|panic| std::panic::resume_unwind(panic));
             let result = if outcome.code != code {
-                Err(format!("exit code: kicad {code}, kelvin {} {}", outcome.code, outcome.stderr.trim()))
+                Err(format!("exit code: kicad {code}, falcon {} {}", outcome.code, outcome.stderr.trim()))
             } else {
                 compare_outputs(case, &ours, &theirs)
             };

@@ -1,10 +1,10 @@
-use kelvin_engine::library::LibraryManager;
-use kelvin_render::library::{Preview, footprint_preview, symbol_preview};
-use kelvin_render::render_png;
+use falcon_engine::library::LibraryManager;
+use falcon_render::library::{Preview, footprint_preview, symbol_preview};
+use falcon_render::render_png;
 
 use crate::cli::Outcome;
 
-pub const USAGE: &str = "usage: kelvin render (--symbol LIB_ID [--unit N] [--body-style N] | --footprint LIB_ID) --snap OUT.png [--size WxH]";
+pub const USAGE: &str = "usage: falcon render (--symbol LIB_ID [--unit N] [--body-style N] | --footprint LIB_ID) --snap OUT.png [--size WxH]";
 
 struct Request {
     symbol: Option<String>,
@@ -29,8 +29,8 @@ fn parse(args: &[String]) -> Result<Request, String> {
             "--size" => {
                 let text = value()?;
                 let size = text.split_once('x').and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)));
-                let size = size.filter(|s| s.0 >= 1 && s.0 <= kelvin_render::MAX_PICTURE_SIDE && s.1 >= 1 && s.1 <= kelvin_render::MAX_PICTURE_SIDE);
-                request.size = size.ok_or_else(|| format!("--size needs WIDTHxHEIGHT with each side from 1 to {}\n{USAGE}", kelvin_render::MAX_PICTURE_SIDE))?;
+                let size = size.filter(|s| s.0 >= 1 && s.0 <= falcon_render::MAX_PICTURE_SIDE && s.1 >= 1 && s.1 <= falcon_render::MAX_PICTURE_SIDE);
+                request.size = size.ok_or_else(|| format!("--size needs WIDTHxHEIGHT with each side from 1 to {}\n{USAGE}", falcon_render::MAX_PICTURE_SIDE))?;
             }
             other => return Err(format!("unknown option {other}\n{USAGE}")),
         }
@@ -50,7 +50,7 @@ fn draw(request: &Request) -> Result<Preview, String> {
         }
         (_, Some(lib_id)) => {
             let footprint = libraries.footprint(lib_id).map_err(|error| error.to_string())?;
-            footprint_preview(&footprint, kelvin_render::pcb::Palette::Kelvin, request.size)
+            footprint_preview(&footprint, falcon_render::pcb::Palette::Falcon, request.size)
         }
         _ => unreachable!("parse needs exactly one of the two"),
     };
@@ -81,7 +81,7 @@ mod tests {
     fn an_oversized_or_empty_render_size_is_a_usage_error() {
         for size in ["0x0", "0x10", "10x0", "8193x10", "10x8193", "99999x99999"] {
             let error = request(size).err().unwrap_or_else(|| panic!("{size} is accepted"));
-            assert_eq!(error, format!("--size needs WIDTHxHEIGHT with each side from 1 to {}\n{USAGE}", kelvin_render::MAX_PICTURE_SIDE), "{size}");
+            assert_eq!(error, format!("--size needs WIDTHxHEIGHT with each side from 1 to {}\n{USAGE}", falcon_render::MAX_PICTURE_SIDE), "{size}");
         }
         assert_eq!(request("8192x8192").map(|requested| requested.size).unwrap(), (8192, 8192));
         assert_eq!(request("1x1").map(|requested| requested.size).unwrap(), (1, 1));

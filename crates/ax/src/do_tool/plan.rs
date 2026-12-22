@@ -1,5 +1,5 @@
-use kelvin_engine::core::{FileArg, find_route_step, find_vcs_command};
-use kelvin_plugins::{Operation, Route, operation, route_of};
+use falcon_engine::core::{FileArg, find_route_step, find_vcs_command};
+use falcon_plugins::{Operation, Route, operation, route_of};
 use serde_json::{Value, json};
 
 use super::{Answer, Inner, as_json, script_of, with_json, with_why};
@@ -98,8 +98,8 @@ pub(super) fn check_plan(plan: &[Value]) -> Result<(), String> {
             None => problem("command is the name of a command, as text".to_owned()),
             Some(JOB) if plan[..at].iter().any(|earlier| matches!(kind_of(earlier), Kind::Script | Kind::Edit)) => problem("job.run reads the saved files, so it cannot follow a design step in one plan. Send the edit as code or setup with save: true and only job.run steps in plan".to_owned()),
             Some(JOB) => {}
-            Some(name) if !matches!(route_of(name), Route::Project) && operation(name).is_none() && find_route_step(name).is_some() => problem(format!("an interactive routing step, not a plan command. Its tool is {} in `kelvin mcp --full-tools` (stdio; an attached app does not serve it). In do, route with board.route {{from, to, net}} or board.autoroute", tool_name(name))),
-            Some(name) if !matches!(route_of(name), Route::Project) && operation(name).is_none() => problem(format!("no command or query has this name.{}", kelvin_engine::core::instead_of(name))),
+            Some(name) if !matches!(route_of(name), Route::Project) && operation(name).is_none() && find_route_step(name).is_some() => problem(format!("an interactive routing step, not a plan command. Its tool is {} in `falcon mcp --full-tools` (stdio; an attached app does not serve it). In do, route with board.route {{from, to, net}} or board.autoroute", tool_name(name))),
+            Some(name) if !matches!(route_of(name), Route::Project) && operation(name).is_none() => problem(format!("no command or query has this name.{}", falcon_engine::core::instead_of(name))),
             Some(_) => {}
         }
         if step.get("args").is_some_and(|args| !args.is_object()) {
@@ -535,7 +535,7 @@ mod tests {
         let text = match tool {
             "execute" => json!({ "applied": true, "changed": 1 }),
             "edit" if failure.is_some() => return Err(json!({ "error": "refused", "cause": failure, "hint": "nothing changed; fix the call and send the batch again", "reason": "refused", "effects": { "memory": "unchanged", "disk": "unchanged" } }).to_string()),
-            "edit" if command == "part.import" => json!({ "applied": true, "added": 0, "changed": 0, "removed": 0, "output": [{ "written": ["/p/libs/kelvin-parts.kicad_sym"] }] }),
+            "edit" if command == "part.import" => json!({ "applied": true, "added": 0, "changed": 0, "removed": 0, "output": [{ "written": ["/p/libs/falcon-parts.kicad_sym"] }] }),
             "edit" => json!({ "applied": true, "added": 0, "changed": 0, "removed": 0, "output": [{ "written": ["a.kicad_pro", "a.kicad_prl"] }] }),
             _ => panic!("{tool} ran"),
         };
@@ -556,7 +556,7 @@ mod tests {
         assert!(reply["steps"][0]["undo"].is_null(), "{reply}");
         let said = reply["undo"].as_str().unwrap();
         assert!(said.contains("files of step 2 (part.import)") && said.ends_with("latest first: step 3, then step 1"), "{said}");
-        assert_eq!(reply["files_written"][0]["path"], "/p/libs/kelvin-parts.kicad_sym", "{reply}");
+        assert_eq!(reply["files_written"][0]["path"], "/p/libs/falcon-parts.kicad_sym", "{reply}");
     }
 
     #[test]

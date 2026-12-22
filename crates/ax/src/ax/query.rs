@@ -37,7 +37,7 @@ pub(super) fn query(engine: &Engine, args: Value, out: Out) -> Result<Reply, AxE
         return Err(AxError::argument("limit", "the limit is 1 or more", format!("leave it out for {DEFAULT_QUERY_LIMIT}")));
     }
     let mut given = if args.args.is_null() { json!({}) } else { args.args };
-    let rows = kelvin_engine::core::queries::page_rows(&args.name);
+    let rows = falcon_engine::core::queries::page_rows(&args.name);
     let native_page = rows.is_some();
     let automatic = out.syntax == Syntax::Shell && out.format == Format::Toon && args.limit.is_none()
         && args.from.is_none() && (!native_page || given.get("limit").is_none() && given.get("offset").is_none());
@@ -52,11 +52,11 @@ pub(super) fn query(engine: &Engine, args: Value, out: Out) -> Result<Reply, AxE
         }
         map.entry("limit").or_insert(json!(DEFAULT_QUERY_LIMIT));
     }
-    let Some(op) = kelvin_plugins::operation(&args.name) else { return Err(missing_query(&args.name, &given)) };
+    let Some(op) = falcon_plugins::operation(&args.name) else { return Err(missing_query(&args.name, &given)) };
     if out.syntax == Syntax::Shell
-        && (op.command || !op.effects.is_empty() || op.args.iter().any(|arg| arg.file.is_some()) || kelvin_plugins::level_for(&op, &given) != kelvin_plugins::Level::Read)
+        && (op.command || !op.effects.is_empty() || op.args.iter().any(|arg| arg.file.is_some()) || falcon_plugins::level_for(&op, &given) != falcon_plugins::Level::Read)
     {
-        return Err(AxError::new(Fault::Refused, Some(&args.name), "ax query only reads the open design", "look up the operation with kelvin ax search and use its documented interface"));
+        return Err(AxError::new(Fault::Refused, Some(&args.name), "ax query only reads the open design", "look up the operation with falcon ax search and use its documented interface"));
     }
     let resolved = engine.ax().resolve_query(&args.name, &given)?;
     let value = engine.query(&args.name, &resolved).map_err(|error| match error {
@@ -117,7 +117,7 @@ fn text_limit(value: &Value) -> usize {
             }
             Value::Array(rows) => {
                 for (row, cost) in rows.iter().zip(costs) {
-                    *cost += kelvin_engine::ax::toon::to_string(row).len() + 4;
+                    *cost += falcon_engine::ax::toon::to_string(row).len() + 4;
                 }
             }
             _ => {}
@@ -125,7 +125,7 @@ fn text_limit(value: &Value) -> usize {
     }
     let mut costs = [0; DEFAULT_QUERY_LIMIT];
     weigh(value, &mut costs);
-    let mut remaining = kelvin_engine::ax::budget::SUMMARY_BYTES;
+    let mut remaining = falcon_engine::ax::budget::SUMMARY_BYTES;
     costs.iter().position(|&size| {
         remaining = remaining.saturating_sub(size);
         remaining == 0

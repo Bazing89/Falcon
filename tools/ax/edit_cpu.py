@@ -1,6 +1,6 @@
 import ctypes, json, os, subprocess, sys, time
 
-kelvin, project = sys.argv[1], sys.argv[2]
+falcon, project = sys.argv[1], sys.argv[2]
 signal = sys.argv[3] if len(sys.argv) > 3 else "U1"
 edits = int(sys.argv[4]) if len(sys.argv) > 4 else 3
 
@@ -17,7 +17,7 @@ def cpu_seconds(server):
     return seconds
 
 
-server = subprocess.Popen([kelvin, "mcp", project], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, env=dict(os.environ, KELVIN_OFFLINE="1"))
+server = subprocess.Popen([falcon, "mcp", project], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, env=dict(os.environ, KELVIN_OFFLINE="1"))
 sent = [0]
 
 

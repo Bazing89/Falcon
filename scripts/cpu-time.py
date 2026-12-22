@@ -3,7 +3,7 @@
 
 CPU seconds do not depend on how loaded the machine is, wall time does.
 Usage: cpu-time.py [--label NAME] -- command args...
-Appends one JSON line to $KELVIN_CPU_LOG when that variable is set.
+Appends one JSON line to $FALCON_CPU_LOG when that variable is set.
 """
 import json
 import os
@@ -112,7 +112,7 @@ def main():
     result["command"] = " ".join(args)
     line = json.dumps(result)
     print("cpu-time: " + line, file=sys.stderr)
-    log = os.environ.get("KELVIN_CPU_LOG")
+    log = os.environ.get("FALCON_CPU_LOG")
     if log:
         with open(log, "a") as handle:
             handle.write(line + "\n")

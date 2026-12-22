@@ -1,10 +1,10 @@
 // Port of KiCad 10.0.8 pcbnew/tools/pcb_point_editor.cpp and eeschema/tools/sch_point_editor.cpp: Main (the handles of the one selected shape or zone follow the selection; a press on a handle drags it, snapped to the grid, and the release ends one edit; cancel puts the shape back) and changeArcEditMode (the cycle of the arc editing mode).
 
-use kelvin_engine::action::grid_helper::GridHelperGrids;
-use kelvin_engine::core::Call;
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::edit_constraints::EditConstraint;
+use falcon_engine::action::grid_helper::GridHelperGrids;
+use falcon_engine::core::Call;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::edit_constraints::EditConstraint;
 use rune::{Cursor, CursorImage, Drag, El, LineCap, Mods, Phase, Shape, canvas};
 use serde_json::{Value, json};
 
@@ -412,11 +412,11 @@ fn arc_screen_points(start: [f32; 2], mid: [f32; 2], end: [f32; 2]) -> Vec<[f32;
 }
 
 fn is_arc(s: &State, id: Kiid, source: &Source) -> bool {
-    use kelvin_engine::pcb::item::Drawing;
-    use kelvin_engine::pcb::shape::ShapeType;
-    use kelvin_engine::sch::lib_symbol::LibItem;
-    use kelvin_engine::sch::screen::SchItem;
-    use kelvin_engine::sch::shape::ShapeKind;
+    use falcon_engine::pcb::item::Drawing;
+    use falcon_engine::pcb::shape::ShapeType;
+    use falcon_engine::sch::lib_symbol::LibItem;
+    use falcon_engine::sch::screen::SchItem;
+    use falcon_engine::sch::shape::ShapeKind;
     match source {
         Source::Board => board::host(s).is_some_and(|host| {
             host.board.drawings.iter().any(|drawing| {
@@ -442,7 +442,7 @@ fn is_arc(s: &State, id: Kiid, source: &Source) -> bool {
 }
 
 fn reference_image_points(s: &State, id: Kiid) -> bool {
-    use kelvin_engine::pcb::item::Drawing;
+    use falcon_engine::pcb::item::Drawing;
     s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).is_some_and(|(_, board)| {
         board.drawings.iter().any(|drawing| matches!(drawing, Drawing::ReferenceImage(image) if image.uuid == id))
     })
@@ -545,7 +545,7 @@ pub fn anchors_debug_scene(s: &mut State) {
     s.set_view(View::Board);
     s.ui.advanced.enable_snap_anchors_debug = true;
     let Some(track) = s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()).and_then(|(_, board)| board.tracks.iter().find_map(|item| match item {
-        kelvin_engine::pcb::track::BoardTrack::Track(track) => Some(track.start),
+        falcon_engine::pcb::track::BoardTrack::Track(track) => Some(track.start),
         _ => None,
     })) else { return };
     let Some(layer) = s.doc.layer(s.doc.active_layer).map(|row| row.name.clone()) else { return };
@@ -666,7 +666,7 @@ pub fn sheet_scene(s: &mut State) {
 
 pub fn gradient_png() -> Option<std::path::PathBuf> {
     let (width, height) = (720u32, 450u32);
-    let path = std::env::temp_dir().join(format!("kelvin-point-editor-image-{}.png", std::process::id()));
+    let path = std::env::temp_dir().join(format!("falcon-point-editor-image-{}.png", std::process::id()));
     let mut pixels = Vec::with_capacity((width * height * 3) as usize);
     for y in 0..height {
         for x in 0..width {
@@ -684,14 +684,14 @@ fn sheet_item_scene(s: &mut State, image: bool) {
     s.set_view(View::Schematic);
     let name = if image { "sheet-image-point-editor" } else { "sheet-line-point-editor" };
     let Some(document) = super::super::palette::form::sheet_of(s).0 else {
-        eprintln!("kelvin: scene set-up {name}: no current sheet document");
+        eprintln!("falcon: scene set-up {name}: no current sheet document");
         return;
     };
     let centre = V2::new(1_905_000, 1_270_000);
     let nm = |p: V2| json!([i64::from(p.x) * 100, i64::from(p.y) * 100]);
     let call = if image {
         let Some(file) = gradient_png() else {
-            eprintln!("kelvin: scene set-up {name}: cannot write the gradient image");
+            eprintln!("falcon: scene set-up {name}: cannot write the gradient image");
             return;
         };
         Call { command: "image.add".into(), args: json!({ "document": document, "file": file.to_string_lossy(), "at": nm(centre) }) }
@@ -706,10 +706,10 @@ fn sheet_item_scene(s: &mut State, image: bool) {
     let picked = s.engine.as_ref().and_then(|engine| {
         let design = engine.design();
         let doc = design.document(&document).ok()?;
-        design.screen(doc).items.iter().rev().map(kelvin_engine::sch::screen::SchItem::uuid).find(|id| s.last_added.contains(id))
+        design.screen(doc).items.iter().rev().map(falcon_engine::sch::screen::SchItem::uuid).find(|id| s.last_added.contains(id))
     });
     let Some(id) = picked else {
-        eprintln!("kelvin: scene set-up {name}: the placed item was not added");
+        eprintln!("falcon: scene set-up {name}: the placed item was not added");
         return;
     };
     s.set_selection(std::collections::HashSet::from([id]));
@@ -720,13 +720,13 @@ fn sheet_item_scene(s: &mut State, image: bool) {
         handles.iter().map(|&(_, at)| at).max_by_key(|at| at.x)
     };
     let Some(grabbed) = grabbed else {
-        eprintln!("kelvin: scene set-up {name}: the placed item has no handles");
+        eprintln!("falcon: scene set-up {name}: the placed item has no handles");
         return;
     };
     let press = screen(s, grabbed);
     s.ui.pointer = Some(press);
     if !begin(s, press) {
-        eprintln!("kelvin: scene set-up {name}: the point editor did not start on the placed item");
+        eprintln!("falcon: scene set-up {name}: the point editor did not start on the placed item");
     }
 }
 
@@ -753,7 +753,7 @@ pub fn hierarchical_sheet_scene(s: &mut State) {
         let design = engine.design();
         let doc = design.document(&document).ok()?;
         design.screen(doc).items.iter().find_map(|item| match item {
-            kelvin_engine::sch::screen::SchItem::Sheet(sheet) if sheet.name() == "Filter" => Some(sheet.uuid),
+            falcon_engine::sch::screen::SchItem::Sheet(sheet) if sheet.name() == "Filter" => Some(sheet.uuid),
             _ => None,
         })
     });

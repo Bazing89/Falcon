@@ -85,7 +85,7 @@ pub(super) fn read_source(design: &Design, args: &Args) -> Result<Source, Comman
     let path = Path::new(name);
     let extension = path.extension().and_then(|extension| extension.to_str()).unwrap_or("");
     let Some(plugin) = import_mgr::get_plugin_by_ext(extension) else {
-        return Err(CommandError::argument("file", "There is no plugin to handle this file type: Kelvin imports SVG and DXF files.".to_string()));
+        return Err(CommandError::argument("file", "There is no plugin to handle this file type: Falcon imports SVG and DXF files.".to_string()));
     };
     let path = if path.is_absolute() { path.to_path_buf() } else { design.dir.join(path) };
     let data = std::fs::read(&path).map_err(|_| CommandError::argument("file", format!("Could not read '{name}'.")))?;

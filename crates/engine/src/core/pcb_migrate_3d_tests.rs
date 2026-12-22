@@ -7,12 +7,12 @@ use super::pcb_migrate_3d::missing_models;
 use super::pcb_tests::{board, call, footprint};
 use super::*;
 
-const WANTED: &str = "Kelvin_Test.3dshapes/Unit_0603.wrl";
-const LONE: &str = "Kelvin_Test.3dshapes/Unit_Lone.wrl";
+const WANTED: &str = "Falcon_Test.3dshapes/Unit_0603.wrl";
+const LONE: &str = "Falcon_Test.3dshapes/Unit_Lone.wrl";
 
 fn shapes(name: &str) -> std::path::PathBuf {
     let dir = crate::test_ref::scratch(&format!("migrate-3d-{name}"));
-    for relative in ["Kelvin_Test.3dshapes/Unit-0603.step", "Other.3dshapes/unit_0603.stp", "Kelvin_Test.3dshapes/Unit_0604.step", "Kelvin_Test.3dshapes/Zzzzzzzz.step", "Kelvin_Test.3dshapes/Unit_0603.txt"] {
+    for relative in ["Falcon_Test.3dshapes/Unit-0603.step", "Other.3dshapes/unit_0603.stp", "Falcon_Test.3dshapes/Unit_0604.step", "Falcon_Test.3dshapes/Zzzzzzzz.step", "Falcon_Test.3dshapes/Unit_0603.txt"] {
         let path = dir.join(relative);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, b"").unwrap();
@@ -45,9 +45,9 @@ fn the_missing_models_are_the_vrml_names_no_path_resolves_sorted_with_candidates
     assert_eq!(
         candidates,
         [
-            ("Unit-0603.step   \u{2014}   Kelvin_Test.3dshapes", 1000),
+            ("Unit-0603.step   \u{2014}   Falcon_Test.3dshapes", 1000),
             ("unit_0603.stp   \u{2014}   Other.3dshapes", 800),
-            ("Unit_0604.step   \u{2014}   Kelvin_Test.3dshapes", 490),
+            ("Unit_0604.step   \u{2014}   Falcon_Test.3dshapes", 490),
             ("(keep existing reference)", 0)
         ],
         "the same stem in the same folder first, the same stem elsewhere, then the names one edit away; the text file and the far name are no candidates"
@@ -76,7 +76,7 @@ fn migrating_replaces_the_chosen_references_keeps_the_others_and_one_undo_takes_
     assert_eq!(engine.design().render(DocId::Board), before);
 
     engine.apply_batch(&[call("board.migrate_3d_models", json!({ "directories": directories }))]).unwrap();
-    assert!(names(&engine)[0].ends_with("/Kelvin_Test.3dshapes/Unit-0603.step"), "without a choice the best candidate is taken: {:?}", names(&engine));
+    assert!(names(&engine)[0].ends_with("/Falcon_Test.3dshapes/Unit-0603.step"), "without a choice the best candidate is taken: {:?}", names(&engine));
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -87,8 +87,8 @@ fn a_shortened_path_names_the_variable_of_the_search_path_that_holds_the_file() 
     let mut environment = Environment::from_process();
     environment.set(&name, &dir.to_string_lossy());
     let resolver = FilenameResolver::new(environment, None);
-    let full = dir.join("Kelvin_Test.3dshapes").join("Unit-0603.step");
-    assert_eq!(resolver.shorten_path(&full.to_string_lossy()), format!("${{{name}}}/Kelvin_Test.3dshapes/Unit-0603.step"));
+    let full = dir.join("Falcon_Test.3dshapes").join("Unit-0603.step");
+    assert_eq!(resolver.shorten_path(&full.to_string_lossy()), format!("${{{name}}}/Falcon_Test.3dshapes/Unit-0603.step"));
     let outside = crate::test_ref::scratch("elsewhere-a").join("a.step");
     assert_eq!(resolver.shorten_path(&outside.to_string_lossy()), outside.to_string_lossy().replace('\\', "/"));
     std::fs::remove_dir_all(&dir).unwrap();
@@ -106,7 +106,7 @@ fn the_load_migration_rewrites_a_name_that_has_a_step_file_of_the_same_stem_and_
     let after = names(&engine);
     let reference = engine.design().pcb().footprints[0].reference().to_string();
     assert_eq!(outputs.output, [json!({ "rewritten": 1, "changes": [{ "reference": reference, "old": WANTED, "new": after[0] }] })]);
-    assert!(after[0].ends_with("/Kelvin_Test.3dshapes/Unit-0603.step") && !after[0].contains('\\'), "the file of the same folder name wins over the one of the other folder: {after:?}");
+    assert!(after[0].ends_with("/Falcon_Test.3dshapes/Unit-0603.step") && !after[0].contains('\\'), "the file of the same folder name wins over the one of the other folder: {after:?}");
     assert_eq!(after[1], LONE, "a name with no STEP file of its stem stays");
     assert!(after[2].ends_with("present.wrl"));
     engine.undo().unwrap();

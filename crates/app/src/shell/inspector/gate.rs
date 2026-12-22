@@ -1,15 +1,15 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::libeval::units::EdaUnits;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::layer::{B_CU, F_CU};
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::properties::Value;
-use kelvin_engine::properties::value::Rgba;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::libeval::units::EdaUnits;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::layer::{B_CU, F_CU};
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::properties::Value;
+use falcon_engine::properties::value::Rgba;
+use falcon_engine::sch::screen::SchItem;
 use serde_json::{Value as Json, json};
 
 use super::super::props;
@@ -77,11 +77,11 @@ fn cases(engine: &Engine) -> Vec<Case> {
         pcb(footprint, "Do not Populate", Picked(Value::Bool(true)), json!(true)),
         pcb(footprint, "Clearance Override", Typed("0.2"), json!(200_000)),
         pcb(zone, "Priority", Typed("3"), json!(3)),
-        pcb(zone, "Name", Typed("Kelvin fill"), json!("Kelvin fill")),
-        pcb(text, "Text", Typed("Kelvin"), json!("Kelvin")),
+        pcb(zone, "Name", Typed("Falcon fill"), json!("Falcon fill")),
+        pcb(text, "Text", Typed("Falcon"), json!("Falcon")),
         pcb(text, "Height", Typed("1.5"), json!(1_500_000)),
         sch(symbol, "Value", Typed("10k"), json!("10k")),
-        sch(label, "Text", Typed("KELVIN_NET"), json!("KELVIN_NET")),
+        sch(label, "Text", Typed("FALCON_NET"), json!("FALCON_NET")),
         sch(label, "Color", Picked(Value::Color(color)), color_json.clone()),
         sch(sheet, "Border Width", Typed("0.2"), json!(200_000)),
         sch(sheet, "Background Color", Picked(Value::Color(color)), color_json),
@@ -99,7 +99,7 @@ fn through_inspector(engine: &mut Engine, case: &Case) {
         } else {
             props::board_items(&design.board.as_ref().unwrap().1, &ids.iter().copied().collect::<HashSet<_>>())
         };
-        let make = |prop: &'static kelvin_engine::properties::Property| match &case.input {
+        let make = |prop: &'static falcon_engine::properties::Property| match &case.input {
             Input::Typed(text) => value::parse(prop, text, doc),
             Input::Picked(v) => Ok(v.clone()),
         };
@@ -110,24 +110,24 @@ fn through_inspector(engine: &mut Engine, case: &Case) {
     engine.apply(tx).unwrap_or_else(|e| panic!("{}: {}", case.property, e.error));
 }
 
-fn through_kelvin(engine: &mut Engine, case: &Case) {
+fn through_falcon(engine: &mut Engine, case: &Case) {
     let call = Call { command: "item.set".into(), args: json!({ "id": case.item.to_string(), "property": case.property, "value": case.json }) };
     let applied = engine.apply_batch(&[call]).unwrap_or_else(|e| panic!("{}: {}", case.property, e.error));
-    assert!(!applied.diff.is_empty(), "{}: kelvin changed nothing", case.property);
+    assert!(!applied.diff.is_empty(), "{}: falcon changed nothing", case.property);
 }
 
 #[test]
-fn item_set_through_the_inspector_writes_the_bytes_kelvin_writes() {
+fn item_set_through_the_inspector_writes_the_bytes_falcon_writes() {
     let mut inspector = Engine::open(Path::new(video_path())).unwrap();
-    let mut kelvin = Engine::open(Path::new(video_path())).unwrap();
+    let mut falcon = Engine::open(Path::new(video_path())).unwrap();
     let cases = cases(&inspector);
     assert_eq!(cases.len(), 20);
     for case in &cases {
         through_inspector(&mut inspector, case);
-        through_kelvin(&mut kelvin, case);
-        assert_eq!(inspector.modified(), kelvin.modified(), "{}", case.property);
+        through_falcon(&mut falcon, case);
+        assert_eq!(inspector.modified(), falcon.modified(), "{}", case.property);
         for &doc in inspector.modified() {
-            assert!(inspector.design().render(doc) == kelvin.design().render(doc), "{}: the files differ", case.property);
+            assert!(inspector.design().render(doc) == falcon.design().render(doc), "{}: the files differ", case.property);
         }
     }
 }
@@ -164,7 +164,7 @@ fn a_mixed_edit_is_one_undo_step() {
 
 #[test]
 fn a_field_missing_on_the_third_footprint_is_not_a_mixed_edit() {
-    use kelvin_engine::pcb::text::FieldId;
+    use falcon_engine::pcb::text::FieldId;
     use super::PropValue;
     let s = crate::test_ref::pic_board();
     let mut board = s.engine.as_ref().unwrap().design().pcb().clone();

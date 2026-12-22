@@ -157,7 +157,7 @@ mod tests {
 
     #[test]
     fn an_oracle_run_that_ends_early_is_a_named_failure() {
-        let log = std::env::temp_dir().join(format!("kelvin-run-logged-{}.log", std::process::id()));
+        let log = std::env::temp_dir().join(format!("falcon-run-logged-{}.log", std::process::id()));
         let limit = Duration::from_secs(60);
         let short = Duration::from_millis(300);
         assert!(run_logged(&mut exits_with(3), &log, limit).unwrap_err().starts_with("ended with exit code 3"));
@@ -225,7 +225,7 @@ pub(crate) mod fakes {
     }
 
     pub(crate) fn scratch(name: &str) -> PathBuf {
-        let directory = std::env::temp_dir().join(format!("kelvin-oracle-run-{name}-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!("falcon-oracle-run-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&directory);
         std::fs::create_dir_all(&directory).expect("create the scratch directory");
         directory
@@ -251,7 +251,7 @@ mod produce_tests {
         assert!(error.contains("stopped at the time limit"), "{error}");
         let error = produce(&mut fakes::exits_with(0), LIMIT, &output).expect_err("exit code 0 without a file fails");
         assert!(error.contains("missing"), "{error}");
-        let error = produce(&mut Command::new("kelvin-no-such-program"), LIMIT, &output).expect_err("a missing program fails");
+        let error = produce(&mut Command::new("falcon-no-such-program"), LIMIT, &output).expect_err("a missing program fails");
         assert!(error.contains("could not start"), "{error}");
         produce(&mut fakes::writes_and_ends(&output), LIMIT, &output).expect("a complete run succeeds");
         assert!(stored(&output));

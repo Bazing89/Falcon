@@ -1,6 +1,6 @@
 use std::time::Instant;
 
-use kelvin_engine::core::{CommandError, RouteStep};
+use falcon_engine::core::{CommandError, RouteStep};
 use rune::{Drag, Mods};
 use serde_json::{Value, json};
 
@@ -273,7 +273,7 @@ fn came_back(s: &mut State, result: Result<RouteStep, CommandError>) {
         }
     } else if let Some((cursor, sent)) = route(s).and_then(|r| r.starting.take()) {
         if timed {
-            eprintln!("kelvin: route start shown {:.1} ms after the input", sent.elapsed().as_secs_f64() * 1000.0);
+            eprintln!("falcon: route start shown {:.1} ms after the input", sent.elapsed().as_secs_f64() * 1000.0);
         }
         if shown(s, "route.start", result, preview)
             && let Some(r) = route(s)
@@ -283,7 +283,7 @@ fn came_back(s: &mut State, result: Result<RouteStep, CommandError>) {
     } else if let Some(r) = route(s).filter(|r| r.routing) {
         let name = r.closing.take().unwrap_or("route.move");
         if timed {
-            eprintln!("kelvin: {} shown {:.1} ms after the pointer", name.replace('.', " "), (now - r.sent_at) * 1000.0);
+            eprintln!("falcon: {} shown {:.1} ms after the pointer", name.replace('.', " "), (now - r.sent_at) * 1000.0);
         }
         shown(s, name, result, preview);
     }

@@ -7,10 +7,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::sync::Arc;
 
-use kelvin_render::model3d::camera::TrackBall;
-use kelvin_render::model3d::glm::{Mat4, Vec3};
-use kelvin_render::model3d::raytracing::render::{TraceSettings, TracedPicture, render_picture};
-use kelvin_render::model3d::raytracing::scene::RaytraceScene;
+use falcon_render::model3d::camera::TrackBall;
+use falcon_render::model3d::glm::{Mat4, Vec3};
+use falcon_render::model3d::raytracing::render::{TraceSettings, TracedPicture, render_picture};
+use falcon_render::model3d::raytracing::scene::RaytraceScene;
 use rune::Waker;
 
 const PREVIEW_DIVISOR: u32 = 4;
@@ -139,7 +139,7 @@ impl Tracing {
         let mut job_camera = camera.clone();
         job_camera.set_cur_window_size([(size[0] / divisor) as i32, (size[1] / divisor) as i32]);
         let flag = cancel.clone();
-        match kelvin_engine::threads::spawn_or_give_back("kelvin-3d-trace", move || {
+        match falcon_engine::threads::spawn_or_give_back("falcon-3d-trace", move || {
             let threads = std::thread::available_parallelism().map_or(1, |count| count.get().saturating_sub(1).max(1));
             let traced = render_picture(&scene, &job_camera, &settings, background[0], background[1], [size[0] / divisor, size[1] / divisor], threads, &flag);
             let _ = send.send(traced);

@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use super::*;
 
 fn ask(engine: &mut Engine, options: &str) -> Value {
-    value(go(engine, &format!("return kelvin.fab.check({{folder: 'fab'{options}}})"), Mode::Apply))
+    value(go(engine, &format!("return falcon.fab.check({{folder: 'fab'{options}}})"), Mode::Apply))
 }
 
 fn gerber(dir: &Path, part: &str) -> PathBuf {
@@ -34,7 +34,7 @@ fn the_default_reply_is_compact_and_all_files_or_compact_false_returns_every_row
     assert!(rows.len() >= 4 && rows.iter().all(|row| row["bytes"].is_u64() && row["kind"].is_string()), "{full:#}");
     assert_eq!(full["files"], legacy["files"], "compact: false is the old full reply");
     assert!(full.get("other_files").is_none() && full.get("not_checked_files").is_none(), "{full:#}");
-    let refused = error(go(&mut engine, "return kelvin.fab.check({folder: 'fab', compact: true, all_files: true})", Mode::Apply));
+    let refused = error(go(&mut engine, "return falcon.fab.check({folder: 'fab', compact: true, all_files: true})", Mode::Apply));
     assert!(refused.contains("opposite replies"), "{refused}");
 }
 
@@ -90,7 +90,7 @@ fn a_missing_layer_names_the_expected_file_and_claims_no_file_that_exists() {
 #[test]
 fn a_changed_house_gerber_is_named_on_the_folder_problem() {
     let mut engine = seeded("fab-agent-folder");
-    value(go(&mut engine, "return kelvin.fab({folder: 'fab', house: 'jlcpcb', drc: false, refill: false})", Mode::Apply));
+    value(go(&mut engine, "return falcon.fab({folder: 'fab', house: 'jlcpcb', drc: false, refill: false})", Mode::Apply));
     let loose = engine.design().dir.join("fab/gerbers");
     let copper = std::fs::read_dir(&loose).unwrap().map(|entry| entry.unwrap().path()).find(|path| std::fs::read_to_string(path).is_ok_and(|text| text.contains("Copper,L1,Top") && text.contains("M02*"))).expect("the top copper Gerber");
     let text = std::fs::read_to_string(&copper).unwrap();
@@ -117,7 +117,7 @@ fn packages_without_a_receipt_say_why_their_preflight_is_unverified_and_never_pa
     assert!(rows[0]["fix"].as_str().unwrap().contains("deliver"), "{loose:#}");
 
     let mut house = seeded("fab-agent-report-only");
-    value(go(&mut house, "return kelvin.fab({folder: 'fab', house: 'jlcpcb', drc: false, refill: false})", Mode::Apply));
+    value(go(&mut house, "return falcon.fab({folder: 'fab', house: 'jlcpcb', drc: false, refill: false})", Mode::Apply));
     let reported = ask(&mut house, "");
     assert_eq!((&reported["problems"], &reported["board_preflight"]), (&json!([]), &json!("unchecked")), "{reported:#}");
     assert!(reported["unverified"][0]["why"].as_str().unwrap().contains("export report"), "{reported:#}");
@@ -126,7 +126,7 @@ fn packages_without_a_receipt_say_why_their_preflight_is_unverified_and_never_pa
 #[test]
 fn an_unverified_row_is_not_repeated_when_a_problem_already_explains_it() {
     let mut engine = seeded("fab-agent-explained");
-    value(go(&mut engine, "return kelvin.fab({folder: 'fab', house: 'jlcpcb', drc: false, refill: false})", Mode::Apply));
+    value(go(&mut engine, "return falcon.fab({folder: 'fab', house: 'jlcpcb', drc: false, refill: false})", Mode::Apply));
     edit(&mut engine, "board.set_page_settings", json!({ "title": "edited" }));
     let reply = ask(&mut engine, "");
     assert!(checks(&reply).contains(&"unsaved_design".to_string()), "{reply:#}");

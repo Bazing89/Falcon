@@ -952,5 +952,5 @@ pub fn instead_of(name: &str) -> String {
         .iter()
         .find(|kind| kind.strip_prefix(prefix) == Some(one))
         .or_else(|| ITEM_KINDS.iter().find(|kind| **kind == one))
-        .map_or_else(String::new, |kind| format!(" Read them with the items query, kind {kind:?}; in a script, kelvin.items({{kind: {kind:?}}})."))
+        .map_or_else(String::new, |kind| format!(" Read them with the items query, kind {kind:?}; in a script, falcon.items({{kind: {kind:?}}})."))
 }

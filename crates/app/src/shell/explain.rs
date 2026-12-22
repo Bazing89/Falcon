@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use kelvin_engine::core::CommandError;
+use falcon_engine::core::CommandError;
 use rune::{El, text};
 
 use super::keymap::Action;
@@ -38,7 +38,7 @@ pub(crate) fn details(raw: &str, c: &Colors) -> El {
 }
 
 pub(crate) fn explain(kind: ErrorKind<'_>, raw: &str, path: Option<&Path>) -> Explained {
-    eprintln!("kelvin: {raw}");
+    eprintln!("falcon: {raw}");
     describe(kind, raw, path)
 }
 

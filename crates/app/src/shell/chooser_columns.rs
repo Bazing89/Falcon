@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 common/widgets/lib_tree.cpp (LIB_TREE::onHeaderContextMenu) and common/lib_tree_model_adapter.cpp (the shown columns, SetShownColumns), over the rows of the chooser.
 
-use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
-use kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings;
-use kelvin_engine::project::user_settings_dir;
+use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
+use falcon_engine::settings::pcbnew_settings::new_pcbnew_settings;
+use falcon_engine::project::user_settings_dir;
 use rune::{El, col, el, row, text};
 use rune_kit::{Button, ButtonVariant, Checkbox, glyphs};
 

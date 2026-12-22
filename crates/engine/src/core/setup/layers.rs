@@ -172,7 +172,7 @@ fn layers_set(commit: &mut Commit, args: &Args) -> Result<(), CommandError> {
         deleted = board.enabled_layers.without(enabled).seq().into_iter().filter(|&layer| has_items_on_layer(board, layer)).collect();
     } else if !removed.is_empty() {
         return Err(CommandError::Refused(format!(
-            "Items have been found on removed layers: {}. Kelvin does not delete them; remove the items first.",
+            "Items have been found on removed layers: {}. Falcon does not delete them; remove the items first.",
             removed.join(", ")
         )));
     }

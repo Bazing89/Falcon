@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a new capability or a better way to work in Kelvin.
+description: Suggest a new capability or a better way to work in Falcon.
 labels: [enhancement]
 body:
   - type: markdown
@@ -10,7 +10,7 @@ body:
     id: task
     attributes:
       label: What are you trying to do?
-      description: Tell us where you work in Kelvin and what gets in the way.
+      description: Tell us where you work in Falcon and what gets in the way.
       placeholder: "When I review a board revision, I need to see which connectors moved before I order the enclosure."
     validations:
       required: true

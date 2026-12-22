@@ -1,4 +1,4 @@
-use kelvin_ax::ax::{Link, Preview};
+use falcon_ax::ax::{Link, Preview};
 use rune::{El, col, icon, row, spacer, text};
 use rune_kit::glyphs;
 
@@ -19,7 +19,7 @@ fn status(open: &ConnectAgents, c: &Colors, entry: &Row) -> El {
         Progress::Connecting => note(c, "Connecting…"),
         _ if matches!(entry.seen.link, Link::Different(_)) => {
             button(c, &format!("replace-{}", client.id()), "Replace…", Weight::Secondary, enabled)
-                .label(format!("Replace the kelvin entry of {}", client.name())).on_press(move |s: &mut State| s.replace_outside(Some(client)))
+                .label(format!("Replace the falcon entry of {}", client.name())).on_press(move |s: &mut State| s.replace_outside(Some(client)))
         }
         _ => button(c, &format!("connect-{}", client.id()), "Connect", Weight::Secondary, enabled)
             .label(format!("Connect {}", client.name())).on_press(move |s: &mut State| s.connect_agent(client, false)),
@@ -67,7 +67,7 @@ fn client_row(open: &ConnectAgents, c: &Colors, entry: &Row) -> El {
     if let Link::Different(old) = &entry.seen.link && open.replacing == Some(client) {
         let backup = config.rsplit('/').next().unwrap_or(config);
         body = body.child(col().pl(step::S6).gap(step::S2)
-            .child(text(format!("{} already has an entry in {config} ({old}). Replace it with this Kelvin?", client.name())).font(ty::BODY).color(c.ink).wrap())
+            .child(text(format!("{} already has an entry in {config} ({old}). Replace it with this Falcon?", client.name())).font(ty::BODY).color(c.ink).wrap())
             .child(note(c, format!("The old file is kept as {backup}.bak. Existing backups are numbered.")))
             .child(row().gap(step::S2)
                 .child(button(c, "keep-existing", "Keep existing", Weight::Quiet, true).on_press(|s: &mut State| s.replace_outside(None)))
@@ -84,11 +84,11 @@ pub fn view(s: &State) -> El {
     }
     let Some(open) = s.connect_agents.as_deref() else { return page.child(note(c, "No agents found.")) };
     let keys = s.keymap.caps(Action::Terminal);
-    let copy = button(c, "copy-attach", "Copy", Weight::Quiet, true).on_press_tx(|_: &mut State, tx| tx.copy("kelvin mcp --attach".to_owned()));
+    let copy = button(c, "copy-attach", "Copy", Weight::Quiet, true).on_press_tx(|_: &mut State, tx| tx.copy("falcon mcp --attach".to_owned()));
     page.child(row().items_center().gap(step::S2).child(note(c, "Terminal drawer")).child(caps(c, &keys)).child(note(c, "Claude and Codex tabs connect automatically.")).child(spacer())
             .child(button(c, "scan-agents", "Look again", Weight::Quiet, !open.agents.busy()).on_press(State::scan_outside_agents)))
-        .child(note(c, "Connect adds a kelvin entry to the config file listed under the agent. Connect only agents you use outside Kelvin."))
-        .children(open.agents.exe.is_none().then(|| note(c, "The kelvin command was not found beside this app.").color(c.error)))
+        .child(note(c, "Connect adds a falcon entry to the config file listed under the agent. Connect only agents you use outside Falcon."))
+        .children(open.agents.exe.is_none().then(|| note(c, "The falcon command was not found beside this app.").color(c.error)))
         .children(open.agents.rows.iter().map(|entry| client_row(open, c, entry)))
-        .child(row().items_center().child(text("kelvin mcp --attach").font(ty::MONO).color(c.ink).selectable(true)).child(spacer()).child(copy))
+        .child(row().items_center().child(text("falcon mcp --attach").font(ty::MONO).color(c.ink).selectable(true)).child(spacer()).child(copy))
 }

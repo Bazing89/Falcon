@@ -127,7 +127,7 @@ fn the_stored_secret_is_the_sorted_compact_json_and_a_damaged_secret_loads_as_no
 #[test]
 #[ignore = "writes to the Credential Manager of the user who runs the tests"]
 fn tokens_go_to_the_credential_manager_and_back() {
-    let provider = format!("kelvin-test-{}", std::process::id());
+    let provider = format!("falcon-test-{}", std::process::id());
     let mut store = SecureTokenStore::new(Box::new(PlatformSecretBackend));
     assert!(store.store_tokens(&provider, "user@example.test", &tokens()));
     assert_eq!(store.load_tokens(&provider, "user@example.test"), Some(tokens()));

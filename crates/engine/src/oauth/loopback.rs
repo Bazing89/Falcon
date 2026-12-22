@@ -1,5 +1,5 @@
 // Port of KiCad 10.0.8 common/oauth/oauth_loopback_server.cpp.
-// Forced by wxSocketServer: wx delivers the result as an event on the owner's event loop. Kelvin's server blocks in `wait`, which the caller runs on a worker thread, and returns the result.
+// Forced by wxSocketServer: wx delivers the result as an event on the owner's event loop. Falcon's server blocks in `wait`, which the caller runs on a worker thread, and returns the result.
 
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};

@@ -2,10 +2,10 @@
 
 use std::collections::HashSet;
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::library::LibraryKind;
-use kelvin_engine::sch::eeschema_helpers::same_file;
-use kelvin_engine::pcb::board_connected_item::ItemRef;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::library::LibraryKind;
+use falcon_engine::sch::eeschema_helpers::same_file;
+use falcon_engine::pcb::board_connected_item::ItemRef;
 
 use super::keymap::Action;
 use super::{State, View};
@@ -63,7 +63,7 @@ impl State {
             (Frame::Schematic, Mail::SchRefresh) => self.rebuild_sheet(),
             (Frame::Board, Mail::PcbUpdateLinks) => {
                 let args = serde_json::json!({ "relink_footprints": true, "replace_footprints": false, "delete_extra_footprints": false, "update_fields": false, "transfer_groups": false });
-                if let Err(error) = self.engine_apply(kelvin_engine::core::Call { command: "board.update_from_schematic".into(), args }) {
+                if let Err(error) = self.engine_apply(falcon_engine::core::Call { command: "board.update_from_schematic".into(), args }) {
                     self.say(Kind::Refusal { near: None }, "Update PCB from Schematic", error);
                 }
             }
@@ -74,12 +74,12 @@ impl State {
                 }
             }
             (Frame::Schematic, Mail::SchSave) => {
-                if self.save_now_from(kelvin_engine::core::Editor::Schematic) {
+                if self.save_now_from(falcon_engine::core::Editor::Schematic) {
                     *payload = "success".to_owned();
                 }
             }
             (Frame::Board, Mail::PcbSave) => {
-                if self.save_now_from(kelvin_engine::core::Editor::Board) {
+                if self.save_now_from(falcon_engine::core::Editor::Board) {
                     *payload = "success".to_owned();
                 }
             }
@@ -109,7 +109,7 @@ impl State {
     }
 
     fn assign_footprints_mail(&mut self, payload: &str) {
-        let Ok(root) = kelvin_engine::sexpr::parse(payload) else { return };
+        let Ok(root) = falcon_engine::sexpr::parse(payload) else { return };
         if root.name() != "cvpcb_netlist" {
             return;
         }
@@ -130,7 +130,7 @@ impl State {
         if assignments.is_empty() {
             return;
         }
-        if let Err(error) = self.engine_apply(kelvin_engine::core::Call { command: "symbol.assign_footprints".into(), args: serde_json::json!({ "assignments": assignments }) }) {
+        if let Err(error) = self.engine_apply(falcon_engine::core::Call { command: "symbol.assign_footprints".into(), args: serde_json::json!({ "assignments": assignments }) }) {
             self.say(Kind::Refusal { near: None }, "Assign Footprints", error);
         }
     }

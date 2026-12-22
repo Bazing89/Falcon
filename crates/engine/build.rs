@@ -7,7 +7,7 @@ fn main() {
     println!("cargo:rerun-if-changed=src");
     println!("cargo:rerun-if-changed=Cargo.toml");
     println!("cargo:rerun-if-env-changed=KELVIN_BUILD_GUARD");
-    println!("cargo:rustc-env=KELVIN_ENGINE_SOURCE_HASH={:016x}", source_hash(Path::new("src")));
+    println!("cargo:rustc-env=FALCON_ENGINE_SOURCE_HASH={:016x}", source_hash(Path::new("src")));
     let Some(guard) = std::env::var_os("KELVIN_BUILD_GUARD") else { return };
     if !Path::new(&guard).exists() {
         return;

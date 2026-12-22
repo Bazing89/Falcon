@@ -4,8 +4,8 @@ use std::process::ExitCode;
 use std::time::Instant;
 use std::{env, fs};
 
-use kelvin_engine::pcb::drc::job::DrcBoard;
-use kelvin_engine::pcb::drc::registry::ported_codes;
+use falcon_engine::pcb::drc::job::DrcBoard;
+use falcon_engine::pcb::drc::registry::ported_codes;
 use serde_json::Value;
 
 use super::connectivity::{anchors, end_match, Match, Ours, Theirs};
@@ -352,7 +352,7 @@ pub fn compare(args: &[&str]) -> ExitCode {
             .collect();
         let started = Instant::now();
         let outcome = super::execute_in_reference(&argv);
-        kelvin_engine::cache::finish_writes();
+        falcon_engine::cache::finish_writes();
         let elapsed = started.elapsed().as_secs_f64();
         let ours = match (outcome, fs::read_to_string(&out)) {
             (Err(_), _) => {

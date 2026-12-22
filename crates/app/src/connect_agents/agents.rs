@@ -1,6 +1,6 @@
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use kelvin_ax::ax::{Client, Link, Machine, Seen, connect, survey};
+use falcon_ax::ax::{Client, Link, Machine, Seen, connect, survey};
 
 use crate::shell::State;
 use crate::shell::terminal::launch::Home;
@@ -31,8 +31,8 @@ pub struct Agents {
 
 impl Agents {
     pub fn of(machine: Machine, exe: Option<String>) -> Agents {
-        let skill = kelvin_ax::ax::shell::skill();
-        let rows: Vec<Row> = survey(&machine, exe.as_deref().unwrap_or("kelvin"), &skill)
+        let skill = falcon_ax::ax::shell::skill();
+        let rows: Vec<Row> = survey(&machine, exe.as_deref().unwrap_or("falcon"), &skill)
             .into_iter()
             .map(|seen| Row {
                 ticked: seen.found && seen.link == Link::Absent && exe.is_some(),
@@ -46,7 +46,7 @@ impl Agents {
     }
 
     pub fn of_this_computer() -> Agents {
-        let exe = Home::of_this_computer().kelvin.map(|path| path.to_string_lossy().into_owned());
+        let exe = Home::of_this_computer().falcon.map(|path| path.to_string_lossy().into_owned());
         Machine::here().map_or_else(Agents::default, |machine| Agents::of(machine, exe))
     }
 
@@ -86,7 +86,7 @@ impl Agents {
 }
 
 fn run(machine: &Machine, client: Client, exe: &str, replace: bool) -> Result<(), String> {
-    connect(machine, client, exe, &kelvin_ax::ax::shell::skill(), replace).map(|_| ()).map_err(|error| error.cause.to_string())
+    connect(machine, client, exe, &falcon_ax::ax::shell::skill(), replace).map(|_| ()).map_err(|error| error.cause.to_string())
 }
 
 impl State {
@@ -104,7 +104,7 @@ impl State {
         if !row.seen.found || row.progress == Progress::Connected {
             return;
         }
-        if replace && client.see(&machine, &exe, &kelvin_ax::ax::shell::skill()).link != row.seen.link {
+        if replace && client.see(&machine, &exe, &falcon_ax::ax::shell::skill()).link != row.seen.link {
             row.progress = Progress::Failed("The entry changed. Choose Look again to refresh the list.".into());
             return;
         }
@@ -118,7 +118,7 @@ impl State {
                 drop(send);
                 waker();
             };
-            if rune::task::spawn("kelvin-connect-agents", work).is_ok() {
+            if rune::task::spawn("falcon-connect-agents", work).is_ok() {
                 agents.running = Some(receive);
             } else {
                 agents.settle(client, Err("No thread was free. Try again.".into()));

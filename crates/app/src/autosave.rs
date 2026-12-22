@@ -6,17 +6,17 @@ use std::sync::mpsc::{Receiver, channel};
 use std::task::Poll;
 use std::thread::JoinHandle;
 
-use kelvin_engine::threads::{Job, Worker};
+use falcon_engine::threads::{Job, Worker};
 use std::time::SystemTime;
 
-use kelvin_engine::core::{DocId, Engine};
-use kelvin_engine::project::backup::AutoBackup;
-use kelvin_engine::project::platform::{LocalTime, local_time};
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::common_settings::new_common_settings;
-use kelvin_engine::vcs::{AUTOSAVE_BASELINE as BASELINE, AutosaveBlobs as Stored, HistoryConfig, HistoryFileData, HistoryManager, LocalHistory, RecoveryOffer, SaveJournal, autosave_snapshot as snapshot, autosave_write as write, project_file_names, relative_to_project as relative_to};
+use falcon_engine::core::{DocId, Engine};
+use falcon_engine::project::backup::AutoBackup;
+use falcon_engine::project::platform::{LocalTime, local_time};
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::common_settings::new_common_settings;
+use falcon_engine::vcs::{AUTOSAVE_BASELINE as BASELINE, AutosaveBlobs as Stored, HistoryConfig, HistoryFileData, HistoryManager, LocalHistory, RecoveryOffer, SaveJournal, autosave_snapshot as snapshot, autosave_write as write, project_file_names, relative_to_project as relative_to};
 use crate::shell::feedback::Kind;
-pub use kelvin_engine::vcs::restore_autosave_files as restore;
+pub use falcon_engine::vcs::restore_autosave_files as restore;
 
 use rune::Waker;
 
@@ -161,7 +161,7 @@ impl Autosave {
     fn finish(&mut self) {
         if let Some(writing) = self.writing.take() {
             if !writing.is_finished() {
-                kelvin_engine::frame_guard::touch("wait for a thread", || "the autosave".into());
+                falcon_engine::frame_guard::touch("wait for a thread", || "the autosave".into());
             }
             let written = writing.join().unwrap_or(false);
             if std::mem::take(&mut self.writing_for_tick) {
@@ -198,11 +198,11 @@ impl Autosave {
     }
 
     pub fn writer(&mut self) -> &mut Worker {
-        self.writer.get_or_insert_with(|| Worker::new("kelvin-save"))
+        self.writer.get_or_insert_with(|| Worker::new("falcon-save"))
     }
 
     fn history(&mut self) -> &mut Worker {
-        self.history.get_or_insert_with(|| Worker::new("kelvin-history"))
+        self.history.get_or_insert_with(|| Worker::new("falcon-history"))
     }
 
     fn take_running(&mut self) -> Option<Job<bool>> {
@@ -241,7 +241,7 @@ impl Autosave {
         }
         self.read_at = now;
         let (send, reading) = channel();
-        kelvin_engine::threads::run_on_thread_or_here("autosave-settings", move || {
+        falcon_engine::threads::run_on_thread_or_here("autosave-settings", move || {
             let _ = send.send(Loaded::read());
         });
         self.reading = Some(reading);
@@ -329,7 +329,7 @@ fn after_crash(s: &mut State, history: LocalHistory, checked: CheckedOffer, fold
             .buttons(&[(Reply::No, "Keep Current Files"), (Reply::Yes, "Restore Auto-save")], Some(Reply::No))
             .destructive(Reply::Yes)
     } else {
-        Dialog::new("Recover unsaved changes", &format!("Kelvin found unsaved changes{of} from your last session that are newer than the saved project files."), answer)
+        Dialog::new("Recover unsaved changes", &format!("Falcon found unsaved changes{of} from your last session that are newer than the saved project files."), answer)
             .extra(&format!("Auto-saved   {autosaved}\nProject files last saved   {saved}\n\nThis can happen if your previous session ended unexpectedly.\n\nRestore brings back the auto-saved changes. Discard keeps the project files as last saved."))
             .icon(Icon::Question)
             .buttons(&[(Reply::Yes, "Restore"), (Reply::No, "Discard")], Some(Reply::Yes))
@@ -394,7 +394,7 @@ pub fn keep_both(stale: &[(PathBuf, PathBuf)]) -> Vec<String> {
     let mut failures = Vec::new();
     for (autosave, source) in stale {
         let target = recovered_file_name(source, &file_stamp(autosave));
-        match kelvin_engine::atomic_file::copy(autosave, &target) {
+        match falcon_engine::atomic_file::copy(autosave, &target) {
             Ok(_) => {
                 let _ = std::fs::remove_file(autosave);
             }
@@ -419,7 +419,7 @@ impl State {
         }
         if std::mem::take(&mut self.autosave.failed) && !std::mem::replace(&mut self.autosave.reported, true) {
             let save = self.keymap.caps(Action::Save).join(if cfg!(target_os = "macos") { "" } else { "+" });
-            self.say(Kind::Refusal { near: None }, "Autosave failed", format!("Kelvin could not write its recovery copy of your unsaved changes. Save with {save} to keep them."));
+            self.say(Kind::Refusal { near: None }, "Autosave failed", format!("Falcon could not write its recovery copy of your unsaved changes. Save with {save} to keep them."));
             return true;
         }
         if self.engine.as_ref().is_some_and(Engine::first_save_backup_running) {
@@ -626,7 +626,7 @@ impl State {
         }
         let (send, found) = channel();
         let (waker, searched) = (self.waker.clone(), directory.to_path_buf());
-        kelvin_engine::threads::run_on_thread_or_here("autosave-check", move || {
+        falcon_engine::threads::run_on_thread_or_here("autosave-check", move || {
             let _ = send.send(look_for_a_crash(config, &searched));
             if let Some(waker) = waker {
                 waker();
@@ -674,7 +674,7 @@ impl State {
         let rows = rows(&stale);
         let place = project_folder(directory);
         let place = if place.is_empty() { String::new() } else { format!(" in {place}") };
-        let dialog = Dialog::new("Recover auto-saved files", &format!("Kelvin found auto-saved copies{place} that are newer than the saved files."), move |s, answer| {
+        let dialog = Dialog::new("Recover auto-saved files", &format!("Falcon found auto-saved copies{place} that are newer than the saved files."), move |s, answer| {
             let stale: Vec<(PathBuf, PathBuf)> = answer.marked.iter().map(|&index| stale[index].clone()).collect();
             let failures = match answer.reply {
                 Reply::Yes => restore(&stale),

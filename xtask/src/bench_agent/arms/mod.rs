@@ -36,8 +36,8 @@ pub(crate) struct McpPin {
 }
 
 pub(crate) enum McpServer {
-    Kelvin,
-    KelvinSkill,
+    Falcon,
+    FalconSkill,
     External { name: &'static str, command: PathBuf, args: Vec<String>, env: Vec<(String, String)>, pin: McpPin },
 }
 
@@ -53,15 +53,15 @@ pub(crate) struct ArmSpec {
 }
 
 impl ArmSpec {
-    pub(crate) fn needs_kelvin(&self) -> bool {
-        self.mcp.iter().any(|server| matches!(server, McpServer::Kelvin | McpServer::KelvinSkill)) || self.path_tools.iter().any(|(name, script)| name == "kelvin" && script.is_empty())
+    pub(crate) fn needs_falcon(&self) -> bool {
+        self.mcp.iter().any(|server| matches!(server, McpServer::Falcon | McpServer::FalconSkill)) || self.path_tools.iter().any(|(name, script)| name == "falcon" && script.is_empty())
     }
 
     pub(crate) fn has_skill_tool(&self) -> bool {
-        if self.mcp.iter().any(|server| matches!(server, McpServer::KelvinSkill)) {
+        if self.mcp.iter().any(|server| matches!(server, McpServer::FalconSkill)) {
             return true;
         }
-        if self.mcp.iter().any(|server| matches!(server, McpServer::Kelvin)) {
+        if self.mcp.iter().any(|server| matches!(server, McpServer::Falcon)) {
             return self.instructions == Instructions::Full;
         }
         !self.skill.is_empty()
@@ -83,8 +83,8 @@ impl ArmSpec {
         self.mcp
             .iter()
             .map(|server| match server {
-                McpServer::Kelvin => "kelvin (installed by kelvin ax setup)".to_string(),
-                McpServer::KelvinSkill => "none (the kelvin skill is installed, no MCP server)".to_string(),
+                McpServer::Falcon => "falcon (installed by falcon ax setup)".to_string(),
+                McpServer::FalconSkill => "none (the falcon skill is installed, no MCP server)".to_string(),
                 McpServer::External { pin, .. } => format!("{} at {} (profile {}, {} tools)", pin.name, pin.sha, pin.profile, pin.tools),
             })
             .collect()
@@ -102,8 +102,8 @@ fn stock_sentence(stock: &str) -> String {
     format!("KiCad's stock libraries are in {stock} (footprints, symbols, 3dmodels).")
 }
 
-fn kelvin_stock() -> String {
-    kelvin_engine::project::env_vars::stock_data_dir().map(|path| path.display().to_string()).unwrap_or_else(|| "not installed".into())
+fn falcon_stock() -> String {
+    falcon_engine::project::env_vars::stock_data_dir().map(|path| path.display().to_string()).unwrap_or_else(|| "not installed".into())
 }
 
 fn kicad_stock() -> String {
@@ -114,24 +114,24 @@ fn guided(note: String) -> String {
     format!("{note} Your tool guide is installed as a project skill.")
 }
 
-fn kelvin_note() -> String {
-    format!("Your tools: Kelvin, a design engine that reads and writes KiCad 10 files: the kelvin MCP tools (open, do, render, search), and the kelvin shell command on PATH. Do not use KiCad's own programs (kicad-cli, pcbnew), even if you find them. {}", stock_sentence(&kelvin_stock()))
+fn falcon_note() -> String {
+    format!("Your tools: Falcon, a design engine that reads and writes KiCad 10 files: the falcon MCP tools (open, do, render, search), and the falcon shell command on PATH. Do not use KiCad's own programs (kicad-cli, pcbnew), even if you find them. {}", stock_sentence(&falcon_stock()))
 }
 
-fn kelvin_cli_note() -> String {
-    format!("Your tools: the kelvin shell commands on PATH (kelvin ax, kelvin pcb and kelvin sch) for reading, checking and exporting a KiCad 10 project, plus reading and editing the project files directly. Do not use KiCad's own programs, even if you find them. {}", stock_sentence(&kelvin_stock()))
+fn falcon_cli_note() -> String {
+    format!("Your tools: the falcon shell commands on PATH (falcon ax, falcon pcb and falcon sch) for reading, checking and exporting a KiCad 10 project, plus reading and editing the project files directly. Do not use KiCad's own programs, even if you find them. {}", stock_sentence(&falcon_stock()))
 }
 
 fn kicad_note(what: &str) -> String {
-    format!("Your tools: {what}. Do not use Kelvin, even if you find it. {}", stock_sentence(&kicad_stock()))
+    format!("Your tools: {what}. Do not use Falcon, even if you find it. {}", stock_sentence(&kicad_stock()))
 }
 
 fn kicad_tools() -> Vec<(String, String)> {
     crate::kicad_cli::agent_wrappers().into_iter().map(|(name, script)| (name.to_string(), script)).collect()
 }
 
-fn kelvin_tools() -> Vec<(String, String)> {
-    vec![("kelvin".to_string(), String::new())]
+fn falcon_tools() -> Vec<(String, String)> {
+    vec![("falcon".to_string(), String::new())]
 }
 
 fn skill_dir(name: &str) -> PathBuf {
@@ -143,9 +143,9 @@ fn flags(words: &[&str]) -> Vec<String> {
 }
 
 fn kicad_mcp_exe() -> PathBuf {
-    let root = std::env::var_os("KELVIN_KICAD_MCP_HOME").map(PathBuf::from).unwrap_or_else(|| {
+    let root = std::env::var_os("FALCON_KICAD_MCP_HOME").map(PathBuf::from).unwrap_or_else(|| {
         let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(PathBuf::from).unwrap_or_default();
-        home.join("kelvin-build/tmp-seat-mac/kicad-mcp").join(KICAD_MCP_SHA)
+        home.join("falcon-build/tmp-seat-mac/kicad-mcp").join(KICAD_MCP_SHA)
     });
     if cfg!(windows) {
         root.join("Scripts").join("kicad-mcp-pro.exe")
@@ -170,9 +170,9 @@ fn kicad_mcp_server() -> McpServer {
 pub(crate) fn arms() -> Vec<ArmSpec> {
     let bare_what = "KiCad 10 without its GUI: the kicad-cli program and KiCad's Python with the pcbnew module (kipython script.py), both on PATH, plus reading and editing the project files directly";
     vec![
-        ArmSpec { name: "kelvin", mcp: vec![McpServer::Kelvin], path_tools: kelvin_tools(), skill: Vec::new(), instructions: Instructions::Full, note: guided(kelvin_note()), claude_flags: flags(&["--setting-sources", "project"]), host: Host::Any },
-        ArmSpec { name: "kelvin-bare", mcp: vec![McpServer::Kelvin], path_tools: kelvin_tools(), skill: Vec::new(), instructions: Instructions::None, note: kelvin_note(), claude_flags: flags(&["--setting-sources", "project"]), host: Host::Any },
-        ArmSpec { name: "kelvin-cli", mcp: vec![McpServer::KelvinSkill], path_tools: kelvin_tools(), skill: Vec::new(), instructions: Instructions::None, note: kelvin_cli_note(), claude_flags: flags(&["--setting-sources", "project"]), host: Host::Any },
+        ArmSpec { name: "falcon", mcp: vec![McpServer::Falcon], path_tools: falcon_tools(), skill: Vec::new(), instructions: Instructions::Full, note: guided(falcon_note()), claude_flags: flags(&["--setting-sources", "project"]), host: Host::Any },
+        ArmSpec { name: "falcon-bare", mcp: vec![McpServer::Falcon], path_tools: falcon_tools(), skill: Vec::new(), instructions: Instructions::None, note: falcon_note(), claude_flags: flags(&["--setting-sources", "project"]), host: Host::Any },
+        ArmSpec { name: "falcon-cli", mcp: vec![McpServer::FalconSkill], path_tools: falcon_tools(), skill: Vec::new(), instructions: Instructions::None, note: falcon_cli_note(), claude_flags: flags(&["--setting-sources", "project"]), host: Host::Any },
         ArmSpec { name: "kicad-bare", mcp: Vec::new(), path_tools: kicad_tools(), skill: Vec::new(), instructions: Instructions::None, note: kicad_note(bare_what), claude_flags: flags(&["--setting-sources", "", "--disable-slash-commands"]), host: Host::Any },
         ArmSpec { name: "kicad-skill", mcp: Vec::new(), path_tools: kicad_tools(), skill: vec![skill_dir("kicad-skill")], instructions: Instructions::None, note: guided(kicad_note(bare_what)), claude_flags: flags(&["--setting-sources", "project"]), host: Host::Any },
         ArmSpec { name: "kicad-mcp", mcp: vec![kicad_mcp_server()], path_tools: kicad_tools(), skill: Vec::new(), instructions: Instructions::None, note: kicad_note("KiCad 10 through a connected KiCad MCP server (a public server, pinned for this run), plus the kicad-cli program and KiCad's Python (kipython) on PATH, plus reading and editing the project files directly"), claude_flags: flags(&["--setting-sources", "", "--disable-slash-commands"]), host: Host::Any },
@@ -181,7 +181,7 @@ pub(crate) fn arms() -> Vec<ArmSpec> {
 }
 
 pub(crate) fn names() -> String {
-    "kelvin, kelvin-bare, kelvin-cli, kicad-bare, kicad-skill, kicad-mcp, kicad-ipc (kicad is an alias of kicad-bare)".to_string()
+    "falcon, falcon-bare, falcon-cli, kicad-bare, kicad-skill, kicad-mcp, kicad-ipc (kicad is an alias of kicad-bare)".to_string()
 }
 
 pub(crate) fn by_name(word: &str) -> Result<ArmSpec, String> {

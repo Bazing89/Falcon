@@ -9,11 +9,11 @@ use super::{LocalHistory, SnapshotResult};
 
 const VIEW_STATE_EXTENSION: &str = ".kicad_prl";
 const OPENED: &str = "open";
-const DISK_UNDER_AUTOSAVE: &str = "kelvin-disk-under-autosave";
-const SAVE_JOURNAL: &str = "kelvin-save-journal";
+const DISK_UNDER_AUTOSAVE: &str = "falcon-disk-under-autosave";
+const SAVE_JOURNAL: &str = "falcon-save-journal";
 const DRAFTED: &str = "draft";
 const ROUTE_CANDIDATE: &str = "route-candidate";
-const AUTOSAVE_BASES: &str = "kelvin-autosave-base";
+const AUTOSAVE_BASES: &str = "falcon-autosave-base";
 const HISTORY_ROUTE_MANIFEST: &str = "route-draft.json";
 const AUTOSAVE_ROUTE_MANIFEST: &str = "_autosave-route-draft.json";
 
@@ -152,7 +152,7 @@ impl LocalHistory {
         let file = self.history.join(DISK_UNDER_AUTOSAVE);
         let Err(error) = crate::atomic_file::write(&file, record.as_bytes()) else { return true };
         let _ = crate::fs_retry::remove_file(&file);
-        eprintln!("kelvin: local history: {}: {error}", file.display());
+        eprintln!("falcon: local history: {}: {error}", file.display());
         false
     }
 
@@ -335,7 +335,7 @@ impl LocalHistory {
         let written = file.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|()| crate::atomic_file::write(&file, record.as_bytes()));
         let Err(error) = written else { return true };
         let _ = crate::fs_retry::remove_file(&file);
-        eprintln!("kelvin: local history: {}: {error}", file.display());
+        eprintln!("falcon: local history: {}: {error}", file.display());
         false
     }
 

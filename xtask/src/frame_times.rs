@@ -12,7 +12,7 @@ const ZOOM_WINDOW_MS: f64 = 400.0;
 const PAN_TAIL_MS: f64 = 100.0;
 const BOARD: &str = "kicad/demos/jetson-agx-thor-baseboard";
 const PROJECT: &str = "jetson-agx-thor-baseboard.kicad_pro";
-const USAGE: &str = "usage: cargo xtask frame-times <kelvin-app.exe> [--adapter NAME] [--runs N]";
+const USAGE: &str = "usage: cargo xtask frame-times <falcon-app.exe> [--adapter NAME] [--runs N]";
 
 #[derive(Clone, Copy)]
 pub(crate) enum Action {

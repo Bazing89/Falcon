@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::footprint::FP_SMD;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::footprint::FP_SMD;
 use serde_json::{Value, json};
 
 use super::problem;
@@ -18,7 +18,7 @@ pub(super) fn coverage(name: &str, bytes: &[u8], board: &Board, compact: bool, p
     let Ok(text) = std::str::from_utf8(bytes) else {
         return unchecked("expected UTF-8 CSV");
     };
-    let rows = kelvin_engine::csv::parse_csv(text.trim_start_matches('\u{feff}').as_bytes(), b',');
+    let rows = falcon_engine::csv::parse_csv(text.trim_start_matches('\u{feff}').as_bytes(), b',');
     let Some((header, data)) = rows.split_first() else {
         problems.push(problem("empty_assembly_file", format!("{name} has no header"), "regenerate the assembly files".into()));
         return unchecked("empty CSV");

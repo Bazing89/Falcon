@@ -1,5 +1,5 @@
-const model = kelvin.export.model({ format: params.format === "glTF" ? "glb" : "pcb3d", picture: true });
-const scene = kelvin.blender.open({
+const model = falcon.export.model({ format: params.format === "glTF" ? "glb" : "pcb3d", picture: true });
+const scene = falcon.blender.open({
   model: model.file,
   look: params.look.toLowerCase(),
   open: params.open,

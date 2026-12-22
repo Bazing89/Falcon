@@ -1,4 +1,4 @@
-use kelvin_engine::core::{ArgDef, Effect, FileArg};
+use falcon_engine::core::{ArgDef, Effect, FileArg};
 
 use crate::policy::{self, Operation};
 
@@ -13,7 +13,7 @@ fn line(op: &Operation) -> String {
         Some(reason) if reason.contains("downloads") => "download",
         Some(_) => "file",
     };
-    let alone = op.command && crate::outside::runs_alone(&[kelvin_engine::core::Call { command: op.name.to_string(), args: serde_json::json!({}) }]);
+    let alone = op.command && crate::outside::runs_alone(&[falcon_engine::core::Call { command: op.name.to_string(), args: serde_json::json!({}) }]);
     let effects: Vec<String> = op.effects.iter().map(|effect| format!("{effect:?}")).collect();
     let files: Vec<String> = op.args.iter().filter_map(|def| def.file.map(|role| format!("{}:{role:?}", def.name))).collect();
     let level = policy::level_for(op, &serde_json::json!({})).name();
@@ -24,7 +24,7 @@ fn line(op: &Operation) -> String {
 fn every_operation_with_a_file_program_or_network_capability_is_listed_with_its_gate() {
     let mut actual: Vec<String> = policy::operations().filter(|op| !op.effects.is_empty() || op.args.iter().any(|def| def.file.is_some())).map(|op| line(&op)).collect();
     actual.sort();
-    if let Ok(path) = std::env::var("KELVIN_GATE_OUT") {
+    if let Ok(path) = std::env::var("FALCON_GATE_OUT") {
         std::fs::write(path, actual.join("\n") + "\n").unwrap();
     }
     let expected: Vec<&str> = GATE.lines().collect();

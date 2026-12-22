@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use kelvin_engine::jobs::SchNetlistFormat;
-use kelvin_engine::sch::netlist::export_file;
+use falcon_engine::jobs::SchNetlistFormat;
+use falcon_engine::sch::netlist::export_file;
 
 #[test]
 fn a_bus_alias_that_reaches_itself_expands_the_rest_of_its_members() {

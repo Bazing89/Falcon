@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/panel_setup_rules.cpp, and of common/scintilla_tricks.cpp (SCINTILLA_TRICKS::onScintillaUpdateUI: the brace highlight of "()"; onCharHook: the keys of the completion list and Ctrl+/) and pcbnew/dialogs/panel_setup_rules_base.cpp (the line number margin).
 
 use crate::shell::chrome::Cut;
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 use rune::{Color, Cursor, El, Key, Span, TextEdit, col, el, row, text, text_input};
 use rune_kit::{Button, ButtonVariant, Kit};
 use serde_json::{Value, json};
@@ -60,7 +60,7 @@ const LIST_W: f32 = 320.0;
 fn names(s: &State) -> Names {
     let Some((_, board)) = s.engine.as_ref().and_then(|engine| engine.design().board.as_ref()) else { return Names::default() };
     let project = s.engine.as_ref().and_then(|engine| engine.project.as_ref()).map(|project| &project.file);
-    let settings = kelvin_engine::pcb::net_settings::NetSettings::load(project, &board.legacy);
+    let settings = falcon_engine::pcb::net_settings::NetSettings::load(project, &board.legacy);
     let mut net_names: Vec<String> = (1..board.net_count() as i32).map(|code| board.net_name(code).to_owned()).filter(|name| !name.is_empty()).collect();
     net_names.sort();
     net_names.dedup();

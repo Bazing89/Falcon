@@ -5,7 +5,7 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::mpsc::{TryRecvError, channel};
 
-use kelvin_engine::settings::session_values::find_python_interpreter;
+use falcon_engine::settings::session_values::find_python_interpreter;
 use serde_json::Value;
 
 use super::pages::{File, PAGES, Row};
@@ -29,7 +29,7 @@ fn python_version(interpreter: &str) -> Option<String> {
     }
     let mut command = Command::new(interpreter);
     command.arg("--version").stdin(Stdio::null()).stderr(Stdio::null());
-    kelvin_engine::offline::tell_child(&mut command);
+    falcon_engine::offline::tell_child(&mut command);
     let output = command.output().ok().filter(|output| output.status.success())?;
     Some(String::from_utf8_lossy(&output.stdout).trim().to_owned()).filter(|version| version.contains("Python 3"))
 }

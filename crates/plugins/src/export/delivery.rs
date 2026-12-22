@@ -2,10 +2,10 @@ use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::fab::assembly::{Part, parts};
-use kelvin_engine::pcb::footprint::FP_BOARD_ONLY;
-use kelvin_engine::project::backup::sha256_hex;
+use falcon_engine::core::Engine;
+use falcon_engine::fab::assembly::{Part, parts};
+use falcon_engine::pcb::footprint::FP_BOARD_ONLY;
+use falcon_engine::project::backup::sha256_hex;
 use serde_json::{Map, Value, json};
 
 use super::fab::{FabArgs, bom};
@@ -247,7 +247,7 @@ pub fn publish_package(engine: &Engine, level: Level, args: &Map<String, Value>,
         return Err(failed(format!("unknown board house {house:?}; house is kicad, jlcpcb, pcbway or oshpark")));
     }
     if args.get("drc") == Some(&Value::Bool(false)) {
-        return Err(failed("drc: false makes a draft, which is never delivered; use kelvin.export.fab for one"));
+        return Err(failed("drc: false makes a draft, which is never delivered; use falcon.export.fab for one"));
     }
     let flat = flat_layout(&mut args)?;
     let chosen = chosen_columns(engine, &mut args, &house)?;

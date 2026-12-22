@@ -3,8 +3,8 @@ use std::process::{ExitCode, Stdio};
 use std::time::Duration;
 use std::{env, fs};
 
-use kelvin_engine::sch::legacy_lib::LegacyLibCache;
-use kelvin_engine::sch::write_symbol_lib;
+use falcon_engine::sch::legacy_lib::LegacyLibCache;
+use falcon_engine::sch::write_symbol_lib;
 
 use crate::corpus;
 

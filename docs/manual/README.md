@@ -1,25 +1,25 @@
-# Kelvin manual
+# Falcon manual
 
-Kelvin is a desktop PCB editor for KiCad 10 projects. It opens and saves `.kicad_pro`, `.kicad_sch`, and `.kicad_pcb` files in the same format KiCad 10 writes, and puts the schematic, board, Gerber, 3D, footprint, and symbol editors in one window.
+Falcon is a desktop PCB editor for KiCad 10 projects. It opens and saves `.kicad_pro`, `.kicad_sch`, and `.kicad_pcb` files in the same format KiCad 10 writes, and puts the schematic, board, Gerber, 3D, footprint, and symbol editors in one window.
 
-This manual covers both the desktop app and the `kelvin` command-line program for the version in this repository. Use it to start a project, learn the editing workflow, set up an AI agent, or look up a shortcut or flag. Every shortcut, menu name, command, and flag on these pages matches the code in this repository. If something behaves differently, [open an issue](https://github.com/hridaya423/kelvin/issues/new?template=bug.yml).
+This manual covers both the desktop app and the `falcon` command-line program for the version in this repository. Use it to start a project, learn the editing workflow, set up an AI agent, or look up a shortcut or flag. Every shortcut, menu name, command, and flag on these pages matches the code in this repository. If something behaves differently, [open an issue](https://github.com/hridaya423/kelvin/issues/new?template=bug.yml).
 
 ## Start a project from scratch
 
 A new board follows the same path as in KiCad, inside one window:
 
-1. Start Kelvin and choose **New project** on the start screen (or press `Ctrl+N`) to create a `.kicad_pro` file. See [The window](window.md).
+1. Start Falcon and choose **New project** on the start screen (or press `Ctrl+N`) to create a `.kicad_pro` file. See [The window](window.md).
 2. Switch to the **Schematic** view. Place symbols (`A`), add power symbols (`P`), connect pins with wires (`W`), number references, and run ERC in the **Checks** panel. See [Schematic editing](schematic.md).
 3. Run **Update PCB from Schematic...** (`F8`) to send footprints and nets to the **Board** view. Place the footprints, route tracks (`X`), fill copper zones (`B`), and run DRC. See [Board layout and routing](board.md) and [Checks](checks.md).
 4. Export Gerbers, drill files, and assembly files from **File > Fabrication Outputs**, or generate a board-house folder with **Fab Bundle**. See [Fabrication output](fabrication.md).
 
-## Using an AI agent with Kelvin
+## Using an AI agent with Falcon
 
 AI is optional. You can design, check, and export a board without an agent, an account, or an internet connection. If you want an agent to help, pick one of three workflows:
 
-- **Inside Kelvin:** Open the terminal drawer with Ctrl+J (Cmd+J on macOS) and start Claude Code or Codex. Kelvin shows proposals from the attached agent on the canvas for review. See [The terminal drawer inside Kelvin](ai.md#the-terminal-drawer-inside-kelvin).
-- **From your own terminal or editor (MCP):** Run Claude Code, Codex, Cursor, or another MCP client where you already work. Connect it to project files on disk with `kelvin mcp`, or connect it to the open window with `kelvin mcp --attach` so edits appear in Kelvin for review. See [An outside agent over MCP](ai.md#an-outside-agent-over-mcp).
-- **From a shell or CI (headless command line):** Run scripts, checks, diffs, and exports with `kelvin do`, `kelvin ax`, and KiCad-compatible commands without opening the app. See [The headless command line](ai.md#the-headless-command-line) and [Command line](command-line.md).
+- **Inside Falcon:** Open the terminal drawer with Ctrl+J (Cmd+J on macOS) and start Claude Code or Codex. Falcon shows proposals from the attached agent on the canvas for review. See [The terminal drawer inside Falcon](ai.md#the-terminal-drawer-inside-falcon).
+- **From your own terminal or editor (MCP):** Run Claude Code, Codex, Cursor, or another MCP client where you already work. Connect it to project files on disk with `falcon mcp`, or connect it to the open window with `falcon mcp --attach` so edits appear in Falcon for review. See [An outside agent over MCP](ai.md#an-outside-agent-over-mcp).
+- **From a shell or CI (headless command line):** Run scripts, checks, diffs, and exports with `falcon do`, `falcon ax`, and KiCad-compatible commands without opening the app. See [The headless command line](ai.md#the-headless-command-line) and [Command line](command-line.md).
 
 ## Pages
 
@@ -30,10 +30,10 @@ AI is optional. You can design, check, and export a board without an agent, an a
 | [Board layout and routing](board.md) | Placing footprints, moving and rotating, routing, vias, length tuning, the autorouter, zones, layers, and board setup |
 | [Checks](checks.md) | DRC, ERC, and schematic parity in the Checks panel, markers, exclusions, and reports |
 | [Fabrication output](fabrication.md) | Gerbers, drill files, placement, BOM, the fab bundle for JLCPCB, PCBWay, and OSH Park, 3D exports, and the Gerber viewer |
-| [Working with AI](ai.md) | The terminal drawer inside Kelvin, outside agents over MCP, the headless command line, and review, accept, reject, and undo |
-| [Coming from KiCad and Altium](from-kicad-and-altium.md) | Where KiCad features live in Kelvin, shortcut differences, importing settings, and Altium terms and keys |
+| [Working with AI](ai.md) | The terminal drawer inside Falcon, outside agents over MCP, the headless command line, and review, accept, reject, and undo |
+| [Coming from KiCad and Altium](from-kicad-and-altium.md) | Where KiCad features live in Falcon, shortcut differences, importing settings, and Altium terms and keys |
 | [Keyboard shortcuts](keyboard-shortcuts.md) | Every default shortcut across all editors, generated from the keymap |
-| [Command line](command-line.md) | `kelvin` commands, flags, exit codes, and the MCP server |
+| [Command line](command-line.md) | `falcon` commands, flags, exit codes, and the MCP server |
 
 ## Find it fast
 
@@ -48,7 +48,7 @@ AI is optional. You can design, check, and export a board without an agent, an a
 | Show the schematic and the board side by side | [The window](window.md#split-view) |
 | Send schematic changes to the board | [Schematic editing](schematic.md#send-the-schematic-to-the-board) |
 | Connect Claude Code, Codex, or Cursor | [Working with AI](ai.md#an-outside-agent-over-mcp) |
-| Ask an agent from inside Kelvin | [Working with AI](ai.md#the-agent-bar-inside-kelvin) |
+| Ask an agent from inside Falcon | [Working with AI](ai.md#the-agent-bar-inside-falcon) |
 | Review, accept, or undo what an agent did | [Working with AI](ai.md#review-accept-reject-and-undo) |
 | Turn AI off | [Working with AI](ai.md#turn-ai-on-or-off) |
 | Export Gerbers and drill files | [Fabrication output](fabrication.md#gerbers-and-drill-files) |

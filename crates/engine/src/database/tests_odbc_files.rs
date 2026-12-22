@@ -71,7 +71,7 @@ const POSTGRES: FileDriver = FileDriver {
     integer_type: "INTEGER",
     real_type: "DOUBLE PRECISION",
     extra: "",
-    server: "KELVIN_ODBC_POSTGRES",
+    server: "FALCON_ODBC_POSTGRES",
     dsn: false,
     open_quote: "\"",
     close_quote: "\"",
@@ -79,7 +79,7 @@ const POSTGRES: FileDriver = FileDriver {
 
 const SQLITE: FileDriver = FileDriver {
     name: "sqlite",
-    driver: "KELVIN_ODBC_SQLITE_DRIVER",
+    driver: "FALCON_ODBC_SQLITE_DRIVER",
     file: "parts.db",
     database_key: "Database",
     suffix: "",
@@ -103,7 +103,7 @@ const MYSQL: FileDriver = FileDriver {
     integer_type: "INT",
     real_type: "DOUBLE",
     extra: "",
-    server: "KELVIN_ODBC_MYSQL",
+    server: "FALCON_ODBC_MYSQL",
     dsn: false,
     open_quote: "`",
     close_quote: "`",
@@ -119,7 +119,7 @@ const SQLSERVER: FileDriver = FileDriver {
     integer_type: "INT",
     real_type: "FLOAT",
     extra: "",
-    server: "KELVIN_ODBC_SQLSERVER",
+    server: "FALCON_ODBC_SQLSERVER",
     dsn: false,
     open_quote: "[",
     close_quote: "]",
@@ -128,7 +128,7 @@ const SQLSERVER: FileDriver = FileDriver {
 const SQLSERVER_DSN: FileDriver = FileDriver {
     name: "sqlserver_dsn",
     dsn: true,
-    server: "KELVIN_ODBC_SQLSERVER_DSN",
+    server: "FALCON_ODBC_SQLSERVER_DSN",
     ..SQLSERVER
 };
 
@@ -363,27 +363,27 @@ cases!(excel, super::EXCEL);
 cases!(sqlite, super::SQLITE);
 cases!(postgres, super::POSTGRES);
 cases!(mysql, super::MYSQL);
-cases!(sqlserver, super::SQLSERVER, "needs a SQL Server: KELVIN_ODBC_SQLSERVER holds a connection string");
-cases!(sqlserver_dsn, super::SQLSERVER_DSN, "needs a SQL Server and a data source name: KELVIN_ODBC_SQLSERVER_DSN holds name|user|password");
+cases!(sqlserver, super::SQLSERVER, "needs a SQL Server: FALCON_ODBC_SQLSERVER holds a connection string");
+cases!(sqlserver_dsn, super::SQLSERVER_DSN, "needs a SQL Server and a data source name: FALCON_ODBC_SQLSERVER_DSN holds name|user|password");
 
 #[test]
-#[ignore = "needs a SQL Server: KELVIN_ODBC_SQLSERVER holds a connection string"]
+#[ignore = "needs a SQL Server: FALCON_ODBC_SQLSERVER holds a connection string"]
 fn sqlserver_column_types_print_as_kicad_prints_them() {
     let Some(directory) = make(&SQLSERVER, "types") else { return };
     let backend = OdbcBackend::connect(&connection_string(&SQLSERVER, &directory), "", "", "", 5).expect("the server answers");
-    let _ = backend.execute("DROP TABLE [KelvinTypes]");
+    let _ = backend.execute("DROP TABLE [FalconTypes]");
     backend
-        .execute("CREATE TABLE [KelvinTypes] ([Key] NVARCHAR(20), [Dec] DECIMAL(12,3), [Real] REAL, [Flt] FLOAT, [Num] INT, [Flag] BIT, [Day] DATE, [Long] NVARCHAR(MAX), [Missing] FLOAT)")
+        .execute("CREATE TABLE [FalconTypes] ([Key] NVARCHAR(20), [Dec] DECIMAL(12,3), [Real] REAL, [Flt] FLOAT, [Num] INT, [Flag] BIT, [Day] DATE, [Long] NVARCHAR(MAX), [Missing] FLOAT)")
         .expect("the table is created");
     backend
-        .execute("INSERT INTO [KelvinTypes] VALUES ('A', 12.5, 0.1, 1234567.891, 42, 1, '2026-11-24', N'10k \u{3a9}', NULL)")
+        .execute("INSERT INTO [FalconTypes] VALUES ('A', 12.5, 0.1, 1234567.891, 42, 1, '2026-11-24', N'10k \u{3a9}', NULL)")
         .expect("the row is inserted");
     drop(backend);
     let mut dc = open_connection(&SQLSERVER, &directory, true);
     assert!(dc.is_connected(), "{}", dc.last_error());
     let columns = names(&["Key", "Dec", "Real", "Flt", "Num", "Flag", "Day", "Long", "Missing"]);
-    assert!(dc.cache_table_info("KelvinTypes", &columns, &BTreeSet::new()), "{}", dc.last_error());
-    let row = dc.select_one("KelvinTypes", ("Key", "A")).expect("the row is read");
+    assert!(dc.cache_table_info("FalconTypes", &columns, &BTreeSet::new()), "{}", dc.last_error());
+    let row = dc.select_one("FalconTypes", ("Key", "A")).expect("the row is read");
     let get = |name: &str| row.get(name).map(String::as_str);
     assert_eq!(get("Dec"), Some("12.5"));
     assert_eq!(get("Real"), Some("0.1"));
@@ -393,11 +393,11 @@ fn sqlserver_column_types_print_as_kicad_prints_them() {
     assert_eq!(get("Day"), Some("2026-11-24"));
     assert_eq!(get("Long"), Some("10k \u{3a9}"));
     assert_eq!(get("Missing"), Some(""));
-    let all = dc.select_all("KelvinTypes", "Key").expect("the table is read");
+    let all = dc.select_all("FalconTypes", "Key").expect("the table is read");
     assert_eq!(all.len(), 1);
     assert_eq!(all[0].get("Flt").map(String::as_str), Some("1.23457E+06"));
     let backend = OdbcBackend::connect(&connection_string(&SQLSERVER, &directory), "", "", "", 5).expect("the server answers");
-    let _ = backend.execute("DROP TABLE [KelvinTypes]");
+    let _ = backend.execute("DROP TABLE [FalconTypes]");
     let _ = std::fs::remove_dir_all(&directory);
 }
 

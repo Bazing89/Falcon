@@ -69,7 +69,7 @@ pub(super) fn missing_net(board: &Board, key: &str, name: &str) -> CommandError 
         .take(5)
         .collect::<Vec<_>>();
     let hint = if matches.is_empty() {
-        "Read the exact names with kelvin.query(\"board.nets\", {}).".to_owned()
+        "Read the exact names with falcon.query(\"board.nets\", {}).".to_owned()
     } else {
         format!("Use the full name, including its sheet path. Matching names include {matches:?}.")
     };

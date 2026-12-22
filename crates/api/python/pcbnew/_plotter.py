@@ -152,7 +152,7 @@ class PLOT_CONTROLLER:
             elif plot_format in VECTOR_FORMATS:
                 _plot_vector_layers(self._board, self._options, layers, self._plot_file, self._color_mode, single_layer, *self._sheet)
             else:
-                raise NotImplementedError("PLOT_CONTROLLER plots Gerber, SVG, PDF, PostScript and DXF in the Kelvin package")
+                raise NotImplementedError("PLOT_CONTROLLER plots Gerber, SVG, PDF, PostScript and DXF in the Falcon package")
         self._plotted = True
         return True
 

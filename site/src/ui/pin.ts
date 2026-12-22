@@ -37,7 +37,7 @@ export function pinViews(sec: HTMLElement): void {
         const next = Math.min(count - 1, Math.floor(s.progress * count));
         if (next !== lastView) {
           lastView = next;
-          sec.dispatchEvent(new CustomEvent('kelvin:view', { detail: next }));
+          sec.dispatchEvent(new CustomEvent('falcon:view', { detail: next }));
         }
       },
     });
@@ -45,9 +45,9 @@ export function pinViews(sec: HTMLElement): void {
       const i = (e as CustomEvent<number>).detail;
       scrollTo({ top: st.start + ((i + 0.5) / count) * (st.end - st.start), behavior: 'instant' });
     };
-    sec.addEventListener('kelvin:pick', pick);
+    sec.addEventListener('falcon:pick', pick);
     return () => {
-      sec.removeEventListener('kelvin:pick', pick);
+      sec.removeEventListener('falcon:pick', pick);
       rail.remove();
     };
   });

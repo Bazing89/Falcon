@@ -1337,6 +1337,139 @@ dependencies = [
 ]
 
 [[package]]
+name = "falcon-api"
+version = "0.2.0"
+dependencies = [
+ "falcon-engine",
+ "prost",
+ "prost-build",
+ "prost-types",
+ "protox",
+ "regex",
+ "serde_json",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "falcon-app"
+version = "0.2.0"
+dependencies = [
+ "bytemuck",
+ "falcon-api",
+ "falcon-ax",
+ "falcon-engine",
+ "falcon-plugins",
+ "falcon-render",
+ "getrandom 0.3.4",
+ "image",
+ "libc",
+ "png 0.18.1",
+ "portable-pty",
+ "rfd",
+ "rune",
+ "rune-kit",
+ "serde",
+ "serde_json",
+ "uuid",
+ "vt100",
+ "wgpu",
+ "windows",
+ "windows-sys 0.61.2",
+ "wry",
+]
+
+[[package]]
+name = "falcon-ax"
+version = "0.2.0"
+dependencies = [
+ "falcon-api",
+ "falcon-engine",
+ "falcon-plugins",
+ "falcon-render",
+ "png 0.18.1",
+ "regex",
+ "serde",
+ "serde_json",
+ "toml_edit 0.20.2",
+]
+
+[[package]]
+name = "falcon-cli"
+version = "0.2.0"
+dependencies = [
+ "falcon-ax",
+ "falcon-engine",
+ "falcon-render",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "falcon-engine"
+version = "0.2.0"
+dependencies = [
+ "blake3",
+ "flate2",
+ "fontdb",
+ "getrandom 0.3.4",
+ "image",
+ "libc",
+ "libloading",
+ "libz-sys",
+ "miniz_oxide 0.8.9",
+ "mozjpeg",
+ "native-tls",
+ "pdf-extract",
+ "png 0.18.1",
+ "rayon",
+ "regex",
+ "rusqlite",
+ "rustc-hash 2.1.3",
+ "rustybuzz",
+ "same-file",
+ "self_cell",
+ "serde",
+ "serde_json",
+ "skrifa",
+ "truck-meshalgo",
+ "truck-stepio",
+ "truck-topology",
+ "windows-sys 0.61.2",
+ "zstd-safe",
+]
+
+[[package]]
+name = "falcon-plugins"
+version = "0.2.0"
+dependencies = [
+ "falcon-engine",
+ "falcon-render",
+ "png 0.18.1",
+ "rquickjs",
+ "serde",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
+name = "falcon-render"
+version = "0.2.0"
+dependencies = [
+ "bytemuck",
+ "earcut",
+ "falcon-engine",
+ "image",
+ "png 0.18.1",
+ "pollster",
+ "rayon",
+ "rustc-hash 2.1.3",
+ "serde_json",
+ "skrifa",
+ "wgpu",
+ "wgpu-hal",
+]
+
+[[package]]
 name = "fallible-iterator"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2425,139 +2558,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "kelvin-api"
-version = "0.2.0"
-dependencies = [
- "kelvin-engine",
- "prost",
- "prost-build",
- "prost-types",
- "protox",
- "regex",
- "serde_json",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "kelvin-app"
-version = "0.2.0"
-dependencies = [
- "bytemuck",
- "getrandom 0.3.4",
- "image",
- "kelvin-api",
- "kelvin-ax",
- "kelvin-engine",
- "kelvin-plugins",
- "kelvin-render",
- "libc",
- "png 0.18.1",
- "portable-pty",
- "rfd",
- "rune",
- "rune-kit",
- "serde",
- "serde_json",
- "uuid",
- "vt100",
- "wgpu",
- "windows",
- "windows-sys 0.61.2",
- "wry",
-]
-
-[[package]]
-name = "kelvin-ax"
-version = "0.2.0"
-dependencies = [
- "kelvin-api",
- "kelvin-engine",
- "kelvin-plugins",
- "kelvin-render",
- "png 0.18.1",
- "regex",
- "serde",
- "serde_json",
- "toml_edit 0.20.2",
-]
-
-[[package]]
-name = "kelvin-cli"
-version = "0.2.0"
-dependencies = [
- "kelvin-ax",
- "kelvin-engine",
- "kelvin-render",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "kelvin-engine"
-version = "0.2.0"
-dependencies = [
- "blake3",
- "flate2",
- "fontdb",
- "getrandom 0.3.4",
- "image",
- "libc",
- "libloading",
- "libz-sys",
- "miniz_oxide 0.8.9",
- "mozjpeg",
- "native-tls",
- "pdf-extract",
- "png 0.18.1",
- "rayon",
- "regex",
- "rusqlite",
- "rustc-hash 2.1.3",
- "rustybuzz",
- "same-file",
- "self_cell",
- "serde",
- "serde_json",
- "skrifa",
- "truck-meshalgo",
- "truck-stepio",
- "truck-topology",
- "windows-sys 0.61.2",
- "zstd-safe",
-]
-
-[[package]]
-name = "kelvin-plugins"
-version = "0.2.0"
-dependencies = [
- "kelvin-engine",
- "kelvin-render",
- "png 0.18.1",
- "rquickjs",
- "serde",
- "serde_json",
- "toml",
-]
-
-[[package]]
-name = "kelvin-render"
-version = "0.2.0"
-dependencies = [
- "bytemuck",
- "earcut",
- "image",
- "kelvin-engine",
- "png 0.18.1",
- "pollster",
- "rayon",
- "rustc-hash 2.1.3",
- "serde_json",
- "skrifa",
- "wgpu",
- "wgpu-hal",
 ]
 
 [[package]]
@@ -7105,10 +7105,10 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 name = "xtask"
 version = "0.2.0"
 dependencies = [
- "kelvin-api",
- "kelvin-ax",
- "kelvin-engine",
- "kelvin-render",
+ "falcon-api",
+ "falcon-ax",
+ "falcon-engine",
+ "falcon-render",
  "miniz_oxide 0.8.9",
  "png 0.18.1",
  "prost",

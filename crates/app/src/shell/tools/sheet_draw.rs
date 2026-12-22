@@ -7,13 +7,13 @@
 
 use std::collections::HashSet;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::core::footprint_defaults;
-use kelvin_engine::sch::field::FieldId;
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::point_types::PT_END;
-use kelvin_engine::kiid::Kiid;
-use kelvin_render::Emphasis;
+use falcon_engine::core::Call;
+use falcon_engine::core::footprint_defaults;
+use falcon_engine::sch::field::FieldId;
+use falcon_engine::geom::V2;
+use falcon_engine::geom::point_types::PT_END;
+use falcon_engine::kiid::Kiid;
+use falcon_render::Emphasis;
 use rune::{Drag, El, Key, LineCap, Mods, Phase, Shape, Tx, canvas, text};
 use serde_json::json;
 
@@ -473,8 +473,8 @@ pub fn refresh(s: &mut State) {
 }
 
 fn sheet_pins(s: &State) -> Vec<(V2, bool)> {
-    use kelvin_engine::sch::screen::SchItem;
-    use kelvin_engine::sch::sheet::SheetSide;
+    use falcon_engine::sch::screen::SchItem;
+    use falcon_engine::sch::sheet::SheetSide;
     let Some(design) = s.engine.as_ref().map(|engine| engine.design()) else { return Vec::new() };
     let Some(doc) = sheet_of(s).0.and_then(|document| design.document(&document).ok()) else { return Vec::new() };
     design
@@ -809,7 +809,7 @@ fn finish_corners(s: &mut State, tx: &mut Tx) {
         if size.x == 0 || size.y == 0 {
             return;
         }
-        let color_text = |color: &kelvin_engine::settings::color4d::Color4d| crate::dialogs::sch::field_properties::color_text(kelvin_engine::sch::common::Color { r: color.r, g: color.g, b: color.b, a: color.a });
+        let color_text = |color: &falcon_engine::settings::color4d::Color4d| crate::dialogs::sch::field_properties::color_text(falcon_engine::sch::common::Color { r: color.r, g: color.g, b: color.b, a: color.a });
         let (border, background) = (color_text(&s.ui.eeschema.drawing_default_sheet_border_color), color_text(&s.ui.eeschema.drawing_default_sheet_background_color));
         let source = draw(s).and_then(|d| d.source.take());
         if let Some(source) = source {
@@ -836,7 +836,7 @@ fn finish_corners(s: &mut State, tx: &mut Tx) {
             form.preset_point("at", nm(lo));
             form.preset_point("size", nm(size));
             for (name, color) in colors {
-                form.fill(name, &crate::dialogs::sch::field_properties::color_text(kelvin_engine::sch::common::Color { r: color.r, g: color.g, b: color.b, a: color.a }));
+                form.fill(name, &crate::dialogs::sch::field_properties::color_text(falcon_engine::sch::common::Color { r: color.r, g: color.g, b: color.b, a: color.a }));
             }
             form.import = Some(Box::new(crate::shell::palette::form_import::ImportDraft::for_sheet_files(dir)));
         }
@@ -922,7 +922,7 @@ fn placement_footprint(s: &State, lib_id: &str) -> Option<String> {
 }
 
 pub fn selected_symbol(s: &State) -> Option<(Kiid, String)> {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     let design = s.engine.as_ref()?.design();
     let doc = design.document(&sheet_of(s).0?).ok()?;
     let selected = s.shown_selection();
@@ -935,8 +935,8 @@ pub fn selected_symbol(s: &State) -> Option<(Kiid, String)> {
 }
 
 pub fn find_bus(s: &State) -> Option<(Kiid, V2)> {
-    use kelvin_engine::sch::items::{Line, LineLayer};
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::items::{Line, LineLayer};
+    use falcon_engine::sch::screen::SchItem;
     let design = s.engine.as_ref()?.design();
     let doc = design.document(&sheet_of(s).0?).ok()?;
     let buses: Vec<&Line> = design.screen(doc).items.iter().filter_map(|item| match item {
@@ -948,7 +948,7 @@ pub fn find_bus(s: &State) -> Option<(Kiid, V2)> {
     let margin = (8.0 * super::per_point(s)).round() as i32;
     let chosen = match (selected.as_slice(), pointer) {
         ([only], _) if buses.iter().any(|line| line.uuid == *only) => buses.iter().find(|line| line.uuid == *only),
-        (_, Some(at)) => buses.iter().find(|line| kelvin_engine::sch::wires::line_hit_test(line, at, margin)),
+        (_, Some(at)) => buses.iter().find(|line| falcon_engine::sch::wires::line_hit_test(line, at, margin)),
         _ => None,
     }?;
     Some((chosen.uuid, pointer.unwrap_or(chosen.start)))
@@ -1004,7 +1004,7 @@ pub fn start_placing_chosen(s: &mut State, lib_id: String, power: bool, keep: bo
 }
 
 fn units_remain(s: &State, id: Kiid) -> bool {
-    s.engine.as_ref().and_then(|engine| kelvin_engine::core::sch_symbol::unplaced_units_of_symbol(engine.design(), id)).is_some_and(|missing| !missing.is_empty())
+    s.engine.as_ref().and_then(|engine| falcon_engine::core::sch_symbol::unplaced_units_of_symbol(engine.design(), id)).is_some_and(|missing| !missing.is_empty())
 }
 
 fn after_placement(s: &mut State, placed: Option<Kiid>) {
@@ -1273,7 +1273,7 @@ mod tests {
         s
     }
 
-    fn items(s: &State) -> Vec<kelvin_engine::sch::screen::SchItem> {
+    fn items(s: &State) -> Vec<falcon_engine::sch::screen::SchItem> {
         let engine = s.engine.as_ref().unwrap();
         let design = engine.design();
         let (document, _) = sheet_of(s);
@@ -1300,7 +1300,7 @@ mod tests {
 
     #[test]
     fn place_next_unit_places_the_lowest_missing_unit_once_and_the_tool_ends() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         let document = sheet_of(&s).0.unwrap();
         let symbols = |s: &State| items(s).into_iter().filter_map(|item| match item {
@@ -1335,7 +1335,7 @@ mod tests {
             s.engine_apply(call).unwrap();
             let design = s.engine.as_ref().unwrap().design();
             let (doc, slot) = design.find_one(s.last_added[0]).unwrap();
-            let kelvin_engine::sch::screen::SchItem::Symbol(symbol) = &design.screen(doc).items[slot.index] else { panic!("expected {lib}") };
+            let falcon_engine::sch::screen::SchItem::Symbol(symbol) = &design.screen(doc).items[slot.index] else { panic!("expected {lib}") };
             let field = &symbol.fields[symbol.field_by_name("Footprint").unwrap()];
             assert_eq!(field.text.text, expected, "{lib}");
         }
@@ -1345,7 +1345,7 @@ mod tests {
     #[ignore = "release: chooser all-units repeat and ask-again flow over stock library; real flow but loads libraries"]
     fn the_symbol_chooser_places_all_units_in_turn_repeats_copies_when_asked_and_asks_again_otherwise() {
         use crate::shell::chooser;
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         let lm358 = |s: &State| items(s).into_iter().filter_map(|item| match item {
             SchItem::Symbol(symbol) if symbol.lib_id.format() == "Amplifier_Operational:LM358" => Some(symbol),
@@ -1427,7 +1427,7 @@ mod tests {
 
     #[test]
     fn the_second_corner_of_a_sheet_opens_the_form_with_a_file_chooser_and_a_page_number() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let dir = crate::test_ref::scratch("sheet-form");
         std::fs::write(dir.join("p.kicad_pro"), "{}\n").unwrap();
         let file = |uuid: &str| {
@@ -1438,7 +1438,7 @@ mod tests {
         let mut s = State::blank();
         s.install(crate::shell::open::open(&dir.join("p.kicad_pro"), s.look(), None).unwrap());
         s.set_view(View::Schematic);
-        s.ui.eeschema.drawing_default_sheet_border_color = kelvin_engine::settings::color4d::Color4d { r: 0.0, g: 1.0, b: 0.0, a: 1.0, m_text: None };
+        s.ui.eeschema.drawing_default_sheet_border_color = falcon_engine::settings::color4d::Color4d { r: 0.0, g: 1.0, b: 0.0, a: 1.0, m_text: None };
         start(&mut s, Kind::Sheet);
         draw(&mut s).unwrap().corners = vec![v(25_400, 25_400), v(76_200, 50_800)];
         finish_corners(&mut s, &mut rune::Tx::default());
@@ -1454,13 +1454,13 @@ mod tests {
         let sheet = items(&s).into_iter().find_map(|item| if let SchItem::Sheet(sheet) = item { Some(sheet) } else { None }).expect("the sheet is drawn");
         assert_eq!((sheet.name(), sheet.file_name(), sheet.instances[0].page_number.as_str()), ("Power", "power.kicad_sch", "7A"));
         assert_eq!((sheet.border_color.g, sheet.border_color.a), (1.0, 1.0), "the border takes the colour of the editing options");
-        assert_eq!(sheet.background_color, kelvin_engine::sch::common::Color::UNSPECIFIED, "the background stays the default");
+        assert_eq!(sheet.background_color, falcon_engine::sch::common::Color::UNSPECIFIED, "the background stays the default");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn a_click_on_a_sheet_finds_its_edge_and_the_prompt_adds_a_pin_there() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         let document = sheet_of(&s).0.unwrap();
         s.canvases[SHEET].points_per_nm = 0.01;
@@ -1491,7 +1491,7 @@ mod tests {
     #[test]
     fn add_sheet_pins_of_the_sync_dialog_hides_it_and_places_one_pin_for_each_chosen_label_by_click() {
         use crate::shell::sheet_sync;
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         let document = sheet_of(&s).0.unwrap();
         s.canvases[SHEET].points_per_nm = 0.01;
@@ -1537,7 +1537,7 @@ mod tests {
     #[test]
     fn add_hierarchical_labels_of_the_sync_dialog_enters_the_sheet_and_places_one_label_for_each_chosen_pin_by_two_clicks() {
         use crate::shell::sheet_sync;
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         let document = sheet_of(&s).0.unwrap();
         s.canvases[SHEET].points_per_nm = 0.01;
@@ -1578,14 +1578,14 @@ mod tests {
 
     #[test]
     fn unfold_lists_the_bus_members_and_the_chain_becomes_one_bus_unfold_command() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         let document = sheet_of(&s).0.unwrap();
         s.canvases[SHEET].points_per_nm = 0.01;
         s.engine_call(Call { command: "bus.add".into(), args: json!({ "document": document, "points": [nm(v(600_000, 600_000)), nm(v(900_000, 600_000))] }) });
         s.engine_call(Call { command: "label.add".into(), args: json!({ "document": document, "text": "D[0..3]", "at": nm(v(600_000, 600_000)) }) });
         let bus = items(&s).into_iter().find_map(|item| match item {
-            SchItem::Line(line) if line.layer == kelvin_engine::sch::items::LineLayer::Bus && line.start == v(600_000, 600_000) => Some(line.uuid),
+            SchItem::Line(line) if line.layer == falcon_engine::sch::items::LineLayer::Bus && line.start == v(600_000, 600_000) => Some(line.uuid),
             _ => None,
         }).expect("the bus is placed");
         s.set_selection([bus].into_iter().collect());
@@ -1620,7 +1620,7 @@ mod tests {
         let file = dir.join("part.kicad_sch");
         std::fs::write(&file, "(kicad_sch (version 20260306) (generator \"eeschema\") (generator_version \"10.0\") (uuid \"dddddddd-0000-4000-8000-0000000000aa\") (paper \"A4\") (lib_symbols) (wire (pts (xy 20 20) (xy 40 20)) (stroke (width 0) (type default)) (uuid \"dddddddd-0000-4000-8000-0000000000ab\")) (sheet_instances (path \"/\" (page \"1\"))) (embedded_fonts no))
 ").unwrap();
-        let lines = |s: &State| items(s).iter().filter(|item| matches!(item, kelvin_engine::sch::screen::SchItem::Line(_))).count();
+        let lines = |s: &State| items(s).iter().filter(|item| matches!(item, falcon_engine::sch::screen::SchItem::Line(_))).count();
         let before = lines(&s);
         s.run(Action::ImportSheet);
         assert!(take_sheet_file_requested(&mut s), "the action asks for a file");
@@ -1639,7 +1639,7 @@ mod tests {
 
     #[test]
     fn a_sheet_drawn_from_a_chosen_file_takes_its_two_corners_and_copies_the_file_next_to_the_schematic() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let dir = crate::test_ref::scratch("sheet-from-file");
         let project = dir.join("project");
         std::fs::create_dir_all(&project).unwrap();
@@ -1648,7 +1648,7 @@ mod tests {
         std::fs::write(project.join("p.kicad_pro"), "{}
 ").unwrap();
         std::fs::write(project.join("p.kicad_sch"), sch).unwrap();
-        std::fs::write(project.join("p.kicad_pcb"), kelvin_engine::pcb::write_board(&kelvin_engine::pcb::board::Board::default())).unwrap();
+        std::fs::write(project.join("p.kicad_pcb"), falcon_engine::pcb::write_board(&falcon_engine::pcb::board::Board::default())).unwrap();
         let source = dir.join("amp.kicad_sch");
         std::fs::write(&source, sch).unwrap();
         let mut s = State::blank();
@@ -1706,7 +1706,7 @@ mod tests {
 
     #[test]
     fn a_design_block_is_chosen_with_a_preview_placed_once_and_drawn_as_a_sheet() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let dir = crate::test_ref::scratch("sheet-draw-a_design_block_is_chosen");
         std::fs::write(dir.join("p.kicad_pro"), "{}
 ").unwrap();
@@ -1716,7 +1716,7 @@ mod tests {
 ",
         )
         .unwrap();
-        std::fs::write(dir.join("p.kicad_pcb"), kelvin_engine::pcb::write_board(&kelvin_engine::pcb::board::Board::default())).unwrap();
+        std::fs::write(dir.join("p.kicad_pcb"), falcon_engine::pcb::write_board(&falcon_engine::pcb::board::Board::default())).unwrap();
         let mut s = State::blank();
         s.install(crate::shell::open::open(&dir.join("p.kicad_pro"), s.look(), None).unwrap());
         s.set_view(View::Schematic);
@@ -1762,7 +1762,7 @@ mod tests {
 
     #[test]
     fn drag_moves_the_selected_symbol_with_its_wires_and_undo_puts_them_back() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         let wires = |s: &State| items(s).into_iter().filter_map(|item| match item {
             SchItem::Line(line) => Some((line.start, line.end)),
@@ -1801,7 +1801,7 @@ mod tests {
 
     #[test]
     fn move_carries_the_selected_symbol_alone_and_undo_puts_it_back() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         s.ui.move_keeps_wires = false;
         let wires = |s: &State| items(s).into_iter().filter_map(|item| match item {
@@ -1907,7 +1907,7 @@ mod tests {
 
     #[test]
     fn imported_graphics_follow_the_cursor_a_click_places_them_in_one_step_and_escape_drops_them() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         let dir = crate::test_ref::scratch("import-follow");
         let svg = dir.join("box.svg");
@@ -1928,7 +1928,7 @@ mod tests {
         assert_eq!(shapes(&s), before + 2, "the rectangle and the circle");
         assert!(s.tools.active.is_none(), "one click ends the tool");
         assert_eq!(s.selected.len(), 2, "the imported items stay selected");
-        let moved = items(&s).into_iter().filter_map(|item| if let SchItem::Shape(shape) = item { Some(kelvin_engine::sch::bbox::shape_bbox(&shape)) } else { None }).any(|bounds| bounds.x() >= 500_000 && bounds.y() >= 400_000);
+        let moved = items(&s).into_iter().filter_map(|item| if let SchItem::Shape(shape) = item { Some(falcon_engine::sch::bbox::shape_bbox(&shape)) } else { None }).any(|bounds| bounds.x() >= 500_000 && bounds.y() >= 400_000);
         assert!(moved, "the items sit at the place of the click");
         s.engine.as_mut().unwrap().undo().unwrap();
         assert_eq!(shapes(&s), before, "one undo step takes them away");
@@ -1940,7 +1940,7 @@ mod tests {
 
     #[test]
     fn a_label_follows_the_cursor_after_its_form_and_the_second_click_places_it() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         let labels = |s: &State| items(s).iter().filter_map(|item| if let SchItem::Label(label) = item { Some((label.text.text.clone(), label.text.pos)) } else { None }).collect::<Vec<_>>();
         let before = labels(&s).len();
@@ -1966,7 +1966,7 @@ mod tests {
 
     #[test]
     fn a_label_placed_on_a_wire_takes_the_net_name_of_the_label_that_drives_it_without_a_form() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         let (document, _) = sheet_of(&s);
         let document = document.unwrap();
@@ -1983,13 +1983,13 @@ mod tests {
 
     #[test]
     fn the_unfold_menu_of_a_group_bus_names_the_submenu_path_of_each_member() {
-        use kelvin_engine::sch::screen::SchItem;
+        use falcon_engine::sch::screen::SchItem;
         let mut s = schematic();
         let document = sheet_of(&s).0.unwrap();
         s.engine_call(Call { command: "bus.add".into(), args: json!({ "document": document, "points": [nm(v(600_000, 600_000)), nm(v(900_000, 600_000))] }) });
         s.engine_call(Call { command: "label.add".into(), args: json!({ "document": document, "text": "G{A[0..1] CLK}", "at": nm(v(600_000, 600_000)) }) });
         let bus = items(&s).into_iter().find_map(|item| match item {
-            SchItem::Line(line) if line.layer == kelvin_engine::sch::items::LineLayer::Bus && line.start == v(600_000, 600_000) => Some(line.uuid),
+            SchItem::Line(line) if line.layer == falcon_engine::sch::items::LineLayer::Bus && line.start == v(600_000, 600_000) => Some(line.uuid),
             _ => None,
         }).expect("the bus is placed");
         s.set_selection([bus].into_iter().collect());

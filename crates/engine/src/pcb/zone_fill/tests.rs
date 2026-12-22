@@ -225,7 +225,7 @@ mod incremental {
     }
 }
 
-const FILL_ON_ONE_RAYON_THREAD: &str = "KELVIN_FILL_ON_ONE_RAYON_THREAD";
+const FILL_ON_ONE_RAYON_THREAD: &str = "FALCON_FILL_ON_ONE_RAYON_THREAD";
 
 #[test]
 fn a_fill_that_runs_on_the_only_global_rayon_worker_finishes_instead_of_hanging() {

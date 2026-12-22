@@ -549,7 +549,7 @@ fn a_failure_is_never_reported_without_a_blocker_or_a_stated_reason_for_none() {
             }
         }
         assert!(count > 0, "no open rows on {project}");
-        evidence.push(json!({"identity":{"row":project},"kelvin":result.output}));
+        evidence.push(json!({"identity":{"row":project},"falcon":result.output}));
     }
     crate::test_ref::route_evidence("partial", &evidence);
 }

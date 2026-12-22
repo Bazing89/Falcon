@@ -72,7 +72,7 @@ impl fmt::Display for ChangedOnDisk {
             }
             match path.try_exists() {
                 Ok(false) => write!(f, "{} is missing from disk. Saving would recreate it", path.display())?,
-                Ok(true) => write!(f, "{} was written on disk after Kelvin read it. Saving would overwrite that change", path.display())?,
+                Ok(true) => write!(f, "{} was written on disk after Falcon read it. Saving would overwrite that change", path.display())?,
                 Err(error) => write!(f, "Cannot verify {} before saving. {error}", path.display())?,
             }
         }

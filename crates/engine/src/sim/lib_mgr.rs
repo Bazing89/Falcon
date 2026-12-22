@@ -76,7 +76,7 @@ impl SimLibMgr {
     fn embedded_library_path(&self, link: &str) -> Option<String> {
         let name = link.strip_prefix(EMBED_PREFIX)?;
         let (_, data) = self.embedded.iter().find(|(file, _)| file == name)?;
-        let directory = std::env::temp_dir().join("kelvin-embed");
+        let directory = std::env::temp_dir().join("falcon-embed");
         std::fs::create_dir_all(&directory).ok()?;
         let digest = data.iter().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| (hash ^ u64::from(*byte)).wrapping_mul(0x0100_0000_01b3));
         let file = directory.join(format!("{digest:016x}_{name}"));

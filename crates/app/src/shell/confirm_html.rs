@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 common/dialogs/html_message_box.cpp (HTML_MESSAGE_BOX::AddHTML_Text: the paragraphs, the bulleted lists and the bold words of the text) in Kelvin's look.
+// Port of KiCad 10.0.8 common/dialogs/html_message_box.cpp (HTML_MESSAGE_BOX::AddHTML_Text: the paragraphs, the bulleted lists and the bold words of the text) in Falcon's look.
 
 use rune::{El, col, row, text};
 

@@ -6,7 +6,7 @@ gerbview/print.rs|Some(typed) if typed > MAX_SCALE => Some(format!("Warning: cus
 gerbview/print.rs|print.custom = TextEdit::new(format!("{value:.6}"));
 interactive_bench.rs|"interactive_bench: {adapter} run {run}: board: first frame {:?} ms, first full frame {:?} ms after start (app clock), {:.0} ms wall from spawn; GPU {}",
 interactive_bench.rs|println!("interactive_bench: {adapter} run {run}: no board: first frame {:?} ms after start (app clock), {:.0} ms wall from spawn; GPU {}", start.first_frame_ms, start.wall_ms, start.gpu);
-main.rs|eprintln!("kelvin: first frame {:.0} ms after start", started.elapsed().as_secs_f64() * 1000.0);
+main.rs|eprintln!("falcon: first frame {:.0} ms after start", started.elapsed().as_secs_f64() * 1000.0);
 pcm_dialog/view.rs|Some(b) if b >= 1024 * 1024 => format!("{:.1} MB", b as f64 / 1000.0 / 1000.0),
 preferences/mod.rs|_ if *path == "appearance.hicontrast_dimming_factor" => TextEdit::new(format!("{value:.0}")),
 preferences/mod.rs|let text = format!("{value:.6}");
@@ -14,34 +14,34 @@ remote_panel/interactive.rs|println!("interactive result: {passed} of {} checks 
 render_job/mod.rs|let text = format!("{value:.3}");
 setup/fields.rs|let shown = format!("{value:.0}");
 shell/checks/panel.rs|if seconds >= 60.0 { format!("{} min {} s", seconds as u64 / 60, seconds as u64 % 60) } else { format!("{seconds:.2} s") }
-shell/engine_away.rs|eprintln!("kelvin: engine command {ran_ms:.1} ms, back after {:.1} ms", since.elapsed().as_secs_f64() * 1000.0);
-shell/engine_away.rs|eprintln!("kelvin: headless engine wait {:.3} ms at {:.3} ms", waited.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
-shell/inspector/edit.rs|eprintln!("kelvin: engine command {:.1} ms on the frame (inspector)", started.elapsed().as_secs_f64() * 1000.0);
-shell/mod.rs|"kelvin: {} opened: engine {:.0} ms, first sheet scene {:.0} ms, board scene {:.0} ms",
-shell/mod.rs|eprintln!("kelvin: engine command {:.1} ms on the frame ({})", started.elapsed().as_secs_f64() * 1000.0, calls.first().map_or("", |call| call.command.as_str()));
-shell/mod.rs|eprintln!("kelvin: first full frame {:.0} ms after start, board upload {:.1} ms", started.elapsed().as_secs_f64() * 1000.0, s.canvases[BOARD].timing.upload_cpu_ms);
-shell/mod.rs|eprintln!("kelvin: headless rebuild wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
+shell/engine_away.rs|eprintln!("falcon: engine command {ran_ms:.1} ms, back after {:.1} ms", since.elapsed().as_secs_f64() * 1000.0);
+shell/engine_away.rs|eprintln!("falcon: headless engine wait {:.3} ms at {:.3} ms", waited.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
+shell/inspector/edit.rs|eprintln!("falcon: engine command {:.1} ms on the frame (inspector)", started.elapsed().as_secs_f64() * 1000.0);
+shell/mod.rs|"falcon: {} opened: engine {:.0} ms, first sheet scene {:.0} ms, board scene {:.0} ms",
+shell/mod.rs|eprintln!("falcon: engine command {:.1} ms on the frame ({})", started.elapsed().as_secs_f64() * 1000.0, calls.first().map_or("", |call| call.command.as_str()));
+shell/mod.rs|eprintln!("falcon: first full frame {:.0} ms after start, board upload {:.1} ms", started.elapsed().as_secs_f64() * 1000.0, s.canvases[BOARD].timing.upload_cpu_ms);
+shell/mod.rs|eprintln!("falcon: headless rebuild wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
 shell/mod.rs|self.zoom.set(format!("{:.0}%", canvas.points_per_nm / one_to_one * 100.0));
 shell/palette/form.rs|self.fill(name, &trim_zeros(&format!("{value:.6}")));
 shell/palette/form_import.rs|Some(format!("{}, {} \u{d7} {} {unit} at scale {}", held.join(" and "), size(width), size(height), trim(&format!("{scale:.6}"))))
 shell/palette/menu/view_rows.rs|if (pct - pct.round()).abs() < 0.05 { format!("{pct:.0}%") } else { format!("{pct:.1}%") }
-shell/pcb/jobs.rs|eprintln!("kelvin: connectivity {:.0} ms, {} ratsnest lines", started.elapsed().as_secs_f64() * 1000.0, edges.len());
-shell/pcb/tables.rs|eprintln!("kelvin: pick geometry {:.0} ms", started.elapsed().as_secs_f64() * 1000.0);
+shell/pcb/jobs.rs|eprintln!("falcon: connectivity {:.0} ms, {} ratsnest lines", started.elapsed().as_secs_f64() * 1000.0, edges.len());
+shell/pcb/tables.rs|eprintln!("falcon: pick geometry {:.0} ms", started.elapsed().as_secs_f64() * 1000.0);
 shell/plugins/panel.rs|return foot.child(status(format!("Running {elapsed:.1} s"))).child(spacer()).child(cancel);
 shell/project_menu.rs|Memory::Measured(bytes) => Some(format!("{:.0} MB", bytes as f64 / 1e6)),
 shell/props.rs|let text = format!("{v:.6}");
-shell/saving.rs|eprintln!("kelvin: headless save wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
-shell/tools/route/loan.rs|eprintln!("kelvin: route start shown {:.1} ms after the input", sent.elapsed().as_secs_f64() * 1000.0);
-shell/tools/route/loan.rs|eprintln!("kelvin: {} shown {:.1} ms after the pointer", name.replace('.', " "), (now - r.sent_at) * 1000.0);
+shell/saving.rs|eprintln!("falcon: headless save wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
+shell/tools/route/loan.rs|eprintln!("falcon: route start shown {:.1} ms after the input", sent.elapsed().as_secs_f64() * 1000.0);
+shell/tools/route/loan.rs|eprintln!("falcon: {} shown {:.1} ms after the pointer", name.replace('.', " "), (now - r.sent_at) * 1000.0);
 shell/tools/route_hud.rs|(Some(format!("\u{2248} {:.0} \u{3a9}{kind}", z.ohms)), format!("{name} {}{assumed}", planes.join(" and ")))
-shell/tools/select.rs|eprintln!("kelvin: headless pick wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, now * 1000.0);
+shell/tools/select.rs|eprintln!("falcon: headless pick wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, now * 1000.0);
 shell/workspace/bom.rs|let digits = format!("{value:.4}");
 shell/workspace/bom.rs|return format!("${value:.2}");
-shell/workspace/mod.rs|eprintln!("kelvin: {} added {:.0} MB resident", s.doc.project, added as f64 / 1e6);
-shell/workspace/mod.rs|s.say(Kind::Info, "Open tabs use much memory", format!("The {} open projects hold about {:.1} GB of this computer's {:.0} GB. Close a tab you do not need to keep Kelvin quick.", s.workspace.tabs.len(), gb(held), gb(physical)));
+shell/workspace/mod.rs|eprintln!("falcon: {} added {:.0} MB resident", s.doc.project, added as f64 / 1e6);
+shell/workspace/mod.rs|s.say(Kind::Info, "Open tabs use much memory", format!("The {} open projects hold about {:.1} GB of this computer's {:.0} GB. Close a tab you do not need to keep Falcon quick.", s.workspace.tabs.len(), gb(held), gb(physical)));
 shell/zone_fill.rs|self.say(super::feedback::Kind::Refusal { near: None }, "Fill all zones", format!("The board changed during the {seconds:.1} s of the fill, so the new fills were not kept. Fill again."));
 simulator/tuner.rs|let mut text = format!("{normalized:.3}");
-vcs/compare/mod.rs|eprintln!("kelvin: compare built in {:.0} ms", started.elapsed().as_secs_f64() * 1000.0);
-viewer3d/mod.rs|eprintln!("kelvin: 3D view built in {:.0} ms, {} triangles", built.seconds * 1000.0, built.lists.vertices.len() / 3);
+vcs/compare/mod.rs|eprintln!("falcon: compare built in {:.0} ms", started.elapsed().as_secs_f64() * 1000.0);
+viewer3d/mod.rs|eprintln!("falcon: 3D view built in {:.0} ms, {} triangles", built.seconds * 1000.0, built.lists.vertices.len() / 3);
 viewer3d/mod.rs|self.zoom.set(if shown { format!("{:.0}%", 100.0 / camera.zoom) } else { String::new() });
 viewer3d/stock_models.rs|let mut detail = format!("{} from KiCad's library {} ({}) in {:.1} s.", plural(outcome.fetched.len(), "model", "models"), stock::LIBRARY_TAG, megabytes(outcome.bytes()), outcome.seconds);

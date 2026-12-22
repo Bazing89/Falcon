@@ -4,7 +4,7 @@ use std::process::{Command, ExitCode};
 use std::time::{Duration, Instant};
 use std::{env, fs};
 
-use kelvin_engine::core::{Call, Engine};
+use falcon_engine::core::{Call, Engine};
 use serde_json::{Value, json};
 
 use crate::oracle_run::run_logged;
@@ -44,8 +44,8 @@ struct Tally {
 }
 
 impl Tally {
-    fn compare(&mut self, case: &str, kelvin: &str, kicad: &str) {
-        match first_difference(kelvin, kicad) {
+    fn compare(&mut self, case: &str, falcon: &str, kicad: &str) {
+        match first_difference(falcon, kicad) {
             None => self.equal += 1,
             Some(difference) => {
                 self.different += 1;
@@ -149,13 +149,13 @@ fn ids_of(text: &str) -> BTreeSet<String> {
 fn board_case(rel: &str, root: &Path, tally: &mut Tally) -> Result<(), String> {
     let source = crate::fs_util::kicad_ref().join(rel);
     let stem = source.file_stem().expect("a board has a name").to_string_lossy().into_owned();
-    let board = copy_project(&source, &root.join("kelvin").join(&stem).join("board"))?;
+    let board = copy_project(&source, &root.join("falcon").join(&stem).join("board"))?;
     let mut engine = open_with_library(&board)?;
     apply(&mut engine, "design_block.save_board", json!({ "library": "Blocks", "name": "board" }))?;
-    let kelvin = read(&block_file(&board, "board", "kicad_pcb"))?;
+    let falcon = read(&block_file(&board, "board", "kicad_pcb"))?;
     let expected = copy_project(&source, &root.join("kicad").join(&stem).join("board"))?;
     kicad_cli(&["pcb", "upgrade", "--force"], &expected)?;
-    tally.compare(&format!("{stem} board"), &kelvin, &read(&expected)?);
+    tally.compare(&format!("{stem} board"), &falcon, &read(&expected)?);
     Ok(())
 }
 
@@ -175,33 +175,33 @@ fn selection_case(rel: &str, selection: &str, root: &Path, tally: &mut Tally) ->
         tally.skipped += 1;
         return Ok(());
     }
-    let board = copy_project(&source, &root.join("kelvin").join(&stem).join(selection))?;
+    let board = copy_project(&source, &root.join("falcon").join(&stem).join(selection))?;
     let mut engine = open_with_library(&board)?;
     apply(&mut engine, "design_block.save_selection", json!({ "ids": ids, "library": "Blocks", "name": selection }))?;
     let source_ids = ids_of(&fs::read_to_string(&source).map_err(|error| error.to_string())?);
-    let kelvin = mask_new_ids(&read(&block_file(&board, selection, "kicad_pcb"))?, &source_ids);
+    let falcon = mask_new_ids(&read(&block_file(&board, selection, "kicad_pcb"))?, &source_ids);
     let kicad = mask_new_ids(&read(&out)?, &source_ids);
-    tally.compare(&format!("{stem} {selection}"), &kelvin, &kicad);
+    tally.compare(&format!("{stem} {selection}"), &falcon, &kicad);
     Ok(())
 }
 
 fn sheet_case(rel: &str, root: &Path, tally: &mut Tally) -> Result<(), String> {
     let source = crate::fs_util::kicad_ref().join(rel);
     let stem = source.file_stem().expect("a schematic has a name").to_string_lossy().into_owned();
-    let schematic = copy_project(&source, &root.join("kelvin").join(&stem).join("sheet"))?;
+    let schematic = copy_project(&source, &root.join("falcon").join(&stem).join("sheet"))?;
     let mut engine = open_with_library(&schematic)?;
     let summary = engine.query("summary", &json!({})).map_err(|error| error.to_string())?;
     let sheet = summary["sheets"][0]["path"].as_str().ok_or("the schematic has no sheet")?.to_string();
     apply(&mut engine, "design_block.save_sheet", json!({ "sheet": sheet, "library": "Blocks", "name": "sheet" }))?;
-    let kelvin = read(&block_file(&schematic, "sheet", "kicad_sch"))?;
+    let falcon = read(&block_file(&schematic, "sheet", "kicad_sch"))?;
     let expected = copy_project(&source, &root.join("kicad").join(&stem).join("sheet"))?;
     kicad_cli(&["sch", "upgrade", "--force"], &expected)?;
-    tally.compare(&format!("{stem} sheet"), &upgrade_view(&kelvin), &read(&expected)?);
+    tally.compare(&format!("{stem} sheet"), &upgrade_view(&falcon), &read(&expected)?);
     Ok(())
 }
 
 pub fn gate() -> ExitCode {
-    let root = PathBuf::from(env::var("KELVIN_DESIGN_BLOCKS").unwrap_or_else(|_| "D:/kelvin/design-blocks/gate".to_string()));
+    let root = PathBuf::from(env::var("FALCON_DESIGN_BLOCKS").unwrap_or_else(|_| "D:/kelvin/design-blocks/gate".to_string()));
     let started = Instant::now();
     let mut tally = Tally::default();
     for rel in BOARDS {

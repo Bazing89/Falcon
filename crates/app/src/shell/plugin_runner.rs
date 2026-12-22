@@ -7,9 +7,9 @@ use std::process::{Command, Stdio};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use kelvin_api::plugin::{ActionHandle, Killer, MAX_OUTPUT_LEN, PluginActionScope, PluginManager, PluginRuntimeType, Spawned, drain, plugin_directories as api_plugin_directories, python_environments_path};
-use kelvin_engine::project::env_vars::stock_data_dir;
-use kelvin_engine::project::platform::user_document_path;
+use falcon_api::plugin::{ActionHandle, Killer, MAX_OUTPUT_LEN, PluginActionScope, PluginManager, PluginRuntimeType, Spawned, drain, plugin_directories as api_plugin_directories, python_environments_path};
+use falcon_engine::project::env_vars::stock_data_dir;
+use falcon_engine::project::platform::user_document_path;
 use serde_json::Value;
 
 use super::State;
@@ -169,11 +169,11 @@ pub fn ordered(entries: &[Entry], saved: &Value) -> Vec<(Entry, bool)> {
 }
 
 pub(super) fn package_folder() -> Option<PathBuf> {
-    kelvin_plugins::python_package_folder()
+    falcon_plugins::python_package_folder()
 }
 
 pub(super) fn python_program() -> PathBuf {
-    kelvin_plugins::python_program()
+    falcon_plugins::python_program()
 }
 
 fn plugin_directories() -> [String; 3] {
@@ -188,7 +188,7 @@ fn plugin_directories() -> [String; 3] {
 
 impl State {
     fn runner(&self, arguments: &[&str]) -> Result<Command, String> {
-        let package = package_folder().ok_or("Python plugins need the pcbnew package of Kelvin, and this installation does not have it.")?;
+        let package = package_folder().ok_or("Python plugins need the pcbnew package of Falcon, and this installation does not have it.")?;
         let [bundle, user, third_party] = plugin_directories();
         #[cfg(test)]
         let third_party = self.plugins.third_party.as_ref().map_or(third_party, |folder| folder.to_string_lossy().into_owned());
@@ -201,9 +201,9 @@ impl State {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
-        kelvin_engine::offline::tell_child(&mut command);
-        if let Some(program) = kelvin_plugins::kelvin_program() {
-            command.env("KELVIN_BINARY", program);
+        falcon_engine::offline::tell_child(&mut command);
+        if let Some(program) = falcon_plugins::falcon_program() {
+            command.env("FALCON_BINARY", program);
         }
         #[cfg(windows)]
         {
@@ -245,7 +245,7 @@ fn run_swig(mut spawned: Spawned, sender: Sender<Result<(), String>>, lingering:
                 match reader.by_ref().take(64 * 1024).read_until(b'\n', &mut chunk) {
                     Ok(0) | Err(_) => break,
                     Ok(_) => {
-                        if !returned && String::from_utf8_lossy(&chunk).trim() == "KELVIN-PLUGIN-RETURNED" {
+                        if !returned && String::from_utf8_lossy(&chunk).trim() == "FALCON-PLUGIN-RETURNED" {
                             returned = true;
                             for warning in String::from_utf8_lossy(&kept).lines().filter(|line| line.starts_with("pcbnew: ")) {
                                 eprintln!("{warning}");
@@ -764,9 +764,9 @@ SelectionProbe().register()
 "#;
 
     #[test]
-    #[ignore = "needs a plugin Python (KELVIN_PLUGIN_VENV) and the pcbnew package beside the program"]
+    #[ignore = "needs a plugin Python (FALCON_PLUGIN_VENV) and the pcbnew package beside the program"]
     fn a_python_plugin_works_on_the_open_board_sees_the_selection_and_the_unsaved_change_and_one_undo_takes_its_edits_back() {
-        let venv = PathBuf::from(std::env::var_os("KELVIN_PLUGIN_VENV").expect("KELVIN_PLUGIN_VENV names the plugin Python environment"));
+        let venv = PathBuf::from(std::env::var_os("FALCON_PLUGIN_VENV").expect("FALCON_PLUGIN_VENV names the plugin Python environment"));
         let python = venv.join(if cfg!(windows) { "Scripts/python.exe" } else { "bin/python" });
         let (directory, mut s) = crate::shell::plot_board_tests::board_copy("plugin-live");
         assert!(python.is_file() && package_folder().is_some(), "the plugin Python {} and the pcbnew package are there", python.display());
@@ -785,7 +785,7 @@ SelectionProbe().register()
         let position = |s: &State, id| s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.footprints.iter().find(|footprint| footprint.uuid == id).map(|footprint| (footprint.pos.x, footprint.pos.y)).unwrap();
         let [(first, first_reference), (second, second_reference), (unsaved, _)]: [_; 3] = footprints.try_into().expect("the board has three footprints");
         s.set_selection([first, second].into_iter().collect());
-        s.engine_call(kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [unsaved.to_string()], "dx": 1_000_000, "dy": 0 }) });
+        s.engine_call(falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [unsaved.to_string()], "dx": 1_000_000, "dy": 0 }) });
         let (before, depth) = ([position(&s, first), position(&s, second), position(&s, unsaved)], s.engine.as_ref().unwrap().undo_depth());
         s.run_plugin(index);
         assert!(s.plugins.running.is_some(), "the plugin process runs: {:?}", s.ui.toasts.iter().map(|toast| toast.detail.clone()).collect::<Vec<_>>());
@@ -821,7 +821,7 @@ SelectionProbe().register()
 
     #[test]
     fn the_python_of_an_offline_run_is_told_that_the_network_is_off() {
-        kelvin_engine::offline::forbid_network();
+        falcon_engine::offline::forbid_network();
         let command = State::blank().runner(&["list"]).expect("the pcbnew package is there");
         assert!(command.get_envs().any(|(name, value)| name == "KELVIN_OFFLINE" && value == Some(std::ffi::OsStr::new("1"))));
     }
@@ -845,7 +845,7 @@ SelectionProbe().register()
         s.plugins.running = Some(Running { name: "Plugin".to_owned(), receiver, lingering_receiver: None, killer: None, stopped: false, live_from_undo_depth: Some(0) });
         let footprint = s.engine.as_ref().unwrap().design().board.as_ref().unwrap().1.footprints[0].uuid;
         let depth = s.engine.as_ref().unwrap().undo_depth();
-        let call = kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint.to_string()], "dx": 1_000_000, "dy": 0 }) };
+        let call = falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [footprint.to_string()], "dx": 1_000_000, "dy": 0 }) };
         assert!(s.engine_apply(call.clone()).is_err(), "the edit is refused");
         assert!(s.history_apply(false).is_err(), "the undo is refused");
         assert_eq!(s.engine.as_ref().unwrap().undo_depth(), depth);
@@ -862,9 +862,9 @@ SelectionProbe().register()
         let folder = directory.join("window");
         std::fs::create_dir_all(&folder).unwrap();
         let (script_name, script) = if cfg!(windows) {
-            ("runner.cmd", "@echo off\r\npowershell -NoProfile -Command \"$d='%~dp0'; [IO.File]::WriteAllText($d+'pid.txt', [string][Diagnostics.Process]::GetCurrentProcess().Id); [IO.File]::WriteAllText($d+'saved.txt', 'saved'); [Console]::Error.WriteLine('KELVIN-PLUGIN-RETURNED'); Start-Sleep 3600\"\r\n")
+            ("runner.cmd", "@echo off\r\npowershell -NoProfile -Command \"$d='%~dp0'; [IO.File]::WriteAllText($d+'pid.txt', [string][Diagnostics.Process]::GetCurrentProcess().Id); [IO.File]::WriteAllText($d+'saved.txt', 'saved'); [Console]::Error.WriteLine('FALCON-PLUGIN-RETURNED'); Start-Sleep 3600\"\r\n")
         } else {
-            ("runner.sh", "#!/bin/sh\necho $$ > \"$(dirname \"$0\")/pid.txt\"\nprintf saved > \"$(dirname \"$0\")/saved.txt\"\necho KELVIN-PLUGIN-RETURNED >&2\nsleep 3600\n")
+            ("runner.sh", "#!/bin/sh\necho $$ > \"$(dirname \"$0\")/pid.txt\"\nprintf saved > \"$(dirname \"$0\")/saved.txt\"\necho FALCON-PLUGIN-RETURNED >&2\nsleep 3600\n")
         };
         let script_path = folder.join(script_name);
         std::fs::write(&script_path, script).unwrap();
@@ -917,9 +917,9 @@ SelectionProbe().register()
     #[test]
     #[ignore = "opens the real wx window of two plugins on the desktop for about two seconds each; run it from C:/kelvin-build/run-interactive-tests.cmd"]
     fn a_wx_plugin_shows_its_window_on_the_desktop() {
-        let python = PathBuf::from(std::env::var_os("KELVIN_PLUGIN_VENV").expect("KELVIN_PLUGIN_VENV names the plugin Python environment")).join("Scripts/python.exe");
-        let fixtures = PathBuf::from(std::env::var_os("KELVIN_PLUGIN_FIXTURES").expect("KELVIN_PLUGIN_FIXTURES names the plugin fixtures"));
-        let kelvin = kelvin_plugins::kelvin_program().expect("stage kelvin.exe next to the test program or set KELVIN_BINARY");
+        let python = PathBuf::from(std::env::var_os("FALCON_PLUGIN_VENV").expect("FALCON_PLUGIN_VENV names the plugin Python environment")).join("Scripts/python.exe");
+        let fixtures = PathBuf::from(std::env::var_os("FALCON_PLUGIN_FIXTURES").expect("FALCON_PLUGIN_FIXTURES names the plugin fixtures"));
+        let falcon = falcon_plugins::falcon_program().expect("stage falcon.exe next to the test program or set FALCON_BINARY");
         let package = package_folder().expect("the package pcbnew is found");
         let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../xtask/fixtures/kipy/wx_visible.py");
         let (directory, source) = crate::shell::plot_board_tests::board_copy("wx-plugin");
@@ -943,7 +943,7 @@ SelectionProbe().register()
                 .arg(position.to_string())
                 .arg(directory.join("pic_programmer.kicad_pcb"))
                 .arg(&report)
-                .env("KELVIN_BINARY", &kelvin)
+                .env("FALCON_BINARY", &falcon)
                 .output()
                 .expect("the plugin venv Python starts");
             let text = std::fs::read_to_string(&report).unwrap_or_else(|_| panic!("{name} wrote no report: {}", String::from_utf8_lossy(&output.stderr)));

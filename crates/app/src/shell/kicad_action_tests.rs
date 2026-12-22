@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use kelvin_engine::action::find_action;
+use falcon_engine::action::find_action;
 use rune::{Key, KeyEvent, Mods, Tx};
 
 use super::keymap::{Area, Keymap, Preset, kicad_chord};
@@ -79,8 +79,8 @@ fn loaded() -> State {
     s
 }
 
-fn footprint(s: &State, reference: &str) -> kelvin_engine::pcb::footprint::Footprint {
-    s.engine.as_ref().unwrap().design().pcb().footprints.iter().find(|f| f.reference() == reference).map(|f| kelvin_engine::pcb::footprint::Footprint::clone(f)).unwrap()
+fn footprint(s: &State, reference: &str) -> falcon_engine::pcb::footprint::Footprint {
+    s.engine.as_ref().unwrap().design().pcb().footprints.iter().find(|f| f.reference() == reference).map(|f| falcon_engine::pcb::footprint::Footprint::clone(f)).unwrap()
 }
 
 fn select(s: &mut State, references: &[&str]) {
@@ -124,9 +124,9 @@ fn rotate_flip_lock_and_swap_keys_change_the_selected_footprints_and_say_why_whe
 }
 
 fn page() -> super::keymap::editor::Editor {
-    use kelvin_engine::action::default_bindings;
-    use kelvin_engine::action::hotkey_store::HotkeyStore;
-    let mut editor = super::keymap::editor::Editor { store: HotkeyStore::init(default_bindings(), true), filter: rune::TextEdit::new(""), shown: Vec::new(), selected: None, capture: None, conflict: None, differs: false, notice: None, translations: kelvin_engine::i18n::Translations::english() };
+    use falcon_engine::action::default_bindings;
+    use falcon_engine::action::hotkey_store::HotkeyStore;
+    let mut editor = super::keymap::editor::Editor { store: HotkeyStore::init(default_bindings(), true), filter: rune::TextEdit::new(""), shown: Vec::new(), selected: None, capture: None, conflict: None, differs: false, notice: None, translations: falcon_engine::i18n::Translations::english() };
     editor.update_shown_items();
     editor
 }
@@ -144,7 +144,7 @@ fn page_row(editor: &super::keymap::editor::Editor, name: &str) -> (usize, usize
 
 #[test]
 fn the_hotkeys_page_shows_the_key_of_each_action_and_a_changed_key_moves_the_action_of_the_kicad_preset() {
-    use kelvin_engine::action::{default_bindings, hotkeys_basic::{key_code_from_key_name, key_name_from_key_code, read_hot_key_config_into_actions}};
+    use falcon_engine::action::{default_bindings, hotkeys_basic::{key_code_from_key_name, key_name_from_key_code, read_hot_key_config_into_actions}};
     let mut editor = page();
     for (id, mac_caps) in SHARED_WITH_THE_BOARD_EDITOR.iter().zip(MAC_CAPS_OF_THE_SHARED_KEYS) {
         let key = find_action(id).unwrap().get_default_hot_key();
@@ -181,7 +181,7 @@ fn edit_vertices_opens_the_corner_pane_that_follows_the_selection_and_each_edite
     let listed: Vec<[i64; 2]> = corners.iter().map(|corner| [i64::from(corner.x), i64::from(corner.y)]).collect();
     assert_eq!(s.vertex_pane.as_ref().expect("the pane opens").corners(), listed.as_slice(), "the pane lists the corners of the zone");
     let tx = &mut Tx::default();
-    let moved = corners[0] + kelvin_engine::geom::V2::new(1_000_000, 0);
+    let moved = corners[0] + falcon_engine::geom::V2::new(1_000_000, 0);
     s.vertex_begin(0, 0, Some(&format!("{}", moved.x as f64 / 1e6)), tx);
     assert!(s.vertex_pane.as_ref().unwrap().editing());
     s.vertex_commit(0, 0, tx);
@@ -205,7 +205,7 @@ fn edit_vertices_opens_the_corner_pane_that_follows_the_selection_and_each_edite
 fn table_cell_select_cases() {
     let cases: &[(&str, fn())] = &[
         ("select_rows_columns_and_table_extend_the_selected_cells_to_whole_rows_columns_and_the_table", || {
-    use kelvin_engine::pcb::item::Drawing;
+    use falcon_engine::pcb::item::Drawing;
     let mut s = loaded();
     super::tools::table_cells_scene(&mut s);
     let (table, columns, count) = match s.engine.as_ref().unwrap().design().pcb().drawings.iter().rev().find_map(|d| match d { Drawing::Table(t) => Some(t), _ => None }) {
@@ -224,7 +224,7 @@ fn table_cell_select_cases() {
     assert_eq!(s.selected.iter().copied().collect::<Vec<_>>(), vec![table], "the table replaces the cells");
 }),
         ("select_rows_columns_and_table_work_on_the_cells_of_a_schematic_table", || {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     let mut s = State::blank();
     s.install(open::open(Path::new(pic_path()), s.look(), None).unwrap());
     s.keymap = Keymap::new(Preset::KiCad);
@@ -233,7 +233,7 @@ fn table_cell_select_cases() {
         let schematic = s.engine.as_ref().unwrap().design().schematic();
         schematic.screens[schematic.hierarchy[0].screen].file.file_name().unwrap().to_string_lossy().into_owned()
     };
-    s.engine_call(kelvin_engine::core::Call { command: "table.add".into(), args: serde_json::json!({ "document": document, "start": [20_000_000, 20_000_000], "end": [140_000_000, 60_000_000], "cells": (0..12).map(|k| format!("c{k}")).collect::<Vec<_>>() }) });
+    s.engine_call(falcon_engine::core::Call { command: "table.add".into(), args: serde_json::json!({ "document": document, "start": [20_000_000, 20_000_000], "end": [140_000_000, 60_000_000], "cells": (0..12).map(|k| format!("c{k}")).collect::<Vec<_>>() }) });
     let (table, columns, cells) = {
         let schematic = s.engine.as_ref().unwrap().design().schematic.as_ref().unwrap();
         s.sheets.as_ref().unwrap().screen(schematic).items.iter().find_map(|item| match item {

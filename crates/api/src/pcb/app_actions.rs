@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 pcbnew/api/api_handler_pcb.cpp (handleRunAction, handleInteractiveMoveItems).
 
-use kelvin_engine::core::{AppRequest, Call, Engine};
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::core::{AppRequest, Call, Engine};
+use falcon_engine::kiid::Kiid;
 
 use super::info::validate_document;
 use super::items::resolve_item;
@@ -12,7 +12,7 @@ use crate::kiapi::common::{ApiResponseStatus, ApiStatusCode};
 use crate::server::{bad_request, status};
 
 fn without_app(what: &str) -> ApiResponseStatus {
-    status(ApiStatusCode::AsUnimplemented, format!("{what} needs the editor of Kelvin: `kelvin api serve` has no tool manager"))
+    status(ApiStatusCode::AsUnimplemented, format!("{what} needs the editor of Falcon: `falcon api serve` has no tool manager"))
 }
 
 impl PcbHandler {

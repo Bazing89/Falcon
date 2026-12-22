@@ -63,7 +63,7 @@ fn every_legacy_schematic_of_the_corpus_reads_again_as_it_was_written() {
     let mut found = Vec::new();
     schematics(&reference, &mut found);
     found.sort();
-    let kept = std::env::var("KELVIN_LEGACY_SCH_OUT").ok().map(PathBuf::from);
+    let kept = std::env::var("FALCON_LEGACY_SCH_OUT").ok().map(PathBuf::from);
     let directory = kept.clone().unwrap_or_else(|| crate::test_ref::scratch("corpus"));
     std::fs::create_dir_all(&directory).unwrap();
     let (mut equal, mut different) = (0, Vec::new());

@@ -1,26 +1,26 @@
 use std::collections::{BTreeSet, HashSet};
 
-use kelvin_engine::plot::fmt::fixed;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::libeval::layers::layer_name;
-use kelvin_engine::libeval::units::format_g;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::dimension::{Dimension, DimensionKind};
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::layer::PcbLayerId;
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::properties::core::{HIDE_DESIGN_EDITORS, HIDE_PROPERTIES_MANAGER, accessor_of, is_writable};
-use kelvin_engine::properties::single::Surroundings;
-use kelvin_render::pcb::ItemId as Painted;
-use kelvin_engine::properties::symbol_view::Owner;
-use kelvin_engine::properties::{self, Choices, Cx, Display, ItemRef, PropError, Property as Prop, Value, ValueKind};
-use kelvin_engine::sch::common::{KiidPath, unescape_string};
-use kelvin_engine::sch::erc::describe::{pin_shape_text, pin_type_text};
-use kelvin_engine::sch::field::FieldParent;
-use kelvin_engine::sch::lib_symbol::LibItem;
-use kelvin_engine::sch::pin_numbers;
-use kelvin_engine::sch::screen::{SchItem, Screen};
-use kelvin_engine::settings::color4d::Color4d;
+use falcon_engine::plot::fmt::fixed;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::libeval::layers::layer_name;
+use falcon_engine::libeval::units::format_g;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::dimension::{Dimension, DimensionKind};
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::layer::PcbLayerId;
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::properties::core::{HIDE_DESIGN_EDITORS, HIDE_PROPERTIES_MANAGER, accessor_of, is_writable};
+use falcon_engine::properties::single::Surroundings;
+use falcon_render::pcb::ItemId as Painted;
+use falcon_engine::properties::symbol_view::Owner;
+use falcon_engine::properties::{self, Choices, Cx, Display, ItemRef, PropError, Property as Prop, Value, ValueKind};
+use falcon_engine::sch::common::{KiidPath, unescape_string};
+use falcon_engine::sch::erc::describe::{pin_shape_text, pin_type_text};
+use falcon_engine::sch::field::FieldParent;
+use falcon_engine::sch::lib_symbol::LibItem;
+use falcon_engine::sch::pin_numbers;
+use falcon_engine::sch::screen::{SchItem, Screen};
+use falcon_engine::settings::color4d::Color4d;
 
 use super::origin::OriginTransforms;
 use super::model::{PropValue, Property, PropertyGroup, ItemAction};
@@ -297,8 +297,8 @@ pub const PIN_COLOR: &str = "Color";
 
 pub const PIN_SHAPES: [&str; 5] = ["input", "output", "bidirectional", "tri_state", "passive"];
 
-fn sheet_pin_rows(pin: &kelvin_engine::sch::sheet::SheetPin) -> Vec<Property> {
-    use kelvin_engine::sch::label::LabelShape;
+fn sheet_pin_rows(pin: &falcon_engine::sch::sheet::SheetPin) -> Vec<Property> {
+    use falcon_engine::sch::label::LabelShape;
     let shape = match pin.shape {
         LabelShape::Input => 0,
         LabelShape::Output => 1,
@@ -306,7 +306,7 @@ fn sheet_pin_rows(pin: &kelvin_engine::sch::sheet::SheetPin) -> Vec<Property> {
         LabelShape::TriState => 3,
         _ => 4,
     };
-    let shapes = kelvin_engine::properties::enums::LABEL_SHAPE;
+    let shapes = falcon_engine::properties::enums::LABEL_SHAPE;
     let label = shapes.iter().find(|(value, _)| *value == shape).map_or_else(String::new, |(_, label)| (*label).to_owned());
     vec![
         Property { name: PIN_NAME.into(), label: None, value: PropValue::Text(unescape_string(&pin.text.text)), edit: Edit::Field },
@@ -315,7 +315,7 @@ fn sheet_pin_rows(pin: &kelvin_engine::sch::sheet::SheetPin) -> Vec<Property> {
             name: PIN_FONT.into(),
             label: None,
             value: PropValue::Text(if pin.text.font.is_empty() { "Default Font".to_owned() } else { pin.text.font.clone() }),
-            edit: Edit::Choice { list: ChoiceList::SchematicFonts, current: kelvin_engine::font::font_choices(true).iter().position(|name| *name == if pin.text.font.is_empty() { "Default Font" } else { pin.text.font.as_str() }).map(|at| at as i32) },
+            edit: Edit::Choice { list: ChoiceList::SchematicFonts, current: falcon_engine::font::font_choices(true).iter().position(|name| *name == if pin.text.font.is_empty() { "Default Font" } else { pin.text.font.as_str() }).map(|at| at as i32) },
         },
         Property { name: PIN_TEXT_SIZE.into(), label: None, value: PropValue::Distance { iu: i64::from(pin.text.size.y), schematic: true, area: false }, edit: Edit::Field },
         Property { name: PIN_BOLD.into(), label: None, value: PropValue::Flag(pin.text.bold), edit: Edit::Toggle },
@@ -346,9 +346,9 @@ pub fn text_exclusion_row(items: &[Picked]) -> Option<Property> {
     Some(Property { name: EXCLUDE_FROM_SIM.into(), label: None, value, edit: Edit::Toggle })
 }
 
-pub fn sheet_hierarchical_path(items: &[Picked], schematic: &kelvin_engine::sch::hierarchy::Schematic, text_vars: &std::collections::BTreeMap<String, String>, open_sheet: usize) -> Option<Property> {
+pub fn sheet_hierarchical_path(items: &[Picked], schematic: &falcon_engine::sch::hierarchy::Schematic, text_vars: &std::collections::BTreeMap<String, String>, open_sheet: usize) -> Option<Property> {
     let [Picked { item: ItemRef::SchSheet(sheet), .. }] = items else { return None };
-    let resolver = kelvin_engine::sch::connectivity::design::Design::new(schematic, Vec::new(), text_vars.clone());
+    let resolver = falcon_engine::sch::connectivity::design::Design::new(schematic, Vec::new(), text_vars.clone());
     let path = resolver.path_human_readable_with_file_name(open_sheet) + &resolver.field_shown_text(sheet.name(), open_sheet);
     Some(Property { name: HIERARCHICAL_PATH.into(), label: None, value: PropValue::Text(path), edit: Edit::ReadOnly(None) })
 }
@@ -413,7 +413,7 @@ fn pin_rows(items: &[Picked]) -> Vec<Property> {
 }
 
 fn fields_of(item: &ItemRef) -> Option<Vec<(String, String)>> {
-    let schematic = |fields: &[kelvin_engine::sch::field::Field], parent| fields.iter().filter(|f| !f.private).map(|f| (f.canonical_name(parent), f.text.text.clone())).collect();
+    let schematic = |fields: &[falcon_engine::sch::field::Field], parent| fields.iter().filter(|f| !f.private).map(|f| (f.canonical_name(parent), f.text.text.clone())).collect();
     Some(match item {
         ItemRef::Footprint(footprint) => footprint.fields.iter().map(|f| (f.name(), f.text.base.text.clone())).collect(),
         ItemRef::SchSymbol(symbol) => schematic(&symbol.fields, FieldParent::Symbol),
@@ -440,7 +440,7 @@ fn field_rows(items: &[Picked]) -> Vec<Property> {
                 _ => PropValue::Mixed,
             };
             let edit = if footprint {
-                Edit::ReadOnly(Some("Kelvin cannot set this field by name yet.".into()))
+                Edit::ReadOnly(Some("Falcon cannot set this field by name yet.".into()))
             } else {
                 Edit::Field
             };
@@ -471,7 +471,7 @@ fn common_value(items: &[Picked], prop: &Prop, board: Option<&Board>, origin: Op
 }
 
 pub fn choice_label(list: &'static [(i32, &'static str)], label: &str) -> String {
-    if std::ptr::eq(list.as_ptr(), kelvin_engine::properties::enums::SYMBOL_ORIENTATION_PROP.as_ptr()) { format!("{label}\u{b0}") } else { label.to_owned() }
+    if std::ptr::eq(list.as_ptr(), falcon_engine::properties::enums::SYMBOL_ORIENTATION_PROP.as_ptr()) { format!("{label}\u{b0}") } else { label.to_owned() }
 }
 
 fn choices(prop: &Prop) -> Option<Choices> {
@@ -484,7 +484,7 @@ fn choices(prop: &Prop) -> Option<Choices> {
 
 fn edit_of(items: &[Picked], prop: &'static Prop, value: &PropValue, current: Option<Value>, on_board: bool) -> Edit {
     if *value == PropValue::Unavailable {
-        return Edit::ReadOnly(Some("Kelvin cannot read this property yet.".into()));
+        return Edit::ReadOnly(Some("Falcon cannot read this property yet.".into()));
     }
     let mut copper = false;
     for picked in items {
@@ -495,13 +495,13 @@ fn edit_of(items: &[Picked], prop: &'static Prop, value: &PropValue, current: Op
         copper |= properties::layer_limit(listed.owner.name, listed.prop.name) == Some(properties::LayerLimit::EnabledCopper);
         let accessor = accessor_of(&listed);
         if !listed.prop.read_only && accessor.is_some_and(|a| a.set.is_none()) {
-            return Edit::ReadOnly(Some("Kelvin cannot set this property yet.".into()));
+            return Edit::ReadOnly(Some("Falcon cannot set this property yet.".into()));
         }
         if listed.prop.read_only || !is_writable(class, &listed, &cx, &picked.item) {
             return Edit::ReadOnly(None);
         }
-        if accessor.is_some_and(|a| !a.incomplete.is_empty() && !(on_board && kelvin_engine::core::board_property_completed(picked.item.kind(), prop.name))) {
-            return Edit::ReadOnly(Some("Kelvin cannot set this property yet.".into()));
+        if accessor.is_some_and(|a| !a.incomplete.is_empty() && !(on_board && falcon_engine::core::board_property_completed(picked.item.kind(), prop.name))) {
+            return Edit::ReadOnly(Some("Falcon cannot set this property yet.".into()));
         }
     }
     let current = current.as_ref().and_then(Value::as_int);
@@ -510,7 +510,7 @@ fn edit_of(items: &[Picked], prop: &'static Prop, value: &PropValue, current: Op
         (ValueKind::Enum(Choices::Fixed(list)), _) => Edit::Choice { list: ChoiceList::Fixed(list), current },
         (ValueKind::Enum(Choices::AllLayers), _) => Edit::Choice { list: ChoiceList::Layers { copper }, current },
         (ValueKind::Enum(Choices::FootprintLayers), _) => Edit::Choice { list: ChoiceList::Sides, current },
-        (ValueKind::Enum(Choices::Dynamic), _) => Edit::ReadOnly(Some("Kelvin has no list of fonts yet.".into())),
+        (ValueKind::Enum(Choices::Dynamic), _) => Edit::ReadOnly(Some("Falcon has no list of fonts yet.".into())),
         (ValueKind::Bool, _) => Edit::Toggle,
         (ValueKind::Color, _) => Edit::Color,
         _ => Edit::Field,

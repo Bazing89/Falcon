@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::parts::PartError;
-use kelvin_engine::parts::datasheet::text::{Page, outline, pages};
+use falcon_engine::core::Engine;
+use falcon_engine::parts::PartError;
+use falcon_engine::parts::datasheet::text::{Page, outline, pages};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -11,7 +11,7 @@ use crate::error::Failure;
 use crate::outputs::{self, Reach};
 use crate::policy::{Level, Permissions};
 
-const OP: &str = "kelvin.datasheet";
+const OP: &str = "falcon.datasheet";
 const PAGE_BYTES: usize = 3 * 1024;
 const SNIPPET: usize = 100;
 const DEFAULT_MAX: usize = 5;
@@ -229,7 +229,7 @@ fn page_reply(file: &str, doc: &[Page], number: usize, from: usize) -> Result<Va
 mod tests {
     use std::path::PathBuf;
 
-    use kelvin_engine::core::Engine;
+    use falcon_engine::core::Engine;
 
     use super::*;
     use crate::{Mode, Script, run};
@@ -316,21 +316,21 @@ mod tests {
     #[test]
     fn find_returns_the_page_and_a_snippet_of_a_phrase() {
         let (mut engine, _) = project("datasheet-find", &sheet_pdf(&sample_pages(), false));
-        let reply = ask(&mut engine, "return kelvin.datasheet({file: 'sheet.pdf', find: ['absolute maximum', 'thermal resistance']})");
+        let reply = ask(&mut engine, "return falcon.datasheet({file: 'sheet.pdf', find: ['absolute maximum', 'thermal resistance']})");
         assert_eq!(reply["pages"], json!(2), "{reply}");
         assert_eq!(reply["found"][0]["total"], json!(1), "{reply}");
         assert_eq!(reply["found"][0]["hits"][0]["page"], json!(2), "{reply}");
         let snippet = reply["found"][0]["hits"][0]["snippet"].as_str().unwrap();
         assert!(snippet.contains("absolute maximum"), "{snippet}");
         assert_eq!(reply["found"][1]["total"], json!(0), "{reply}");
-        let said = denied(&mut engine, "return kelvin.datasheet({file: 'sheet.pdf', page: 1, find: ['absolute maximum']})");
+        let said = denied(&mut engine, "return falcon.datasheet({file: 'sheet.pdf', page: 1, find: ['absolute maximum']})");
         assert!(said.contains("give page or find"), "{said}");
     }
 
     #[test]
     fn a_table_row_is_joined_with_bars() {
         let (mut engine, _) = project("datasheet-table", &sheet_pdf(&sample_pages(), false));
-        let reply = ask(&mut engine, "return kelvin.datasheet({file: 'sheet.pdf', page: 1})");
+        let reply = ask(&mut engine, "return falcon.datasheet({file: 'sheet.pdf', page: 1})");
         assert_eq!(reply["page"], json!(1), "{reply}");
         let text = reply["text"].as_str().unwrap();
         assert!(text.lines().any(|line| line == "1 | VDD | Power"), "{text}");
@@ -353,7 +353,7 @@ mod tests {
             ],
         ];
         let (mut engine, _) = project("datasheet-outline", &sheet_pdf(&pages, false));
-        let reply = ask(&mut engine, "return kelvin.datasheet({file: 'sheet.pdf'})");
+        let reply = ask(&mut engine, "return falcon.datasheet({file: 'sheet.pdf'})");
         let outline = reply["outline"].as_array().unwrap();
         assert_eq!(outline.len(), 2, "{reply}");
         assert_eq!(outline[0], json!({ "page": 1, "title": "Absolute Maximum Ratings" }), "{reply}");
@@ -364,10 +364,10 @@ mod tests {
     #[test]
     fn an_encrypted_pdf_and_a_non_pdf_each_say_what_to_do() {
         let (mut engine, _) = project("datasheet-locked", &sheet_pdf(&sample_pages(), true));
-        let locked = denied(&mut engine, "return kelvin.datasheet({file: 'sheet.pdf'})");
+        let locked = denied(&mut engine, "return falcon.datasheet({file: 'sheet.pdf'})");
         assert!(locked.contains("encrypted") && locked.contains("save an unlocked copy"), "{locked}");
         let (mut engine, _) = project("datasheet-plain", b"not a pdf at all");
-        let plain = denied(&mut engine, "return kelvin.datasheet({file: 'sheet.pdf'})");
+        let plain = denied(&mut engine, "return falcon.datasheet({file: 'sheet.pdf'})");
         assert!(plain.contains("not a PDF") && plain.contains("starts with \"not \""), "{plain}");
     }
 
@@ -378,11 +378,11 @@ mod tests {
             page.push(line(10.0, 72.0, 780.0 - 5.0 * index as f64, &format!("Line {index:03} ordinary text for the page")));
         }
         let (mut engine, _) = project("datasheet-long", &sheet_pdf(&[page], false));
-        let first = ask(&mut engine, "return kelvin.datasheet({file: 'sheet.pdf', page: 1})");
+        let first = ask(&mut engine, "return falcon.datasheet({file: 'sheet.pdf', page: 1})");
         let first_text = first["text"].as_str().unwrap();
         assert!(first_text.len() <= 3072, "{} bytes", first_text.len());
         let at = first["next_from"].as_u64().unwrap() as usize;
-        let second = ask(&mut engine, &format!("return kelvin.datasheet({{file: 'sheet.pdf', page: 1, from: {at}}})"));
+        let second = ask(&mut engine, &format!("return falcon.datasheet({{file: 'sheet.pdf', page: 1, from: {at}}})"));
         let joined = format!("{}\n{}", first_text, second["text"].as_str().unwrap());
         let lines: Vec<&str> = joined.lines().collect();
         assert_eq!(lines.len(), 130, "{joined}");
@@ -395,7 +395,7 @@ mod tests {
     fn a_missing_file_lists_the_pdfs_in_the_project() {
         let (mut engine, dir) = project("datasheet-missing", &sheet_pdf(&sample_pages(), false));
         std::fs::write(dir.join("other.pdf"), b"%PDF-").unwrap();
-        let said = denied(&mut engine, "return kelvin.datasheet({file: 'absent.pdf'})");
+        let said = denied(&mut engine, "return falcon.datasheet({file: 'absent.pdf'})");
         assert!(said.contains("sheet.pdf") && said.contains("other.pdf"), "{said}");
     }
 
@@ -406,21 +406,21 @@ mod tests {
         let mut cache = HashMap::new();
         assert_eq!(load(OP, "sheet.pdf", &engine, &reach, &mut cache, &permissions).unwrap().1.len(), 2);
         std::fs::remove_file(dir.join("sheet.pdf")).unwrap();
-        assert_eq!(load("kelvin.parts.specFromDatasheet", "sheet.pdf", &engine, &reach, &mut cache, &permissions).unwrap().1.len(), 2);
+        assert_eq!(load("falcon.parts.specFromDatasheet", "sheet.pdf", &engine, &reach, &mut cache, &permissions).unwrap().1.len(), 2);
     }
 
     #[test]
     fn absolute_and_relative_datasheets_respect_the_same_private_project_directories() {
         let (mut engine, dir) = project("datasheet-private", &sheet_pdf(&sample_pages(), false));
-        let folder = dir.join(".kelvin");
+        let folder = dir.join(".falcon");
         std::fs::create_dir_all(&folder).unwrap();
         let path = folder.join("sheet.pdf");
         std::fs::copy(dir.join("sheet.pdf"), &path).unwrap();
-        for method in ["kelvin.datasheet", "kelvin.parts.specFromDatasheet"] {
-            for file in [path.to_str().unwrap(), ".kelvin/sheet.pdf"] {
+        for method in ["falcon.datasheet", "falcon.parts.specFromDatasheet"] {
+            for file in [path.to_str().unwrap(), ".falcon/sheet.pdf"] {
                 let source = format!("return {method}({{file: {}}})", serde_json::to_string(file).unwrap());
                 let said = crate::tests::error(run(&mut engine, Script::agent(&source, Level::Project.permissions()), Mode::Apply));
-                assert!(said.contains("version control or history folder, or .kelvin"), "{said}");
+                assert!(said.contains("version control or history folder, or .falcon"), "{said}");
             }
         }
     }
@@ -431,16 +431,16 @@ mod tests {
         let outside_dir = crate::testing::scratch("datasheet-outside");
         let outside = outside_dir.join("sheet.pdf");
         std::fs::write(&outside, sheet_pdf(&sample_pages(), false)).unwrap();
-        let source = format!("return kelvin.datasheet({{file: {}}})", serde_json::to_string(&outside.display().to_string()).unwrap());
+        let source = format!("return falcon.datasheet({{file: {}}})", serde_json::to_string(&outside.display().to_string()).unwrap());
         let said = crate::tests::error(run(&mut engine, Script::agent(source.as_str(), Level::Project.permissions()), Mode::Apply));
         assert!(said.contains("needs level all"), "{said}");
         let plugin = denied(&mut engine, &source);
         assert!(plugin.contains("does not stay inside the project folder"), "a plugin reads no file outside the project: {plugin}");
         let allowed = crate::tests::value(run(&mut engine, Script::agent(source.as_str(), Level::All.permissions()), Mode::Apply));
         assert_eq!(allowed["pages"], json!(2), "{allowed}");
-        let inside = crate::tests::value(run(&mut engine, Script::agent("return kelvin.datasheet({file: 'sheet.pdf'})", Level::Project.permissions()), Mode::Apply));
+        let inside = crate::tests::value(run(&mut engine, Script::agent("return falcon.datasheet({file: 'sheet.pdf'})", Level::Project.permissions()), Mode::Apply));
         assert_eq!(inside["pages"], json!(2), "{inside}");
-        let spec = source.replace("kelvin.datasheet", "kelvin.parts.specFromDatasheet");
+        let spec = source.replace("falcon.datasheet", "falcon.parts.specFromDatasheet");
         let said = crate::tests::error(run(&mut engine, Script::agent(spec.as_str(), Level::Project.permissions()), Mode::Apply));
         assert!(said.contains("needs level all"), "{said}");
         let plugin = denied(&mut engine, &spec);

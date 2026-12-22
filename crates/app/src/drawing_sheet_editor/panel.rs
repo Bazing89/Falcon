@@ -1,9 +1,9 @@
 // Port of KiCad 10.0.8 pagelayout_editor, the properties panel (PROPERTIES_FRAME): the item's rows, the general options, and the page and title block of the
 // preview. Every row is a field of the engine's drawing sheet commands.
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::libeval::units::{EdaDataType, EdaUnits, IuScale};
-use kelvin_engine::properties::units::{string_from_value, value_from_string};
+use falcon_engine::core::Engine;
+use falcon_engine::libeval::units::{EdaDataType, EdaUnits, IuScale};
+use falcon_engine::properties::units::{string_from_value, value_from_string};
 use rune::{Color, Cursor, El, Icon, TextEdit, col, edit_access, el, icon, row, spacer, text, text_input};
 use serde_json::{Value, json};
 

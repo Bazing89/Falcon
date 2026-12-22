@@ -1,5 +1,5 @@
-use kelvin_engine::core::Call;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::Call;
+use falcon_engine::sch::screen::SchItem;
 use rune::{TextEdit, Tx};
 use serde_json::json;
 
@@ -39,7 +39,7 @@ pub fn probe(s: &mut State) {
     s.set_view(View::Schematic);
     s.open_fields_table();
     if s.fields_table.is_none() {
-        eprintln!("kelvin: scene set-up symbol-fields-table-probe: the fields table did not open");
+        eprintln!("falcon: scene set-up symbol-fields-table-probe: the fields table did not open");
         return;
     }
     let current = s.sheets.as_ref().map(|sheets| sheets.entries[sheets.current].path.clone()).unwrap_or_default();
@@ -60,7 +60,7 @@ pub fn variants(s: &mut State) {
     s.set_view(View::Schematic);
     s.open_fields_table();
     if s.fields_table.is_none() {
-        eprintln!("kelvin: scene set-up symbol-fields-table-variants: the fields table did not open");
+        eprintln!("falcon: scene set-up symbol-fields-table-variants: the fields table did not open");
         return;
     }
     for name in ["Without sockets", "Assembly B"] {
@@ -94,7 +94,7 @@ pub fn export_tsv(s: &mut State) {
 pub fn export_naming(s: &mut State) {
     export(s);
     if s.fields_table.is_none() {
-        eprintln!("kelvin: scene set-up symbol-fields-table-export-name: the fields table did not open");
+        eprintln!("falcon: scene set-up symbol-fields-table-export-name: the fields table did not open");
         return;
     }
     table(s).export.field = TextEdit::new(";");
@@ -106,7 +106,7 @@ pub fn export_naming(s: &mut State) {
 pub fn preset_naming(s: &mut State) {
     open_on_sheet(s);
     if s.fields_table.is_none() {
-        eprintln!("kelvin: scene set-up symbol-fields-table-preset-name: the fields table did not open");
+        eprintln!("falcon: scene set-up symbol-fields-table-preset-name: the fields table did not open");
         return;
     }
     s.fields_table_apply_preset("Grouped By Value");

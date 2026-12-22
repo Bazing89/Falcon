@@ -3,7 +3,7 @@ use std::process::{Command, ExitCode};
 use std::time::Duration;
 use std::{env, fs};
 
-use crate::cli_jobs::{copy_tree, kelvin_binary};
+use crate::cli_jobs::{copy_tree, falcon_binary};
 use crate::design_blocks::copy_project;
 use crate::kipy::{clean_path, work_root, wx_python};
 use crate::netlist::run_captured;
@@ -27,7 +27,7 @@ fn package_folder() -> PathBuf {
 }
 
 fn install_plugins(work: &Path) -> Result<PathBuf, String> {
-    let fixtures = env::var_os("KELVIN_PLUGIN_FIXTURES").map_or_else(|| PathBuf::from(PLUGIN_FIXTURES), PathBuf::from);
+    let fixtures = env::var_os("FALCON_PLUGIN_FIXTURES").map_or_else(|| PathBuf::from(PLUGIN_FIXTURES), PathBuf::from);
     let thirdparty = work.join("3rdparty");
     for line in PLUGIN_LIST.lines().filter(|line| !line.starts_with('#')) {
         let mut fields = line.split_whitespace();
@@ -56,7 +56,7 @@ fn listed_names(interpreter: &Path, thirdparty: &Path, work: &Path) -> Result<Ve
     Ok(entries.iter().map(|entry| entry["name"].as_str().unwrap_or_default().to_string()).collect())
 }
 
-fn run_plugin(interpreter: &Path, kelvin: &Path, thirdparty: &Path, board: &Path, work: &Path, index: usize, name: &str, window: &str) -> Result<String, String> {
+fn run_plugin(interpreter: &Path, falcon: &Path, thirdparty: &Path, board: &Path, work: &Path, index: usize, name: &str, window: &str) -> Result<String, String> {
     let script = work.join("wx_plugins.py");
     fs::write(&script, SCRIPT).map_err(|error| error.to_string())?;
     let report = work.join(format!("report-{index}.json"));
@@ -69,7 +69,7 @@ fn run_plugin(interpreter: &Path, kelvin: &Path, thirdparty: &Path, board: &Path
         .arg(index.to_string())
         .arg(board)
         .arg(&report)
-        .env("KELVIN_BINARY", kelvin)
+        .env("FALCON_BINARY", falcon)
         .env("PATH", clean_path(interpreter))
         .env("TMP", work)
         .env("TEMP", work);
@@ -100,7 +100,7 @@ pub fn gate() -> ExitCode {
     let work = work_root().join(format!("kipy-wx-{}", std::process::id()));
     let result = (|| {
         fs::create_dir_all(&work).map_err(|error| error.to_string())?;
-        let kelvin = kelvin_binary()?;
+        let falcon = falcon_binary()?;
         let interpreter = wx_python(&work)?;
         let thirdparty = install_plugins(&work)?;
         let names = listed_names(&interpreter, &thirdparty, &work)?;
@@ -115,7 +115,7 @@ pub fn gate() -> ExitCode {
         for (name, window) in PLUGINS {
             let Some(index) = names.iter().position(|listed| listed == name) else { continue };
             let board = copy_project(&crate::fs_util::kicad_ref().join(BOARD), &work.join(format!("board-{index}")))?;
-            match run_plugin(&interpreter, &kelvin, &thirdparty, &board, &work, index, name, window) {
+            match run_plugin(&interpreter, &falcon, &thirdparty, &board, &work, index, name, window) {
                 Ok(message) => println!("{message}"),
                 Err(message) => {
                     failed += 1;

@@ -2,12 +2,12 @@ use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
 use std::time::Instant;
 
-use kelvin_engine::action::grid_helper::GridHelperGrids;
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::point_types::PT_CENTER;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::expr::item::ItemId;
-use kelvin_engine::pcb::layer::PcbLayerId;
+use falcon_engine::action::grid_helper::GridHelperGrids;
+use falcon_engine::geom::V2;
+use falcon_engine::geom::point_types::PT_CENTER;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::expr::item::ItemId;
+use falcon_engine::pcb::layer::PcbLayerId;
 use rune::{Mods, Tx};
 
 use super::super::{Active, board, pointer_snapped, world};
@@ -39,7 +39,7 @@ fn pct(mut v: Vec<f64>, q: f64) -> f64 {
 
 
 fn parts(s: &State, lo: V2, hi: V2, split: &mut [(&str, Vec<f64>)]) {
-    use kelvin_engine::pcb::expr::item::ItemId;
+    use falcon_engine::pcb::expr::item::ItemId;
     use std::collections::BTreeSet;
     let host = super::board::host(s).unwrap();
     let (pcb, b) = (host.pcb, host.board);
@@ -120,7 +120,7 @@ fn start_footprint_anchors(s: &State, host: &board::Host, f: usize, out: &mut Ve
     out.extend(fp.points.iter().map(|p| Anchor { pos: p.pos, types: PT_CENTER }));
     out.push(Anchor { pos: fp.pos, types: PT_CENTER });
     let (pcb, scene) = (host.pcb, &s.canvases[host.canvas].scene);
-    let parts = (0..fp.pads.len()).map(|p| kelvin_render::pcb::ItemId::FpPad(f, p)).chain((0..fp.drawings.len()).map(|d| kelvin_render::pcb::ItemId::FpDrawing(f, d)));
+    let parts = (0..fp.pads.len()).map(|p| falcon_render::pcb::ItemId::FpPad(f, p)).chain((0..fp.drawings.len()).map(|d| falcon_render::pcb::ItemId::FpDrawing(f, d)));
     if let Some((lo, hi)) = parts.filter_map(|part| crate::shell::sheets::box_of(scene, pcb.handles(part))).reduce(crate::shell::sheets::join) {
         let center = board::mirror(s, V2::new(lo.x + (hi.x - lo.x) / 2, lo.y + (hi.y - lo.y) / 2));
         let grid = s.grid() as f64;
@@ -164,7 +164,7 @@ fn positions(n: usize) -> Vec<[f32; 2]> {
 }
 
 #[test]
-#[ignore = "release: generator: cargo test -p kelvin-app --bin kelvin-app the_snap_of_a_drag_with_the_part_boxes_equals_the_snap_of_the_start_commit_on_real_boards -- --ignored: opens five corpus projects, jetson among them"]
+#[ignore = "release: generator: cargo test -p falcon-app --bin falcon-app the_snap_of_a_drag_with_the_part_boxes_equals_the_snap_of_the_start_commit_on_real_boards -- --ignored: opens five corpus projects, jetson among them"]
 fn the_snap_of_a_drag_with_the_part_boxes_equals_the_snap_of_the_start_commit_on_real_boards() {
     let mut checked = 0;
     for path in boards_path() {
@@ -215,7 +215,7 @@ fn the_snap_of_a_drag_with_the_part_boxes_equals_the_snap_of_the_start_commit_on
 }
 
 #[test]
-#[ignore = "generator: cargo test -p kelvin-app --bin kelvin-app the_parts_of_a_drag_frame_on_jetson -- --ignored: opens the jetson project; prints the parts of a drag frame"]
+#[ignore = "generator: cargo test -p falcon-app --bin falcon-app the_parts_of_a_drag_frame_on_jetson -- --ignored: opens the jetson project; prints the parts of a drag frame"]
 fn the_parts_of_a_drag_frame_on_jetson() {
     let mut s = dragging(jetson_path());
     let n = 240;

@@ -1,4 +1,4 @@
-use kelvin_engine::action::find_action;
+use falcon_engine::action::find_action;
 use rune::TextEdit;
 
 use super::menubar::{self, Item};
@@ -32,7 +32,7 @@ fn menu_entries(s: &State) -> Vec<(String, &'static str, &'static str)> {
     out
 }
 
-const KNOWN_STUBS: [(&str, &str); 1] = [("pcbnew.EditorControl.rescueAutosave", "KiCad binds the action to no handler; Kelvin offers to recover a newer autosave when the project opens")];
+const KNOWN_STUBS: [(&str, &str); 1] = [("pcbnew.EditorControl.rescueAutosave", "KiCad binds the action to no handler; Falcon offers to recover a newer autosave when the project opens")];
 
 #[test]
 fn every_menu_entry_resolves_and_is_listed_once_in_its_palette() {

@@ -7,8 +7,8 @@ use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
 use std::time::Instant;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::geom::V2;
+use falcon_engine::core::Call;
+use falcon_engine::geom::V2;
 use serde_json::json;
 
 use super::{BOARD, State, View, open};
@@ -55,8 +55,8 @@ fn note(size: u64) {
     let pick = every > 0 && ALLOCS.load(Relaxed) % every == 0;
     if (pick || size >= BIG && SAMPLING.load(Relaxed)) && !INSIDE.with(|inside| inside.replace(true)) {
         let trace = std::backtrace::Backtrace::force_capture().to_string();
-        let frames: Vec<&str> = trace.lines().filter(|line| !line.trim_start().starts_with("at ")).filter(|line| line.contains("kelvin_") || line.contains("rayon")).map(|line| line.split_once(": ").map_or(line, |(_, name)| name)).collect();
-        let key = frames.iter().filter(|f| f.contains("kelvin_") && !f.contains("edit_counts_tests")).take(5).copied().collect::<Vec<_>>().join(" < ");
+        let frames: Vec<&str> = trace.lines().filter(|line| !line.trim_start().starts_with("at ")).filter(|line| line.contains("falcon_") || line.contains("rayon")).map(|line| line.split_once(": ").map_or(line, |(_, name)| name)).collect();
+        let key = frames.iter().filter(|f| f.contains("falcon_") && !f.contains("edit_counts_tests")).take(5).copied().collect::<Vec<_>>().join(" < ");
         if let Ok(mut sites) = SITES.lock() {
             let entry = sites.get_or_insert_with(HashMap::new).entry(key).or_default();
             entry.0 += 1;
@@ -201,7 +201,7 @@ fn sent_away(s: &mut State, step: &Step) -> bool {
 }
 
 fn run(s: &mut State, step: &Step) {
-    if std::env::var_os("KELVIN_AWAY").is_some() && sent_away(s, step) {
+    if std::env::var_os("FALCON_AWAY").is_some() && sent_away(s, step) {
         return;
     }
     match step {
@@ -224,7 +224,7 @@ fn sites(name: &str) {
 }
 
 fn edit(s: &mut State, name: &str, step: &Step) {
-    let sample = std::env::var_os("KELVIN_SITES").is_some() && (name.starts_with("move-track#1") || name.starts_with("move-big-footprint#1"));
+    let sample = std::env::var_os("FALCON_SITES").is_some() && (name.starts_with("move-track#1") || name.starts_with("move-big-footprint#1"));
     SAMPLING.store(false, Relaxed);
     if sample {
         EVERY.store(997, Relaxed);
@@ -262,7 +262,7 @@ fn edit(s: &mut State, name: &str, step: &Step) {
 }
 
 fn frames(name: &str, rounds: usize, mut frame: impl FnMut(usize)) {
-    let sampled = std::env::var_os("KELVIN_SITES").is_some() && ["select-footprint", "layer-toggle", "highlight-net"].contains(&name);
+    let sampled = std::env::var_os("FALCON_SITES").is_some() && ["select-footprint", "layer-toggle", "highlight-net"].contains(&name);
     if sampled {
         EVERY.store(499, Relaxed);
     }
@@ -293,7 +293,7 @@ fn frames(name: &str, rounds: usize, mut frame: impl FnMut(usize)) {
 }
 
 #[test]
-#[ignore = "generator: cargo test -p kelvin-app --bin kelvin-app what_an_edit_and_a_frame_copy_on_jetson -- --ignored: counts what an edit and an interactive frame copy on the jetson board"]
+#[ignore = "generator: cargo test -p falcon-app --bin falcon-app what_an_edit_and_a_frame_copy_on_jetson -- --ignored: counts what an edit and an interactive frame copy on the jetson board"]
 fn what_an_edit_and_a_frame_copy_on_jetson() {
     counting();
     THREAD.with(|id| id.set(1));
@@ -365,7 +365,7 @@ fn what_an_edit_and_a_frame_copy_on_jetson() {
         let pcb = s.pcb.as_ref().unwrap();
         let board = pcb.board().clone();
         let f = (0..board.footprints.len()).max_by_key(|&f| board.footprints[f].pads.len()).unwrap();
-        kelvin_render::pcb::footprint_items(&board, f).flat_map(|item| pcb.handles(item).to_vec()).collect()
+        falcon_render::pcb::footprint_items(&board, f).flat_map(|item| pcb.handles(item).to_vec()).collect()
     };
     frames("drag-big-footprint", 60, |k| {
         s.canvases[BOARD].scene.translate_all(&handles, V2::new(100_000 + (k as i32 % 3) * 1000, 50_000));
@@ -389,7 +389,7 @@ fn settle(s: &mut State) {
 }
 
 #[test]
-#[ignore = "generator: cargo test -p kelvin-app --bin kelvin-app what_the_shown_selection_costs_with_everything_selected_on_jetson -- --ignored: times the shown selection with everything on the jetson board selected"]
+#[ignore = "generator: cargo test -p falcon-app --bin falcon-app what_the_shown_selection_costs_with_everything_selected_on_jetson -- --ignored: times the shown selection with everything on the jetson board selected"]
 fn what_the_shown_selection_costs_with_everything_selected_on_jetson() {
     let mut s = jetson();
     s.run(super::Action::SelectAll);
@@ -404,7 +404,7 @@ fn what_the_shown_selection_costs_with_everything_selected_on_jetson() {
 }
 
 #[test]
-#[ignore = "release: generator: cargo test -p kelvin-app --bin kelvin-app an_edited_jetson_scene_equals_a_scene_built_from_scratch -- --ignored: builds the jetson scene twice and compares it item for item after each edit"]
+#[ignore = "release: generator: cargo test -p falcon-app --bin falcon-app an_edited_jetson_scene_equals_a_scene_built_from_scratch -- --ignored: builds the jetson scene twice and compares it item for item after each edit"]
 fn an_edited_jetson_scene_equals_a_scene_built_from_scratch() {
     let (mut edited, mut whole) = (jetson(), jetson());
     let (footprint, small, track, some_track, pad, other_net, via_at) = {
@@ -444,14 +444,14 @@ fn an_edited_jetson_scene_equals_a_scene_built_from_scratch() {
 }
 
 #[test]
-#[ignore = "generator: cargo test -p kelvin-app --bin kelvin-app what_the_jetson_scene_holds -- --ignored: counts the slots, the time and the resident bytes of the jetson scene"]
+#[ignore = "generator: cargo test -p falcon-app --bin falcon-app what_the_jetson_scene_holds -- --ignored: counts the slots, the time and the resident bytes of the jetson scene"]
 fn what_the_jetson_scene_holds() {
     counting();
     let s = jetson();
     let board = s.pcb.as_ref().unwrap().board().clone();
     for round in 0..2 {
         let (live, started) = (LIVE.load(Relaxed), Instant::now());
-        let built = kelvin_render::pcb::BoardScene::build(&board, &kelvin_render::pcb::Inputs::default(), kelvin_render::pcb::ViewOptions::default(), 2e-5);
+        let built = falcon_render::pcb::BoardScene::build(&board, &falcon_render::pcb::Inputs::default(), falcon_render::pcb::ViewOptions::default(), 2e-5);
         let build_ms = started.elapsed().as_secs_f64() * 1000.0;
         let scene_mb = megabytes((LIVE.load(Relaxed) - live).max(0) as u64);
         let started = Instant::now();
@@ -473,7 +473,7 @@ fn lit(s: &mut State, code: i32) -> (usize, Vec<u64>, Option<(V2, V2)>) {
 }
 
 #[test]
-#[ignore = "release: generator: cargo test -p kelvin-app --bin kelvin-app a_net_changed_in_place_keeps_the_net_tables_and_the_highlight_of_a_whole_build -- --ignored: builds the jetson scene twice: a net changed in place against a scene built whole"]
+#[ignore = "release: generator: cargo test -p falcon-app --bin falcon-app a_net_changed_in_place_keeps_the_net_tables_and_the_highlight_of_a_whole_build -- --ignored: builds the jetson scene twice: a net changed in place against a scene built whole"]
 fn a_net_changed_in_place_keeps_the_net_tables_and_the_highlight_of_a_whole_build() {
     let (mut edited, mut whole) = (jetson(), jetson());
     let (far, pad, pad_net, via_net, via_code, other_net, other_code) = {
@@ -491,11 +491,11 @@ fn a_net_changed_in_place_keeps_the_net_tables_and_the_highlight_of_a_whole_buil
         settle(s);
     }
     let via_of = |s: &State| s.engine.as_ref().unwrap().design().pcb().tracks.iter().find_map(|track| match track {
-        kelvin_engine::pcb::track::BoardTrack::Via(v) if v.pos.x == far.x + 20_000_000 && v.pos.y == far.y + 20_000_000 => Some((v.uuid.to_string(), v.net)),
+        falcon_engine::pcb::track::BoardTrack::Via(v) if v.pos.x == far.x + 20_000_000 && v.pos.y == far.y + 20_000_000 => Some((v.uuid.to_string(), v.net)),
         _ => None,
     }).expect("the added via");
     let net_of = |s: &State, id: &str| s.engine.as_ref().unwrap().design().pcb().tracks.iter().find_map(|track| match track {
-        kelvin_engine::pcb::track::BoardTrack::Via(v) if v.uuid.to_string() == id => Some(v.net),
+        falcon_engine::pcb::track::BoardTrack::Via(v) if v.uuid.to_string() == id => Some(v.net),
         _ => None,
     });
     let (via, added_with) = via_of(&edited);
@@ -549,20 +549,20 @@ fn a_selection_dropped_before_the_deferred_refresh_leaves_nothing_lit() {
     settle(&mut s);
     let board = s.pcb.as_ref().unwrap().board().clone();
     let footprint = (0..board.footprints.len()).max_by_key(|&f| board.footprints[f].pads.len()).unwrap();
-    let tracks: Vec<usize> = (0..board.tracks.len()).filter(|&t| matches!(board.tracks[t], kelvin_engine::pcb::track::BoardTrack::Track(_))).collect();
+    let tracks: Vec<usize> = (0..board.tracks.len()).filter(|&t| matches!(board.tracks[t], falcon_engine::pcb::track::BoardTrack::Track(_))).collect();
     let (track, warm_up) = (tracks[0], board.tracks[tracks[tracks.len() - 1]].uuid());
     for dx in [127_000, -127_000] {
         s.engine_apply(call("item.move", json!({ "ids": [warm_up.to_string()], "dx": dx, "dy": 0 }))).unwrap();
         settle(&mut s);
     }
     let cases = [
-        (board.footprints[footprint].uuid, kelvin_render::pcb::footprint_items(&board, footprint).collect::<Vec<_>>(), "board_item.rotate", json!({})),
-        (board.tracks[track].uuid(), vec![kelvin_render::pcb::ItemId::Track(track)], "item.move", json!({ "dx": 254_000, "dy": 0 })),
+        (board.footprints[footprint].uuid, falcon_render::pcb::footprint_items(&board, footprint).collect::<Vec<_>>(), "board_item.rotate", json!({})),
+        (board.tracks[track].uuid(), vec![falcon_render::pcb::ItemId::Track(track)], "item.move", json!({ "dx": 254_000, "dy": 0 })),
     ];
     for (id, items, command, mut args) in cases {
         let lit = |s: &State| {
             let pcb = s.pcb.as_ref().unwrap();
-            items.iter().flat_map(|&item| pcb.handles(item).to_vec()).filter(|&h| s.canvases[BOARD].scene.emphasis(h) != kelvin_render::Emphasis::Normal).count()
+            items.iter().flat_map(|&item| pcb.handles(item).to_vec()).filter(|&h| s.canvases[BOARD].scene.emphasis(h) != falcon_render::Emphasis::Normal).count()
         };
         s.set_selection(HashSet::from([id]));
         assert!(lit(&s) > 0, "{command}: the selected item is lit");
@@ -581,7 +581,7 @@ fn a_selection_dropped_before_the_deferred_refresh_leaves_nothing_lit() {
 }
 
 #[test]
-#[ignore = "release: generator: cargo test -p kelvin-app --bin kelvin-app the_frame_of_an_edit_shows_the_ratsnest_that_the_rebuild_will_show -- --ignored: the ratsnest of the frame that shows an edit, on the jetson board"]
+#[ignore = "release: generator: cargo test -p falcon-app --bin falcon-app the_frame_of_an_edit_shows_the_ratsnest_that_the_rebuild_will_show -- --ignored: the ratsnest of the frame that shows an edit, on the jetson board"]
 fn the_frame_of_an_edit_shows_the_ratsnest_that_the_rebuild_will_show() {
     let mut s = jetson();
     let (small, track) = {

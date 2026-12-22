@@ -1,5 +1,5 @@
-use kelvin_engine::oauth::token_store::{MemorySecretBackend, OauthTokenSet, SecureTokenStore};
-use kelvin_engine::remote_provider::settings::{RemoteProviderEntry, RemoteProviderSettings};
+use falcon_engine::oauth::token_store::{MemorySecretBackend, OauthTokenSet, SecureTokenStore};
+use falcon_engine::remote_provider::settings::{RemoteProviderEntry, RemoteProviderSettings};
 
 use super::store;
 use crate::shell::{State, View};

@@ -4,22 +4,22 @@
 
 use std::collections::BTreeMap;
 
-use kelvin_engine::core::pcb_item::BoardItem;
-use kelvin_engine::core::typed_items::{ADD_TYPED, REPLACE_TYPED};
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::import::common::render_cache::{fill_drawing_render_cache, fill_footprint_render_caches};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::expr::item::find_by_uuid;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::group::Group;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::layer::{Lset, PcbLayerId, UNDEFINED_LAYER};
-use kelvin_engine::pcb::pad::Pad;
-use kelvin_engine::pcb::point::Point;
-use kelvin_engine::pcb::text::{Field, FieldId, Text};
-use kelvin_engine::pcb::track::{BoardTrack, Via};
-use kelvin_engine::pcb::zone::Zone;
+use falcon_engine::core::pcb_item::BoardItem;
+use falcon_engine::core::typed_items::{ADD_TYPED, REPLACE_TYPED};
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::import::common::render_cache::{fill_drawing_render_cache, fill_footprint_render_caches};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::expr::item::find_by_uuid;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::group::Group;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::layer::{Lset, PcbLayerId, UNDEFINED_LAYER};
+use falcon_engine::pcb::pad::Pad;
+use falcon_engine::pcb::point::Point;
+use falcon_engine::pcb::text::{Field, FieldId, Text};
+use falcon_engine::pcb::track::{BoardTrack, Via};
+use falcon_engine::pcb::zone::Zone;
 use prost_types::Any;
 use serde_json::json;
 
@@ -51,7 +51,7 @@ const TYPE_URLS: &[(&str, KicadT)] = &[
     ("type.googleapis.com/kiapi.board.types.ReferenceImage", KicadT::PcbReferenceImage),
     ("type.googleapis.com/kiapi.board.types.ReferencePoint", KicadT::PcbPoint),
     ("type.googleapis.com/kiapi.board.types.Group", KicadT::PcbGroup),
-    ("type.googleapis.com/kiapi.board.commands.KelvinTarget", KicadT::PcbTarget),
+    ("type.googleapis.com/kiapi.board.commands.FalconTarget", KicadT::PcbTarget),
     ("type.googleapis.com/kiapi.board.types.Field", KicadT::PcbField),
     ("type.googleapis.com/kiapi.board.types.FootprintInstance", KicadT::PcbFootprint),
 ];
@@ -202,7 +202,7 @@ fn create_item_for_type(kind: KicadT, container: Container) -> Result<(), String
             | KicadT::PcbDimCenter,
             _,
         ) => Ok(()),
-        (KicadT::PcbTablecell, Container::Table) => Err("Kelvin does not create table cells through the API yet".to_string()),
+        (KicadT::PcbTablecell, Container::Table) => Err("Falcon does not create table cells through the API yet".to_string()),
         _ => Err(format!("Tried to create an item of type {}, which is unhandled", kicad_t_name(kind))),
     }
 }
@@ -530,7 +530,7 @@ impl PcbHandler {
                 continue;
             }
             if matches!(item, NewItem::Group(_)) && matches!(container, Container::Board) && create {
-                let message = "Kelvin does not create a group of board items through the API yet";
+                let message = "Falcon does not create a group of board items through the API yet";
                 results.push((item_status(cmd::ItemStatusCode::IscInvalidType, message), any.clone()));
                 continue;
             }

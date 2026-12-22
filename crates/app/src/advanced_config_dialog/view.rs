@@ -1,7 +1,7 @@
-// Port of KiCad 10.0.8 kicad/dialogs/dialog_edit_cfg.cpp: the filter and the grid Key and Value in Kelvin's look.
+// Port of KiCad 10.0.8 kicad/dialogs/dialog_edit_cfg.cpp: the filter and the grid Key and Value in Falcon's look.
 
 use crate::shell::chrome::Cut;
-use kelvin_engine::project::advanced_entries::{ENTRIES, Kind};
+use falcon_engine::project::advanced_entries::{ENTRIES, Kind};
 use rune::{El, col, row, text};
 use rune_kit::{Button, ButtonVariant, ControlSize, TextInput};
 

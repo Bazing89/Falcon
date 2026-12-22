@@ -1,9 +1,9 @@
 use std::path::Path;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::sch::screen::SchItem;
 
 use super::clipboard::Clip;
 use super::keymap::Action;
@@ -20,7 +20,7 @@ fn board() -> State {
     s
 }
 
-fn footprint(s: &State, reference: &str) -> kelvin_engine::pcb::footprint::Footprint {
+fn footprint(s: &State, reference: &str) -> falcon_engine::pcb::footprint::Footprint {
     let found = s
         .engine
         .as_ref()
@@ -31,7 +31,7 @@ fn footprint(s: &State, reference: &str) -> kelvin_engine::pcb::footprint::Footp
         .iter()
         .find(|footprint| footprint.reference() == reference)
         .expect("the footprint is on the test board");
-    kelvin_engine::pcb::footprint::Footprint::clone(found)
+    falcon_engine::pcb::footprint::Footprint::clone(found)
 }
 
 fn hover_point(s: &mut State, id: Kiid, at: V2, step: i32) -> [f32; 2] {

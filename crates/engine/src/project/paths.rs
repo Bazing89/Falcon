@@ -1,6 +1,6 @@
-// Port of KiCad 10.0.8 common/paths.cpp: GetStockDataPath, GetStockEDALibraryPath and the stock folders below them, getWindowsKiCadRoot, getOSXBundleRoot, GetOSXKicadDataDir, getBuildDirectoryRoot and the KICAD_RUN_FROM_BUILD_DIR branches, for the install folder of Kelvin.
-// Forced by Kelvin: where KiCad's Linux build uses the compile-time folders KICAD_DATA and KICAD_LIBRARY_DATA, Kelvin uses `share/kicad` beside the program folder, as on Windows.
-// Forced by Kelvin: Kelvin is installed apart from KiCad, so on macOS it also looks for the stock data inside an installed KiCad.app.
+// Port of KiCad 10.0.8 common/paths.cpp: GetStockDataPath, GetStockEDALibraryPath and the stock folders below them, getWindowsKiCadRoot, getOSXBundleRoot, GetOSXKicadDataDir, getBuildDirectoryRoot and the KICAD_RUN_FROM_BUILD_DIR branches, for the install folder of Falcon.
+// Forced by Falcon: where KiCad's Linux build uses the compile-time folders KICAD_DATA and KICAD_LIBRARY_DATA, Falcon uses `share/kicad` beside the program folder, as on Windows.
+// Forced by Falcon: Falcon is installed apart from KiCad, so on macOS it also looks for the stock data inside an installed KiCad.app.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -222,32 +222,32 @@ mod tests {
     #[test]
     fn the_stock_folders_lie_below_the_install_folder_of_the_program_and_do_not_need_a_kicad_install() {
         for platform in [Platform::Unix, Platform::Windows] {
-            assert_eq!(resolved(platform, &[], Some("/opt/kelvin/bin")), paths("/opt/kelvin/share/kicad", FOLDERS));
+            assert_eq!(resolved(platform, &[], Some("/opt/falcon/bin")), paths("/opt/falcon/share/kicad", FOLDERS));
         }
     }
 
     #[test]
     fn the_stock_plugins_lie_below_the_scripting_folder_of_the_program_on_windows_and_below_the_stock_data_elsewhere() {
         for (platform, expected) in [
-            (Platform::Windows, "/opt/kelvin/bin/scripting/plugins"),
-            (Platform::Unix, "/opt/kelvin/share/kicad/plugins"),
-            (Platform::Mac, "/Applications/Kelvin.app/Contents/SharedSupport/plugins"),
+            (Platform::Windows, "/opt/falcon/bin/scripting/plugins"),
+            (Platform::Unix, "/opt/falcon/share/kicad/plugins"),
+            (Platform::Mac, "/Applications/Falcon.app/Contents/SharedSupport/plugins"),
         ] {
-            let directory = if platform == Platform::Mac { "/Applications/Kelvin.app/Contents/MacOS" } else { "/opt/kelvin/bin" };
+            let directory = if platform == Platform::Mac { "/Applications/Falcon.app/Contents/MacOS" } else { "/opt/falcon/bin" };
             assert_eq!(with_sources(platform, &[], Some(directory), get_stock_plugins_path), Some(PathBuf::from(expected)));
         }
     }
 
     #[test]
     fn the_stock_data_home_variable_and_the_appdir_variable_move_the_folders_as_in_kicad() {
-        assert_eq!(resolved(Platform::Unix, &[("KICAD_STOCK_DATA_HOME", "/data/stock")], Some("/opt/kelvin/bin")), paths("/data/stock", FOLDERS));
-        let moved = resolved(Platform::Unix, &[("APPDIR", "/tmp/image")], Some("/opt/kelvin/bin"));
-        assert_eq!(moved[0], Some(PathBuf::from("/opt/kelvin/share/kicad")));
+        assert_eq!(resolved(Platform::Unix, &[("KICAD_STOCK_DATA_HOME", "/data/stock")], Some("/opt/falcon/bin")), paths("/data/stock", FOLDERS));
+        let moved = resolved(Platform::Unix, &[("APPDIR", "/tmp/image")], Some("/opt/falcon/bin"));
+        assert_eq!(moved[0], Some(PathBuf::from("/opt/falcon/share/kicad")));
         assert_eq!(moved[1], Some(PathBuf::from("/tmp/image/share/kicad/symbols")));
-        assert_eq!(moved[5], Some(PathBuf::from("/opt/kelvin/share/kicad/scripting")));
+        assert_eq!(moved[5], Some(PathBuf::from("/opt/falcon/share/kicad/scripting")));
         assert_eq!(resolved(Platform::Unix, &[("KICAD_STOCK_DATA_HOME", "")], None), vec![None; 8]);
-        let windows = resolved(Platform::Windows, &[("APPDIR", "/tmp/image")], Some("/opt/kelvin/bin"));
-        assert_eq!(windows[1], Some(PathBuf::from("/opt/kelvin/share/kicad/symbols")));
+        let windows = resolved(Platform::Windows, &[("APPDIR", "/tmp/image")], Some("/opt/falcon/bin"));
+        assert_eq!(windows[1], Some(PathBuf::from("/opt/falcon/share/kicad/symbols")));
     }
 
     #[test]
@@ -260,15 +260,15 @@ mod tests {
         };
         let of_user = stock("home/Applications/KiCad/KiCad.app");
         let of_cli = stock("tools/KiCad.app");
-        let own = stock("Kelvin.app");
+        let own = stock("Falcon.app");
         let text = |path: &str| root.join(path).to_string_lossy().into_owned();
         let (home, cli, missing) = (text("home"), text("tools/KiCad.app/Contents/MacOS/kicad-cli"), text("missing"));
         let found = |platform, environment: &[(&str, &str)], program: &str| with_sources(platform, environment, Some(program), find_stock_data_path);
-        let plain = "/opt/kelvin/bin";
+        let plain = "/opt/falcon/bin";
         let results = [
             found(Platform::Mac, &[("HOME", &home)], plain),
             found(Platform::Mac, &[("HOME", &home), (crate::project::env_vars::CLI_ENV, &cli)], plain),
-            found(Platform::Mac, &[("HOME", &home), (crate::project::env_vars::CLI_ENV, &cli)], &text("Kelvin.app/Contents/MacOS")),
+            found(Platform::Mac, &[("HOME", &home), (crate::project::env_vars::CLI_ENV, &cli)], &text("Falcon.app/Contents/MacOS")),
             found(Platform::Mac, &[("HOME", &home), ("KICAD_STOCK_DATA_HOME", &missing)], plain),
             found(Platform::Unix, &[("HOME", &home)], plain),
         ];
@@ -278,22 +278,22 @@ mod tests {
 
     #[test]
     fn a_macos_bundle_keeps_the_stock_data_in_contents_shared_support() {
-        let bundle = "/Applications/Kelvin.app/Contents/SharedSupport";
-        assert_eq!(resolved(Platform::Mac, &[], Some("/Applications/Kelvin.app/Contents/MacOS")), paths(bundle, FOLDERS));
-        let appdir = resolved(Platform::Mac, &[("APPDIR", "/tmp/image")], Some("/Applications/Kelvin.app/Contents/MacOS"));
+        let bundle = "/Applications/Falcon.app/Contents/SharedSupport";
+        assert_eq!(resolved(Platform::Mac, &[], Some("/Applications/Falcon.app/Contents/MacOS")), paths(bundle, FOLDERS));
+        let appdir = resolved(Platform::Mac, &[("APPDIR", "/tmp/image")], Some("/Applications/Falcon.app/Contents/MacOS"));
         assert_eq!(appdir[1], Some(PathBuf::from(format!("{bundle}/symbols"))));
-        let moved = resolved(Platform::Mac, &[("KICAD_STOCK_DATA_HOME", "/data/stock")], Some("/Applications/Kelvin.app/Contents/MacOS"));
+        let moved = resolved(Platform::Mac, &[("KICAD_STOCK_DATA_HOME", "/data/stock")], Some("/Applications/Falcon.app/Contents/MacOS"));
         assert_eq!(moved[0], Some(PathBuf::from("/data/stock")));
         assert_eq!(moved[1], Some(PathBuf::from(format!("{bundle}/symbols"))));
     }
 
     #[test]
     fn the_bundle_root_of_an_auxiliary_program_is_the_main_bundle() {
-        let nested = "/Applications/Kelvin/Kelvin.app/Contents/Applications/Pcb.app/Contents/MacOS";
+        let nested = "/Applications/Falcon/Falcon.app/Contents/Applications/Pcb.app/Contents/MacOS";
         let root = with_sources(Platform::Mac, &[], Some(nested), get_osx_bundle_root);
-        assert_eq!(root, Some(PathBuf::from("/Applications/Kelvin/Kelvin.app")));
-        let plain = with_sources(Platform::Mac, &[], Some("/opt/kelvin/bin"), get_osx_kicad_data_dir);
-        assert_eq!(plain, Some(PathBuf::from("/opt/kelvin/bin/Contents/SharedSupport")));
+        assert_eq!(root, Some(PathBuf::from("/Applications/Falcon/Falcon.app")));
+        let plain = with_sources(Platform::Mac, &[], Some("/opt/falcon/bin"), get_osx_kicad_data_dir);
+        assert_eq!(plain, Some(PathBuf::from("/opt/falcon/bin/Contents/SharedSupport")));
         let short = with_sources(Platform::Mac, &[], Some("/MacOS"), get_osx_bundle_root);
         assert_eq!(short, Some(PathBuf::from("/MacOS")));
     }
@@ -301,15 +301,15 @@ mod tests {
     #[test]
     fn the_run_from_build_dir_variable_moves_the_stock_data_to_the_build_root_but_not_the_libraries_of_a_bundle() {
         let environment = [("KICAD_RUN_FROM_BUILD_DIR", "")];
-        let mac = with_sources(Platform::Mac, &environment, Some("/work/build/pcbnew/Kelvin.app/Contents/MacOS"), |sources| {
+        let mac = with_sources(Platform::Mac, &environment, Some("/work/build/pcbnew/Falcon.app/Contents/MacOS"), |sources| {
             (get_stock_data_path(sources, true), get_stock_data_path(sources, false), get_stock_symbols_path(sources), get_stock_scripting_path(sources))
         });
         assert_eq!(mac.0, Some(PathBuf::from("/work/build")));
-        assert_eq!(mac.1, Some(PathBuf::from("/work/build/pcbnew/Kelvin.app/Contents/SharedSupport")));
-        assert_eq!(mac.2, Some(PathBuf::from("/work/build/pcbnew/Kelvin.app/Contents/SharedSupport/symbols")));
+        assert_eq!(mac.1, Some(PathBuf::from("/work/build/pcbnew/Falcon.app/Contents/SharedSupport")));
+        assert_eq!(mac.2, Some(PathBuf::from("/work/build/pcbnew/Falcon.app/Contents/SharedSupport/symbols")));
         assert_eq!(mac.3, Some(PathBuf::from("/work/build/scripting")));
-        let windows = with_sources(Platform::Windows, &environment, Some("/opt/kelvin/bin"), |sources| get_stock_data_path(sources, true));
-        assert_eq!(windows, Some(PathBuf::from("/opt/kelvin")));
+        let windows = with_sources(Platform::Windows, &environment, Some("/opt/falcon/bin"), |sources| get_stock_data_path(sources, true));
+        assert_eq!(windows, Some(PathBuf::from("/opt/falcon")));
     }
 
     #[test]

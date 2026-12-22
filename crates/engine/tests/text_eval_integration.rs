@@ -1,5 +1,5 @@
 // Port of KiCad 10.0.8 qa/tests/common/text_eval/test_text_eval_parser_integration.cpp (suite TextEvalParserIntegration).
-use kelvin_engine::text_eval::{ExpressionEvaluator, Value};
+use falcon_engine::text_eval::{ExpressionEvaluator, Value};
 
 fn leading_number(text: &str, chars: &str) -> f64 {
     let number: String = text.chars().skip_while(|c| !chars.contains(*c)).take_while(|c| chars.contains(*c)).collect();

@@ -20,7 +20,7 @@ fn interactive_browse_for_a_drawing_sheet_file_takes_the_path_that_is_typed_into
     s.install(open::open(path, s.look(), None).unwrap());
     s.set_view(View::Board);
     let file = crate::test_ref::scratch("interactive-sheet").join("interactive-sheet.kicad_wks");
-    std::fs::write(&file, kelvin_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET).unwrap();
+    std::fs::write(&file, falcon_engine::project::drawing_sheet::EMPTY_DRAWING_SHEET).unwrap();
 
     let options = file_options(&s);
     let (send, receive) = channel();
@@ -51,11 +51,11 @@ fn interactive_browse_for_a_drawing_sheet_file_takes_the_path_that_is_typed_into
 }
 
 
-fn kelvin_app() -> PathBuf {
+fn falcon_app() -> PathBuf {
     let own = std::env::current_exe().unwrap();
-    let beside = own.with_file_name("kelvin-app.exe");
-    let above = own.parent().and_then(Path::parent).map(|directory| directory.join("kelvin-app.exe"));
-    let staged = PathBuf::from(std::env::var("KELVIN_PACKAGE").expect("KELVIN_PACKAGE names the staged package")).join("bin").join("kelvin-app.exe");
-    std::env::var_os("KELVIN_APP").map(PathBuf::from).into_iter().chain([beside]).chain(above).chain([staged]).find(|program| program.is_file()).expect("kelvin-app.exe is found: set KELVIN_APP")
+    let beside = own.with_file_name("falcon-app.exe");
+    let above = own.parent().and_then(Path::parent).map(|directory| directory.join("falcon-app.exe"));
+    let staged = PathBuf::from(std::env::var("FALCON_PACKAGE").expect("FALCON_PACKAGE names the staged package")).join("bin").join("falcon-app.exe");
+    std::env::var_os("FALCON_APP").map(PathBuf::from).into_iter().chain([beside]).chain(above).chain([staged]).find(|program| program.is_file()).expect("falcon-app.exe is found: set FALCON_APP")
 }
 

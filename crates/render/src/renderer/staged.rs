@@ -67,10 +67,10 @@ impl Stager {
 
     fn layer(&self, prims: &[GpuPrim], tris: &[GpuTri], palette: &[[f32; 4]], lods: (&[u32], &[Look])) -> LayerBuffers {
         let (device, queue) = (&self.device, &self.queue);
-        let mut prim_buffer = Grown::empty(&self.empty, "kelvin prims", 64 * std::mem::size_of::<GpuPrim>() as u64, self.max_binding);
-        let mut tri_buffer = Grown::empty(&self.empty, "kelvin tris", 64 * std::mem::size_of::<GpuTri>() as u64, self.max_binding);
-        let mut palette_buffer = Grown::empty(&self.empty, "kelvin palette", 16 * std::mem::size_of::<[f32; 4]>() as u64, self.max_binding);
-        let pages = Grown::empty(&self.empty, "kelvin pages", 16, self.max_binding);
+        let mut prim_buffer = Grown::empty(&self.empty, "falcon prims", 64 * std::mem::size_of::<GpuPrim>() as u64, self.max_binding);
+        let mut tri_buffer = Grown::empty(&self.empty, "falcon tris", 64 * std::mem::size_of::<GpuTri>() as u64, self.max_binding);
+        let mut palette_buffer = Grown::empty(&self.empty, "falcon palette", 16 * std::mem::size_of::<[f32; 4]>() as u64, self.max_binding);
+        let pages = Grown::empty(&self.empty, "falcon pages", 16, self.max_binding);
         prim_buffer.write(device, queue, prims, None);
         tri_buffer.write(device, queue, tris, None);
         palette_buffer.write(device, queue, palette, None);

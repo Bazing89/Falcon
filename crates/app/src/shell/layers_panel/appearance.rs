@@ -4,12 +4,12 @@
 use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::pcb::layer::{Lset, parse_hex_bits};
-use kelvin_engine::project::local_settings::{LocalSettings, Opacity, visible_items_names, visible_user_layers};
-use kelvin_engine::settings::layer_ids::*;
-use kelvin_engine::settings::layer_settings_utils::VISIBILITY_LAYERS;
-use kelvin_render::pcb::{HighContrastMode, Opacities, ZoneDisplayMode};
+use falcon_engine::core::Engine;
+use falcon_engine::pcb::layer::{Lset, parse_hex_bits};
+use falcon_engine::project::local_settings::{LocalSettings, Opacity, visible_items_names, visible_user_layers};
+use falcon_engine::settings::layer_ids::*;
+use falcon_engine::settings::layer_settings_utils::VISIBILITY_LAYERS;
+use falcon_render::pcb::{HighContrastMode, Opacities, ZoneDisplayMode};
 
 use super::super::State;
 use super::super::model::LayerRow;
@@ -200,7 +200,7 @@ pub fn save_local(engine: &mut Engine, appearance: &Appearance, layers: &[LayerR
 }
 
 fn write_local(path: &Path, text: &str) -> Result<(), String> {
-    kelvin_engine::atomic_file::write(path, text.as_bytes()).map_err(|error| format!("{}: {error}", path.display()))
+    falcon_engine::atomic_file::write(path, text.as_bytes()).map_err(|error| format!("{}: {error}", path.display()))
 }
 
 pub fn local_text(engine: &mut Engine, appearance: &Appearance, layers: &[LayerRow], active: i32) -> Result<Option<(PathBuf, String)>, String> {
@@ -242,7 +242,7 @@ impl State {
             return;
         }
         if let Some(failure) = self.take_view_settings_failure() {
-            eprintln!("kelvin: the layer view could not be saved: {failure}");
+            eprintln!("falcon: the layer view could not be saved: {failure}");
             self.say(Kind::Refusal { near: None }, "Layer view not saved", format!("{failure}. The view shows as it did when the project was opened."));
         }
     }

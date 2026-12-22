@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::sexpr::{self, List};
+use falcon_engine::sexpr::{self, List};
 use serde_json::{Value, json};
 
 use super::design::{self, NetRule, PartRule, Pin};
@@ -454,7 +454,7 @@ mod tests {
     #[test]
     #[ignore = "release: needs kicad-cli: set KICAD_CLI to a real install"]
     fn the_grader_fails_a_board_with_one_unrouted_net_and_passes_the_original() {
-        let run_dir = std::env::temp_dir().join(format!("kelvin-grade-{}", std::process::id()));
+        let run_dir = std::env::temp_dir().join(format!("falcon-grade-{}", std::process::id()));
         let _ = fs::remove_dir_all(&run_dir);
         let original = Seeding { copy: Some(corpus().join("pic_programmer")), write: Vec::new() };
         fill(&original, &run_dir.join("seed")).unwrap();

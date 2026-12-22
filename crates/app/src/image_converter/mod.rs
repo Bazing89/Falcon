@@ -9,12 +9,12 @@ mod view;
 
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::bitmap2component::image::{FOOTPRINT_LAYERS, ImageSize, SizeUnit, SourceImage, export_to_buffer, format_output_size, stated_density};
-use kelvin_engine::bitmap2component::potrace::Bitmap;
-use kelvin_engine::bitmap2component::OutputFormat;
-use kelvin_engine::project::history::add_file_to_history;
-use kelvin_engine::settings::common_settings::new_common_settings;
-use kelvin_engine::settings::bitmap2cmp_settings::{Bitmap2cmpSettings, new_bitmap2cmp_settings};
+use falcon_engine::bitmap2component::image::{FOOTPRINT_LAYERS, ImageSize, SizeUnit, SourceImage, export_to_buffer, format_output_size, stated_density};
+use falcon_engine::bitmap2component::potrace::Bitmap;
+use falcon_engine::bitmap2component::OutputFormat;
+use falcon_engine::project::history::add_file_to_history;
+use falcon_engine::settings::common_settings::new_common_settings;
+use falcon_engine::settings::bitmap2cmp_settings::{Bitmap2cmpSettings, new_bitmap2cmp_settings};
 use rune::{FileDialogOptions, Pixels, TextEdit, Tx};
 use rune_kit::Kit;
 
@@ -240,7 +240,7 @@ impl ImageConverter {
         self.size_y.replace_text(format_output_size(self.sy.output_size(), unit));
     }
 
-    pub fn generate(&self, format: Format, clipboard: bool) -> Option<kelvin_engine::bitmap2component::Conversion> {
+    pub fn generate(&self, format: Format, clipboard: bool) -> Option<falcon_engine::bitmap2component::Conversion> {
         let loaded = self.image.as_ref()?;
         let layer = if format == Format::Footprint { FOOTPRINT_LAYERS[self.settings.layer].1 } else { "F.SilkS" };
         Some(export_to_buffer(&loaded.bitmap, format.output(clipboard), &self.sx, &self.sy, layer))

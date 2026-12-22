@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   send:
-    if: github.repository == 'hridaya423/kelvin'
+    if: github.repository == 'hridaya423/falcon'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:

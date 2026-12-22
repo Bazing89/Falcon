@@ -12,7 +12,7 @@ mod watch;
 
 use std::path::PathBuf;
 
-use kelvin_plugins::{Broken, Failure, Mount, Plugin, Registry, Runner};
+use falcon_plugins::{Broken, Failure, Mount, Plugin, Registry, Runner};
 
 pub use ghost::Change;
 pub(super) use ghost::{Seen, Settled};
@@ -115,7 +115,7 @@ impl State {
         let found: Vec<watch::Found> = self.native.watch.as_ref().map(|watch| watch.found.try_iter().collect()).unwrap_or_default();
         let reread = !found.is_empty();
         for found in found {
-            eprintln!("kelvin: plugins read again: {}", found.changed.iter().chain(&found.removed).cloned().collect::<Vec<_>>().join(", "));
+            eprintln!("falcon: plugins read again: {}", found.changed.iter().chain(&found.removed).cloned().collect::<Vec<_>>().join(", "));
             self.native.adopt(found);
         }
         reread | self.drop_stale_proposal() | self.step_plugin() | self.take_plugin_tests() | self.step_preview() | self.reread_assembly()

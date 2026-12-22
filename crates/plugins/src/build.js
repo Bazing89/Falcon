@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const k = globalThis.kelvin;
+  const k = globalThis.falcon;
   const shown = (value) => (typeof value === "string" ? value : JSON.stringify(value) ?? String(value));
   const causeOf = (error) => (error && typeof error === "object" ? error.cause || error.message || String(error) : String(error));
   const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -185,11 +185,11 @@
   const resolve = (needs, options = {}) => {
     if (!isObject(options) || Object.keys(options).some(key => key !== "pins")
         || (options.pins !== undefined && (!Array.isArray(options.pins) || !Array.from(options.pins).every(v => typeof v === "string" && v.trim())))) {
-      throw new KelvinError({error:"bad arguments", target:"kelvin.lib.resolve", cause:"pins must list pin names or numbers as strings", hint:'Use {pins:["EN","1"]} or {pins:[]} for package checks only. A name may be one whole slash-separated part of a pin name, such as XTAL1 for XTAL1/PB6.'});
+      throw new FalconError({error:"bad arguments", target:"falcon.lib.resolve", cause:"pins must list pin names or numbers as strings", hint:'Use {pins:["EN","1"]} or {pins:[]} for package checks only. A name may be one whole slash-separated part of a pin name, such as XTAL1 for XTAL1/PB6.'});
     }
     if (typeof needs === "string" || isObject(needs)) needs = [needs];
     if (!Array.isArray(needs) || !needs.length || needs.length > 32) {
-      throw new KelvinError({error:"bad arguments", target:"kelvin.lib.resolve", cause:"expected 1 to 32 part requests", hint:'return kelvin.lib.resolve(["Device:R",{pick:"cap 1uF 0603"}])'});
+      throw new FalconError({error:"bad arguments", target:"falcon.lib.resolve", cause:"expected 1 to 32 part requests", hint:'return falcon.lib.resolve(["Device:R",{pick:"cap 1uF 0603"}])'});
     }
     return needs.map(need => {
       const row = {need};
@@ -206,7 +206,7 @@
           if (!one || one.ref !== need.ref) return {...row, status:"error", error:"No schematic part has reference " + need.ref};
           const units = new Set(matches.map(m => m.unit));
           if (matches.matches !== units.size || matches.some(m => m.ref !== one.ref || m.lib !== one.lib || m.footprint !== one.footprint || m.value !== one.value)) {
-            return {...row, status:"error", error:need.ref + " is ambiguous. Check its instances with kelvin.find({kind:'symbol', fields:['*']})."};
+            return {...row, status:"error", error:need.ref + " is ambiguous. Check its instances with falcon.find({kind:'symbol', fields:['*']})."};
           }
           request = {symbol:one.lib, ...(one.footprint ? {footprint:one.footprint} : {})};
           row.value = one.value;
@@ -293,7 +293,7 @@
   const BOARD_KEYS = ["place", "size_mm", "holes", "anchors_mm", "preferred_mm", "preferred_max_shift_mm", "keepouts"];
   const BOARD_ADVICE = [
     [/width|height|^size|dimension/i, "write size_mm: [width, height]"],
-    [/outline|shape|polygon/i, "draw it with kelvin.board.setOutline before build"],
+    [/outline|shape|polygon/i, "draw it with falcon.board.setOutline before build"],
     [/keep.?out|rule.?area|antenna/i, "write keepouts: [{name, box_mm, layers, forbids}]"],
     [/prefer|near|approx|close/i, "write preferred_mm: {U1: [x, y]} for a soft point, or anchors_mm for an exact one"],
     [/anchor|position|fixed/i, "write anchors_mm: {J1: [x, y]}"],
@@ -502,7 +502,7 @@
     const problem = (entry) => {
       if (problems.length < 100) problems.push(entry);
     };
-    if (!isObject(spec)) return { error: "spec", problems: [{ part: "spec", why: `expected an object of parts and nets, found ${shown(spec)}`, fix: 'kelvin.build({parts: [{ref: "R1", pick: "res 10k 0603"}], nets: {"+3V3": ["R1.1", "U1.3"]}})' }] };
+    if (!isObject(spec)) return { error: "spec", problems: [{ part: "spec", why: `expected an object of parts and nets, found ${shown(spec)}`, fix: 'falcon.build({parts: [{ref: "R1", pick: "res 10k 0603"}], nets: {"+3V3": ["R1.1", "U1.3"]}})' }] };
     const checkKeys = (row, at, part, allowed) => {
       for (const field of Object.keys(row)) {
         if (row[field] === undefined || allowed.includes(field)) continue;
@@ -604,7 +604,7 @@
       part.symbol = symbol;
       const card = cardOf(symbol);
       if (card.failed) {
-        problem({ part: ref, why: `symbol ${symbol} is not in the libraries: ${card.failed}`, fix: card.choices.length ? `closest in the libraries: ${card.choices.join(", ")}; kelvin.lib.find(${JSON.stringify(symbol.split(":").pop())}, {kind: "symbol"}) lists more` : `kelvin.lib.find(${JSON.stringify(symbol.split(":").pop())}, {kind: "symbol"}) lists close names` });
+        problem({ part: ref, why: `symbol ${symbol} is not in the libraries: ${card.failed}`, fix: card.choices.length ? `closest in the libraries: ${card.choices.join(", ")}; falcon.lib.find(${JSON.stringify(symbol.split(":").pop())}, {kind: "symbol"}) lists more` : `falcon.lib.find(${JSON.stringify(symbol.split(":").pop())}, {kind: "symbol"}) lists close names` });
         part.blocked = true;
         continue;
       }
@@ -623,8 +623,8 @@
             if (!mismatch) continue;
             const current = mismatch[field] ?? "";
             const change = field === "value"
-              ? `kelvin.apply("symbol.set_fields",{edits:[{reference:"${ref}",field:"Value",value:${JSON.stringify(requested)}}]})`
-              : `kelvin.apply("symbol.assign_footprints",{assignments:[{reference:"${ref}",footprint:${JSON.stringify(requested)}}]})`;
+              ? `falcon.apply("symbol.set_fields",{edits:[{reference:"${ref}",field:"Value",value:${JSON.stringify(requested)}}]})`
+              : `falcon.apply("symbol.assign_footprints",{assignments:[{reference:"${ref}",footprint:${JSON.stringify(requested)}}]})`;
             problem({ part: ref, field, current, requested,
               why: `${ref} already has ${field} ${JSON.stringify(current)}, requested ${JSON.stringify(requested)}`,
               fix: `Match the schematic. To edit all units of ${ref}, review and run before build: ${change}` });
@@ -640,7 +640,7 @@
     const pinFix = (part, token) => {
       const pins = part.card.pins || [];
       const close = nearestPins(pins, token);
-      const lists = `kelvin.lib.symbol(${JSON.stringify(part.symbol)}) lists them all`;
+      const lists = `falcon.lib.symbol(${JSON.stringify(part.symbol)}) lists them all`;
       if (close.length) return `the closest pins of ${part.symbol} are ${close.map((pin) => `${part.ref}.${pin.n}${pin.name ? ` (${pin.name})` : ""}`).join(", ")}; ${lists}`;
       if (!pins.length) return `${part.symbol} has no pins; ${lists}`;
       return `use a pin of ${part.symbol} such as ${part.ref}.${pins[0].n} (pins: ${pins.slice(0, 8).map(pinLabel).join(", ")}${pins.length > 8 ? `, ... ${pins.length} in all` : ""}); ${lists}`;
@@ -806,7 +806,7 @@
           try {
             packages.set(id, copperPads(id));
           } catch (error) {
-            problem({part:part.ref, why:`cannot read ${id}: ${causeOf(error)}`, fix:error.candidates?.length ? `Check pad numbering and package fit before choosing from ${error.candidates.join(", ")}` : error.hint || `check the footprint with kelvin.lib.footprint(${JSON.stringify(id)})`});
+            problem({part:part.ref, why:`cannot read ${id}: ${causeOf(error)}`, fix:error.candidates?.length ? `Check pad numbering and package fit before choosing from ${error.candidates.join(", ")}` : error.hint || `check the footprint with falcon.lib.footprint(${JSON.stringify(id)})`});
             packages.set(id, null);
           }
         }
@@ -816,7 +816,7 @@
           const net = pads.get(`${part.ref}.${number}`);
           if (net && !available.has(number)) {
             problem({part:part.ref, net, missing_pad:number, why:`${id} has no copper pad ${number} for ${part.ref}.${number} on ${net}`,
-              fix:`Check the pinout and choose a matching footprint. Compare with kelvin.lib.resolve([${JSON.stringify({symbol:part.symbol, footprint:id})}])`});
+              fix:`Check the pinout and choose a matching footprint. Compare with falcon.lib.resolve([${JSON.stringify({symbol:part.symbol, footprint:id})}])`});
           }
         }
       }
@@ -1686,7 +1686,7 @@
       const { total, nets: byNet } = k.board.opens({ limit: 0 });
       done.unconnected = { total, nets: Object.keys(byNet).slice(0, 8) };
       if (spec.dry_run === true) report.next.push("Run the same build without dry_run to route it.");
-      else if (total && !done.route?.next) report.next.push("Inspect the remaining endpoints with kelvin.board.opens(). Keep the connected tracks.");
+      else if (total && !done.route?.next) report.next.push("Inspect the remaining endpoints with falcon.board.opens(). Keep the connected tracks.");
       return done;
     };
 

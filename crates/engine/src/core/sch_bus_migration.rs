@@ -30,7 +30,7 @@ pub(super) const BUS_MIGRATIONS: QueryDef = QueryDef {
                   (id and text), the proposed new labels, one for each label, and the position of the driver. A \
                   proposal is the vector prefix of its label with the highest end and the lowest start of the \
                   vectors of all the labels, as [end..start]. KiCad 10.0.8 meant this and proposes [0..0] for every \
-                  bus, because it reads the range from fields that stay 0; Kelvin computes the real range.",
+                  bus, because it reads the range from fields that stay 0; Falcon computes the real range.",
     args: &[],
     run: bus_migrations,
 };

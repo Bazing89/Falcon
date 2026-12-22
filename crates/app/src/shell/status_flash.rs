@@ -1,5 +1,5 @@
 use rune::{Color, El, Tx, text};
-use kelvin_render::pcb::HighContrastMode;
+use falcon_render::pcb::HighContrastMode;
 
 use super::model::length;
 use super::{State, View};

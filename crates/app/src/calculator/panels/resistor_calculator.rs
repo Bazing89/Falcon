@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 pcb_calculator/calculator_panels/panel_r_calculator.cpp.
 
-use kelvin_engine::calc::resistor_combination::{MAX_TARGET_OHM, MIN_TARGET_OHM};
-use kelvin_engine::core::Engine;
-use kelvin_engine::settings::pcb_calculator_settings::PcbCalculatorSettings;
+use falcon_engine::calc::resistor_combination::{MAX_TARGET_OHM, MIN_TARGET_OHM};
+use falcon_engine::core::Engine;
+use falcon_engine::settings::pcb_calculator_settings::PcbCalculatorSettings;
 use serde_json::{Value, json};
 
 use crate::calculator::form::{Body, ChoiceSpec, Event, FieldSpec, Form, Panel, Row, ask};

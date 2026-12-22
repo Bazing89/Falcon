@@ -3,13 +3,13 @@
 use std::path::Path;
 use std::sync::mpsc::{Receiver, TryRecvError};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::print::printer_list::{DEFAULT_PRINTER_LABEL, PanelPrinterList};
-use kelvin_engine::print::{MAX_SCALE, MIN_SCALE};
+use falcon_engine::core::Engine;
+use falcon_engine::print::printer_list::{DEFAULT_PRINTER_LABEL, PanelPrinterList};
+use falcon_engine::print::{MAX_SCALE, MIN_SCALE};
 use serde_json::{Value, json};
 
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings;
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::pcbnew_settings::new_pcbnew_settings;
 
 use super::palette::form::{ExportSpec, Form, JobOption, JobSpec, Pick, Runner, Task};
 use super::{plot, plot_board};
@@ -106,7 +106,7 @@ fn send_to_printer(pdf: &Path, printer: &str, output_file: &str) -> Result<(), S
         let script = pdf.with_extension("print.ps1");
         std::fs::write(&script, PRINT_SCRIPT).map_err(|error| format!("The print script was not written: {error}."))?;
         let mut command = std::process::Command::new("powershell");
-        command.args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"]).arg(script).env("KELVIN_PRINT_FILE", pdf).env("KELVIN_PRINTER", printer).env("KELVIN_PRINT_OUTPUT", output_file);
+        command.args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"]).arg(script).env("FALCON_PRINT_FILE", pdf).env("FALCON_PRINTER", printer).env("FALCON_PRINT_OUTPUT", output_file);
         command
     } else {
         let mut command = std::process::Command::new("lp");
@@ -179,7 +179,7 @@ impl State {
         }
         let (send, found) = std::sync::mpsc::channel();
         let (waker, remembered) = (self.waker.clone(), self.palette.printers.remembered.clone());
-        let started = kelvin_engine::threads::spawn_or_give_back("kelvin-printers", move || {
+        let started = falcon_engine::threads::spawn_or_give_back("falcon-printers", move || {
             if send.send(PanelPrinterList::from_system(&remembered)).is_ok()
                 && let Some(waker) = waker
             {

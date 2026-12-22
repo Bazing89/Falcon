@@ -1,13 +1,13 @@
-use kelvin_engine::core::Engine;
-use kelvin_engine::fab::stitch::{Along, DEFAULT_SPACING, Request, Setting, net_code, plan, zone_for};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::drc::geometry::zone_outline_poly_set;
+use falcon_engine::core::Engine;
+use falcon_engine::fab::stitch::{Along, DEFAULT_SPACING, Request, Setting, net_code, plan, zone_for};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::drc::geometry::zone_outline_poly_set;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::error::Failure;
 
-const OP: &str = "kelvin.board.stitchPlan";
+const OP: &str = "falcon.board.stitchPlan";
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -27,11 +27,11 @@ pub(crate) struct PlanArgs {
 }
 
 pub(crate) fn stitch_plan(engine: &Engine, args: PlanArgs) -> Result<Value, Failure> {
-    let Some((path, board)) = engine.design().board.as_ref() else { return Err(Failure::example("no board", OP, "the open design has no board", "open a design with a board first; kelvin.summary() shows what is open", "kelvin.summary()")) };
-    let refused = |error: kelvin_engine::fab::FabError| Failure::new("cannot plan the vias", OP, error.to_string(), "check the net or zone named; kelvin.find({kind: \"net\"}) lists the nets");
+    let Some((path, board)) = engine.design().board.as_ref() else { return Err(Failure::example("no board", OP, "the open design has no board", "open a design with a board first; falcon.summary() shows what is open", "falcon.summary()")) };
+    let refused = |error: falcon_engine::fab::FabError| Failure::new("cannot plan the vias", OP, error.to_string(), "check the net or zone named; falcon.find({kind: \"net\"}) lists the nets");
     let (net, along) = match &args.zone {
         Some(zone) => {
-            let id = Kiid::parse(zone).ok_or_else(|| Failure::new("bad arguments", OP, format!("{zone:?} is not an id"), "ids come from kelvin.items({kind: \"zone\"})"))?;
+            let id = Kiid::parse(zone).ok_or_else(|| Failure::new("bad arguments", OP, format!("{zone:?} is not an id"), "ids come from falcon.items({kind: \"zone\"})"))?;
             let (net, zone) = zone_for(board, args.net.as_deref(), Some(id)).map_err(refused)?;
             (net, Along::Zone(zone))
         }
@@ -46,7 +46,7 @@ pub(crate) fn stitch_plan(engine: &Engine, args: PlanArgs) -> Result<Value, Fail
         (None, None) => None,
         _ => {
             return Err(match &args.net {
-                Some(net) => Failure::example("bad arguments", OP, "give the diameter with the drill", "give the diameter with the drill, both in nm", format!("kelvin.board.stitchPlan({{net: {net:?}, diameter: 600000, drill: 300000}})")),
+                Some(net) => Failure::example("bad arguments", OP, "give the diameter with the drill", "give the diameter with the drill, both in nm", format!("falcon.board.stitchPlan({{net: {net:?}, diameter: 600000, drill: 300000}})")),
                 None => Failure::new("bad arguments", OP, "give the diameter with the drill", "give the diameter with the drill, both in nm"),
             })
         }
@@ -60,9 +60,9 @@ pub(crate) fn stitch_plan(engine: &Engine, args: PlanArgs) -> Result<Value, Fail
 }
 
 pub(crate) fn pours(engine: &Engine, net: &str) -> Result<Value, Failure> {
-    let Some((_, board)) = engine.design().board.as_ref() else { return Err(Failure::example("no board", "kelvin.board.pours", "the open design has no board", "open a design with a board first; kelvin.summary() shows what is open", "kelvin.summary()")) };
+    let Some((_, board)) = engine.design().board.as_ref() else { return Err(Failure::example("no board", "falcon.board.pours", "the open design has no board", "open a design with a board first; falcon.summary() shows what is open", "falcon.summary()")) };
     let names: Vec<String> = board.nets.iter().filter(|name| !name.is_empty()).cloned().collect();
-    net_code(board, net).map_err(|error| Failure::choices("no such net", "kelvin.board.pours", error.to_string(), "name a net of the board", &names))?;
+    net_code(board, net).map_err(|error| Failure::choices("no such net", "falcon.board.pours", error.to_string(), "name a net of the board", &names))?;
     let mut seen: Vec<Vec<[i32; 2]>> = Vec::new();
     let mut pours = Vec::new();
     for zone in board.zones.iter().filter(|zone| !zone.is_rule_area && !zone.is_teardrop_area() && board.net_name(zone.net) == net) {
@@ -76,7 +76,7 @@ pub(crate) fn pours(engine: &Engine, net: &str) -> Result<Value, Failure> {
         seen.push(outline);
     }
     match pours.is_empty() {
-        true => Err(Failure::new("no zone of the net", "kelvin.board.pours", format!("net {net:?} has no copper zone"), "pour a zone for the net first")),
+        true => Err(Failure::new("no zone of the net", "falcon.board.pours", format!("net {net:?} has no copper zone"), "pour a zone for the net first")),
         false => Ok(Value::Array(pours)),
     }
 }

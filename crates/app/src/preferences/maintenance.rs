@@ -1,16 +1,16 @@
 // Port of KiCad 10.0.8 common/dialogs/panel_maintenance.cpp (Clear "Open Recent" History, Reset "Don't Show Again" Dialogs, Reset All Dialogs to Defaults, Reset All Program Settings to Defaults).
-// Forced by Kelvin's dialogs: KiCad has no dialog control values to clear and resets at once; Kelvin asks once before it resets every setting, because the reset cannot be undone.
+// Forced by Falcon's dialogs: KiCad has no dialog control values to clear and resets at once; Falcon asks once before it resets every setting, because the reset cannot be undone.
 
 use std::path::PathBuf;
 
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::common_settings::new_common_settings;
-use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
-use kelvin_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
-use kelvin_engine::settings::maintenance::{clear_do_not_show_again, clear_do_not_show_again_of, clear_do_not_show_again_values, clear_file_history, clear_file_history_of, reset_to_defaults};
-use kelvin_engine::settings::pcbnew_settings::new_pcbnew_settings;
-use kelvin_engine::settings::pl_editor_settings::new_pl_editor_settings;
-use kelvin_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::common_settings::new_common_settings;
+use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
+use falcon_engine::settings::footprint_editor_settings::new_footprint_editor_settings;
+use falcon_engine::settings::maintenance::{clear_do_not_show_again, clear_do_not_show_again_of, clear_do_not_show_again_values, clear_file_history, clear_file_history_of, reset_to_defaults};
+use falcon_engine::settings::pcbnew_settings::new_pcbnew_settings;
+use falcon_engine::settings::pl_editor_settings::new_pl_editor_settings;
+use falcon_engine::settings::symbol_editor_settings::new_symbol_editor_settings;
 
 use super::pages::Maintenance;
 use super::panel;

@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/dialog_multichannel_generate_rule_areas.cpp (DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS: the sheets, component classes and groups to generate placement rule areas from, Group items and Replace existing placement areas).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::{ArgDef, ArgKind};
 use serde_json::{Value, json};
 
 use crate::dialogs::{Control, Dialog, Values, no_check, no_close, title_key, unchanged};

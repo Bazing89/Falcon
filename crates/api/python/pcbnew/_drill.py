@@ -286,5 +286,5 @@ class EXPORTER_VRML:
         with _files.tracking(*written):
             result = _host.run(command + ["--output", full_file_name, self._board._export_path()])
         if result.returncode != 0:
-            _host.warn(f"ExportVRML_File: kelvin pcb vrml exited with {result.returncode}: {result.stderr.strip() or result.stdout.strip()}")
+            _host.warn(f"ExportVRML_File: falcon pcb vrml exited with {result.returncode}: {result.stderr.strip() or result.stdout.strip()}")
         return result.returncode == 0

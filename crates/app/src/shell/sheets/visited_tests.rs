@@ -2,17 +2,17 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::time::Instant;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::items::LineLayer;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_render::sch::OperatingOverlay;
+use falcon_engine::core::Call;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::items::LineLayer;
+use falcon_engine::sch::screen::SchItem;
+use falcon_render::sch::OperatingOverlay;
 use serde_json::json;
 
 use super::super::super::{SHEET, State, View, layout_tests, open};
 
-type Drawn = (Vec<u64>, Vec<(Kiid, Vec<kelvin_render::Handle>)>, Vec<(Kiid, String)>, kelvin_engine::geom::V2, f64);
+type Drawn = (Vec<u64>, Vec<(Kiid, Vec<falcon_render::Handle>)>, Vec<(Kiid, String)>, falcon_engine::geom::V2, f64);
 
 fn drawn(s: &State) -> Drawn {
     let sheets = s.sheets.as_ref().unwrap();
@@ -164,7 +164,7 @@ fn the_painter_gets_the_schematic_units_of_one_device_pixel() {
     let schematic = s.engine.as_ref().unwrap().design().schematic.as_ref().unwrap();
     sheets.zoom = 0.25;
     sheets.pixels_per_point = 2.0;
-    let context = kelvin_render::sch::SheetContext::new(schematic, 0, &sheets.settings.text_vars);
+    let context = falcon_render::sch::SheetContext::new(schematic, 0, &sheets.settings.text_vars);
     assert_eq!(sheets.colored_settings(&context, colors, &s.ui.eeschema).world_per_pixel, 2.0);
     assert!(!sheets.zoom_dependent(schematic));
     sheets.highlight(schematic, "GND".to_owned());
@@ -229,7 +229,7 @@ fn operating_point_voltages_hide_on_short_wires_as_sch_line_view_get_lod_does() 
         });
     assert!(!hidden.is_empty() && !visible.is_empty(), "{} hidden, {} shown", hidden.len(), visible.len());
     let base = sheets.build(design, colors.clone(), &cfg).primitive_count();
-    let mut with = |lines: &[&kelvin_engine::sch::items::Line]| {
+    let mut with = |lines: &[&falcon_engine::sch::items::Line]| {
         let mut overlay = vec![OperatingOverlay::default(); sheets.entries.len()];
         overlay[0].voltages = lines.iter().map(|line| (line.uuid, "1.234V".to_owned())).collect();
         sheets.operating = overlay;

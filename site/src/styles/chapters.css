@@ -247,7 +247,7 @@
   padding-left: 20px;
 }
 
-.tip-runs .tip-kelvin {
+.tip-runs .tip-falcon {
   font-weight: 600;
   color: var(--copper);
 }
@@ -457,7 +457,7 @@
   transition: color 240ms var(--ease);
 }
 
-.cli-time.is-done[data-side='kelvin'] {
+.cli-time.is-done[data-side='falcon'] {
   color: var(--copper);
 }
 

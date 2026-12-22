@@ -5,12 +5,12 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use kelvin_engine::geom::mmh3_hash::Mmh3Hash;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::footprint::Model3d;
-use kelvin_engine::pcb::model3d::cache::ModelCache;
-use kelvin_engine::pcb::model3d::s3d_model::{S3dModel, SMesh};
-use kelvin_engine::project::pcm::user_cache_base;
+use falcon_engine::geom::mmh3_hash::Mmh3Hash;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::footprint::Model3d;
+use falcon_engine::pcb::model3d::cache::ModelCache;
+use falcon_engine::pcb::model3d::s3d_model::{S3dModel, SMesh};
+use falcon_engine::project::pcm::user_cache_base;
 
 use super::{is_missing, synthesize, Package};
 
@@ -28,7 +28,7 @@ pub struct StandIn {
 }
 
 pub fn with_stand_ins(board: &Board, cache: &mut ModelCache) -> io::Result<(Board, Vec<StandIn>)> {
-    let dir = user_cache_base().ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no user cache folder"))?.join("kelvin").join("10.0").join("3d").join("synth");
+    let dir = user_cache_base().ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no user cache folder"))?.join("falcon").join("10.0").join("3d").join("synth");
     stand_ins_in(&dir, board, cache)
 }
 

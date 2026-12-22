@@ -193,7 +193,7 @@ fn a_client_without_a_token_is_told_that_it_is_older_than_the_app() {
     let mut line = String::new();
     reader.read_line(&mut line).unwrap();
     let said = serde_json::from_str::<Value>(&line).unwrap()["error"].as_str().unwrap().to_owned();
-    assert!(said.contains("older than the Kelvin app") && said.contains("the kelvin binary that ships with this app"), "{said}");
+    assert!(said.contains("older than the Falcon app") && said.contains("the falcon binary that ships with this app"), "{said}");
     assert_eq!(reader.read_line(&mut line).unwrap(), 0);
     assert!(app.events.try_recv().is_err());
 }

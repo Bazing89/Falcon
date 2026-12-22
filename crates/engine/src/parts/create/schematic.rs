@@ -260,7 +260,7 @@ fn template(standard: Standard) -> String {
     let (reference, value, justify) = if upright { ("2.54 1.27", "2.54 -1.27", " (justify left)") } else { ("0 2.54", "0 -5.08", "") };
     let property = |name: &str, at: &str| format!("(property \"{name}\" \"\" (at {at} 0) (effects (font (size 1.27 1.27)){justify}))");
     format!(
-        "(kicad_symbol_lib (version {SEXPR_SYMBOL_LIB_FILE_VERSION}) (generator \"kelvin\") (symbol \"T\" (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) {} {} (symbol \"T_0_1\" {graphics}) (symbol \"T_1_1\" {pins})))",
+        "(kicad_symbol_lib (version {SEXPR_SYMBOL_LIB_FILE_VERSION}) (generator \"falcon\") (symbol \"T\" (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) {} {} (symbol \"T_0_1\" {graphics}) (symbol \"T_1_1\" {pins})))",
         property("Reference", reference),
         property("Value", value)
     )

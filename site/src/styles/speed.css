@@ -82,7 +82,7 @@
   border-radius: 4px;
 }
 
-.mem-bars .is-kelvin {
+.mem-bars .is-falcon {
   background:
     linear-gradient(180deg, rgba(255, 240, 228, 0.75) 0%, rgba(255, 240, 228, 0) 42%, rgba(96, 40, 14, 0.28) 100%),
     linear-gradient(90deg, #c46a3a 0%, #e09a70 28%, #c8703f 55%, #dc9066 82%, #bf6535 100%);
@@ -198,11 +198,11 @@
   font-weight: 500;
 }
 
-.agent-run[data-side='kelvin'] {
+.agent-run[data-side='falcon'] {
   color: var(--ink);
 }
 
-.agent-run[data-side='kelvin'] .agent-time {
+.agent-run[data-side='falcon'] .agent-time {
   font-weight: 600;
   color: var(--copper);
 }

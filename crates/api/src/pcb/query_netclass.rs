@@ -1,11 +1,11 @@
-// Port of KiCad 10.0.8 common/project/net_settings.cpp (GetEffectiveNetClass) and common/netclass.cpp: the net class queries that the Python package pcbnew sends as KelvinQuery.
+// Port of KiCad 10.0.8 common/project/net_settings.cpp (GetEffectiveNetClass) and common/netclass.cpp: the net class queries that the Python package pcbnew sends as FalconQuery.
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::net_settings::NetSettings;
-use kelvin_engine::sch::connectivity::netclass::for_each_bus_member;
-use kelvin_engine::pcb::netclass::{NetClass, Param};
-use kelvin_engine::settings::color4d::Color4d;
+use falcon_engine::core::Engine;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::net_settings::NetSettings;
+use falcon_engine::sch::connectivity::netclass::for_each_bus_member;
+use falcon_engine::pcb::netclass::{NetClass, Param};
+use falcon_engine::settings::color4d::Color4d;
 use serde_json::{json, Map, Value};
 
 use super::query::Arguments;

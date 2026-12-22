@@ -6,7 +6,7 @@ from ._footprint_extra import FOOTPRINT_EXTRA
 from ._item_geometry import FOOTPRINT_GEOMETRY
 from ._lib_id import LIB_ID
 from ._structs import SwigPyObject
-from ._kelvin import KelvinReferencePointPosition
+from ._falcon import FalconReferencePointPosition
 from ._swig import _swig_int, _swig_optional_int
 from ._transform import rotate_point
 
@@ -476,7 +476,7 @@ class FOOTPRINT(FOOTPRINT_VIEW, FOOTPRINT_GEOMETRY, FOOTPRINT_EXTRA, BOARD_ITEM_
                 transform(message)
                 packed.Pack(message)
             elif packed.type_url.endswith("/kiapi.board.types.ReferencePoint"):
-                point = KelvinReferencePointPosition.FromString(packed.value)
+                point = FalconReferencePointPosition.FromString(packed.value)
                 transform(point)
                 packed.value = point.SerializeToString()
         for field in (

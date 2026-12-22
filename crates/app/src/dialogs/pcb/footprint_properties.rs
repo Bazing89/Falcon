@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/dialog_footprint_properties_fp_editor.cpp (the footprint editor's Footprint Properties: name, metadata, fabrication attributes, custom and private layers, overrides, zone connection, net ties and jumpers).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
-use kelvin_engine::pcb::footprint::{FP_BOARD_ONLY, FP_DNP, FP_EXCLUDE_FROM_BOM, FP_EXCLUDE_FROM_POS_FILES, FP_SMD, FP_THROUGH_HOLE, Footprint, StackupMode};
-use kelvin_engine::pcb::layer::{CMTS_USER, DWGS_USER, ECO1_USER, ECO2_USER, Lset};
+use falcon_engine::core::{ArgDef, ArgKind};
+use falcon_engine::pcb::footprint::{FP_BOARD_ONLY, FP_DNP, FP_EXCLUDE_FROM_BOM, FP_EXCLUDE_FROM_POS_FILES, FP_SMD, FP_THROUGH_HOLE, Footprint, StackupMode};
+use falcon_engine::pcb::layer::{CMTS_USER, DWGS_USER, ECO1_USER, ECO2_USER, Lset};
 use serde_json::{Value, json};
 
 use super::LENGTH;

@@ -12,18 +12,18 @@ mod tree;
 
 use std::collections::{HashMap, HashSet};
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::properties::symbol_view::SymbolView;
-use kelvin_engine::core::Call;
-use kelvin_engine::core::design::SCHEMATIC_COPY;
-use kelvin_engine::sch::erc::describe::pin_type_text;
-use kelvin_engine::library::LibraryKind;
-use kelvin_engine::sch::field::FieldId;
-use kelvin_engine::sch::lib_symbol::{LibItem, LibSymbol, Pin, PowerKind, str_num_cmp_ignore_case};
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_render::Handle;
-use kelvin_render::library::symbol_editor_scene;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::properties::symbol_view::SymbolView;
+use falcon_engine::core::Call;
+use falcon_engine::core::design::SCHEMATIC_COPY;
+use falcon_engine::sch::erc::describe::pin_type_text;
+use falcon_engine::library::LibraryKind;
+use falcon_engine::sch::field::FieldId;
+use falcon_engine::sch::lib_symbol::{LibItem, LibSymbol, Pin, PowerKind, str_num_cmp_ignore_case};
+use falcon_engine::sch::screen::SchItem;
+use falcon_render::Handle;
+use falcon_render::library::symbol_editor_scene;
 use rune::{El, TextEdit, Tx, col, el};
 use rune_kit::{Button, ButtonVariant};
 use serde_json::json;
@@ -287,7 +287,7 @@ impl State {
             self.say(Kind::Refusal { near: None }, "Export View as PNG", "The view has no size yet.");
             return;
         }
-        let png = kelvin_render::render_png(&canvas.scene, &canvas.camera(1.0), size);
+        let png = falcon_render::render_png(&canvas.scene, &canvas.camera(1.0), size);
         match std::fs::write(path, png) {
             Ok(()) => self.say(Kind::Info, "Export View as PNG", format!("The view is saved as {}.", path.display())),
             Err(error) => self.say(Kind::Refusal { near: None }, "Export View as PNG", format!("Can't save file '{}': {error}", path.display())),
@@ -671,7 +671,7 @@ impl State {
                 Ok(())
             }
             Err(error) => Err(match error.error {
-                kelvin_engine::core::CommandError::Argument { reason, .. } => reason,
+                falcon_engine::core::CommandError::Argument { reason, .. } => reason,
                 other => other.to_string(),
             }),
         }
@@ -801,7 +801,7 @@ impl State {
         let insets = self.panel_insets(View::Symbol);
         let canvas = &mut self.canvases[SYMBOL];
         let Some(shown) = shown else {
-            canvas.scene = kelvin_render::Scene::new([0.0; 3]);
+            canvas.scene = falcon_render::Scene::new([0.0; 3]);
             return;
         };
         canvas.scene = shown.scene;
@@ -885,7 +885,7 @@ pub fn scene(s: &mut State, name: &str) {
         "broken" => s.toggle_symbol_library("0_Missing".into()),
         "edited" => {
             s.open_library_symbol("Device:R".into(), true);
-            let call = kelvin_engine::core::Call { command: "lib_symbol.set_properties".into(), args: serde_json::json!({ "library": "Device", "symbol": "R", "keywords": "resistor edited" }) };
+            let call = falcon_engine::core::Call { command: "lib_symbol.set_properties".into(), args: serde_json::json!({ "library": "Device", "symbol": "R", "keywords": "resistor edited" }) };
             if let Some(engine) = s.engine.as_mut() {
                 let _ = engine.apply_batch(&[call]);
             }
@@ -904,7 +904,7 @@ pub fn scene(s: &mut State, name: &str) {
         }
         "export-view" => {
             s.open_library_symbol("Amplifier_Operational:LM358".into(), true);
-            s.export_symbol_view_to(&std::env::temp_dir().join("kelvin-export-view.png"));
+            s.export_symbol_view_to(&std::env::temp_dir().join("falcon-export-view.png"));
         }
         "many-pins" => s.open_library_symbol("FPGA_Xilinx_Virtex7:XC7VX1140T-FLG1930".into(), true),
         _ => {}

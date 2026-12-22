@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::settings::settings_manager::{Platform, calculate_user_settings_path};
+use falcon_engine::settings::settings_manager::{Platform, calculate_user_settings_path};
 
 use crate::builtin;
 use crate::error::Failure;
@@ -81,7 +81,7 @@ impl Plugin {
     pub fn load(dir: &Path, scope: Scope) -> Result<Plugin, Failure> {
         let stamp = Stamp::of(dir);
         let read = |name: &str| {
-            std::fs::read_to_string(dir.join(name)).map_err(|error| Failure::new("cannot read the plugin", dir.join(name).display().to_string(), error.to_string(), "the plugin folder holds kelvin-plugin.toml beside its script; check the folder"))
+            std::fs::read_to_string(dir.join(name)).map_err(|error| Failure::new("cannot read the plugin", dir.join(name).display().to_string(), error.to_string(), "the plugin folder holds falcon-plugin.toml beside its script; check the folder"))
         };
         let manifest = Manifest::parse(&read(FILE_NAME)?)?;
         let resolved = |path: &Path| std::fs::canonicalize(path).ok();
@@ -132,7 +132,7 @@ pub fn scope_of(dir: &Path) -> Scope {
 }
 
 pub fn project_plugins(project: &Path) -> PathBuf {
-    project.join(".kelvin").join("plugins")
+    project.join(".falcon").join("plugins")
 }
 
 #[derive(Debug)]
@@ -229,7 +229,7 @@ impl Registry {
                     Err(failure) => (id_of(dir, &found.plugin), failure.clone()),
                     Ok(plugin) if self.collides(found.scope, &plugin.manifest.id) => (
                         format!("{} (project)", plugin.manifest.id),
-                        Failure::new("id collides with a built-in plugin", dir.display().to_string(), format!("Kelvin ships a plugin with the id {}", plugin.manifest.id), "rename id in kelvin-plugin.toml"),
+                        Failure::new("id collides with a built-in plugin", dir.display().to_string(), format!("Falcon ships a plugin with the id {}", plugin.manifest.id), "rename id in falcon-plugin.toml"),
                     ),
                     Ok(_) => return None,
                 };

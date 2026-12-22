@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 pcbnew/dialogs/dialog_render_job_base.cpp (the layout of the constructor) in Kelvin's look.
+// Port of KiCad 10.0.8 pcbnew/dialogs/dialog_render_job_base.cpp (the layout of the constructor) in Falcon's look.
 
 use std::ops::Range;
 

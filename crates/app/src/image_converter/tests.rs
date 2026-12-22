@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use kelvin_engine::bitmap2component::image::SizeUnit;
+use falcon_engine::bitmap2component::image::SizeUnit;
 
 use super::{Axis, Format, Settings, Tab, scenes};
 use crate::shell::State;
@@ -38,7 +38,7 @@ fn the_threshold_and_the_negative_change_the_black_and_white_picture() {
 
 #[test]
 fn the_settings_file_of_kicad_maps_to_the_controls_and_back_and_a_value_out_of_range_keeps_the_default() {
-    use kelvin_engine::settings::bitmap2cmp_settings::new_bitmap2cmp_settings;
+    use falcon_engine::settings::bitmap2cmp_settings::new_bitmap2cmp_settings;
     let mut config = new_bitmap2cmp_settings().values;
     let kept = Settings::from_config(&config);
     assert_eq!((kept.threshold, kept.negative, kept.format, kept.layer, kept.unit), (50, false, Format::Symbol, 0, SizeUnit::Mm));

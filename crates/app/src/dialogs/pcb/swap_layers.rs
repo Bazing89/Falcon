@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 pcbnew/dialogs/dialog_swap_layers.cpp (the grid of copper layers and the layer that takes their items).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::{ArgDef, ArgKind};
 use serde_json::{Value, json};
 
 use crate::dialogs::{Control, Dialog, Picker, Values, no_check, no_close, title_key, unchanged};
@@ -66,7 +66,7 @@ fn shown(values: &Values, name: &str) -> bool {
 }
 
 fn load(s: &State, form: &mut Form) {
-    let copper: Vec<_> = s.doc.layers.iter().filter(|layer| kelvin_engine::settings::layer_id::is_copper_layer(i32::from(layer.id.0))).collect();
+    let copper: Vec<_> = s.doc.layers.iter().filter(|layer| falcon_engine::settings::layer_id::is_copper_layer(i32::from(layer.id.0))).collect();
     form.fill("copper_layers", &copper.len().to_string());
     for (at, layer) in copper.iter().enumerate() {
         let slot = if at + 1 == copper.len() { COPPER - 1 } else { at };

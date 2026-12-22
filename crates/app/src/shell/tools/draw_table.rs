@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 pcbnew/tools/drawing_tool.cpp (DrawTable: the first corner and the cell grid that follows the
 // cursor). The preview is the table that the engine commits: `Engine::table_preview` runs the builder of the command.
 
-use kelvin_render::pcb::paint::{table_borders, textbox_polylines};
+use falcon_render::pcb::paint::{table_borders, textbox_polylines};
 use rune::{El, LineCap, Shape, canvas};
 use serde_json::{Value, json};
 
@@ -21,10 +21,10 @@ fn page_size(s: &State) -> Option<(i64, i64)> {
     Some(((board.page.width_mils * 25_400.0).round() as i64, (board.page.height_mils * 25_400.0).round() as i64))
 }
 
-fn table_span(table: &kelvin_engine::pcb::table::Table) -> (kelvin_engine::geom::V2, kelvin_engine::geom::V2) {
-    let mut lo = kelvin_engine::geom::V2::new(i32::MAX, i32::MAX);
-    let mut hi = kelvin_engine::geom::V2::new(i32::MIN, i32::MIN);
-    let mut extend = |p: kelvin_engine::geom::V2| {
+fn table_span(table: &falcon_engine::pcb::table::Table) -> (falcon_engine::geom::V2, falcon_engine::geom::V2) {
+    let mut lo = falcon_engine::geom::V2::new(i32::MAX, i32::MAX);
+    let mut hi = falcon_engine::geom::V2::new(i32::MIN, i32::MIN);
+    let mut extend = |p: falcon_engine::geom::V2| {
         lo.x = lo.x.min(p.x);
         lo.y = lo.y.min(p.y);
         hi.x = hi.x.max(p.x);
@@ -41,7 +41,7 @@ fn table_span(table: &kelvin_engine::pcb::table::Table) -> (kelvin_engine::geom:
     (lo, hi)
 }
 
-fn fit_first(s: &State, want: kelvin_engine::geom::V2, table: &kelvin_engine::pcb::table::Table) -> kelvin_engine::geom::V2 {
+fn fit_first(s: &State, want: falcon_engine::geom::V2, table: &falcon_engine::pcb::table::Table) -> falcon_engine::geom::V2 {
     let Some(first) = table.cells.first().map(|cell| cell.textbox.shape.start) else { return want };
     let Some((page_w, page_h)) = page_size(s) else { return want };
     let (lo, hi) = table_span(table);
@@ -52,13 +52,13 @@ fn fit_first(s: &State, want: kelvin_engine::geom::V2, table: &kelvin_engine::pc
         let clamped_min = if page - span <= 0 { 0 } else { desired_min.clamp(0, page - span) };
         (clamped_min - rel) as i32
     };
-    kelvin_engine::geom::V2::new(axis(want.x, first.x, lo.x, hi.x, page_w), axis(want.y, first.y, lo.y, hi.y, page_h))
+    falcon_engine::geom::V2::new(axis(want.x, first.x, lo.x, hi.x, page_w), axis(want.y, first.y, lo.y, hi.y, page_h))
 }
 
-pub fn fitted_at(s: &State, kind: super::draw::Kind, want: kelvin_engine::geom::V2) -> kelvin_engine::geom::V2 {
+pub fn fitted_at(s: &State, kind: super::draw::Kind, want: falcon_engine::geom::V2) -> falcon_engine::geom::V2 {
     let Some(engine) = s.engine.as_ref() else { return want };
     let Some(row) = s.doc.layer(s.doc.active_layer) else { return want };
-    let name = if s.ui.view == crate::shell::View::Footprint { kelvin_engine::pcb::layer::PcbLayerId(i32::from(row.id.0)).name() } else { row.name.clone() };
+    let name = if s.ui.view == crate::shell::View::Footprint { falcon_engine::pcb::layer::PcbLayerId(i32::from(row.id.0)).name() } else { row.name.clone() };
     let args = json!({ "layer": name, "at": [0, 0] });
     let Ok(table) = engine.board_table_preview(kind.command(), &args) else { return want };
     fit_first(s, want, &table)
@@ -79,7 +79,7 @@ pub fn board_overlay(s: &State, d: &Draw, mut out: Vec<El>) -> Vec<El> {
     let Some(first) = table.cells.first().map(|cell| cell.textbox.shape.start) else { return out };
     let shift = fit_first(s, d.end, table) - first;
     let scale = super::canvas(s).points_per_nm as f32;
-    let to_screen = |p: kelvin_engine::geom::V2| screen(s, editor(s).mirror(s, p + shift));
+    let to_screen = |p: falcon_engine::geom::V2| screen(s, editor(s).mirror(s, p + shift));
     let ink = rune::Color { a: 0.9, ..s.layer_color(s.doc.active_layer) };
     let mut shape = Shape::new();
     for (a, b, stroke) in table_borders(table) {
@@ -104,14 +104,14 @@ pub fn overlay(s: &State, d: &Draw, mut out: Vec<El>) -> Vec<El> {
     let Ok(table) = engine.table_preview(&args) else { return out };
     let c = &s.theme.c;
     let scale = super::canvas(s).points_per_nm as f32;
-    let to_screen = |p: kelvin_engine::geom::V2| screen(s, editor(s).mirror(s, p));
+    let to_screen = |p: falcon_engine::geom::V2| screen(s, editor(s).mirror(s, p));
     let halo = rune::Color { a: 0.7, ..c.ground };
     let ink = rune::Color { a: 0.8, ..s.layer_color(s.doc.active_layer) };
     let stroke = draw_marks::stroke(width as f32, scale);
     let mut shape = Shape::new();
     for cell in &table.cells {
         let (start, end) = (cell.textbox.shape.start, cell.textbox.shape.end);
-        let corners = [start, kelvin_engine::geom::V2::new(end.x, start.y), end, kelvin_engine::geom::V2::new(start.x, end.y)].map(to_screen).to_vec();
+        let corners = [start, falcon_engine::geom::V2::new(end.x, start.y), end, falcon_engine::geom::V2::new(start.x, end.y)].map(to_screen).to_vec();
         shape = shape.fill(corners.clone(), rune::Color { a: draw_marks::PREVIEW_FILL * 0.5, ..ink });
         shape = halo_stroke(shape, corners, true, stroke, ink, halo);
     }

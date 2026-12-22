@@ -3,10 +3,10 @@
 use std::fs;
 use std::path::Path;
 
-use kelvin_engine::jobs::{ExportSchNetlist, ExportSchPythonBom, JobBase, RcFormat, RcUnits, SchErc, SchNetlistFormat};
-use kelvin_engine::sch::erc;
-use kelvin_engine::sch::erc::describe::Units;
-use kelvin_engine::sch::netlist;
+use falcon_engine::jobs::{ExportSchNetlist, ExportSchPythonBom, JobBase, RcFormat, RcUnits, SchErc, SchNetlistFormat};
+use falcon_engine::sch::erc;
+use falcon_engine::sch::erc::describe::Units;
+use falcon_engine::sch::netlist;
 
 use crate::cli::common::{ERR_INVALID_INPUT_FILE, ERR_INVALID_OUTPUT_CONFLICT, ERR_RC_VIOLATIONS, ERR_UNKNOWN, EXIT_OK};
 use crate::cli::{CliError, Outcome};
@@ -130,7 +130,7 @@ pub fn write_output(path: &str, text: &str, text_mode: bool, out: &mut Outcome) 
         out.err(&format!("The output folder {} could not be created: {error}.", parent.display()));
         return Some(ERR_INVALID_OUTPUT_CONFLICT);
     }
-    let written = if text_mode { kelvin_engine::richio::write_text(Path::new(path), text.as_bytes()) } else { kelvin_engine::atomic_file::write(Path::new(path), text.as_bytes()) };
+    let written = if text_mode { falcon_engine::richio::write_text(Path::new(path), text.as_bytes()) } else { falcon_engine::atomic_file::write(Path::new(path), text.as_bytes()) };
     match written {
         Ok(()) => None,
         Err(error) => {

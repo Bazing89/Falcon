@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use kelvin_engine::action::{ActionSource, find_action};
-use kelvin_engine::core::Call;
+use falcon_engine::action::{ActionSource, find_action};
+use falcon_engine::core::Call;
 use serde_json::json;
 
 use super::keymap::{Action, pcb_action_named};
@@ -26,19 +26,19 @@ pub(super) const NO_EFFECT: &[(&str, &str)] = &[
     ("common.Interactive.updateMenu", "the handler reads the menu to update, and RunAction passes none"),
     ("common.Control.activatePointEditor", "the handles of the selection are drawn from the selection at each redraw"),
     ("common.Control.updateFind", "only the schematic editor handles it"),
-    ("common.Control.refreshPreview", "a running tool reads it to redraw its preview, and Kelvin redraws at each pointer move"),
-    ("common.Control.updateUnits", "a running tool reads it to redraw its prompts, and Kelvin takes the units at each redraw"),
-    ("common.Control.updatePreferences", "a running tool reads it to reload settings, and Kelvin reads them at each use"),
+    ("common.Control.refreshPreview", "a running tool reads it to redraw its preview, and Falcon redraws at each pointer move"),
+    ("common.Control.updateUnits", "a running tool reads it to redraw its prompts, and Falcon takes the units at each redraw"),
+    ("common.Control.updatePreferences", "a running tool reads it to reload settings, and Falcon reads them at each use"),
     ("common.InteractivePicker.pickerTool", "the picker needs the handlers of the tool that calls it"),
     ("common.InteractivePicker.pickerSubTool", "the picker needs the handlers of the tool that calls it"),
     ("common.Embed.extractFile", "no tool binds a handler to the action"),
     ("pcbnew.EditorControl.rescueAutosave", "no tool binds a handler to the action"),
-    ("pcbnew.EditorControl.trackViaSizeChanged", "the router takes the sizes while it routes, and Kelvin reads them at each segment"),
+    ("pcbnew.EditorControl.trackViaSizeChanged", "the router takes the sizes while it routes, and Falcon reads them at each segment"),
     ("pcbnew.EditorControl.angleSnapModeChanged", "the tools read the angle mode of the settings at each use"),
     ("pcbnew.EditorControl.highlightItem", "the handler reads the item to highlight, and RunAction passes none"),
     ("pcbnew.Control.updateLocalRatsnest", "the handler reads the move offset, and RunAction passes none"),
-    ("pcbnew.Control.rehatchShapes", "it rebuilds the hatch of the view cache, and Kelvin draws the hatch from the items"),
-    ("pcbnew.Control.layerChanged", "a running tool reads it to follow the active layer, and Kelvin tools read the layer at each use"),
+    ("pcbnew.Control.rehatchShapes", "it rebuilds the hatch of the view cache, and Falcon draws the hatch from the items"),
+    ("pcbnew.Control.layerChanged", "a running tool reads it to follow the active layer, and Falcon tools read the layer at each use"),
     ("pcbnew.Picker.selectItemInteractively", "the handler needs the receiver of the picked item, and RunAction passes none"),
     ("pcbnew.Picker.selectPointInteractively", "the handler needs the receiver of the picked point, and RunAction passes none"),
     ("pcbnew.InteractiveSelection.SyncSelection", "the handler reads the items of the schematic editor, and RunAction passes none"),
@@ -129,7 +129,7 @@ impl State {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::action::ACTIONS;
+    use falcon_engine::action::ACTIONS;
 
     use super::*;
 
@@ -163,18 +163,18 @@ mod tests {
         assert!(!knows_action("pcbnew.NoSuchAction"));
     }
 
-    fn text_named(s: &State, body: &str) -> kelvin_engine::kiid::Kiid {
+    fn text_named(s: &State, body: &str) -> falcon_engine::kiid::Kiid {
         let drawings = &s.engine.as_ref().unwrap().design().pcb().drawings;
         drawings.iter().find_map(|drawing| match drawing {
-            kelvin_engine::pcb::item::Drawing::Text(text) if text.base.text == body => Some(text.uuid),
+            falcon_engine::pcb::item::Drawing::Text(text) if text.base.text == body => Some(text.uuid),
             _ => None,
         }).expect("the board has the text")
     }
 
-    fn text_of(s: &State, id: kelvin_engine::kiid::Kiid) -> String {
+    fn text_of(s: &State, id: falcon_engine::kiid::Kiid) -> String {
         let drawings = &s.engine.as_ref().unwrap().design().pcb().drawings;
         drawings.iter().find_map(|drawing| match drawing {
-            kelvin_engine::pcb::item::Drawing::Text(text) if text.uuid == id => Some(text.base.text.clone()),
+            falcon_engine::pcb::item::Drawing::Text(text) if text.uuid == id => Some(text.base.text.clone()),
             _ => None,
         }).expect("the text stays on the board")
     }
@@ -201,7 +201,7 @@ mod tests {
     }
 
     #[test]
-    fn run_action_runs_the_selection_grid_and_menu_functions_that_kelvin_keeps_under_other_names() {
+    fn run_action_runs_the_selection_grid_and_menu_functions_that_falcon_keeps_under_other_names() {
         let (directory, mut s) = crate::shell::plot_board_tests::board_copy("api-names");
         let id = text_named(&s, "PIC PROGRAMMER V03");
         s.set_selection(HashSet::from([id]));
@@ -213,7 +213,7 @@ mod tests {
         assert_eq!(s.ui.grid[slot], 0, "the grid goes to the preset of the default parameter");
         s.set_selection(HashSet::from([id]));
         let (low, high) = s.selection_bounds().expect("the text has bounds");
-        s.ui.pointer = Some(tools::screen(&s, kelvin_engine::geom::V2::new((low.x + high.x) / 2, (low.y + high.y) / 2)));
+        s.ui.pointer = Some(tools::screen(&s, falcon_engine::geom::V2::new((low.x + high.x) / 2, (low.y + high.y) / 2)));
         s.run(Action::Move);
         assert!(s.tools.active.is_some(), "the move tool runs");
         s.run_pcb_action("common.Interactive.cancel");

@@ -2,20 +2,20 @@
 // lambdas), eeschema/pin_layout_cache.cpp and eeschema/sch_pin.cpp (FormatStackedPinForDisplay, GetPinRoot,
 // PinDrawOrient, StackedTextSideFlipped, RotatePin, MirrorHorizontallyPin, MirrorVerticallyPin).
 
-use kelvin_engine::font::{self, Angle, Font, Metrics, TextAttributes};
-use kelvin_engine::font::text::pen_size_for_normal;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::geom::eda_angle::ANGLE_90;
-use kelvin_engine::sch::symbol::Transform;
-use kelvin_engine::geom::trigo::rotate_point_around;
-use kelvin_engine::geom::{V2, V2D};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::erc::describe::pin_type_text;
-use kelvin_engine::sch::format::{IU_PER_MM, mils_to_iu};
-use kelvin_engine::sch::bounding_box::pin_draw_orient;
-use kelvin_engine::sch::lib_symbol::{Pin, PinOrientation, PinShape, PinType};
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::font::{self, Angle, Font, Metrics, TextAttributes};
+use falcon_engine::font::text::pen_size_for_normal;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::geom::eda_angle::ANGLE_90;
+use falcon_engine::sch::symbol::Transform;
+use falcon_engine::geom::trigo::rotate_point_around;
+use falcon_engine::geom::{V2, V2D};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::erc::describe::pin_type_text;
+use falcon_engine::sch::format::{IU_PER_MM, mils_to_iu};
+use falcon_engine::sch::bounding_box::pin_draw_orient;
+use falcon_engine::sch::lib_symbol::{Pin, PinOrientation, PinShape, PinType};
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::layer_ids::*;
 
 use super::dangling::transform_coordinate;
 use super::gal::{Gal, Prim};
@@ -619,8 +619,8 @@ mod tests {
         }
     }
 
-    use kelvin_engine::sch::bounding_box::lib_pin_bbox;
-    use kelvin_engine::sch::lib_symbol::LibSymbol;
+    use falcon_engine::sch::bounding_box::lib_pin_bbox;
+    use falcon_engine::sch::lib_symbol::LibSymbol;
 
     const ROTATIONS: [Transform; 4] = [
         Transform { x1: 1, y1: 0, x2: 0, y2: 1 },

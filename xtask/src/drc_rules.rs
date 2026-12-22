@@ -6,7 +6,7 @@ use std::process::{ExitCode, Stdio};
 use std::time::Duration;
 use std::{env, fs};
 
-use kelvin_engine::pcb::drc::registry::ported_codes;
+use falcon_engine::pcb::drc::registry::ported_codes;
 use serde_json::Value;
 
 use super::drc::{drop_capped_threaded, markers, one_sided, pair_co_located_ties, stored_uuids, type_of};
@@ -104,9 +104,9 @@ fn oracle(fixture: &Fixture, oracle_dir: &Path, work: &Path) -> Result<Value, St
 
 fn ours(fixture: &Fixture, work: &Path) -> Result<Value, String> {
     let board = fixture.prepare(work);
-    let out = work.join("kelvin-report.json");
+    let out = work.join("falcon-report.json");
     let argv: Vec<String> = std::iter::once("kicad-cli".to_string()).chain(drc_args(&out, &board)).collect();
-    let outcome = std::panic::catch_unwind(|| kelvin_ax::cli::execute(&argv)).map_err(|_| "panicked".to_string())?;
+    let outcome = std::panic::catch_unwind(|| falcon_ax::cli::execute(&argv)).map_err(|_| "panicked".to_string())?;
     let text = fs::read_to_string(&out).map_err(|_| format!("exit {}: {}", outcome.code, outcome.stderr.trim_end()))?;
     serde_json::from_str(&text).map_err(|e| format!("the report is not JSON: {e}"))
 }
@@ -158,7 +158,7 @@ pub fn compare(args: &[&str]) -> ExitCode {
         if args.first().is_some_and(|filter| !fixture.name.contains(filter)) {
             continue;
         }
-        let reports = oracle(&fixture, &oracle_dir, &work_root.join("kicad")).and_then(|theirs| Ok((ours(&fixture, &work_root.join("kelvin"))?, theirs)));
+        let reports = oracle(&fixture, &oracle_dir, &work_root.join("kicad")).and_then(|theirs| Ok((ours(&fixture, &work_root.join("falcon"))?, theirs)));
         let (ours, theirs) = match reports {
             Ok(reports) => reports,
             Err(error) => {

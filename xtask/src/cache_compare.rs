@@ -51,18 +51,18 @@ pub fn run_boards(work: &Path) -> ExitCode {
                 target.push('/');
             }
             argv.extend(["-o".to_owned(), target, input.to_string_lossy().into_owned()]);
-            let outcome = kelvin_ax::cli::execute(&argv);
-            kelvin_engine::cache::finish_writes();
+            let outcome = falcon_ax::cli::execute(&argv);
+            falcon_engine::cache::finish_writes();
             if outcome.code != 0 {
                 eprintln!("cache-compare: {argv:?} ended with code {}", outcome.code);
                 return ExitCode::FAILURE;
             }
         }
         let text = fs::read_to_string(&input).expect("read the board");
-        let parsed = kelvin_engine::pcb::parse_board(&text).expect("the board parses");
-        kelvin_engine::pcb::connectivity::algo::cache_zone_triangulations(&parsed);
-        kelvin_engine::cache::finish_writes();
-        fs::write(out.join("triangulations.txt"), kelvin_engine::pcb::connectivity::algo::zone_triangulation_text(&parsed)).expect("write the triangulations");
+        let parsed = falcon_engine::pcb::parse_board(&text).expect("the board parses");
+        falcon_engine::pcb::connectivity::algo::cache_zone_triangulations(&parsed);
+        falcon_engine::cache::finish_writes();
+        fs::write(out.join("triangulations.txt"), falcon_engine::pcb::connectivity::algo::zone_triangulation_text(&parsed)).expect("write the triangulations");
     }
     ExitCode::SUCCESS
 }
@@ -101,16 +101,16 @@ fn counter(report: &str, what: &str) -> usize {
 }
 
 pub fn compare() -> ExitCode {
-    let work = crate::private_work(env::temp_dir().join("kelvin-cache-compare"));
+    let work = crate::private_work(env::temp_dir().join("falcon-cache-compare"));
     let _ = fs::remove_dir_all(&work);
     fs::create_dir_all(&work).expect("create the work folder");
     let cache = work.join("cache");
     let mut hits = BTreeMap::new();
     for mode in ["off", "cold", "warm"] {
         let mut command = Command::new(env::current_exe().expect("the gate program has a path"));
-        command.arg("cache-compare-run").arg(&work).env("KELVIN_OFFLINE", "1").env_remove("KELVIN_CACHE_DIR");
+        command.arg("cache-compare-run").arg(&work).env("KELVIN_OFFLINE", "1").env_remove("FALCON_CACHE_DIR");
         if mode != "off" {
-            command.env("KELVIN_CACHE_DIR", &cache);
+            command.env("FALCON_CACHE_DIR", &cache);
         }
         let done = command.output().expect("start the gate program");
         let report = String::from_utf8_lossy(&done.stderr).into_owned();

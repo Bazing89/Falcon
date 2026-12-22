@@ -4,12 +4,12 @@ use std::sync::mpsc::{Receiver, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 
-use kelvin_ax::attach::tool_name;
-use kelvin_ax::ax::{Out, Reply, Started, Syntax, TOOLS, Views, base64, format_of, syntax_of};
-use kelvin_engine::ax::{self as facade, AxError, Doc, Fault, batch_error};
-use kelvin_engine::core::{Applied, Author, COMMANDS, Call, DocId, Editor, Engine, QUERIES, describe};
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
+use falcon_ax::attach::tool_name;
+use falcon_ax::ax::{Out, Reply, Started, Syntax, TOOLS, Views, base64, format_of, syntax_of};
+use falcon_engine::ax::{self as facade, AxError, Doc, Fault, batch_error};
+use falcon_engine::core::{Applied, Author, COMMANDS, Call, DocId, Editor, Engine, QUERIES, describe};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
 use rune::Waker;
 use serde_json::{Value, json};
 
@@ -33,7 +33,7 @@ pub use sheet_ghost::SheetGhost;
 pub use wire::{Event, Listening, PORT_VAR, Token, listen, port};
 
 const SUMMARY_COMMANDS: usize = 4;
-type Previewed = Result<(kelvin_engine::core::Diff, HashSet<Kiid>, Vec<std::path::PathBuf>), kelvin_engine::core::BatchError>;
+type Previewed = Result<(falcon_engine::core::Diff, HashSet<Kiid>, Vec<std::path::PathBuf>), falcon_engine::core::BatchError>;
 const OTHER_PROJECT: &str = "the user opened another project; the call did not finish on it, so run it again";
 const WIRE_NAMES: [&str; 8] = ["execute", "plugin", "vcs", "project", "preview_batch", "redo", "apply_batch", observe::OBSERVE];
 
@@ -130,7 +130,7 @@ impl Agents {
         match event {
             Event::Connected { session, .. } => self.denied.push(session),
             Event::Call { reply, .. } => {
-                let _ = reply.send(Err("the user stopped this agent in Kelvin; it can do nothing more".into()));
+                let _ = reply.send(Err("the user stopped this agent in Falcon; it can do nothing more".into()));
             }
             Event::Cancel { .. } => {}
             Event::Disconnected { session } => self.denied.retain(|known| *known != session),
@@ -218,7 +218,7 @@ impl State {
             return;
         }
         if let Some(waker) = self.waker.clone() {
-            self.listen_for_agents(port(), kelvin_engine::project::user_settings_dir().as_deref(), waker);
+            self.listen_for_agents(port(), falcon_engine::project::user_settings_dir().as_deref(), waker);
         }
     }
 
@@ -228,7 +228,7 @@ impl State {
         }
         match listen(port, dir, waker) {
             Ok(listening) => self.agents.listening(listening),
-            Err(error) if !cfg!(test) => eprintln!("kelvin: agents cannot attach on port {port}: {error}"),
+            Err(error) if !cfg!(test) => eprintln!("falcon: agents cannot attach on port {port}: {error}"),
             Err(_) => {}
         }
     }
@@ -450,7 +450,7 @@ impl State {
 
     fn agent_call(&mut self, session: u64, tool: &str, args: &Value, reply: Sender<Result<Value, String>>) {
         if self.agents.denied.contains(&session) {
-            let _ = reply.send(Err("the user stopped this agent in Kelvin; it can do nothing more".into()));
+            let _ = reply.send(Err("the user stopped this agent in Falcon; it can do nothing more".into()));
             return;
         }
         self.agent_joined(true);
@@ -677,9 +677,9 @@ impl State {
 
     fn agent_start(&mut self, session: u64, tool: &str, args: Value, reply: Sender<Result<Value, String>>) {
         if self.agents.docs.is_empty() {
-            self.agents.docs = kelvin_ax::codemode::docs();
+            self.agents.docs = falcon_ax::codemode::docs();
         }
-        let job = match kelvin_ax::ax::start(self.engine.as_mut(), &mut self.agents.views, &self.agents.docs, tool, args, Syntax::Mcp) {
+        let job = match falcon_ax::ax::start(self.engine.as_mut(), &mut self.agents.views, &self.agents.docs, tool, args, Syntax::Mcp) {
             Started::Done(answer) => {
                 let _ = reply.send(answer.map(reply_value));
                 return;
@@ -698,7 +698,7 @@ impl State {
         let generation = move || *project.lock().unwrap_or_else(PoisonError::into_inner);
         let started_on = generation();
         let running = std::thread::Builder::new()
-            .name("kelvin-agent-call".into())
+            .name("falcon-agent-call".into())
             .spawn(move || {
                 let cancelled = |consume| {
                     let mut cancelled = cancelled.lock().unwrap_or_else(PoisonError::into_inner);
@@ -737,14 +737,14 @@ impl State {
         }
         let engine = self.engine.as_ref().expect("calls arrive only with a project open");
         let mut calls = calls;
-        if let Err(failure) = kelvin_plugins::admit(engine, &mut calls) {
+        if let Err(failure) = falcon_plugins::admit(engine, &mut calls) {
             let _ = reply.send(Err(outside::said(&failure, named)));
             return;
         }
         let (mut aside, revision, previewed) = (engine.aside(), engine.revision(), calls.clone());
         let waker = self.waker.clone().or_else(|| self.agents.wake_window.clone());
         let preview = std::thread::Builder::new()
-            .name("kelvin-proposal".into())
+            .name("falcon-proposal".into())
             .spawn(move || {
                 let preview = aside.preview_batch_staged(&previewed, |_, diff| diff.added.iter().chain(&diff.modified).filter_map(|c| Kiid::parse(&c.id)).collect::<HashSet<Kiid>>());
                 if let Some(wake) = waker {
@@ -762,7 +762,7 @@ impl State {
         }
         let Proposing { session, calls, asked, named, reply, revision, preview } = self.agents.proposing.take().expect("checked above");
         let Ok(preview) = preview.join() else {
-            let _ = reply.send(Err("Kelvin could not preview the proposal".into()));
+            let _ = reply.send(Err("Falcon could not preview the proposal".into()));
             return true;
         };
         if self.engine.as_ref().is_none_or(|engine| engine.revision() != revision) {
@@ -788,11 +788,11 @@ impl State {
         });
         let (diff, (changed, sheet)) = match preview {
             Ok((diff, seen, targets)) => {
-                if let Err(failure) = kelvin_plugins::staged_inside(engine, &describe(&calls), &targets) {
+                if let Err(failure) = falcon_plugins::staged_inside(engine, &describe(&calls), &targets) {
                     let _ = reply.send(Err(outside::said(&failure, named)));
                     return;
                 }
-                if diff.is_empty() && !kelvin_plugins::runs_alone(&calls) {
+                if diff.is_empty() && !falcon_plugins::runs_alone(&calls) {
                     return self.nothing_to_review(session, calls, named, reply, diff);
                 }
                 (diff, seen)
@@ -849,7 +849,7 @@ impl State {
         let (calls, asked, mut aside, revision) = (calls.clone(), asked.clone(), engine.aside(), engine.revision());
         let waker = self.waker.clone().or_else(|| self.agents.wake_window.clone());
         let handle = std::thread::Builder::new()
-            .name("kelvin-ghost".into())
+            .name("falcon-ghost".into())
             .spawn(move || {
                 let ghost = super::ghost_diff::of_calls(&mut aside, &calls, &asked, waker.clone());
                 if let Some(wake) = waker {

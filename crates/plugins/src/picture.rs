@@ -1,4 +1,4 @@
-use kelvin_engine::fab::canvas::{Canvas, Rgb};
+use falcon_engine::fab::canvas::{Canvas, Rgb};
 
 pub const PAPER: Rgb = [244, 242, 238];
 pub const INK: Rgb = [30, 30, 32];

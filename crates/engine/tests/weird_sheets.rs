@@ -1,12 +1,12 @@
 use std::path::PathBuf;
 
-use kelvin_engine::jobs::{ExportSchPlot, RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING, SchNetlistFormat, SchPlotFormat};
-use kelvin_engine::pcb::drc::job::schematic_netlist;
-use kelvin_engine::sch::erc::describe::Units;
-use kelvin_engine::sch::erc::json_report_file;
-use kelvin_engine::sch::load_schematic;
-use kelvin_engine::sch::netlist::export_file;
-use kelvin_engine::sch::plot::job::{open_session, run_export};
+use falcon_engine::jobs::{ExportSchPlot, RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING, SchNetlistFormat, SchPlotFormat};
+use falcon_engine::pcb::drc::job::schematic_netlist;
+use falcon_engine::sch::erc::describe::Units;
+use falcon_engine::sch::erc::json_report_file;
+use falcon_engine::sch::load_schematic;
+use falcon_engine::sch::netlist::export_file;
+use falcon_engine::sch::plot::job::{open_session, run_export};
 
 fn fixture(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/weird/sheet_recursion").join(name)
@@ -182,7 +182,7 @@ fn zynq_som_sizes_a_current_date_text_with_the_date_while_the_sheet_loads() {
 fn a_current_date_and_time_come_from_the_local_clock_as_kicads_do() {
     if std::env::var_os("TZ").is_some_and(|zone| zone == "UTC-14") {
         let utc_hours = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() / 3600;
-        assert_eq!(kelvin_engine::drawing_sheet::Clock::now().time_hh_mm_ss[..2], format!("{:02}", (utc_hours + 14) % 24));
+        assert_eq!(falcon_engine::drawing_sheet::Clock::now().time_hh_mm_ss[..2], format!("{:02}", (utc_hours + 14) % 24));
         return;
     }
     let child = std::process::Command::new(std::env::current_exe().unwrap())

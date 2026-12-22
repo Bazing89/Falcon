@@ -48,7 +48,7 @@ pub(crate) struct Plan {
     #[serde(default = "default_concurrency")]
     pub(crate) concurrency: usize,
     pub(crate) baseline: Option<PathBuf>,
-    pub(crate) kelvin: Option<PathBuf>,
+    pub(crate) falcon: Option<PathBuf>,
     pub(crate) variant: Option<String>,
     pub(crate) sealed: Option<PathBuf>,
     pub(crate) change_from: Option<PathBuf>,
@@ -100,8 +100,8 @@ impl Plan {
         for family in &self.families {
             Family::parse(family)?;
         }
-        if self.families.iter().any(|family| family == "app") && !self.arms.iter().any(|arm| arm == "kelvin") {
-            return Err("the app family needs the kelvin arm".into());
+        if self.families.iter().any(|family| family == "app") && !self.arms.iter().any(|arm| arm == "falcon") {
+            return Err("the app family needs the falcon arm".into());
         }
         if self.jobs_per_family == 0 || self.repeats == 0 || self.concurrency == 0 {
             return Err("jobs_per_family, repeats and concurrency must be at least 1".into());
@@ -177,7 +177,7 @@ pub(crate) fn expand(plan: &Plan, root: &Path) -> Result<Vec<Expansion>, String>
     for arm in &plan.arms {
         let canonical = arms::by_name(arm)?.name.to_string();
         for family in &plan.families {
-            if family == "app" && canonical != "kelvin" {
+            if family == "app" && canonical != "falcon" {
                 continue;
             }
             for repeat in 0..plan.repeats as u64 {
@@ -198,7 +198,7 @@ fn folder_of(root: &Path, expansion: &Expansion) -> Result<PathBuf, String> {
 }
 
 pub(crate) struct Ctx {
-    kelvin: Option<PathBuf>,
+    falcon: Option<PathBuf>,
     model: String,
     budget_usd: f64,
     timeout: Duration,
@@ -236,7 +236,7 @@ pub(crate) fn real_runner(expansion: &Expansion, root: &Path, ctx: &Ctx) -> Resu
     let variant = parse_variant(&expansion.variant)?;
     let source = source_for(expansion, family, variant, ctx)?;
     let order = Order { family, variant, seed: expansion.seed, source: source.as_deref(), arm: spec, repeat: expansion.repeat };
-    run::run_one(&order, root, ctx.kelvin.as_deref(), &ctx.model, ctx.budget_usd, ctx.timeout)
+    run::run_one(&order, root, ctx.falcon.as_deref(), &ctx.model, ctx.budget_usd, ctx.timeout)
 }
 
 fn cleanup(folder: &Path, record: &Value, log: &Mutex<Vec<String>>) {
@@ -293,15 +293,15 @@ fn finish_design_folders(root: &Path, expansions: &[Expansion], records: &[Value
     }
 }
 
-fn kelvin_summary(records: &[Value]) -> Value {
-    let kelvin: Vec<&Value> = records.iter().filter(|record| stats::arm_of(record).as_deref() == Some("kelvin") && !stats::setup_error(record)).collect();
-    let clean = kelvin.iter().filter(|record| stats::finished_clean(record)).count();
-    let tokens: Vec<f64> = kelvin.iter().map(|record| stats::metric_value(record, "tokens")).collect();
+fn falcon_summary(records: &[Value]) -> Value {
+    let falcon: Vec<&Value> = records.iter().filter(|record| stats::arm_of(record).as_deref() == Some("falcon") && !stats::setup_error(record)).collect();
+    let clean = falcon.iter().filter(|record| stats::finished_clean(record)).count();
+    let tokens: Vec<f64> = falcon.iter().map(|record| stats::metric_value(record, "tokens")).collect();
     json!({
-        "arm": "kelvin",
-        "runs": kelvin.len(),
+        "arm": "falcon",
+        "runs": falcon.len(),
         "finished_clean": clean,
-        "finished_clean_rate": if kelvin.is_empty() { 0.0 } else { clean as f64 / kelvin.len() as f64 },
+        "finished_clean_rate": if falcon.is_empty() { 0.0 } else { clean as f64 / falcon.len() as f64 },
         "median_weighted_tokens": stats::median(&tokens),
     })
 }
@@ -310,7 +310,7 @@ fn regression_report(plan: &Plan, records: &[Value]) -> Result<(bool, String), S
     let Some(baseline_path) = &plan.baseline else { return Ok((false, "no baseline in the plan: nothing compared\n".to_string())) };
     let text = fs::read_to_string(baseline_path).map_err(|e| format!("read {}: {e}", baseline_path.display()))?;
     let baseline: Value = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", baseline_path.display()))?;
-    let now = kelvin_summary(records);
+    let now = falcon_summary(records);
     let mut lines = Vec::new();
     let base_rate = baseline["finished_clean_rate"].as_f64().unwrap_or(0.0);
     let now_rate = now["finished_clean_rate"].as_f64().unwrap_or(0.0);
@@ -323,7 +323,7 @@ fn regression_report(plan: &Plan, records: &[Value]) -> Result<(bool, String), S
         lines.push(format!("median cost-weighted tokens rose from {:.0} to {:.0} (more than 25%)", base_tokens, now_tokens));
     }
     if lines.is_empty() {
-        Ok((false, format!("no regression against {}: kelvin finished clean {} of {}, median cost-weighted tokens {:.0}\n", baseline_path.display(), now["finished_clean"], now["runs"], now_tokens)))
+        Ok((false, format!("no regression against {}: falcon finished clean {} of {}, median cost-weighted tokens {:.0}\n", baseline_path.display(), now["finished_clean"], now["runs"], now_tokens)))
     } else {
         Ok((true, format!("regression against {}:\n{}\n", baseline_path.display(), lines.join("\n"))))
     }
@@ -381,7 +381,7 @@ pub(crate) fn execute_plan(plan: &Plan, root: &Path, runner: &Runner) -> Result<
     plan.validate()?;
     fs::create_dir_all(root).map_err(|e| format!("create {}: {e}", root.display()))?;
     let expansions = expand(plan, root)?;
-    let ctx = Ctx { kelvin: plan.kelvin.clone(), model: plan.model.clone().unwrap_or_else(|| MODEL.to_string()), budget_usd: plan.max_run_usd, timeout: Duration::from_secs(plan.timeout_s), sealed: plan.sealed.clone(), change_from: plan.change_from.clone() };
+    let ctx = Ctx { falcon: plan.falcon.clone(), model: plan.model.clone().unwrap_or_else(|| MODEL.to_string()), budget_usd: plan.max_run_usd, timeout: Duration::from_secs(plan.timeout_s), sealed: plan.sealed.clone(), change_from: plan.change_from.clone() };
     let log: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
     let mut spent = 0.0f64;
     for expansion in &expansions {
@@ -497,7 +497,7 @@ pub(crate) fn execute_plan(plan: &Plan, root: &Path, runner: &Runner) -> Result<
     fs::write(root.join("suite.log"), lines.join("\n") + "\n").map_err(|e| format!("write {}: {e}", root.join("suite.log").display()))?;
     fs::write(root.join("report.md"), report_text(plan, &records, total_usd)).map_err(|e| format!("write {}: {e}", root.join("report.md").display()))?;
     fs::write(root.join("regression.md"), &regression).map_err(|e| format!("write {}: {e}", root.join("regression.md").display()))?;
-    write_json(&root.join("baseline.json"), &kelvin_summary(&records))?;
+    write_json(&root.join("baseline.json"), &falcon_summary(&records))?;
     if all_setup {
         Ok(2)
     } else if stopped.load(Ordering::Relaxed) && remaining > 0 {
@@ -539,7 +539,7 @@ pub(crate) fn default_root() -> PathBuf {
     if cfg!(windows) {
         PathBuf::from("C:/kelvin-build/bench-agent").join(date_string())
     } else {
-        home.join("kelvin-build/bench-agent").join(date_string())
+        home.join("falcon-build/bench-agent").join(date_string())
     }
 }
 
@@ -570,14 +570,14 @@ fn execute_inner(args: &[&str]) -> Result<ExitCode, String> {
             println!("  {} {} {} seed {} repeat {}", expansion.arm, expansion.family, expansion.variant, expansion.seed, expansion.repeat);
         }
         if let Some(first) = expansions.first() {
-            let ctx = Ctx { kelvin: plan.kelvin.clone(), model: plan.model.clone().unwrap_or_else(|| MODEL.to_string()), budget_usd: plan.max_run_usd, timeout: Duration::from_secs(plan.timeout_s), sealed: plan.sealed.clone(), change_from: plan.change_from.clone() };
+            let ctx = Ctx { falcon: plan.falcon.clone(), model: plan.model.clone().unwrap_or_else(|| MODEL.to_string()), budget_usd: plan.max_run_usd, timeout: Duration::from_secs(plan.timeout_s), sealed: plan.sealed.clone(), change_from: plan.change_from.clone() };
             let spec = arms::by_name(&first.arm)?;
             let family = Family::parse(&first.family)?;
             let variant = parse_variant(&first.variant)?;
             let source = source_for(first, family, variant, &ctx)?;
             let order = Order { family, variant, seed: first.seed, source: source.as_deref(), arm: spec, repeat: first.repeat };
             println!("first run:");
-            run::run(&order, &root, ctx.kelvin.as_deref(), &ctx.model, ctx.budget_usd, ctx.timeout, true)?;
+            run::run(&order, &root, ctx.falcon.as_deref(), &ctx.model, ctx.budget_usd, ctx.timeout, true)?;
         }
         return Ok(ExitCode::SUCCESS);
     }
@@ -607,11 +607,11 @@ mod tests {
 
     #[test]
     fn a_suite_restart_does_not_rerun_a_finished_job_and_keeps_the_seeds() {
-        let root = std::env::temp_dir().join(format!("kelvin-suite-a1b-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("falcon-suite-a1b-{}", std::process::id()));
         if root.exists() {
             fs::remove_dir_all(&root).unwrap();
         }
-        let plan = Plan { arms: vec!["kelvin".to_string()], families: vec!["route".to_string()], jobs_per_family: 2, repeats: 1, model: None, max_run_usd: 6.0, max_total_usd: Some(100.0), timeout_s: 1800, concurrency: 1, baseline: None, kelvin: None, variant: None, sealed: None, change_from: None, stop_after_equal_failures: None };
+        let plan = Plan { arms: vec!["falcon".to_string()], families: vec!["route".to_string()], jobs_per_family: 2, repeats: 1, model: None, max_run_usd: 6.0, max_total_usd: Some(100.0), timeout_s: 1800, concurrency: 1, baseline: None, falcon: None, variant: None, sealed: None, change_from: None, stop_after_equal_failures: None };
         let calls = Arc::new(AtomicUsize::new(0));
         let runner = {
             let calls = Arc::clone(&calls);

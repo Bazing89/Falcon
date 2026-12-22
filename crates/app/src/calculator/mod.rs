@@ -11,10 +11,10 @@ mod widgets;
 
 use std::path::PathBuf;
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::settings::json_settings::JsonSettings;
-use kelvin_engine::settings::pcb_calculator_settings::{PcbCalculatorSettings, new_pcb_calculator_settings};
-use kelvin_engine::settings::settings_manager::{Platform, calculate_user_settings_path};
+use falcon_engine::core::Engine;
+use falcon_engine::settings::json_settings::JsonSettings;
+use falcon_engine::settings::pcb_calculator_settings::{PcbCalculatorSettings, new_pcb_calculator_settings};
+use falcon_engine::settings::settings_manager::{Platform, calculate_user_settings_path};
 use rune::{Cursor, El, col, el, row, text};
 
 use crate::shell::State;

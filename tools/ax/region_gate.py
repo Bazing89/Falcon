@@ -9,19 +9,19 @@ import subprocess
 import sys
 import tempfile
 
-usage = """region_gate.py KELVIN PROJECT '{"windows": 40, "seed": 7}' | '{"around": 0.3, "max": 300}' | '{"edits": 40, "seed": 7}' [FIXED_BOXES]
+usage = """region_gate.py FALCON PROJECT '{"windows": 40, "seed": 7}' | '{"around": 0.3, "max": 300}' | '{"edits": 40, "seed": 7}' [FIXED_BOXES]
 Edit kinds: part, track and via moves, track deletes, undo, redo and undo chains, zone refills, execute previews, rule edits, added vias and
 tracks, vias and parts by large holes, flips, rotations, pad numbers, track nets and layers, zone priority, moves and names, references,
-duplicates and part deletes. The edits mode sets KELVIN_SCENE_AUDIT: each scene built from a base is also built in full with empty run caches and compared, so a
+duplicates and part deletes. The edits mode sets FALCON_SCENE_AUDIT: each scene built from a base is also built in full with empty run caches and compared, so a
 check takes about as long as a full check plus the updated scene; its timings say nothing about the speed of the updated path."""
 if len(sys.argv) < 4:
     raise SystemExit(usage)
-kelvin, project, mode = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
+falcon, project, mode = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
 fixed = json.loads(sys.argv[4]) if len(sys.argv) > 4 else []
-audit = os.path.join(tempfile.mkdtemp(prefix="kelvin-scene-audit-"), "audit.jsonl")
+audit = os.path.join(tempfile.mkdtemp(prefix="falcon-scene-audit-"), "audit.jsonl")
 atexit.register(shutil.rmtree, os.path.dirname(audit), True)
-env = dict(os.environ, KELVIN_SCENE_AUDIT=audit) if "edits" in mode else None
-server = subprocess.Popen([kelvin, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, env=env)
+env = dict(os.environ, FALCON_SCENE_AUDIT=audit) if "edits" in mode else None
+server = subprocess.Popen([falcon, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, env=env)
 sent = [0]
 BAND = 1.0
 
@@ -29,7 +29,7 @@ BAND = 1.0
 def found(args):
     key, rows, total = {"pad": "pads", "part": "parts", "track": "tracks", "via": "vias", "zone": "zones", "net": "nets"}[args["kind"]], [], 1
     while len(rows) < total:
-        code = f"const all = kelvin.find({json.dumps(args)}).{key} || []; return {{total: all.length, rows: all.slice({len(rows)}, {len(rows) + 20})}}"
+        code = f"const all = falcon.find({json.dumps(args)}).{key} || []; return {{total: all.length, rows: all.slice({len(rows)}, {len(rows) + 20})}}"
         reply = call("execute", {"code": code})
         if "hint" in reply and "cut" in reply["hint"]:
             raise SystemExit(f"find {args}: a page of 20 rows was cut")
@@ -191,7 +191,7 @@ def edit_gate(steps, seed):
             done = back + forward > 0
         elif kind == "preview" and parts:
             part, dx, dy = chance.choice(parts), round(chance.uniform(-1, 1), 3), round(chance.uniform(-1, 1), 3)
-            code = f"kelvin.apply('item.move', {{ids: ['{part['id']}'], dx: mm({dx}), dy: mm({dy})}});\nreturn kelvin.drc.local({{near: [{round(part['x'] + dx, 4)}, {round(part['y'] + dy, 4)}], radius: 3}}).took_ms"
+            code = f"falcon.apply('item.move', {{ids: ['{part['id']}'], dx: mm({dx}), dy: mm({dy})}});\nreturn falcon.drc.local({{near: [{round(part['x'] + dx, 4)}, {round(part['y'] + dy, 4)}], radius: 3}}).took_ms"
             done = attempt("execute", {"code": code, "preview": True})
         elif calls:
             done = attempt("edit", {"calls": calls})

@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use std::fs;
 
-use kelvin_engine::vcs::{HistoryConfig, HistoryFileData, HistoryManager, LocalHistory, PullResult, PushResult, Repo, clone_repository, flags, merge_pcb_text};
+use falcon_engine::vcs::{HistoryConfig, HistoryFileData, HistoryManager, LocalHistory, PullResult, PushResult, Repo, clone_repository, flags, merge_pcb_text};
 
 const LIMIT: Duration = Duration::from_secs(300);
 const BASE_TIME: i64 = 1_700_000_000;
@@ -542,7 +542,7 @@ fn pcb_merge(dir: &Path) -> Result<(), String> {
     git_refuses(dir, &["merge", "theirs"])?;
     check(git(dir, &["ls-files", "-u"])?.lines().count() == 3, "git did not leave the three stages of the board")?;
     let merge = repo.pcb_merge("b.kicad_pcb").map_err(|error| error.to_string())?;
-    let ids = |set: &BTreeSet<kelvin_engine::kiid::Kiid>| set.iter().map(ToString::to_string).collect::<Vec<_>>();
+    let ids = |set: &BTreeSet<falcon_engine::kiid::Kiid>| set.iter().map(ToString::to_string).collect::<Vec<_>>();
     let id = |number: u32| format!("00000000-0000-4000-8000-{number:012}");
     expect("modified by both", ids(&merge.both_modified), vec![id(1)])?;
     expect("modified by them, deleted by us", ids(&merge.they_modified_we_deleted), vec![id(2)])?;

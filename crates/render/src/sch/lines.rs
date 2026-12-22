@@ -2,16 +2,16 @@
 // draw( SCH_BUS_ENTRY_BASE ), drawDanglingIndicator and drawLine, with the pen widths, colours and line styles of
 // eeschema/sch_line.cpp, eeschema/sch_junction.cpp, eeschema/sch_no_connect.cpp and eeschema/sch_bus_entry.cpp.
 
-use kelvin_engine::geom::eda_angle::EdaAngle;
-use kelvin_engine::geom::trigo::calc_arc_center_d;
-use kelvin_engine::geom::{V2, V2D};
-use kelvin_engine::sch::hop_over::{build_wire_with_hop_shape, HopPiece};
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::sch::common::LineStyle;
-use kelvin_engine::sch::format::mils_to_iu;
-use kelvin_engine::sch::items::{BusEntry, Junction, Line, LineLayer, NoConnect};
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::geom::eda_angle::EdaAngle;
+use falcon_engine::geom::trigo::calc_arc_center_d;
+use falcon_engine::geom::{V2, V2D};
+use falcon_engine::sch::hop_over::{build_wire_with_hop_shape, HopPiece};
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::sch::common::LineStyle;
+use falcon_engine::sch::format::mils_to_iu;
+use falcon_engine::sch::items::{BusEntry, Junction, Line, LineLayer, NoConnect};
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::layer_ids::*;
 
 use super::gal::Prim;
 use super::inputs::ItemState;

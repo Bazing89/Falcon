@@ -99,7 +99,7 @@ fn kicad_words_reach_the_command_a_kicad_user_means() {
 #[test]
 fn a_typed_key_finds_the_command_bound_to_it_in_either_keymap() {
     let mut s = State::blank();
-    s.keymap = super::keymap::Keymap::with_hotkeys(super::keymap::Preset::Kelvin, None);
+    s.keymap = super::keymap::Keymap::with_hotkeys(super::keymap::Preset::Falcon, None);
     let hit = first(&mut s, View::Board, "mod+shift+f");
     assert_eq!(hit.target, Target::Command(Action::ImportGraphics), "{:?}", hit.label);
     assert!(hit.meta.starts_with("Key "), "{}", hit.meta);
@@ -119,7 +119,7 @@ fn a_typed_key_finds_the_command_bound_to_it_in_either_keymap() {
     std::fs::create_dir_all(&dir).unwrap();
     let stored = if mac { "Cmd+Option+9" } else { "Ctrl+Alt+9" };
     std::fs::write(dir.join("user.hotkeys"), format!("pcbnew.InteractiveDrawing.placeImportedGraphics\t{stored}\t\n")).unwrap();
-    s.keymap = super::keymap::Keymap::in_settings_dir(super::keymap::Preset::Kelvin, Some(&dir));
+    s.keymap = super::keymap::Keymap::in_settings_dir(super::keymap::Preset::Falcon, Some(&dir));
     let yours = first(&mut s, View::Board, "mod+alt+9");
     assert_eq!(yours.target, Target::Command(Action::ImportGraphics), "{:?}", yours.label);
     assert!(yours.meta.starts_with("Your key "), "{}", yours.meta);
@@ -128,7 +128,7 @@ fn a_typed_key_finds_the_command_bound_to_it_in_either_keymap() {
 
 #[test]
 fn hotkey_differences_list_is_the_difference_of_the_two_tables() {
-    let keymap = super::keymap::Keymap::in_settings_dir(super::keymap::Preset::Kelvin, None);
+    let keymap = super::keymap::Keymap::in_settings_dir(super::keymap::Preset::Falcon, None);
     let rows = super::keymap::differing(&keymap);
     let listed: std::collections::HashSet<&str> = rows.iter().map(|row| row.id).collect();
     let mac = rune::KeyPlatform::current() == rune::KeyPlatform::Mac;

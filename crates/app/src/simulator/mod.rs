@@ -22,9 +22,9 @@ mod wheel;
 
 use std::path::PathBuf;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::project::user_settings_dir;
+use falcon_engine::core::Call;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::project::user_settings_dir;
 use rune::TextEdit;
 use rune_kit::Kit;
 use serde_json::{Value, json};
@@ -39,7 +39,7 @@ use crate::shell::{State, View};
 use crate::theme::kit;
 
 pub const TITLE: &str = "Simulator";
-pub const NOT_FOUND: &str = kelvin_engine::sim::simulator::ngspice::NOT_FOUND;
+pub const NOT_FOUND: &str = falcon_engine::sim::simulator::ngspice::NOT_FOUND;
 
 fn path_file() -> Option<PathBuf> {
     user_settings_dir().filter(|_| !session_only()).map(|dir| dir.join("ngspice_path.txt"))

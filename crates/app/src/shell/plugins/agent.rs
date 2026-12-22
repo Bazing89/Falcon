@@ -1,9 +1,9 @@
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use kelvin_ax::ax::{Out, base64};
-use kelvin_ax::codemode::{self, Action, ExecuteArgs, PluginArgs, TESTS_AT_ONCE};
-use kelvin_engine::core::Author;
-use kelvin_plugins::{Invocation, Level, Limits, Mode, Plugin, Registry, Runner, Script};
+use falcon_ax::ax::{Out, base64};
+use falcon_ax::codemode::{self, Action, ExecuteArgs, PluginArgs, TESTS_AT_ONCE};
+use falcon_engine::core::Author;
+use falcon_plugins::{Invocation, Level, Limits, Mode, Plugin, Registry, Runner, Script};
 use serde_json::{Map, Value, json};
 
 use super::super::State;
@@ -43,7 +43,7 @@ impl State {
 
     fn agent_params(&self, plugin: &Plugin, given: &Map<String, Value>, out: Out) -> Result<Map<String, Value>, String> {
         let project = self.engine.as_ref().map(|engine| engine.design().dir.clone()).unwrap_or_default();
-        kelvin_plugins::files_of_project(plugin, given, &project).map_err(|failure| codemode::failed(&failure, &[], out))
+        falcon_plugins::files_of_project(plugin, given, &project).map_err(|failure| codemode::failed(&failure, &[], out))
     }
 
     fn agent_selection(&self, given: &[String]) -> Vec<String> {
@@ -54,7 +54,7 @@ impl State {
         self.agent_busy()?;
         let author = self.author_of(session);
         let mut script = Script::agent(args.code, self.level_of(session).permissions());
-        script.shell_docs = Some(kelvin_ax::codemode::external_docs);
+        script.shell_docs = Some(falcon_ax::codemode::external_docs);
         if let Some(value) = args.snapshot { script.params = serde_json::json!({"snapshot":value}); }
         script.author = Author::Agent { name: author.clone() };
         script.callable = self.native.callable();
@@ -62,7 +62,7 @@ impl State {
         script.limits = Limits::agent();
         self.settle_tools();
         let engine = self.engine.as_mut().ok_or("the app has no project open")?;
-        let run = kelvin_plugins::Session::start(engine, script, if args.preview { Mode::Preview } else { Mode::Park }).map_err(|failure| codemode::failed(&failure, &[], out))?;
+        let run = falcon_plugins::Session::start(engine, script, if args.preview { Mode::Preview } else { Mode::Park }).map_err(|failure| codemode::failed(&failure, &[], out))?;
         self.run_session(run, Origin::Agent { session, reply: reply.clone(), out, preview: args.preview }, "Agent script".to_string(), author);
         Ok(())
     }
@@ -93,7 +93,7 @@ impl State {
                 let selection = self.agent_selection(&args.selection);
                 let callable = self.native.callable();
                 self.settle_tools();
-                let external = self.opens_programs() && kelvin_plugins::asks_to_open(&args.params);
+                let external = self.opens_programs() && falcon_plugins::asks_to_open(&args.params);
                 let engine = self.engine.as_mut().ok_or("the app has no project open")?;
                 let invocation = Invocation { params: &params, selection: &selection, callable, mode: args.mode(Mode::Park), limits: None, external, level };
                 let run = self.native.runner.start(engine, &plugin, invocation).map_err(|failure| codemode::failed(&failure, &[], out))?;
@@ -115,7 +115,7 @@ impl State {
                 let (send, done) = channel();
                 let wake = self.waker.clone();
                 std::thread::Builder::new()
-                    .name("kelvin-plugin-test".into())
+                    .name("falcon-plugin-test".into())
                     .spawn(move || {
                         let mut runner = Runner { attached: true, ..Runner::default() };
                         let tested = codemode::test(&mut runner, &found, &board, unsaved, &args, level, out)

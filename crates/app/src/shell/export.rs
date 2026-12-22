@@ -125,7 +125,7 @@ pub mod scenes {
 
     pub fn failed(s: &mut State) {
         open(s, Action::ExportHyperlynx);
-        set_path(s, &std::env::temp_dir().join("kelvin-no-such-directory/board.hyp").to_string_lossy());
+        set_path(s, &std::env::temp_dir().join("falcon-no-such-directory/board.hyp").to_string_lossy());
         form::apply(s);
     }
 }

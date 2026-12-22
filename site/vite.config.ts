@@ -14,7 +14,7 @@ const escapeAttr = (s: string) =>
 
 function copyMeta(): Plugin {
   return {
-    name: 'kelvin-copy-meta',
+    name: 'falcon-copy-meta',
     transformIndexHtml(html, ctx) {
       const { meta } = JSON.parse(readFileSync('src/content/copy.json', 'utf8'));
       const display = Object.keys(ctx.bundle ?? {}).find((f) => /schibsted-grotesk-latin-wght-normal.*\.woff2$/.test(f));
@@ -53,7 +53,7 @@ function lastChanged(paths: string[]): string {
 function crawlFiles(): Plugin {
   let env: Record<string, string> = {};
   return {
-    name: 'kelvin-crawl-files',
+    name: 'falcon-crawl-files',
     apply: 'build',
     configResolved(config) {
       env = loadEnv(config.mode, config.root, 'VITE_');
@@ -65,7 +65,7 @@ function crawlFiles(): Plugin {
           .replaceAll('{{MANUAL_URLS}}', manualPages().map((d) => `  <url>\n    <loc>{{SITE_URL}}${d.href}</loc>\n    <lastmod>{{LASTMOD ${d.href.slice(1)} src/styles/docs.css docs-chrome.ts}}</lastmod>\n  </url>`).join('\n'))
           .replace(/\{\{LASTMOD ([^}]+)\}\}/g, (_, paths: string) => lastChanged(paths.split(' ')))
           .replaceAll('{{SITE_URL}}', env.VITE_SITE_URL)
-          .replaceAll('{{VERSION}}', env.VITE_KELVIN_VERSION)
+          .replaceAll('{{VERSION}}', env.VITE_FALCON_VERSION)
           .replaceAll('{{DATE}}', TODAY);
         this.emitFile({ type: 'asset', fileName, source });
       }

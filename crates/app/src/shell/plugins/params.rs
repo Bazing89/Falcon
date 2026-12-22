@@ -1,7 +1,7 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::PathBuf;
 
-use kelvin_plugins::{Failure, Image, Outcome, Param, ParamKind, Permission, Plugin, Runtime, SELECTION, Trust};
+use falcon_plugins::{Failure, Image, Outcome, Param, ParamKind, Permission, Plugin, Runtime, SELECTION, Trust};
 use rune::{Pixels, TextEdit};
 use serde_json::{Map, Value};
 
@@ -24,7 +24,7 @@ pub struct Said {
 
 impl Said {
     pub fn failed(failure: Failure) -> Said {
-        eprintln!("kelvin: {failure}");
+        eprintln!("falcon: {failure}");
         Said { failure: Some(failure), ..Said::default() }
     }
 
@@ -42,7 +42,7 @@ impl Said {
             pixels.set(image.size.0, image.size.1, image.rgba);
             pixels
         });
-        let report = kelvin_plugins::outcome(ran);
+        let report = falcon_plugins::outcome(ran);
         let summary: Vec<String> = report["result"]["summary"].as_array().into_iter().flatten().filter_map(|line| line.as_str()).map(str::to_string).collect();
         let lines = if summary.is_empty() { result_lines(&report) } else { Vec::new() };
         Said { summary, lines, files, picture, ..Said::default() }
@@ -80,7 +80,7 @@ pub struct Consent {
 
 impl Consent {
     pub(super) fn of(plugin: &Plugin) -> Option<Consent> {
-        let changed = match kelvin_plugins::trust_state(plugin) {
+        let changed = match falcon_plugins::trust_state(plugin) {
             Trust::Untrusted => false,
             Trust::Changed => true,
             Trust::NotNeeded | Trust::Trusted => return None,

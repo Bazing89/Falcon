@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 common/dialogs/panel_toolbar_customization.cpp (the page that edits the toolbar of an editor: the item list, Insert Separator, Insert Spacer, the action filter and Reset to defaults).
 
-use kelvin_engine::settings::toolbar_settings::{ToolbarConfiguration, ToolbarItem};
+use falcon_engine::settings::toolbar_settings::{ToolbarConfiguration, ToolbarItem};
 use rune::TextEdit;
 
 use super::{Preferences, panel};

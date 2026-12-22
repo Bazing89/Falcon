@@ -191,7 +191,7 @@ pub fn write_glb(document: &Document) -> Vec<u8> {
         .collect();
     let images: Vec<Value> = document.images.iter().map(|image| json!({ "name": image.name, "mimeType": "image/png", "bufferView": buffer.view(&image.png, None) })).collect();
     let mut root = Map::new();
-    root.insert("asset".into(), json!({ "version": "2.0", "generator": format!("Kelvin {}", env!("CARGO_PKG_VERSION")) }));
+    root.insert("asset".into(), json!({ "version": "2.0", "generator": format!("Falcon {}", env!("CARGO_PKG_VERSION")) }));
     root.insert("scene".into(), 0.into());
     root.insert("scenes".into(), json!([{ "nodes": [document.root] }]));
     root.insert("nodes".into(), document.nodes.iter().map(node).collect::<Vec<_>>().into());

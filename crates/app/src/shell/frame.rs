@@ -122,7 +122,7 @@ pub(crate) fn load() -> Option<SavedFrame> {
     if crate::dialogs::session_only() {
         return None;
     }
-    let dir = kelvin_engine::project::user_settings_dir()?;
+    let dir = falcon_engine::project::user_settings_dir()?;
     let section = crate::update_notice::section(&dir, "window");
     let number = |key: &str| section.get(key).and_then(Value::as_i64);
     let width = u32::try_from(number("width")?).ok()?;
@@ -144,7 +144,7 @@ fn save(frame: &SavedFrame) {
     if crate::dialogs::session_only() {
         return;
     }
-    let Some(dir) = kelvin_engine::project::user_settings_dir() else {
+    let Some(dir) = falcon_engine::project::user_settings_dir() else {
         return;
     };
     let bounds = [("x", json!(frame.x)), ("y", json!(frame.y)), ("width", json!(frame.width)), ("height", json!(frame.height))];
@@ -225,19 +225,19 @@ pub(crate) fn save_current(s: &mut State) {
 }
 
 fn window_title(tab: &str, macos: bool) -> String {
-    if tab == "Kelvin" || tab == "New tab" || tab.is_empty() {
-        return "Kelvin".to_owned();
+    if tab == "Falcon" || tab == "New tab" || tab.is_empty() {
+        return "Falcon".to_owned();
     }
     if macos {
         tab.to_owned()
     } else {
-        format!("{tab} - Kelvin")
+        format!("{tab} - Falcon")
     }
 }
 
 pub(crate) fn sync_window(s: &mut State, tx: &mut Tx, now: f64) {
     let tabs = super::workspace::tabs(s);
-    let name = tabs.iter().find(|tab| tab.active).map_or("Kelvin", |tab| tab.title.as_str());
+    let name = tabs.iter().find(|tab| tab.active).map_or("Falcon", |tab| tab.title.as_str());
     let next = (window_title(name, cfg!(target_os = "macos")), super::hud::unsaved(s), super::workspace::opened_file(s));
     if s.window_memory.title.as_ref() != Some(&next) {
         tx.set_title(next.0.clone());
@@ -298,10 +298,10 @@ mod tests {
     #[test]
     fn the_window_title_follows_the_project() {
         assert_eq!(window_title("pic_programmer", true), "pic_programmer");
-        assert_eq!(window_title("pic_programmer", false), "pic_programmer - Kelvin");
-        assert_eq!(window_title("Kelvin", true), "Kelvin");
-        assert_eq!(window_title("Kelvin", false), "Kelvin");
-        assert_eq!(window_title("New tab", false), "Kelvin");
-        assert_eq!(window_title("", true), "Kelvin");
+        assert_eq!(window_title("pic_programmer", false), "pic_programmer - Falcon");
+        assert_eq!(window_title("Falcon", true), "Falcon");
+        assert_eq!(window_title("Falcon", false), "Falcon");
+        assert_eq!(window_title("New tab", false), "Falcon");
+        assert_eq!(window_title("", true), "Falcon");
     }
 }

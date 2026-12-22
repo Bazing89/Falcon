@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use kelvin_engine::core::CREATE_PROJECT_CALL;
-use kelvin_plugins::operation;
+use falcon_engine::core::CREATE_PROJECT_CALL;
+use falcon_plugins::operation;
 use serde_json::{Value, json};
 
 use crate::cli::bounded::NAME as JOB;
@@ -9,7 +9,7 @@ use crate::cli::bounded::NAME as JOB;
 const IMPORT: &str = "part.import";
 
 pub(super) fn stages(name: &str) -> bool {
-    operation(name).is_some_and(|op| op.command && kelvin_engine::ax::stages_files(name, op.effects))
+    operation(name).is_some_and(|op| op.command && falcon_engine::ax::stages_files(name, op.effects))
 }
 
 pub(super) fn only_files(name: &str) -> bool {
@@ -38,7 +38,7 @@ pub(super) fn done_note(name: &str, preview: bool) -> &'static str {
 
 pub(super) fn failed_note(name: &str) -> &'static str {
     if name == IMPORT {
-        "the import puts back what it wrote when a write fails, but does not report a put-back that fails; if the cause is a write error, check libs/kelvin-parts and the library tables"
+        "the import puts back what it wrote when a write fails, but does not report a put-back that fails; if the cause is a write error, check libs/falcon-parts and the library tables"
     } else if name == CREATE_PROJECT_CALL {
         "a write made before the failure stays: .kicad_pro is written before .kicad_prl; look beside the schematic before a retry"
     } else {

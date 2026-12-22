@@ -1,11 +1,11 @@
 // Port of KiCad 10.0.8 qa/tests/common/test_markup_parser.cpp, test_kicad_stroke_font.cpp, test_text_attributes.cpp and test_eda_text.cpp.
 use std::cmp::Ordering;
 
-use kelvin_engine::font::markup::{parse, Node, NodeKind};
-use kelvin_engine::font::{get_font, Angle, HAlign, TextAttributes, VAlign, KICAD_FONT_NAME};
-use kelvin_engine::font::attributes::TextStyle;
-use kelvin_engine::font::layout::Placement;
-use kelvin_engine::geom::V2;
+use falcon_engine::font::markup::{parse, Node, NodeKind};
+use falcon_engine::font::{get_font, Angle, HAlign, TextAttributes, VAlign, KICAD_FONT_NAME};
+use falcon_engine::font::attributes::TextStyle;
+use falcon_engine::font::layout::Placement;
+use falcon_engine::geom::V2;
 
 fn node_to_string(node: &Node, out: &mut String) {
     out.push_str(" {");
@@ -44,7 +44,7 @@ fn markup_parse() {
     }
 }
 
-fn stroke_font() -> kelvin_engine::font::Font {
+fn stroke_font() -> falcon_engine::font::Font {
     get_font("", false, false, &[])
 }
 
@@ -157,7 +157,7 @@ fn text_attributes_compare() {
 
 #[test]
 fn eda_text_compare() {
-    use kelvin_engine::font::TextItem;
+    use falcon_engine::font::TextItem;
     let item = |text: &str, x: i32, y: i32| TextItem { shown_text: text.to_string(), draw_pos: V2::new(x, y), attributes: TextAttributes::default() };
     let mut a = item("", 0, 0);
     let mut b = item("", 0, 0);

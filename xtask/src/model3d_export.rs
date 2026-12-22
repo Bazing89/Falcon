@@ -459,11 +459,11 @@ fn f64_triplet_order(a: &[f64; 3], b: &[f64; 3]) -> std::cmp::Ordering {
 fn read_step(bytes: &[u8], scratch: &Path) -> Result<Vec<Piece>, String> {
     let text = String::from_utf8_lossy(&inflate_gzip(bytes)?).into_owned();
     fs::write(scratch, &text).map_err(|error| error.to_string())?;
-    let scene = kelvin_engine::pcb::model3d::step::load_step(scratch).map_err(|error| format!("the STEP loader: {error:?}"))?;
+    let scene = falcon_engine::pcb::model3d::step::load_step(scratch).map_err(|error| format!("the STEP loader: {error:?}"))?;
     let model = scene.get_model().ok_or("the STEP file has no meshes")?;
     let mut triangles = Vec::new();
     for mesh in &model.meshes {
-        if env::var_os("KELVIN_GATE_DEBUG").is_some() {
+        if env::var_os("FALCON_GATE_DEBUG").is_some() {
             let (mut low, mut high) = ([f32::MAX; 3], [f32::MIN; 3]);
             for position in &mesh.positions {
                 for axis in 0..3 {
@@ -539,15 +539,15 @@ fn compare_stats(label: &str, expected: &Stats, actual: &Stats, differences: &mu
     for axis in 0..3 {
         for (what, a, b) in [("min", expected.min[axis], actual.min[axis]), ("max", expected.max[axis], actual.max[axis])] {
             if (a - b).abs() > bbox_tolerance {
-                differences.push(format!("{label}: bbox {what} {} is {a:.4} in KiCad and {b:.4} in Kelvin", ["x", "y", "z"][axis]));
+                differences.push(format!("{label}: bbox {what} {} is {a:.4} in KiCad and {b:.4} in Falcon", ["x", "y", "z"][axis]));
             }
         }
     }
     if relative(expected.area, actual.area) > relative_tolerance && (expected.area - actual.area).abs() > SMALL_AREA_MM2 {
-        differences.push(format!("{label}: area {:.3} in KiCad and {:.3} in Kelvin", expected.area, actual.area));
+        differences.push(format!("{label}: area {:.3} in KiCad and {:.3} in Falcon", expected.area, actual.area));
     }
     if relative(expected.volume, actual.volume) > relative_tolerance && (expected.volume - actual.volume).abs() > SMALL_VOLUME_MM3 {
-        differences.push(format!("{label}: volume {:.3} in KiCad and {:.3} in Kelvin", expected.volume, actual.volume));
+        differences.push(format!("{label}: volume {:.3} in KiCad and {:.3} in Falcon", expected.volume, actual.volume));
     }
 }
 
@@ -559,7 +559,7 @@ fn compare_pieces(format: &str, expected: &[Piece], actual: &[Piece]) -> Vec<Str
     let mut differences = Vec::new();
     if matches!(format, "glb" | "u3d" | "3dpdf") {
         if expected.len() != actual.len() {
-            differences.push(format!("{} bodies in KiCad and {} in Kelvin", expected.len(), actual.len()));
+            differences.push(format!("{} bodies in KiCad and {} in Falcon", expected.len(), actual.len()));
         }
         let sorted = |pieces: &[Piece]| {
             let mut pieces = pieces.to_vec();
@@ -567,16 +567,16 @@ fn compare_pieces(format: &str, expected: &[Piece], actual: &[Piece]) -> Vec<Str
             pieces
         };
         for (a, b) in sorted(expected).iter().zip(sorted(actual).iter()) {
-            if env::var_os("KELVIN_GATE_DEBUG").is_some() {
+            if env::var_os("FALCON_GATE_DEBUG").is_some() {
                 let (x, y) = (stats(&a.triangles), stats(&b.triangles));
                 eprintln!("{} / {}: area {:.3} vs {:.3} volume {:.3} vs {:.3} triangles {} vs {}", a.name, b.name, x.area, y.area, x.volume, y.volume, x.triangles, y.triangles);
             }
             if a.name != b.name {
-                differences.push(format!("body name {:?} in KiCad and {:?} in Kelvin", a.name, b.name));
+                differences.push(format!("body name {:?} in KiCad and {:?} in Falcon", a.name, b.name));
             }
             if let (Some(c), Some(d)) = (a.colour.filter(|_| !a.mixed_colours), b.colour.filter(|_| !b.mixed_colours)) {
                 if (0..4).any(|i| (c[i] - d[i]).abs() > 0.01) {
-                    differences.push(format!("{}: colour {c:?} in KiCad and {d:?} in Kelvin", a.name));
+                    differences.push(format!("{}: colour {c:?} in KiCad and {d:?} in Falcon", a.name));
                 }
             }
             compare_stats(&a.name, &stats(&a.triangles), &stats(&b.triangles), &mut differences, !is_board_body(&a.name));
@@ -594,27 +594,27 @@ fn brep_source(format: &str, path: &Path) -> Result<String, String> {
 
 fn brep_differences(format: &str, expected_path: &Path, actual_path: &Path, reference: &Path) -> Result<(Vec<String>, String), String> {
     let kicad = crate::brep_read::read_brep(&brep_source(format, expected_path)?)?;
-    let kelvin = crate::brep_read::read_brep(&brep_source(format, actual_path)?)?;
+    let falcon = crate::brep_read::read_brep(&brep_source(format, actual_path)?)?;
     let mut differences = Vec::new();
     let with_models = reference.to_string_lossy().contains("-models");
-    if !with_models && kicad.solids.len() != kelvin.solids.len() {
-        differences.push(format!("{} solids and shells in KiCad and {} in Kelvin", kicad.solids.len(), kelvin.solids.len()));
+    if !with_models && kicad.solids.len() != falcon.solids.len() {
+        differences.push(format!("{} solids and shells in KiCad and {} in Falcon", kicad.solids.len(), falcon.solids.len()));
     } else if !with_models && kicad.solids.iter().all(|solid| solid.area.is_some()) {
         let sorted = |solids: &[crate::brep_read::BrepSolid]| {
             let mut boxes: Vec<(Point, Point)> = solids.iter().map(|solid| (solid.min, solid.max)).collect();
             boxes.sort_by(|a, b| f64_triplet_order(&a.0, &b.0).then(f64_triplet_order(&a.1, &b.1)));
             boxes
         };
-        for (index, (a, b)) in sorted(&kicad.solids).iter().zip(sorted(&kelvin.solids).iter()).enumerate() {
+        for (index, (a, b)) in sorted(&kicad.solids).iter().zip(sorted(&falcon.solids).iter()).enumerate() {
             for axis in 0..3 {
                 if (a.0[axis] - b.0[axis]).abs() > BBOX_TOLERANCE_MM || (a.1[axis] - b.1[axis]).abs() > BBOX_TOLERANCE_MM {
-                    differences.push(format!("solid {index}: bbox {} is {:.3}..{:.3} in KiCad and {:.3}..{:.3} in Kelvin", ["x", "y", "z"][axis], a.0[axis], a.1[axis], b.0[axis], b.1[axis]));
+                    differences.push(format!("solid {index}: bbox {} is {:.3}..{:.3} in KiCad and {:.3}..{:.3} in Falcon", ["x", "y", "z"][axis], a.0[axis], a.1[axis], b.0[axis], b.1[axis]));
                 }
             }
         }
     }
-    if env::var_os("KELVIN_GATE_DEBUG").is_some() {
-        for (label, brep) in [("KiCad", &kicad), ("Kelvin", &kelvin)] {
+    if env::var_os("FALCON_GATE_DEBUG").is_some() {
+        for (label, brep) in [("KiCad", &kicad), ("Falcon", &falcon)] {
             for solid in &brep.solids {
                 eprintln!("{label}: closed {} area {:?} volume {:?} {:?} {:?}", solid.closed, solid.area, solid.volume, solid.min, solid.max);
             }
@@ -623,24 +623,24 @@ fn brep_differences(format: &str, expected_path: &Path, actual_path: &Path, refe
     let pieces = read_step(&fs::read(reference).map_err(|error| format!("{}: {error}", reference.display()))?, &reference.with_extension("scratch.step"))?;
     let expected = stats(&pieces.iter().flat_map(|piece| piece.triangles.iter().copied()).collect::<Vec<_>>());
     let (mut min, mut max) = ([f64::MAX; 3], [f64::MIN; 3]);
-    for solid in &kelvin.solids {
+    for solid in &falcon.solids {
         for axis in 0..3 {
             min[axis] = min[axis].min(solid.min[axis]);
             max[axis] = max[axis].max(solid.max[axis]);
         }
     }
-    let area = kelvin.solids.iter().map(|solid| solid.area.map(|area| if solid.flat { area * 2.0 } else { area })).sum::<Option<f64>>().ok_or("Kelvin's BREP has a face that is not planar")?;
-    let volume = if with_models { expected.volume } else { kelvin.solids.iter().filter(|solid| solid.closed).map(|solid| solid.volume).sum::<Option<f64>>().ok_or("Kelvin's BREP has a solid without a volume")? };
+    let area = falcon.solids.iter().map(|solid| solid.area.map(|area| if solid.flat { area * 2.0 } else { area })).sum::<Option<f64>>().ok_or("Falcon's BREP has a face that is not planar")?;
+    let volume = if with_models { expected.volume } else { falcon.solids.iter().filter(|solid| solid.closed).map(|solid| solid.volume).sum::<Option<f64>>().ok_or("Falcon's BREP has a solid without a volume")? };
     let actual = Stats { min, max, area, volume, triangles: 0 };
     compare_stats("total (KiCad STEP of the same options)", &expected, &actual, &mut differences, false);
     if format == "xao" {
         let groups = |path: &Path| fs::read_to_string(path).map(|text| crate::brep_read::xao_groups(&text)).map_err(|error| error.to_string());
         let (a, b) = (groups(expected_path)?, groups(actual_path)?);
         if a != b {
-            differences.push(format!("groups {a:?} in KiCad and {b:?} in Kelvin"));
+            differences.push(format!("groups {a:?} in KiCad and {b:?} in Falcon"));
         }
     }
-    let summary = format!("{} solids, KiCad STEP area {:.1} volume {:.1}, Kelvin BREP area {:.1} volume {:.1}", kelvin.solids.len(), expected.area, expected.volume, actual.area, actual.volume);
+    let summary = format!("{} solids, KiCad STEP area {:.1} volume {:.1}, Falcon BREP area {:.1} volume {:.1}", falcon.solids.len(), expected.area, expected.volume, actual.area, actual.volume);
     Ok((differences, summary))
 }
 
@@ -676,16 +676,16 @@ pub fn compare(case: &str, filter: Option<&str>) -> ExitCode {
                 continue;
             }
         }
-        let actual_path = work.join(format!("kelvin-{case}.{extension}"));
+        let actual_path = work.join(format!("falcon-{case}.{extension}"));
         let _ = fs::remove_file(&actual_path);
         let started = Instant::now();
-        let argv: Vec<String> = ["kelvin", "pcb", "export", format]
+        let argv: Vec<String> = ["falcon", "pcb", "export", format]
             .iter()
             .map(|s| s.to_string())
             .chain(options.iter().map(|s| s.to_string()))
             .chain(["-o".into(), actual_path.to_string_lossy().into_owned(), copy.to_string_lossy().into_owned()])
             .collect();
-        let outcome = kelvin_ax::cli::execute(&argv);
+        let outcome = falcon_ax::cli::execute(&argv);
         let seconds = started.elapsed().as_secs_f64();
         if matches!(format, "brep" | "xao") {
             let reference = work.join(format!("kicad-{case}-ref.step"));
@@ -698,12 +698,12 @@ pub fn compare(case: &str, filter: Option<&str>) -> ExitCode {
                     continue;
                 }
             }
-            let (differences, summary) = brep_differences(format, &expected_path, &actual_path, &reference).unwrap_or_else(|error| (vec![format!("{error} (Kelvin exit {}: {}{})", outcome.code, outcome.stdout, outcome.stderr)], String::new()));
+            let (differences, summary) = brep_differences(format, &expected_path, &actual_path, &reference).unwrap_or_else(|error| (vec![format!("{error} (Falcon exit {}: {}{})", outcome.code, outcome.stdout, outcome.stderr)], String::new()));
             if differences.is_empty() {
                 equal += 1;
-                println!("{stem}: equal ({summary}, Kelvin {seconds:.1} s)");
+                println!("{stem}: equal ({summary}, Falcon {seconds:.1} s)");
             } else {
-                println!("{stem}: {} differences ({summary}, Kelvin {seconds:.1} s)", differences.len());
+                println!("{stem}: {} differences ({summary}, Falcon {seconds:.1} s)", differences.len());
                 for difference in differences.iter().take(25) {
                     println!("  {difference}");
                 }
@@ -715,7 +715,7 @@ pub fn compare(case: &str, filter: Option<&str>) -> ExitCode {
         let (expected, actual) = match (expected, actual) {
             (Ok(expected), Ok(actual)) => (expected, actual),
             (Err(error), _) | (_, Err(error)) => {
-                println!("{stem}: {error} (Kelvin exit {}: {}{})", outcome.code, outcome.stdout, outcome.stderr);
+                println!("{stem}: {error} (Falcon exit {}: {}{})", outcome.code, outcome.stdout, outcome.stderr);
                 failed.push(stem);
                 continue;
             }
@@ -737,11 +737,11 @@ pub fn compare(case: &str, filter: Option<&str>) -> ExitCode {
                         .collect();
                     unmatched.retain(|name| !case.contains("-models") || name == "<output> 1" || is_board_body(name));
                     if !extra.is_empty() || !unmatched.is_empty() {
-                        differences.push(format!("product names: {unmatched:?} only in KiCad and {extra:?} only in Kelvin"));
+                        differences.push(format!("product names: {unmatched:?} only in KiCad and {extra:?} only in Falcon"));
                     }
                     let missing = |from: &[[f64; 3]], into: &[[f64; 3]]| from.iter().filter(|c| !into.iter().any(|d| (0..3).all(|i| (c[i] - d[i]).abs() < 0.01))).count();
                     if missing(&expected_colours, &actual_colours) > 0 || missing(&actual_colours, &expected_colours) > 0 {
-                        differences.push(format!("colours {expected_colours:?} in KiCad and {actual_colours:?} in Kelvin"));
+                        differences.push(format!("colours {expected_colours:?} in KiCad and {actual_colours:?} in Falcon"));
                     }
                 }
                 (Err(error), _) | (_, Err(error)) => differences.push(error),
@@ -751,9 +751,9 @@ pub fn compare(case: &str, filter: Option<&str>) -> ExitCode {
         let ours = stats(&actual.iter().flat_map(|piece| piece.triangles.iter().copied()).collect::<Vec<_>>());
         if differences.is_empty() {
             equal += 1;
-            println!("{stem}: equal ({} and {} triangles, Kelvin {seconds:.1} s)", total.triangles, ours.triangles);
+            println!("{stem}: equal ({} and {} triangles, Falcon {seconds:.1} s)", total.triangles, ours.triangles);
         } else {
-            println!("{stem}: {} differences (Kelvin {seconds:.1} s)", differences.len());
+            println!("{stem}: {} differences (Falcon {seconds:.1} s)", differences.len());
             for difference in differences.iter().take(25) {
                 println!("  {difference}");
             }

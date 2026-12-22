@@ -104,7 +104,7 @@ fn the_table_selection_commands_have_a_target() {
     s.set_view(View::Board);
     super::tools::table_cells_scene(&mut s);
     let cell = s.engine.as_ref().unwrap().design().pcb().drawings.iter().rev().find_map(|drawing| match drawing {
-        kelvin_engine::pcb::item::Drawing::Table(table) => table.cells.first().map(|cell| cell.textbox.uuid),
+        falcon_engine::pcb::item::Drawing::Table(table) => table.cells.first().map(|cell| cell.textbox.uuid),
         _ => None,
     }).expect("the scene adds a table");
     s.set_selection([cell].into_iter().collect());
@@ -199,7 +199,7 @@ fn autoplace_fields_without_a_selection_or_pointer_says_why() {
     let symbol = {
         let schematic = s.engine.as_ref().unwrap().design().schematic.as_ref().unwrap();
         s.sheets.as_ref().unwrap().screen(schematic).items.iter().find_map(|item| match item {
-            kelvin_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.uuid),
+            falcon_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.uuid),
             _ => None,
         }).expect("the schematic has a symbol")
     };
@@ -248,9 +248,9 @@ fn refresh_plugins_and_draw_bezier_appear_in_the_palette_of_their_menus() {
 }
 
 #[test]
-fn rescue_says_what_kelvin_does() {
+fn rescue_says_what_falcon_does() {
     let s = State::blank();
-    assert_eq!(disabled(&s, &Target::Menu("pcbnew.EditorControl.rescueAutosave")), Some("Kelvin offers to recover a newer autosave when you open the project."));
+    assert_eq!(disabled(&s, &Target::Menu("pcbnew.EditorControl.rescueAutosave")), Some("Falcon offers to recover a newer autosave when you open the project."));
 }
 
 #[test]

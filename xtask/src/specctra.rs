@@ -5,15 +5,15 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::design_settings::BoardDesignSettings;
-use kelvin_engine::pcb::text_vars::set_project;
-use kelvin_engine::project::project_file::ProjectFile;
-use kelvin_engine::specctra::export::export_board_to_specctra_file;
-use kelvin_engine::specctra::import::import_specctra_session;
-use kelvin_engine::specctra::model::{Point, ShapeDescriptor};
-use kelvin_engine::specctra::tokens::T;
-use kelvin_engine::specctra::SpecctraDb;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::design_settings::BoardDesignSettings;
+use falcon_engine::pcb::text_vars::set_project;
+use falcon_engine::project::project_file::ProjectFile;
+use falcon_engine::specctra::export::export_board_to_specctra_file;
+use falcon_engine::specctra::import::import_specctra_session;
+use falcon_engine::specctra::model::{Point, ShapeDescriptor};
+use falcon_engine::specctra::tokens::T;
+use falcon_engine::specctra::SpecctraDb;
 
 const ORACLE: &str = "D:/kelvin/oracle/specctra";
 
@@ -72,7 +72,7 @@ fn project_of(board: &Path) -> Option<ProjectFile> {
 
 fn load(path: &Path) -> Result<(Board, Option<ProjectFile>), String> {
     let text = fs::read_to_string(path).map_err(|error| error.to_string())?;
-    let mut board = kelvin_engine::pcb::parse_board(&text).map_err(|error| error.to_string())?;
+    let mut board = falcon_engine::pcb::parse_board(&text).map_err(|error| error.to_string())?;
     set_project(&mut board, path);
     board.synchronize_properties();
     let project = project_of(path);
@@ -86,7 +86,7 @@ fn comparable(text: &str) -> Vec<String> {
 
 fn first_difference(expected: &[String], actual: &[String]) {
     if let Some(line) = (0..expected.len().max(actual.len())).find(|&i| expected.get(i) != actual.get(i)) {
-        println!("      line {}:\n      oracle: {}\n      kelvin: {}", line + 1, expected.get(line).map_or("<end>", String::as_str), actual.get(line).map_or("<end>", String::as_str));
+        println!("      line {}:\n      oracle: {}\n      falcon: {}", line + 1, expected.get(line).map_or("<end>", String::as_str), actual.get(line).map_or("<end>", String::as_str));
     }
 }
 
@@ -120,7 +120,7 @@ pub fn compare(rest: &[&str]) -> ExitCode {
         }
         different += 1;
         let differing = expected.iter().zip(&actual).filter(|(e, a)| e != a).count() + expected.len().abs_diff(actual.len());
-        println!("DIFF  {}: {differing} lines differ (oracle {} lines, kelvin {} lines, {seconds:.1} s)", case.stem, expected.len(), actual.len());
+        println!("DIFF  {}: {differing} lines differ (oracle {} lines, falcon {} lines, {seconds:.1} s)", case.stem, expected.len(), actual.len());
         first_difference(&expected, &actual);
     }
     println!("specctra-compare: {equal} equal, {different} different, {failed} failed");
@@ -284,7 +284,7 @@ pub fn ses_compare(rest: &[&str]) -> ExitCode {
         let imported = catch_unwind(AssertUnwindSafe(|| {
             let (mut board, project) = load(&case.board)?;
             let skipped = import_specctra_session(&mut board, project.as_ref(), &session).map_err(|error| error.to_string())?;
-            Ok::<_, String>((kelvin_engine::pcb::write_board(&board), skipped))
+            Ok::<_, String>((falcon_engine::pcb::write_board(&board), skipped))
         }));
         let (written, skipped) = match imported {
             Ok(Ok(result)) => result,
@@ -315,7 +315,7 @@ pub fn ses_compare(rest: &[&str]) -> ExitCode {
         let missing = expected_tracks.iter().filter(|block| !actual_tracks.contains(block)).count();
         let extra = actual_tracks.iter().filter(|block| !expected_tracks.contains(block)).count();
         println!(
-            "DIFF  {}: tracks oracle {} kelvin {} ({missing} only in KiCad, {extra} only in Kelvin); other lines oracle {} kelvin {}",
+            "DIFF  {}: tracks oracle {} falcon {} ({missing} only in KiCad, {extra} only in Falcon); other lines oracle {} falcon {}",
             case.stem,
             expected_tracks.len(),
             actual_tracks.len(),
@@ -327,7 +327,7 @@ pub fn ses_compare(rest: &[&str]) -> ExitCode {
             println!("      first track only in KiCad:\n{block}");
         }
         if let Some(block) = actual_tracks.iter().find(|block| !expected_tracks.contains(block)) {
-            println!("      first track only in Kelvin:\n{block}");
+            println!("      first track only in Falcon:\n{block}");
         }
     }
     println!("specctra-ses-compare: {equal} equal, {different} different, {failed} failed, {no_oracle} without oracle");

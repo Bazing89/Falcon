@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 3d-viewer/3d_spacenav/spnav_viewer_plugin.cpp (OnPan and OnRotate; OnButton ignores the buttons).
 
-use kelvin_engine::settings::common_settings::CommonSettings;
-use kelvin_render::model3d::camera::TrackBall;
+use falcon_engine::settings::common_settings::CommonSettings;
+use falcon_render::model3d::camera::TrackBall;
 
 pub fn on_pan(camera: &mut TrackBall, common: &CommonSettings, x: f64, y: f64, z: f64) {
     let scale = 0.0005f32 * (common.spacemouse_pan_speed as f32 / 5.0);

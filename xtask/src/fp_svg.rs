@@ -49,7 +49,7 @@ fn run_oracle(library: &Path, name: &str, case: &Case) -> Result<PathBuf, String
 
 pub fn compare(args: &[&str]) -> ExitCode {
     let (mut equal, mut different, mut kicad_failed) = (0, 0, 0);
-    let kelvin_root = oracle_root().parent().expect("the oracle directory has a parent").join("fp-svg-kelvin");
+    let falcon_root = oracle_root().parent().expect("the oracle directory has a parent").join("fp-svg-falcon");
     for name in LIBRARIES.iter().filter(|name| args.first().is_none_or(|filter| name.contains(filter))) {
         let library = private_library(name);
         for case in CASES {
@@ -61,17 +61,17 @@ pub fn compare(args: &[&str]) -> ExitCode {
                     continue;
                 }
             };
-            let actual = kelvin_root.join(name).join(case.name);
+            let actual = falcon_root.join(name).join(case.name);
             let _ = fs::remove_dir_all(&actual);
-            fs::create_dir_all(&actual).expect("create kelvin output directory");
+            fs::create_dir_all(&actual).expect("create falcon output directory");
             let mut argv = vec!["kicad-cli".to_string()];
             argv.extend(arguments(case, &library, &actual));
-            if let Ok(outcome) = std::panic::catch_unwind(|| kelvin_ax::cli::execute(&argv)) {
+            if let Ok(outcome) = std::panic::catch_unwind(|| falcon_ax::cli::execute(&argv)) {
                 if outcome.code != 0 {
-                    println!("DIFF {name} {}: kelvin exit {}", case.name, outcome.code);
+                    println!("DIFF {name} {}: falcon exit {}", case.name, outcome.code);
                 }
             } else {
-                println!("DIFF {name} {}: kelvin panicked", case.name);
+                println!("DIFF {name} {}: falcon panicked", case.name);
             }
             let (mut left, mut right) = (BTreeSet::new(), BTreeSet::new());
             files_under(&expected, &expected, &mut left);
@@ -81,8 +81,8 @@ pub fn compare(args: &[&str]) -> ExitCode {
             let mut case_different = 0;
             for file in left.union(&right) {
                 let problem = match (left.contains(file), right.contains(file)) {
-                    (true, false) => Some(format!("{file}: missing in kelvin output")),
-                    (false, true) => Some(format!("{file}: only in kelvin output")),
+                    (true, false) => Some(format!("{file}: missing in falcon output")),
+                    (false, true) => Some(format!("{file}: only in falcon output")),
                     _ => compare_file(file, &fs::read(expected.join(file)).unwrap_or_default(), &fs::read(actual.join(file)).unwrap_or_default(), &paths),
                 };
                 match problem {

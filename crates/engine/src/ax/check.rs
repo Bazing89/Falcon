@@ -468,8 +468,8 @@ impl Ax<'_> {
                 let rules: Vec<String> = report.rules.iter().map(|group| format!("{} {}", group.rule, group.count)).collect();
                 let counts = if rules.is_empty() { String::new() } else { format!(": {}", rules.join(", ")) };
                 Err(AxError::argument("violation", format!("the {name} found {} violations{counts}", report.spots.len()), match check {
-                    Checked::Drc => "run kelvin.drc() first, then pass a number from its violations, from 1 up",
-                    Checked::Erc => "run kelvin.erc() first, then pass a number from its violations, from 1 up",
+                    Checked::Drc => "run falcon.drc() first, then pass a number from its violations, from 1 up",
+                    Checked::Erc => "run falcon.erc() first, then pass a number from its violations, from 1 up",
                 }))
             }
         }
@@ -565,7 +565,7 @@ impl CheckJob {
             hint.args = args;
         }
         if !scope_args.is_empty() && check == Checked::Drc {
-            report.not_checked = Some("unconnected items, parity and other whole-board rules: kelvin.drc() or a check with no scope runs them");
+            report.not_checked = Some("unconnected items, parity and other whole-board rules: falcon.drc() or a check with no scope runs them");
         }
         if (scope_args.is_empty() || check == Checked::Erc) && !identities {
             let capped = report.rules.iter().filter(|group| group.capped).map(|group| group.rule).collect();
@@ -844,7 +844,7 @@ fn rule_hint(check: Checked, code: &str) -> &'static str {
     match (check, code) {
         (Checked::Drc, "clearance" | "hole_clearance" | "shorting_items" | "tracks_crossing") => "move one item away or reroute the track; a find near the spot lists what is close",
         (Checked::Drc, "courtyards_overlap" | "pth_inside_courtyard" | "npth_inside_courtyard") => "move one of the parts apart with the item.move command; a find near the part lists its neighbours",
-        (Checked::Drc, "unconnected_items") => "check the open endpoints with kelvin.board.opens() before routing",
+        (Checked::Drc, "unconnected_items") => "check the open endpoints with falcon.board.opens() before routing",
         (Checked::Drc, "copper_edge_clearance" | "silk_edge_clearance") => "move the item away from the board edge",
         (Checked::Drc, "silk_overlap" | "silk_over_copper" | "text_height" | "text_thickness") => "move or resize the silkscreen text, or lower the rule to a warning",
         (Checked::Drc, "track_width" | "annular_width" | "via_diameter" | "drill_out_of_range" | "connection_width") => "change the size with the item.set command, or in the net class",

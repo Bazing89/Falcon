@@ -6,8 +6,8 @@
     "head": "94b3c4699",
     "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
     "runs": 3,
-    "compilers_at_start": "0 rustc.exe, 0 cargo.exe (0 of them runs this bench), 0 kelvin*.exe",
-    "command": "TMP=C:/kelvin-build/tmp-bench TEMP=C:/kelvin-build/tmp-bench CARGO_TARGET_DIR=C:/kelvin-build/target-bench sh -c 'cargo build --profile perf -p kelvin-cli -p xtask && cargo xtask bench --runs 3 --timeout 600 --quiet-check'"
+    "compilers_at_start": "0 rustc.exe, 0 cargo.exe (0 of them runs this bench), 0 falcon*.exe",
+    "command": "TMP=C:/kelvin-build/tmp-bench TEMP=C:/kelvin-build/tmp-bench CARGO_TARGET_DIR=C:/kelvin-build/target-bench sh -c 'cargo build --profile perf -p falcon-cli -p xtask && cargo xtask bench --runs 3 --timeout 600 --quiet-check'"
   },
   "manual": {
     "scoreboard": {
@@ -16,17 +16,17 @@
     },
     "idle_memory": {
       "kicad_mb": 587.2,
-      "kelvin_mb": 242.3,
+      "falcon_mb": 242.3,
       "runs": 3,
       "source": {
-        "command": "python tools/ax/idle_memory.py --kelvin C:/kelvin-build/target-v02-seat-router/perf/kelvin.exe --out D:/kelvin/bench-runs/timing-r4-1217/idle.json --kicad-config C:/kelvin-build/tmp-effproof17am/idle-config --kicad-cache C:/kelvin-build/tmp-effproof17am/idle-cache",
+        "command": "python tools/ax/idle_memory.py --falcon C:/kelvin-build/target-v02-seat-router/perf/falcon.exe --out D:/kelvin/bench-runs/timing-r4-1217/idle.json --kicad-config C:/kelvin-build/tmp-effproof17am/idle-config --kicad-cache C:/kelvin-build/tmp-effproof17am/idle-cache",
         "date": "2026-12-17",
         "commit": "94b3c46996627f2d0e1fccbaeac9e7ec19100a73"
       }
     },
     "agent_tokens": {
       "tasks": 8,
-      "kelvin": 1020715,
+      "falcon": 1020715,
       "kicad": 2334646,
       "source": {
         "date": "2026-12-17",
@@ -40,7 +40,7 @@
       "source": {
         "date": "2026-12-17",
         "commit": "634a5e7c9f8b2e601a1e9a3b10a1407c92e05d83",
-        "command": "kelvin-app jetson-agx-thor-baseboard.kicad_pcb --script pan_zoom.json --trace frame5-N.jsonl --size 1440x900 --scale 2 --fps 60 --frames 504 (Mac mini M4, warm-up and three recorded runs), then python3 tools/ax/frame_cpu.py pan_zoom.json frame5-{1,2,3}.jsonl"
+        "command": "falcon-app jetson-agx-thor-baseboard.kicad_pcb --script pan_zoom.json --trace frame5-N.jsonl --size 1440x900 --scale 2 --fps 60 --frames 504 (Mac mini M4, warm-up and three recorded runs), then python3 tools/ax/frame_cpu.py pan_zoom.json frame5-{1,2,3}.jsonl"
       }
     },
     "rust_lines": {

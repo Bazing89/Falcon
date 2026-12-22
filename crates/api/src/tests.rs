@@ -1,12 +1,12 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::drc::code::DrcCode;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::shape::ShapeType;
-use kelvin_engine::settings::layer_ids::{LAYER_DRC_ERROR, LAYER_DRC_WARNING};
+use falcon_engine::core::Engine;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::drc::code::DrcCode;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::shape::ShapeType;
+use falcon_engine::settings::layer_ids::{LAYER_DRC_ERROR, LAYER_DRC_WARNING};
 use prost::Message;
 
 use crate::kiapi::board::commands as bc;
@@ -32,7 +32,7 @@ fn status_of(response: &ApiResponse) -> i32 {
 
 pub(crate) fn scratch(name: &str) -> PathBuf {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    let folder = std::env::temp_dir().join(format!("kelvin-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    let folder = std::env::temp_dir().join(format!("falcon-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     folder
@@ -119,7 +119,7 @@ fn save_document_of_a_board_that_is_not_open_is_a_bad_request_and_writes_nothing
     let _ = fs::remove_dir_all(&directory);
 }
 
-fn first_footprint_arc(server: &ApiServer) -> (kelvin_engine::kiid::Kiid, kelvin_engine::kiid::Kiid, V2) {
+fn first_footprint_arc(server: &ApiServer) -> (falcon_engine::kiid::Kiid, falcon_engine::kiid::Kiid, V2) {
     let (_, board) = server.engine.design().board.as_ref().expect("the server holds a board");
     board
         .footprints
@@ -133,7 +133,7 @@ fn first_footprint_arc(server: &ApiServer) -> (kelvin_engine::kiid::Kiid, kelvin
         .expect("pic_programmer has a footprint with an arc")
 }
 
-fn footprint_arc_center(server: &ApiServer, footprint_id: kelvin_engine::kiid::Kiid, shape_id: kelvin_engine::kiid::Kiid) -> V2 {
+fn footprint_arc_center(server: &ApiServer, footprint_id: falcon_engine::kiid::Kiid, shape_id: falcon_engine::kiid::Kiid) -> V2 {
     let (_, board) = server.engine.design().board.as_ref().expect("the server holds a board");
     let footprint = board.footprints.iter().find(|footprint| footprint.uuid == footprint_id).expect("the footprint stays");
     footprint
@@ -147,13 +147,13 @@ fn footprint_arc_center(server: &ApiServer, footprint_id: kelvin_engine::kiid::K
 }
 
 #[test]
-fn kelvin_move_items_moves_the_stored_arc_centre_by_the_exact_vector() {
-    let directory = pic_programmer_copy("kelvin-move-items");
+fn falcon_move_items_moves_the_stored_arc_centre_by_the_exact_vector() {
+    let directory = pic_programmer_copy("falcon-move-items");
     let mut server = ApiServer::new(Engine::open(&directory.join("pic_programmer.kicad_pcb")).expect("the board opens"));
     let (footprint_id, shape_id, before) = first_footprint_arc(&server);
     let header = Some(ct::ItemHeader { document: Some(board_document("pic_programmer.kicad_pcb")), container: None, field_mask: None });
     let delta = V2::new(1_234_567, -765_431);
-    let request = bc::KelvinMoveItems {
+    let request = bc::FalconMoveItems {
         header: header.clone(),
         items: vec![ct::Kiid { value: footprint_id.to_string() }],
         delta: Some(ct::Vector2 { x_nm: i64::from(delta.x), y_nm: i64::from(delta.y) }),
@@ -161,7 +161,7 @@ fn kelvin_move_items_moves_the_stored_arc_centre_by_the_exact_vector() {
     let response = send(&mut server, &request);
     assert_eq!(status_of(&response), ApiStatusCode::AsOk as i32);
     assert_eq!(footprint_arc_center(&server, footprint_id, shape_id), before + delta);
-    let rotate = bc::KelvinRotateItems {
+    let rotate = bc::FalconRotateItems {
         header,
         items: vec![ct::Kiid { value: footprint_id.to_string() }],
         center: None,
@@ -173,14 +173,14 @@ fn kelvin_move_items_moves_the_stored_arc_centre_by_the_exact_vector() {
 }
 
 #[test]
-fn kelvin_get_arc_centers_answers_the_stored_centre_of_each_arc_shape() {
-    let directory = pic_programmer_copy("kelvin-arc-centers");
+fn falcon_get_arc_centers_answers_the_stored_centre_of_each_arc_shape() {
+    let directory = pic_programmer_copy("falcon-arc-centers");
     let mut server = ApiServer::new(Engine::open(&directory.join("pic_programmer.kicad_pcb")).expect("the board opens"));
     let (_, shape_id, center) = first_footprint_arc(&server);
     let header = Some(ct::ItemHeader { document: Some(board_document("pic_programmer.kicad_pcb")), container: None, field_mask: None });
-    let response = send(&mut server, &bc::KelvinGetArcCenters { header });
+    let response = send(&mut server, &bc::FalconGetArcCenters { header });
     assert_eq!(status_of(&response), ApiStatusCode::AsOk as i32);
-    let answer = unpack_any::<bc::KelvinArcCentersResponse>(&response.message.expect("the response has a message")).expect("an arc centre response");
+    let answer = unpack_any::<bc::FalconArcCentersResponse>(&response.message.expect("the response has a message")).expect("an arc centre response");
     let found = answer.arcs.iter().find(|arc| arc.id.as_ref().is_some_and(|id| id.value == shape_id.to_string())).expect("the arc is listed");
     let stored = found.center.as_ref().expect("the arc has a centre");
     assert_eq!((stored.x_nm, stored.y_nm), (i64::from(center.x), i64::from(center.y)));
@@ -189,7 +189,7 @@ fn kelvin_get_arc_centers_answers_the_stored_centre_of_each_arc_shape() {
 
 #[test]
 fn run_action_answers_ok_for_a_name_that_the_editor_knows_invalid_for_another_and_posts_only_the_known() {
-    use kelvin_engine::core::AppRequest;
+    use falcon_engine::core::AppRequest;
     let directory = pic_programmer_copy("run-action");
     let mut server = ApiServer::new(Engine::open(&directory.join("pic_programmer.kicad_pcb")).expect("the board opens"));
     let run = |server: &mut ApiServer, name: &str| {
@@ -206,7 +206,7 @@ fn run_action_answers_ok_for_a_name_that_the_editor_knows_invalid_for_another_an
 
 #[test]
 fn interactive_move_items_posts_the_items_that_exist_and_refuses_when_none_exists() {
-    use kelvin_engine::core::AppRequest;
+    use falcon_engine::core::AppRequest;
     let directory = pic_programmer_copy("interactive-move");
     let mut server = ApiServer::new(Engine::open(&directory.join("pic_programmer.kicad_pcb")).expect("the board opens"));
     let footprint = server.engine.design().board.as_ref().expect("a board").1.footprints[0].uuid;
@@ -226,7 +226,7 @@ fn interactive_move_items_posts_the_items_that_exist_and_refuses_when_none_exist
 
 #[test]
 fn a_move_that_the_editor_stages_for_a_client_is_one_undo_entry_at_the_end_of_the_commit_and_none_before() {
-    use kelvin_engine::core::Call;
+    use falcon_engine::core::Call;
     let directory = pic_programmer_copy("staged-move");
     let mut server = ApiServer::new(Engine::open(&directory.join("pic_programmer.kicad_pcb")).expect("the board opens"));
     let footprint = server.engine.design().board.as_ref().expect("a board").1.footprints[0].uuid;
@@ -286,7 +286,7 @@ fn inject_drc_error_puts_a_generic_marker_on_the_board_and_answers_its_id() {
     let _ = fs::remove_dir_all(&directory);
 }
 
-fn flip(server: &mut ApiServer, file: &str, ids: &[kelvin_engine::kiid::Kiid], direction: bc::BoardFlipDirection) -> ApiResponse {
+fn flip(server: &mut ApiServer, file: &str, ids: &[falcon_engine::kiid::Kiid], direction: bc::BoardFlipDirection) -> ApiResponse {
     let header = Some(ct::ItemHeader { document: Some(board_document(file)), container: None, field_mask: None });
     let items = ids.iter().map(|id| ct::Kiid { value: id.to_string() }).collect();
     send(server, &bc::FlipItems { header, items, direction: direction as i32 })
@@ -294,7 +294,7 @@ fn flip(server: &mut ApiServer, file: &str, ids: &[kelvin_engine::kiid::Kiid], d
 
 #[test]
 fn flip_items_flips_a_pad_and_a_group_and_a_second_flip_restores_them() {
-    use kelvin_engine::pcb::pad::PadAttrib;
+    use falcon_engine::pcb::pad::PadAttrib;
     struct Case {
         label: &'static str,
         board_file: &'static str,
@@ -305,7 +305,7 @@ fn flip_items_flips_a_pad_and_a_group_and_a_second_flip_restores_them() {
         Case { label: "flip_items_flips_the_members_of_a_group_about_the_centre_of_the_group", board_file: "groups_load_save.kicad_pcb", one_item_back: false },
     ];
     for case in cases {
-        let (mut server, directory, target, board_file, read): (ApiServer, PathBuf, kelvin_engine::kiid::Kiid, &str, Box<dyn Fn(&ApiServer) -> String>) = if case.one_item_back {
+        let (mut server, directory, target, board_file, read): (ApiServer, PathBuf, falcon_engine::kiid::Kiid, &str, Box<dyn Fn(&ApiServer) -> String>) = if case.one_item_back {
             let directory = pic_programmer_copy("flip-pad");
             let server = ApiServer::new(Engine::open(&directory.join("pic_programmer.kicad_pcb")).expect("the board opens"));
             let (footprint, pad) = server.engine.design().board.as_ref().expect("a board").1.footprints.iter().find_map(|footprint| footprint.pads.iter().find(|pad| pad.attribute == PadAttrib::Smd).map(|pad| (footprint.uuid, pad.uuid))).expect("pic_programmer has an SMD pad");
@@ -348,10 +348,10 @@ fn flip_items_flips_a_pad_and_a_group_and_a_second_flip_restores_them() {
 
 #[test]
 fn hit_test_answers_a_table_cell_a_reference_image_and_a_tuning_pattern() {
-    use kelvin_engine::kiid::Kiid;
-    use kelvin_engine::pcb::footprint_bbox::reference_image_bbox;
-    use kelvin_engine::pcb::item::Drawing;
-    use kelvin_engine::pcb::track::BoardTrack;
+    use falcon_engine::kiid::Kiid;
+    use falcon_engine::pcb::footprint_bbox::reference_image_bbox;
+    use falcon_engine::pcb::item::Drawing;
+    use falcon_engine::pcb::track::BoardTrack;
     let source = PathBuf::from(std::env::var("KELVIN_REF").expect("KELVIN_REF is set in .cargo/config.toml")).join("kicad/qa/data/pcbnew");
     let directory = scratch("hit-test");
     for name in ["api_kitchen_sink.kicad_pcb", "api_kitchen_sink.kicad_pro"] {
@@ -409,7 +409,7 @@ fn hit_test_answers_a_table_cell_a_reference_image_and_a_tuning_pattern() {
 
 #[test]
 fn save_selection_to_string_of_a_table_cell_id_writes_the_whole_table_as_kicad_selects_the_table() {
-    use kelvin_engine::pcb::item::Drawing;
+    use falcon_engine::pcb::item::Drawing;
     let source = PathBuf::from(std::env::var("KELVIN_REF").expect("KELVIN_REF is set in .cargo/config.toml")).join("kicad/qa/data/pcbnew");
     let directory = scratch("selection-table");
     for name in ["api_kitchen_sink.kicad_pcb", "api_kitchen_sink.kicad_pro"] {
@@ -461,7 +461,7 @@ fn socket_send<M: prost::Name>(client: &mut crate::nng::RequestClient, token: &s
     ApiResponse::decode(client.request(&bytes).expect("the server answers").as_slice()).expect("the response decodes")
 }
 
-fn first_footprint_of(engine: &Engine) -> (kelvin_engine::kiid::Kiid, V2) {
+fn first_footprint_of(engine: &Engine) -> (falcon_engine::kiid::Kiid, V2) {
     let (_, board) = engine.design().board.as_ref().expect("a board");
     (board.footprints[0].uuid, board.footprints[0].pos)
 }
@@ -476,7 +476,7 @@ fn a_commit_dies_with_its_connection() {
     let token = api.token().to_owned();
     let (api, path, stop) = serve_on_socket(api, "commit-dies");
     let header = || Some(ct::ItemHeader { document: Some(board_document("pic_programmer.kicad_pcb")), container: None, field_mask: None });
-    let move_items = bc::KelvinMoveItems {
+    let move_items = bc::FalconMoveItems {
         header: header(),
         items: vec![ct::Kiid { value: footprint.to_string() }],
         delta: Some(ct::Vector2 { x_nm: 1_000_000, y_nm: 0 }),
@@ -520,7 +520,7 @@ fn two_connections_with_one_name_do_not_share_a_commit() {
     let token = api.token().to_owned();
     let (api, path, stop) = serve_on_socket(api, "two-connections");
     let header = || Some(ct::ItemHeader { document: Some(board_document("pic_programmer.kicad_pcb")), container: None, field_mask: None });
-    let move_items = bc::KelvinMoveItems {
+    let move_items = bc::FalconMoveItems {
         header: header(),
         items: vec![ct::Kiid { value: footprint.to_string() }],
         delta: Some(ct::Vector2 { x_nm: 1_000_000, y_nm: 0 }),
@@ -601,7 +601,7 @@ fn a_missing_board_is_a_bad_request() {
         .expect("a begin response")
         .id
         .expect("a commit id");
-    let move_items = bc::KelvinMoveItems {
+    let move_items = bc::FalconMoveItems {
         header: header(),
         items: vec![ct::Kiid { value: footprint.to_string() }],
         delta: Some(ct::Vector2 { x_nm: 1_000_000, y_nm: 0 }),
@@ -720,7 +720,7 @@ fn a_move_delta_beyond_the_range_is_a_bad_request() {
     let board_file = directory.join("pic_programmer.kicad_pcb");
     let mut server = ApiServer::new(Engine::open(&board_file).expect("the board opens"));
     let (footprint, _, _) = first_footprint_arc(&server);
-    let request = bc::KelvinMoveItems {
+    let request = bc::FalconMoveItems {
         header: Some(item_header(board_document("pic_programmer.kicad_pcb"))),
         items: vec![ct::Kiid { value: footprint.to_string() }],
         delta: Some(ct::Vector2 { x_nm: 3_000_000_000, y_nm: 0 }),

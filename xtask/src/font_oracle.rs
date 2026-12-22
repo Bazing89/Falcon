@@ -2,9 +2,9 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use kelvin_engine::font::strings::unescape_string;
-use kelvin_engine::font::{Angle, HAlign, Metrics, TextAttributes, TextItem, VAlign};
-use kelvin_engine::geom::V2;
+use falcon_engine::font::strings::unescape_string;
+use falcon_engine::font::{Angle, HAlign, Metrics, TextAttributes, TextItem, VAlign};
+use falcon_engine::geom::V2;
 
 pub fn run(args: &[&str]) -> ExitCode {
     let wanted = |name: &str| args.first().is_none_or(|filter| filter.contains(name));
@@ -252,7 +252,7 @@ fn item_for(case: &Case, index: usize, scale: f64) -> TextItem {
 }
 
 fn work_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join("kelvin-font-oracle").join(name);
+    let dir = std::env::temp_dir().join("falcon-font-oracle").join(name);
     if dir.exists() {
         fs::remove_dir_all(&dir).expect("clear work directory");
     }
@@ -515,7 +515,7 @@ fn bounds(rings: &[Ring]) -> [i64; 4] {
 fn our_rings(case: &Case, index: usize) -> Vec<Ring> {
     let mut rings = Vec::new();
     for glyph in item_for(case, index, 1.0).plot_glyphs(0, V2::ZERO, &Metrics::DEFAULT) {
-        if let kelvin_engine::font::Glyph::Outline(outline) = glyph {
+        if let falcon_engine::font::Glyph::Outline(outline) = glyph {
             for polygon in outline.polygons {
                 for ring in std::iter::once(polygon.outline).chain(polygon.holes).filter(|ring| ring.len() >= 3) {
                     rings.push(ring.iter().map(|p| (p.x as i64, -(p.y as i64))).collect());

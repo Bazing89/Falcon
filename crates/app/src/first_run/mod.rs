@@ -12,13 +12,13 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Instant;
 
-use kelvin_ax::ax::Client;
-use kelvin_engine::project::carry_over::{self, Found, Ledger, Part, Parts, Problem, Report, Scan};
-use kelvin_engine::project::env_vars::Environment;
-use kelvin_engine::project::library_table::LibraryTableType;
-use kelvin_engine::project::start_wizard::{apply_library_defaults, apply_settings_defaults, installed_kicad, invalid_global_tables, settings_need_user_input};
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::settings_manager::Platform;
+use falcon_ax::ax::Client;
+use falcon_engine::project::carry_over::{self, Found, Ledger, Part, Parts, Problem, Report, Scan};
+use falcon_engine::project::env_vars::Environment;
+use falcon_engine::project::library_table::LibraryTableType;
+use falcon_engine::project::start_wizard::{apply_library_defaults, apply_settings_defaults, installed_kicad, invalid_global_tables, settings_need_user_input};
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::settings_manager::Platform;
 use rune::{El, FileDialogOptions, Key, KeyEvent, Tx, col};
 
 use crate::dialogs::session_only;
@@ -248,7 +248,7 @@ fn demo_boards() -> Vec<Board> {
 fn begin_scan(s: &State, open: &mut FirstRun) {
     let (send, receive) = channel();
     let waker = s.waker.clone();
-    let spawned = rune::task::spawn("kelvin-first-run-scan", move || {
+    let spawned = rune::task::spawn("falcon-first-run-scan", move || {
         let scan = carry_over::scan(Platform::current(), &|name| std::env::var(name).ok());
         let _ = send.send((scan, installed_kicad()));
         if let Some(waker) = waker {
@@ -456,8 +456,8 @@ impl State {
             self.say(Kind::Refusal { near: None }, "Some files were not written", failures.join("\n"));
         }
         if fresh {
-            self.use_keymap(Preset::Kelvin);
-            ledger::record(Event::Keymap { preset: "kelvin".to_owned(), custom_keys: 0 });
+            self.use_keymap(Preset::Falcon);
+            ledger::record(Event::Keymap { preset: "falcon".to_owned(), custom_keys: 0 });
         }
         ledger::record(Event::StartedFresh);
         follow_system_by_default(self, &dir);
@@ -500,8 +500,8 @@ impl State {
             self.open_configure_paths();
         } else {
             match table {
-                LibraryTableType::Symbol => self.open_library_tables(kelvin_engine::library::LibraryKind::Symbol),
-                LibraryTableType::Footprint => self.open_library_tables(kelvin_engine::library::LibraryKind::Footprint),
+                LibraryTableType::Symbol => self.open_library_tables(falcon_engine::library::LibraryKind::Symbol),
+                LibraryTableType::Footprint => self.open_library_tables(falcon_engine::library::LibraryKind::Footprint),
                 LibraryTableType::DesignBlock => self.open_library_tables(crate::library_tables::TableKind::DesignBlock),
             }
         }
@@ -520,12 +520,12 @@ impl State {
         match carry_over::undo(&dir) {
             Ok(report) => {
                 if keys_came {
-                    self.use_keymap(Preset::Kelvin);
+                    self.use_keymap(Preset::Falcon);
                 }
                 self.load_app_settings();
                 if report.failed.is_empty() {
                     self.close_first_run();
-                    self.say(Kind::Info, "Removed what was brought over. Kelvin's own settings are back.", "");
+                    self.say(Kind::Info, "Removed what was brought over. Falcon's own settings are back.", "");
                     return;
                 }
                 let failures = report.failed.iter().map(|(path, cause)| format!("{}: {cause}", path.display())).collect::<Vec<_>>().join("\n");
@@ -601,10 +601,10 @@ impl State {
                 None => Report { library_failures: if tables { apply_library_defaults(&dir, &environment) } else { Vec::new() }, ..Report::default() },
             };
             apply_settings_defaults(&dir);
-            let skill = kelvin_ax::ax::shell::skill();
+            let skill = falcon_ax::ax::shell::skill();
             let agents = clients.into_iter().flat_map(|(machine, exe, clients)| {
                 clients.into_iter().map(|(client, config)| {
-                    let result = kelvin_ax::ax::connect(&machine, client, &exe, &skill, false).map(|_| ()).map_err(|error| error.cause.to_string());
+                    let result = falcon_ax::ax::connect(&machine, client, &exe, &skill, false).map(|_| ()).map_err(|error| error.cause.to_string());
                     (client, config, result)
                 }).collect::<Vec<_>>()
             }).collect();
@@ -613,7 +613,7 @@ impl State {
         match waker {
             Some(waker) => {
                 let (send, done) = channel();
-                let spawned = rune::task::spawn("kelvin-first-run-bring", move || {
+                let spawned = rune::task::spawn("falcon-first-run-bring", move || {
                     let _ = send.send(job());
                     waker();
                 });
@@ -687,9 +687,9 @@ impl State {
             if keys {
                 self.work_like(true, true);
             } else {
-                self.use_keymap(Preset::Kelvin);
+                self.use_keymap(Preset::Falcon);
             }
-            ledger::record(Event::Keymap { preset: if keys { "kicad".to_owned() } else { "kelvin".to_owned() }, custom_keys });
+            ledger::record(Event::Keymap { preset: if keys { "kicad".to_owned() } else { "falcon".to_owned() }, custom_keys });
         }
         if again || project.is_none() {
             let open = run(self);
@@ -697,8 +697,8 @@ impl State {
             let agents = match (open.ai, open.added) {
                 (false, _) => "AI is off".to_owned(),
                 (true, 0) => String::new(),
-                (true, 1) => "Kelvin added to 1 agent".to_owned(),
-                (true, added) => format!("Kelvin added to {added} agents"),
+                (true, 1) => "Falcon added to 1 agent".to_owned(),
+                (true, added) => format!("Falcon added to {added} agents"),
             };
             let imported = !open.imported.is_empty();
             self.close_first_run();
@@ -736,7 +736,7 @@ fn follow_system_by_default(s: &mut State, dir: &Path) {
     }
     match save_choice(dir, Choice::System) {
         Ok(()) => s.follow_system = true,
-        Err(error) => eprintln!("kelvin: the appearance setting could not be saved: {error}"),
+        Err(error) => eprintln!("falcon: the appearance setting could not be saved: {error}"),
     }
 }
 

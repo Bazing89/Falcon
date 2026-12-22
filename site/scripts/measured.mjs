@@ -53,13 +53,13 @@ function swap(text, pattern, replacement) {
 function verifySamples({ rows, runs, first_per_measured_pair: order }) {
   const same = (a, b) => Number.isFinite(a) && Number.isFinite(b) && a > 0 && Math.abs(a - b) <= Math.abs(b) * 1e-12;
   if (!Number.isInteger(runs) || runs < 1) fail('missing timed runs');
-  if (order && (order.length !== runs || order.some((side, i) => side !== (i % 2 ? 'kelvin' : 'kicad')))) fail('unexpected timing order');
+  if (order && (order.length !== runs || order.some((side, i) => side !== (i % 2 ? 'falcon' : 'kicad')))) fail('unexpected timing order');
   const seen = new Set();
   for (const row of rows) {
     const name = key(row.job, row.board);
     if (seen.has(name)) fail(`duplicate timing for ${name}`);
     seen.add(name);
-    for (const side of ['kelvin', 'kicad']) {
+    for (const side of ['falcon', 'kicad']) {
       const { runs_s: samples, median_s: reported, status } = row[side];
       if (status !== 'ok') {
         if (reported !== null) fail(`${name} has a median for a failed run`);
@@ -69,11 +69,11 @@ function verifySamples({ rows, runs, first_per_measured_pair: order }) {
       if (!Array.isArray(samples) || samples.length !== expected || !samples.every((s) => Number.isFinite(s) && s > 0)) fail(`${name} has invalid ${side} samples`);
       if (!same(reported, median(samples))) fail(`${name} has an incorrect ${side} median`);
     }
-    const good = row.kelvin.status === 'ok' && row.kicad.status === 'ok';
-    if (good ? !same(row.ratio, row.kelvin.median_s / row.kicad.median_s) : row.ratio !== null) fail(`${name} has an incorrect time ratio`);
+    const good = row.falcon.status === 'ok' && row.kicad.status === 'ok';
+    if (good ? !same(row.ratio, row.falcon.median_s / row.kicad.median_s) : row.ratio !== null) fail(`${name} has an incorrect time ratio`);
     if (good && row.kind === 'process') {
-      const valid = [row.kelvin, row.kicad].every(({ peak_bytes }) => Number.isSafeInteger(peak_bytes) && peak_bytes > 0);
-      if (!valid || !same(row.memory_ratio, row.kelvin.peak_bytes / row.kicad.peak_bytes)) fail(`${name} has an incorrect peak memory ratio`);
+      const valid = [row.falcon, row.kicad].every(({ peak_bytes }) => Number.isSafeInteger(peak_bytes) && peak_bytes > 0);
+      if (!valid || !same(row.memory_ratio, row.falcon.peak_bytes / row.kicad.peak_bytes)) fail(`${name} has an incorrect peak memory ratio`);
     }
   }
 }
@@ -100,7 +100,7 @@ export function gate({ scoreboard, markdown, inputs, published }) {
   for (const r of scoreboard.rows) {
     if (r.ratio == null) continue;
     const kc = r.kicad.counts ?? {};
-    const kv = r.kelvin.counts ?? {};
+    const kv = r.falcon.counts ?? {};
     const fields = new Set(Object.keys(kc));
     if (r.kind === 'process') {
       Object.keys(kv).forEach((name) => fields.add(name));
@@ -109,7 +109,7 @@ export function gate({ scoreboard, markdown, inputs, published }) {
     fields.delete('bytes');
     for (const name of fields) {
       if (!Number.isInteger(kc[name]) || kc[name] !== kv[name]) {
-        fail(`${key(r.job, r.board)} has different ${name} counts. KiCad ${kc[name]}, Kelvin ${kv[name]}.`);
+        fail(`${key(r.job, r.board)} has different ${name} counts. KiCad ${kc[name]}, Falcon ${kv[name]}.`);
       }
     }
   }
@@ -125,10 +125,10 @@ export function gate({ scoreboard, markdown, inputs, published }) {
   }
   const numbers = [
     inputs.idle_memory.kicad_mb,
-    inputs.idle_memory.kelvin_mb,
+    inputs.idle_memory.falcon_mb,
     inputs.idle_memory.runs,
     inputs.agent_tokens.tasks,
-    inputs.agent_tokens.kelvin,
+    inputs.agent_tokens.falcon,
     inputs.agent_tokens.kicad,
     inputs.frame_cpu.ms,
     inputs.frame_cpu.p95_ms,
@@ -142,18 +142,18 @@ export function derive({ scoreboard, inputs, published, ops }) {
   const copy = structuredClone(published.copy);
   let llms = published.llms;
 
-  const broken = rows.filter((r) => r.kelvin.status !== 'ok' || r.kelvin.median_s == null);
-  if (broken.length) fail(`Kelvin did not finish: ${broken.map((r) => key(r.job, r.board)).join('; ')}`);
+  const broken = rows.filter((r) => r.falcon.status !== 'ok' || r.falcon.median_s == null);
+  if (broken.length) fail(`Falcon did not finish: ${broken.map((r) => key(r.job, r.board)).join('; ')}`);
   const compared = rows.filter((r) => r.ratio !== null);
   const slower = compared.filter((r) => !(r.ratio < 1));
-  if (slower.length) fail(`Kelvin is not faster on: ${slower.map((r) => `${key(r.job, r.board)} (${r.ratio.toFixed(3)})`).join('; ')}. The page says it is faster on all jobs; change the claim first.`);
+  if (slower.length) fail(`Falcon is not faster on: ${slower.map((r) => `${key(r.job, r.board)} (${r.ratio.toFixed(3)})`).join('; ')}. The page says it is faster on all jobs; change the claim first.`);
 
   const at = (job) => {
     const row = rows.find((r) => r.job === job && r.board === JETSON);
     if (!row || row.ratio === null) fail(`no comparable ${job} row for ${JETSON}`);
     return row;
   };
-  const speedup = (r) => r.kicad.median_s / r.kelvin.median_s;
+  const speedup = (r) => r.kicad.median_s / r.falcon.median_s;
   const processes = compared.filter((r) => r.kind === 'process');
   const typical = median(processes.map(speedup)).toFixed(1);
   const memoryRatios = processes.filter((r) => r.memory_ratio !== null).map((r) => r.memory_ratio);
@@ -164,14 +164,14 @@ export function derive({ scoreboard, inputs, published, ops }) {
   const date = `${day} ${MONTHS[month - 1]} ${year}`;
   const cpu = scoreboard.cpu.replace(/\((R|TM)\)/g, '').replace(/\b\d+th Gen /, '');
   const runs = scoreboard.runs === 1 ? 'one timed run' : `median of ${scoreboard.runs} timed runs`;
-  const load = scoreboard.compilers_at_start.match(/^(\d+) rustc\.exe, (\d+) cargo\.exe \((\d+) of them runs this bench\), (\d+) kelvin\*\.exe$/) ?? fail(`unknown compilers_at_start: ${scoreboard.compilers_at_start}`);
-  const [rustc, cargo, own, kelvins] = load.slice(1).map(Number);
-  const quiet = rustc + cargo - own > 0 ? 'Compilers were active at the start.' : kelvins > 0 ? 'Other Kelvin processes were running at the start.' : 'No compiler was running at the start.';
+  const load = scoreboard.compilers_at_start.match(/^(\d+) rustc\.exe, (\d+) cargo\.exe \((\d+) of them runs this bench\), (\d+) falcon\*\.exe$/) ?? fail(`unknown compilers_at_start: ${scoreboard.compilers_at_start}`);
+  const [rustc, cargo, own, falcons] = load.slice(1).map(Number);
+  const quiet = rustc + cargo - own > 0 ? 'Compilers were active at the start.' : falcons > 0 ? 'Other Falcon processes were running at the start.' : 'No compiler was running at the start.';
   const provenanceText = (text) => {
     let out = swap(text, /on an? [^,]*?(?= with Windows)/, `on an ${cpu}`);
     out = swap(out, /(one timed run|median of \d+ timed runs)(?= (per|for each) job)/, runs);
     out = swap(out, /on \d{1,2} [A-Z][a-z]+ \d{4}/, `on ${date}`);
-    return swap(out, /(Compilers were active|Other Kelvin processes were running|No compiler was running) at the start\./, quiet);
+    return swap(out, /(Compilers were active|Other Falcon processes were running|No compiler was running) at the start\./, quiet);
   };
 
   copy.speed.h2 = swap(copy.speed.h2, /\d+(?=\s+measured)/, String(compared.length));
@@ -179,32 +179,32 @@ export function derive({ scoreboard, inputs, published, ops }) {
   for (const row of copy.speed.rows) {
     const r = at(SPEED_JOBS[row.job] ?? fail(`no scoreboard job for speed row ${row.job}`));
     row.kicad = Number(figure(r.kicad.median_s));
-    row.kelvin = Number(figure(r.kelvin.median_s));
+    row.falcon = Number(figure(r.falcon.median_s));
     row.times = Math.round(speedup(r));
   }
 
   const memory = (job) => {
     const r = at(job);
-    if (!r.kicad.peak_bytes || !r.kelvin.peak_bytes) fail(`no peak memory for ${job}`);
-    if (!(r.kelvin.peak_bytes < r.kicad.peak_bytes)) fail(`Kelvin does not use less memory on ${job}; change the claim first`);
-    return { kicad_mb: mb(r.kicad.peak_bytes), kelvin_mb: mb(r.kelvin.peak_bytes) };
+    if (!r.kicad.peak_bytes || !r.falcon.peak_bytes) fail(`no peak memory for ${job}`);
+    if (!(r.falcon.peak_bytes < r.kicad.peak_bytes)) fail(`Falcon does not use less memory on ${job}; change the claim first`);
+    return { kicad_mb: mb(r.kicad.peak_bytes), falcon_mb: mb(r.falcon.peak_bytes) };
   };
   const idle = inputs.idle_memory;
-  if (!(idle.kelvin_mb < idle.kicad_mb)) fail('Kelvin does not use less idle memory; change the claim first');
-  copy.memory.h2 = `${Math.round((1 - idle.kelvin_mb / idle.kicad_mb) * 100)}% less memory.`;
+  if (!(idle.falcon_mb < idle.kicad_mb)) fail('Falcon does not use less idle memory; change the claim first');
+  copy.memory.h2 = `${Math.round((1 - idle.falcon_mb / idle.kicad_mb) * 100)}% less memory.`;
   copy.memory.sub = swap(copy.memory.sub, /median of \d+ runs?/, `median of ${idle.runs} ${idle.runs === 1 ? 'run' : 'runs'}`);
-  Object.assign(copy.memory.pair, { kicad_mb: Math.round(idle.kicad_mb), kelvin_mb: Math.round(idle.kelvin_mb) });
+  Object.assign(copy.memory.pair, { kicad_mb: Math.round(idle.kicad_mb), falcon_mb: Math.round(idle.falcon_mb) });
   for (const row of copy.memory.rows) Object.assign(row, memory(MEMORY_JOBS[row.job] ?? fail(`no scoreboard job for memory row ${row.job}`)));
 
   const tokens = inputs.agent_tokens;
-  const fewer = ((1 - tokens.kelvin / tokens.kicad) * 100).toFixed(1);
-  if (!(Number(fewer) > 0)) fail('Kelvin did not use fewer tokens; change the claim first');
+  const fewer = ((1 - tokens.falcon / tokens.kicad) * 100).toFixed(1);
+  if (!(Number(fewer) > 0)) fail('Falcon did not use fewer tokens; change the claim first');
   copy.agents.stats[0].value = fewer;
   copy.agents.benchmark = `Claude Sonnet 5.5 completed all ${word(tokens.tasks)} tasks with both tools.`;
   copy.agents.report = tokens.source.report;
   const gerbers = at('pcb export gerbers');
   copy.agents.stats[1].value = String(Math.round(speedup(gerbers)));
-  for (const line of copy.agents.lines) line.s = Number(figure((line.side === 'kicad' ? gerbers.kicad : gerbers.kelvin).median_s));
+  for (const line of copy.agents.lines) line.s = Number(figure((line.side === 'kicad' ? gerbers.kicad : gerbers.falcon).median_s));
   const frame = inputs.frame_cpu;
   copy.views.stat = `Pan and zoom on a Mac mini M4 took ${frame.ms} ms median, ${frame.p95_ms} ms at the 95th percentile per frame on the CPU.`;
 
@@ -215,7 +215,7 @@ export function derive({ scoreboard, inputs, published, ops }) {
   alts['speed.h2'][1] = swap(alts['speed.h2'][1], /[\d.]+×/, `${typical}×`);
   alts['memory.h2'][0] = swap(alts['memory.h2'][0], /\d+%/, `${saved}%`);
   const open = memory('sch upgrade (load only)');
-  alts['memory.h2'][1] = `${open.kelvin_mb} MiB where KiCad peaks at ${open.kicad_mb} MiB.`;
+  alts['memory.h2'][1] = `${open.falcon_mb} MiB where KiCad peaks at ${open.kicad_mb} MiB.`;
   alts['open.h2'][0] = swap(alts['open.h2'][0], /[\d,]+(?=\s+lines)/, lines);
   copy.faq.items[0].a = swap(copy.faq.items[0].a, /[\d,]+(?=\s+lines)/, lines);
 
@@ -224,7 +224,7 @@ export function derive({ scoreboard, inputs, published, ops }) {
     .filter((r) => r.ratio === null)
     .map((r) => {
       const board = BOARD_PHRASES[r.board] ?? r.board;
-      const done = `Kelvin finished in ${figure(r.kelvin.median_s)}\u00a0s.`;
+      const done = `Falcon finished in ${figure(r.falcon.median_s)}\u00a0s.`;
       const name = opName(shortName(r.job));
       if (r.kicad.status === 'timeout') return `${name} of ${board} hit the ${scoreboard.timeout_s}\u00a0s timeout in KiCad. ${done}`;
       if (r.missing) return `${name} of ${board} has no KiCad time, because the difference of process times was not above zero. ${done}`;
@@ -238,7 +238,7 @@ export function derive({ scoreboard, inputs, published, ops }) {
       kind: r.kind,
       board: r.board,
       kicad: r.kicad.median_s ?? null,
-      kelvin: r.kelvin.median_s,
+      falcon: r.falcon.median_s,
       ratio: r.ratio,
       status: r.kicad.status ?? 'n/a',
     };
@@ -248,12 +248,12 @@ export function derive({ scoreboard, inputs, published, ops }) {
   llms = swap(llms, /Of \d+ rows, \d+ had/, `Of ${rows.length} rows, ${compared.length} had`);
   llms = swap(llms, /across \d+ whole processes was [\d.]+×/, `across ${processes.length} whole processes was ${typical}×`);
   llms = swap(llms, /^Claude Sonnet 5\.5 completed .*$/m,
-    `${copy.agents.benchmark} It used ${grouped(tokens.kelvin)} tokens with Kelvin and ${grouped(tokens.kicad)} with KiCad, including cache reads. ` +
+    `${copy.agents.benchmark} It used ${grouped(tokens.falcon)} tokens with Falcon and ${grouped(tokens.kicad)} with KiCad, including cache reads. ` +
     `That’s ${fewer}% fewer tokens overall. [Results by task](https://github.com/hridaya423/kelvin/blob/main/${copy.agents.report})`);
   for (const [label, job] of Object.entries(SPEED_JOBS)) {
     const r = at(job);
     const cell = label.replace(/[()]/g, '\\$&');
-    llms = swap(llms, new RegExp(`(?<=\\| ${cell}( \\(in-process timer\\))? \\|)[^\\n]*`), ` ${figure(r.kicad.median_s)} s | ${figure(r.kelvin.median_s)} s |`);
+    llms = swap(llms, new RegExp(`(?<=\\| ${cell}( \\(in-process timer\\))? \\|)[^\\n]*`), ` ${figure(r.kicad.median_s)} s | ${figure(r.falcon.median_s)} s |`);
   }
 
   return { copy, every, llms };

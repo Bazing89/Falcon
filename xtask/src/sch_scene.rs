@@ -297,7 +297,7 @@ pub fn compare(filter: Option<&str>) -> ExitCode {
     let example = |profile: &str| Path::new(&target).join(profile).join("examples").join("sch_snap.exe");
     let snap = if example("release").is_file() { example("release") } else { example("debug") };
     if !snap.is_file() {
-        eprintln!("{} is missing: build it with `cargo build --release -p kelvin-render --example sch_snap`", snap.display());
+        eprintln!("{} is missing: build it with `cargo build --release -p falcon-render --example sch_snap`", snap.display());
         return ExitCode::FAILURE;
     }
     let session = scratch("sch-scene");
@@ -309,7 +309,7 @@ pub fn compare(filter: Option<&str>) -> ExitCode {
         return ExitCode::FAILURE;
     }
     let (mut passed, mut failed) = (0, 0);
-    println!("{:<64} {:>9} {:>9} {:>6} {:>7} {:>8}  region (mm)", "sheet", "kelvin", "kicad", "IoU", "agree", "region");
+    println!("{:<64} {:>9} {:>9} {:>6} {:>7} {:>8}  region (mm)", "sheet", "falcon", "kicad", "IoU", "agree", "region");
     for Case { name, file, kicad_args, snap_args, fixture } in cases(&reference, filter) {
         let case_dir = root.join("cases").join(&name);
         let svg = case_dir.join(file.with_extension("svg").file_name().expect("a file has a name"));
@@ -348,14 +348,14 @@ pub fn compare(filter: Option<&str>) -> ExitCode {
                 continue;
             }
         }
-        let ours_pbm = case_dir.join("kelvin.pbm");
+        let ours_pbm = case_dir.join("falcon.pbm");
         let _ = fs::remove_file(&ours_pbm);
         let mut command = Command::new(&snap);
         command.arg(&file).arg("/").arg(format!("{px}x{py}")).arg("1").arg(&ours_pbm).arg("--plot-bw");
         command.arg("--view").arg(format!("0,0,{w_mm},{h_mm}")).args(&snap_args);
         run(&mut command, Duration::from_secs(300));
         let (Some(ours), Some(theirs)) = (Bitmap::read_pbm(&ours_pbm), Bitmap::read_pbm(&theirs_pbm)) else {
-            println!("{name:<64} no raster (kelvin {}, kicad {})", ours_pbm.is_file(), theirs_pbm.is_file());
+            println!("{name:<64} no raster (falcon {}, kicad {})", ours_pbm.is_file(), theirs_pbm.is_file());
             failed += 1;
             continue;
         };

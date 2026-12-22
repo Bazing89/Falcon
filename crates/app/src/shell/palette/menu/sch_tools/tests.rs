@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use kelvin_engine::sch::screen::Screen;
+use falcon_engine::sch::screen::Screen;
 
 use super::super::{declared, schematic_menu};
 use super::*;
@@ -132,10 +132,10 @@ fn placed_units(s: &State, reference: &str) -> Vec<i32> {
     let mut units: Vec<i32> = design
         .documents()
         .into_iter()
-        .filter(|doc| matches!(doc, kelvin_engine::core::DocId::Screen(_)))
+        .filter(|doc| matches!(doc, falcon_engine::core::DocId::Screen(_)))
         .flat_map(|doc| design.screen(doc).items.iter())
         .filter_map(|item| match item {
-            SchItem::Symbol(symbol) if kelvin_engine::sch::annotate::symbol_ref(symbol, &path) == reference => Some(symbol.unit),
+            SchItem::Symbol(symbol) if falcon_engine::sch::annotate::symbol_ref(symbol, &path) == reference => Some(symbol.unit),
             _ => None,
         })
         .collect();
@@ -153,7 +153,7 @@ fn unit_held_elsewhere(s: &mut State) -> Option<(Kiid, i32, String)> {
             let SchItem::Symbol(symbol) = item else { continue };
             let Some(lib) = screen.lib_symbols.get(&symbol.sch_symbol_library_name()) else { continue };
             for unit in (1..=lib.unit_count).filter(|unit| *unit != symbol.unit) {
-                if let Some(sheet) = kelvin_engine::core::sch_symbol::sheet_of_other_unit(design, symbol.uuid, unit) {
+                if let Some(sheet) = falcon_engine::core::sch_symbol::sheet_of_other_unit(design, symbol.uuid, unit) {
                     return Some((symbol.uuid, unit, sheet));
                 }
             }
@@ -179,7 +179,7 @@ fn choosing_a_unit_that_is_placed_already_asks_to_swap_or_duplicate_and_the_answ
                 })
             })()
             .unwrap();
-            kelvin_engine::sch::annotate::symbol_ref(symbol, &path)
+            falcon_engine::sch::annotate::symbol_ref(symbol, &path)
         };
         let reference = reference(&s);
         let before = placed_units(&s, &reference);
@@ -212,7 +212,7 @@ fn symbol_with_pins(screen: &Screen, count: usize) -> Option<(Kiid, Vec<Kiid>)> 
     screen.items.iter().find_map(|item| {
         let SchItem::Symbol(symbol) = item else { return None };
         let lib = screen.lib_symbols.get(&symbol.sch_symbol_library_name())?;
-        let placed = kelvin_engine::sch::wires::symbol_pins(symbol, Some(lib));
+        let placed = falcon_engine::sch::wires::symbol_pins(symbol, Some(lib));
         (lib.power == PowerKind::Normal && placed.len() >= count).then(|| (symbol.uuid, placed.iter().take(count).map(|pin| pin.uuid).collect()))
     })
 }
@@ -233,7 +233,7 @@ fn the_swap_pins_action_exchanges_the_positions_of_two_selected_pins_only_with_t
         let screen = s.sheets.as_ref().unwrap().screen(schematic);
         let SchItem::Symbol(symbol) = screen.items.iter().find(|item| item.uuid() == symbol).unwrap() else { unreachable!() };
         let lib = screen.lib_symbols.get(&symbol.sch_symbol_library_name());
-        let placed = kelvin_engine::sch::wires::symbol_pins(symbol, lib);
+        let placed = falcon_engine::sch::wires::symbol_pins(symbol, lib);
         pins.iter().map(|id| placed.iter().find(|pin| pin.uuid == *id).unwrap().position).collect()
     };
     let mut ran = false;

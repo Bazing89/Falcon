@@ -17,7 +17,7 @@ fn count(s: &State) -> usize {
     s.engine.as_ref().unwrap().design().pcb().footprints.len()
 }
 
-fn pasted_origin(s: &State, reference: &str) -> kelvin_engine::geom::V2 {
+fn pasted_origin(s: &State, reference: &str) -> falcon_engine::geom::V2 {
     let engine = s.engine.as_ref().unwrap();
     let footprint = engine.design().pcb().footprints.iter().find(|footprint| footprint.reference() == reference).unwrap();
     footprint.pos
@@ -64,14 +64,14 @@ fn pasted_items_follow_the_pointer_a_click_places_them_and_escape_takes_the_past
 #[test]
 fn a_bitmap_on_the_clipboard_pastes_as_a_reference_image_that_follows_the_pointer() {
     let mut s = board();
-    let images = |s: &State| s.engine.as_ref().unwrap().design().pcb().drawings.iter().filter(|drawing| matches!(drawing, kelvin_engine::pcb::item::Drawing::ReferenceImage(_))).count();
+    let images = |s: &State| s.engine.as_ref().unwrap().design().pcb().drawings.iter().filter(|drawing| matches!(drawing, falcon_engine::pcb::item::Drawing::ReferenceImage(_))).count();
     let before = images(&s);
     let mut png = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, b'I', b'H', b'D', b'R'];
     png.extend(40u32.to_be_bytes());
     png.extend(20u32.to_be_bytes());
     png.extend([8, 6, 0, 0, 0, 0, 0, 0, 0]);
     s.ui.pointer = Some([700.0, 400.0]);
-    s.paste_content("", Some(kelvin_engine::sch::items::base64_encode(&png)));
+    s.paste_content("", Some(falcon_engine::sch::items::base64_encode(&png)));
     assert_eq!(images(&s), before + 1, "the bitmap becomes a reference image");
     assert!(matches!(s.tools.active, Some(Active::Move(_))), "the image follows the pointer");
     edit::moved(&mut s, [820.0, 470.0], Mods::default());

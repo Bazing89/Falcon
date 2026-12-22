@@ -3,16 +3,16 @@
 // onLayerPresetChanged, doApplyLayerPreset) and 3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp (ToggleAppearanceManager,
 // LoadSettings): the appearance manager of the 3D view.
 
-use kelvin_engine::pcb::layer::PcbLayerId;
-use kelvin_engine::pcb::model3d::viewer::board_adapter::{
+use falcon_engine::pcb::layer::PcbLayerId;
+use falcon_engine::pcb::model3d::viewer::board_adapter::{
     BoardAdapter, DEFAULT_BACKGROUND_BOT, DEFAULT_BACKGROUND_TOP, FOLLOW_PCB, FOLLOW_PLOT_SETTINGS, LEGACY_COLORS, LEGACY_PRESET_FLAG, LayerFlags,
 };
-use kelvin_engine::project::user_settings_dir;
-use kelvin_engine::settings::color4d::Color4d;
-use kelvin_engine::settings::eda_3d_viewer_settings::{Eda3dViewerSettings, LayerPreset3d, new_eda_3d_viewer_settings};
-use kelvin_engine::settings::layer_id::map_3d_layer_to_pcb_layer;
-use kelvin_engine::settings::json_settings::JsonSettings;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::project::user_settings_dir;
+use falcon_engine::settings::color4d::Color4d;
+use falcon_engine::settings::eda_3d_viewer_settings::{Eda3dViewerSettings, LayerPreset3d, new_eda_3d_viewer_settings};
+use falcon_engine::settings::layer_id::map_3d_layer_to_pcb_layer;
+use falcon_engine::settings::json_settings::JsonSettings;
+use falcon_engine::settings::layer_ids::*;
 use rune::{Align, Cursor, El, Key, Side, col, el, row, spacer, text, text_input};
 use rune_kit::{RadioItem, glyphs};
 
@@ -54,7 +54,7 @@ struct Groups {
     options: Vec<Row>,
 }
 
-fn setting(board: &kelvin_engine::pcb::board::Board, label: &str, id: i32, tooltip: &str, eye: bool) -> Row {
+fn setting(board: &falcon_engine::pcb::board::Board, label: &str, id: i32, tooltip: &str, eye: bool) -> Row {
     let pcb = map_3d_layer_to_pcb_layer(id);
     let label = if pcb == UNDEFINED_LAYER { label.to_owned() } else { board.layer_name(PcbLayerId(pcb)) };
     Row { label, id, tooltip: tooltip.to_owned(), eye }
@@ -179,7 +179,7 @@ pub fn load_settings() -> Eda3dViewerSettings {
     if cfg.current_layer_preset == LEGACY_PRESET_FLAG {
         cfg.use_stackup_colors = false;
         if cfg.find_preset(LEGACY_COLORS).is_none() {
-            let theme = kelvin_engine::settings::color_settings::create_builtin_color_settings().remove(0).values;
+            let theme = falcon_engine::settings::color_settings::create_builtin_color_settings().remove(0).values;
             let mut preset = LayerPreset3d::new(LEGACY_COLORS);
             preset.layers = BoardAdapter::default_visible_layers();
             preset.colors = BoardAdapter::default_colors(&theme);
@@ -566,7 +566,7 @@ fn missing_model_rows(s: &State) -> El {
             let parts = s.viewer3d.parts;
             s.set_missing_model_parts(Parts { hide_synthesized: !parts.hide_synthesized, ..parts });
         })
-        .help("Keeps the models found in the installed libraries and leaves out the parts that Kelvin built.")
+        .help("Keeps the models found in the installed libraries and leaves out the parts that Falcon built.")
     });
     col().key("missing-models3d").children(fill).children(hide)
 }

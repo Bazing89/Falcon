@@ -5,12 +5,12 @@ use std::process::{Command, ExitCode, Stdio};
 use std::time::{Duration, Instant};
 use std::{env, fs};
 
-use kelvin_engine::geom::shape_poly_set::ShapePolySet;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::layer::PcbLayerId;
-use kelvin_engine::pcb::zone::{ptr_cmp_zones, Zone};
-use kelvin_engine::pcb::zone_fill::{fill_board_zones, fill_board_zones_subset, FillReport, Memo};
+use falcon_engine::geom::shape_poly_set::ShapePolySet;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::layer::PcbLayerId;
+use falcon_engine::pcb::zone::{ptr_cmp_zones, Zone};
+use falcon_engine::pcb::zone_fill::{fill_board_zones, fill_board_zones_subset, FillReport, Memo};
 
 const ORACLE_TIMEOUT: Duration = Duration::from_secs(1800);
 
@@ -133,7 +133,7 @@ fn refill_with_kicad(board: &Path, copy: &Path) -> Result<f64, String> {
 
 fn read_board(path: &Path) -> Result<Board, String> {
     let text = fs::read_to_string(path).map_err(|e| e.to_string())?;
-    kelvin_engine::pcb::parse_board(&text).map_err(|e| format!("line {}: {}", e.line, e.message))
+    falcon_engine::pcb::parse_board(&text).map_err(|e| format!("line {}: {}", e.line, e.message))
 }
 
 #[derive(Default)]
@@ -282,7 +282,7 @@ pub fn compare(rest: &[&str]) -> ExitCode {
                 ));
                 if outline_points(a) != outline_points(b) {
                     let listed = |zone: &Zone| outline_points(zone).iter().flatten().map(|p| format!("({},{})", p.x, p.y)).collect::<Vec<_>>().join(" ");
-                    details.push(format!("    Kelvin outline: {}", listed(a)));
+                    details.push(format!("    Falcon outline: {}", listed(a)));
                     details.push(format!("    KiCad outline:  {}", listed(b)));
                 }
             }
@@ -310,7 +310,7 @@ pub fn compare(rest: &[&str]) -> ExitCode {
                     ));
                     let shown = |vertices: &[V2]| vertices.iter().take(4).map(|p| format!("({},{})", p.x, p.y)).collect::<Vec<_>>().join(" ");
                     details.push(format!(
-                        "    vertices only in Kelvin ({}): {}; only in KiCad ({}): {}",
+                        "    vertices only in Falcon ({}): {}; only in KiCad ({}): {}",
                         diff.ours_only.len(),
                         shown(&diff.ours_only),
                         diff.theirs_only.len(),
@@ -425,28 +425,28 @@ pub(crate) fn without_new_uuids(source: &str, written: &str) -> String {
 }
 
 pub fn memo_from_env() {
-    let on = env::var("KELVIN_FILL_MEMO").is_ok_and(|mode| mode == "on");
-    if let Some(min) = env::var("KELVIN_FILL_MEMO_MIN_VERTICES").ok().and_then(|min| min.parse().ok()) {
-        kelvin_engine::pcb::zone_fill::set_fill_memo_min_vertices(min);
+    let on = env::var("FALCON_FILL_MEMO").is_ok_and(|mode| mode == "on");
+    if let Some(min) = env::var("FALCON_FILL_MEMO_MIN_VERTICES").ok().and_then(|min| min.parse().ok()) {
+        falcon_engine::pcb::zone_fill::set_fill_memo_min_vertices(min);
     }
-    kelvin_engine::pcb::zone_fill::set_fill_memo_enabled(on);
+    falcon_engine::pcb::zone_fill::set_fill_memo_enabled(on);
 }
 
 pub fn gate_memo() -> Option<Memo> {
-    let on = env::var("KELVIN_FILL_MEMO").is_ok_and(|mode| mode == "on");
-    let min = env::var("KELVIN_FILL_MEMO_MIN_VERTICES").ok().and_then(|min| min.parse().ok()).unwrap_or(3000);
-    on.then(|| Memo::new(kelvin_engine::geom::memo::DEFAULT_BUDGET_BYTES, min))
+    let on = env::var("FALCON_FILL_MEMO").is_ok_and(|mode| mode == "on");
+    let min = env::var("FALCON_FILL_MEMO_MIN_VERTICES").ok().and_then(|min| min.parse().ok()).unwrap_or(3000);
+    on.then(|| Memo::new(falcon_engine::geom::memo::DEFAULT_BUDGET_BYTES, min))
 }
 
 fn gate_fill(board: &mut Board, path: &Path) -> FillReport {
-    if !kelvin_engine::pcb::zone_fill::fill_memo_policy() || env::var_os("KELVIN_FILL_MEMO_WARM").is_none() {
+    if !falcon_engine::pcb::zone_fill::fill_memo_policy() || env::var_os("FALCON_FILL_MEMO_WARM").is_none() {
         return fill_board_zones(board, path);
     }
     let mut cold = board.clone();
     fill_board_zones(&mut cold, path);
     let report = fill_board_zones(board, path);
     assert!(
-        kelvin_engine::pcb::write_board(&cold) == kelvin_engine::pcb::write_board(board),
+        falcon_engine::pcb::write_board(&cold) == falcon_engine::pcb::write_board(board),
         "{}: the fill with a warm memo differs from the fill with a cold memo",
         path.display()
     );
@@ -470,9 +470,9 @@ pub fn digest(rest: &[&str]) -> ExitCode {
         let started = Instant::now();
         gate_fill(&mut board, &path);
         let seconds = started.elapsed().as_secs_f64();
-        let written = without_new_uuids(&source, &kelvin_engine::pcb::write_board(&board));
+        let written = without_new_uuids(&source, &falcon_engine::pcb::write_board(&board));
         println!("{:016x} {seconds:9.3} s {shown}", fnv1a(written.as_bytes()));
-        if let Some(((hits, misses), (entries, bytes))) = kelvin_engine::pcb::zone_fill::fill_memo_stats(&path) {
+        if let Some(((hits, misses), (entries, bytes))) = falcon_engine::pcb::zone_fill::fill_memo_stats(&path) {
             println!("  memo: {hits} hits, {misses} misses, {entries} entries, {bytes} bytes");
         }
     }
@@ -483,13 +483,13 @@ fn filled_digest(board: &mut Board, path: &Path, source: &str) -> (u64, f64) {
     let started = Instant::now();
     fill_board_zones(board, path);
     let seconds = started.elapsed().as_secs_f64();
-    (fnv1a(without_new_uuids(source, &kelvin_engine::pcb::write_board(board)).as_bytes()), seconds)
+    (fnv1a(without_new_uuids(source, &falcon_engine::pcb::write_board(board)).as_bytes()), seconds)
 }
 
 fn move_track(board: &mut Board, index: usize) -> bool {
-    let tracks: Vec<usize> = board.tracks.iter().enumerate().filter(|(_, track)| matches!(track, kelvin_engine::pcb::track::BoardTrack::Track(_))).map(|(at, _)| at).collect();
+    let tracks: Vec<usize> = board.tracks.iter().enumerate().filter(|(_, track)| matches!(track, falcon_engine::pcb::track::BoardTrack::Track(_))).map(|(at, _)| at).collect();
     let Some(&at) = tracks.get(tracks.len() * index / 7 % tracks.len().max(1)) else { return false };
-    if let kelvin_engine::pcb::track::BoardTrack::Track(track) = &mut board.tracks[at] {
+    if let falcon_engine::pcb::track::BoardTrack::Track(track) = &mut board.tracks[at] {
         let step = V2::new(120_000 + 1_000 * index as i32, 0);
         track.start = track.start + step;
         track.end = track.end + step;
@@ -501,8 +501,8 @@ fn move_track(board: &mut Board, index: usize) -> bool {
 }
 
 fn moved_layer(board: &Board, index: usize) -> PcbLayerId {
-    let tracks: Vec<&kelvin_engine::pcb::track::Track> = board.tracks.iter().filter_map(|track| match track {
-        kelvin_engine::pcb::track::BoardTrack::Track(track) => Some(track),
+    let tracks: Vec<&falcon_engine::pcb::track::Track> = board.tracks.iter().filter_map(|track| match track {
+        falcon_engine::pcb::track::BoardTrack::Track(track) => Some(track),
         _ => None,
     }).collect();
     tracks[tracks.len() * index / 7 % tracks.len().max(1)].layer
@@ -510,7 +510,7 @@ fn moved_layer(board: &Board, index: usize) -> PcbLayerId {
 
 pub fn incremental(rest: &[&str]) -> ExitCode {
     let root = crate::fs_util::kicad_ref();
-    kelvin_engine::pcb::zone_fill::set_fill_memo_enabled(true);
+    falcon_engine::pcb::zone_fill::set_fill_memo_enabled(true);
     let mut failed = false;
     for shown in DIGEST_BOARDS.iter().filter(|shown| rest.first().is_none_or(|filter| shown.contains(filter))) {
         let path = root.join(shown);
@@ -528,9 +528,9 @@ pub fn incremental(rest: &[&str]) -> ExitCode {
                 break;
             }
             let (incremental_digest, incremental_seconds) = filled_digest(&mut edited.clone(), &path, &source);
-            kelvin_engine::pcb::zone_fill::set_fill_memo_enabled(false);
+            falcon_engine::pcb::zone_fill::set_fill_memo_enabled(false);
             let (whole_digest, whole_seconds) = filled_digest(&mut edited.clone(), &path, &source);
-            kelvin_engine::pcb::zone_fill::set_fill_memo_enabled(true);
+            falcon_engine::pcb::zone_fill::set_fill_memo_enabled(true);
             let equal = incremental_digest == whole_digest;
             failed |= !equal;
             println!("  edit {edit}: after the edit {incremental_seconds:.3} s, whole refill {whole_seconds:.3} s, {}", if equal { "equal" } else { "DIFFERENT" });
@@ -551,13 +551,13 @@ pub fn incremental(rest: &[&str]) -> ExitCode {
             let mut warm = edited.clone();
             fill_board_zones_subset(&mut warm, &path, &dirty);
             let warm_seconds = started.elapsed().as_secs_f64();
-            kelvin_engine::pcb::zone_fill::set_fill_memo_enabled(false);
+            falcon_engine::pcb::zone_fill::set_fill_memo_enabled(false);
             let started = Instant::now();
             let mut cold = edited.clone();
             fill_board_zones_subset(&mut cold, &path, &dirty);
             let cold_seconds = started.elapsed().as_secs_f64();
-            kelvin_engine::pcb::zone_fill::set_fill_memo_enabled(true);
-            let equal = kelvin_engine::pcb::write_board(&warm) == kelvin_engine::pcb::write_board(&cold);
+            falcon_engine::pcb::zone_fill::set_fill_memo_enabled(true);
+            let equal = falcon_engine::pcb::write_board(&warm) == falcon_engine::pcb::write_board(&cold);
             failed |= !equal;
             println!("  dirty-zone refill {edit}: {} zones, memo warm {warm_seconds:.3} s, memo off {cold_seconds:.3} s, {}", dirty.len(), if equal { "equal" } else { "DIFFERENT" });
         }
@@ -567,7 +567,7 @@ pub fn incremental(rest: &[&str]) -> ExitCode {
 
 #[cfg(feature = "kernel-diff")]
 pub fn kernel_diff(rest: &[&str]) -> ExitCode {
-    use kelvin_engine::geom::kernel_diff as diff;
+    use falcon_engine::geom::kernel_diff as diff;
     diff::turn_on();
     memo_from_env();
     let (mut boards, mut failed) = (0, false);

@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_migrate_buses.cpp (the list of buses with several vector bus labels, the proposed new labels and Accept Name), as SCH_EDIT_FRAME::OpenProjectFiles (eeschema/files-io.cpp) shows it after a load.
 
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::{ArgDef, ArgKind};
 use serde_json::{Value, json};
 
 use super::text;
@@ -131,8 +131,8 @@ pub fn sync_sheet(s: &mut State, name: &str) {
         s.go_to_sheet(sheet as usize);
     }
     if let Some(at) = driver {
-        let centre = kelvin_engine::geom::V2::new(at[0] as i32, at[1] as i32);
-        let margin = kelvin_engine::geom::V2::new(400_000, 400_000);
+        let centre = falcon_engine::geom::V2::new(at[0] as i32, at[1] as i32);
+        let margin = falcon_engine::geom::V2::new(400_000, 400_000);
         s.probe_to(centre - margin, centre + margin, false);
     }
 }
@@ -158,7 +158,7 @@ fn args(values: &Values, form: &Form) -> Values {
 const ROOT: &str = "dddddddd-0000-4000-8000-0000000000ff";
 
 pub fn sample_project(name: &str, labels: &[(&str, &str)]) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("kelvin-bus-migration-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-bus-migration-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("t.kicad_pro"), "{}").unwrap();
     let items: String = labels

@@ -4,14 +4,14 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 use std::{env, fs};
 
-use kelvin_engine::project::paths::demo_project_in;
+use falcon_engine::project::paths::demo_project_in;
 use serde_json::{Value, json};
 
 const STOCK_FOLDERS: [&str; 7] = ["symbols", "footprints", "blocks", "template", "scripting", "schemas", "internat"];
 const DEMO_BOARDS: [&str; 2] = ["pic_programmer", "stickhub"];
 const OPTIONAL_STOCK_FOLDERS: [&str; 3] = ["3dmodels", "colors", "plugins"];
-const BUNDLE: &str = "Kelvin.app";
-const BUNDLE_ICON: &[u8] = include_bytes!("../../assets/Kelvin.icns");
+const BUNDLE: &str = "Falcon.app";
+const BUNDLE_ICON: &[u8] = include_bytes!("../../assets/Falcon.icns");
 const INTRO_FILM: (&str, &str) = ("intro", "kelvin-intro.mp4");
 const PCBNEW_ENTRIES: [&str; 3] = ["__init__", "_console", "_runner"];
 
@@ -76,12 +76,12 @@ fn stock_folder(folder: &Path) -> PathBuf {
 }
 
 fn license_folder(folder: &Path) -> PathBuf {
-    if cfg!(target_os = "macos") { folder.join(BUNDLE).join("Contents").join("Resources").join("licenses") } else { folder.join("share").join("doc").join("kelvin").join("licenses") }
+    if cfg!(target_os = "macos") { folder.join(BUNDLE).join("Contents").join("Resources").join("licenses") } else { folder.join("share").join("doc").join("falcon").join("licenses") }
 }
 
 fn info_plist() -> String {
     format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>CFBundleDocumentTypes</key>\n\t<array>\n\t\t<dict>\n\t\t\t<key>CFBundleTypeRole</key>\n\t\t\t<string>Editor</string>\n\t\t\t<key>CFBundleTypeExtensions</key>\n\t\t\t<array>\n\t\t\t\t<string>pro</string>\n\t\t\t\t<string>kicad_pro</string>\n\t\t\t</array>\n\t\t\t<key>CFBundleTypeName</key>\n\t\t\t<string>KiCad project file</string>\n\t\t\t<key>LSHandlerRank</key>\n\t\t\t<string>Owner</string>\n\t\t</dict>\n\t\t<dict>\n\t\t\t<key>CFBundleTypeRole</key>\n\t\t\t<string>Editor</string>\n\t\t\t<key>CFBundleTypeExtensions</key>\n\t\t\t<array>\n\t\t\t\t<string>kicad_pcb</string>\n\t\t\t</array>\n\t\t\t<key>CFBundleTypeName</key>\n\t\t\t<string>KiCad board file</string>\n\t\t\t<key>LSHandlerRank</key>\n\t\t\t<string>Alternate</string>\n\t\t</dict>\n\t\t<dict>\n\t\t\t<key>CFBundleTypeRole</key>\n\t\t\t<string>Editor</string>\n\t\t\t<key>CFBundleTypeExtensions</key>\n\t\t\t<array>\n\t\t\t\t<string>kicad_sch</string>\n\t\t\t</array>\n\t\t\t<key>CFBundleTypeName</key>\n\t\t\t<string>KiCad schematic file</string>\n\t\t\t<key>LSHandlerRank</key>\n\t\t\t<string>Alternate</string>\n\t\t</dict>\n\t</array>\n\t<key>CFBundleName</key>\n\t<string>Kelvin</string>\n\t<key>CFBundleDisplayName</key>\n\t<string>Kelvin</string>\n\t<key>CFBundleIdentifier</key>\n\t<string>dev.kelvin.Kelvin</string>\n\t<key>CFBundleIconFile</key>\n\t<string>Kelvin</string>\n\t<key>CFBundleExecutable</key>\n\t<string>kelvin-app</string>\n\t<key>CFBundlePackageType</key>\n\t<string>APPL</string>\n\t<key>CFBundleVersion</key>\n\t<string>{version}</string>\n\t<key>CFBundleShortVersionString</key>\n\t<string>{version}</string>\n\t<key>LSMinimumSystemVersion</key>\n\t<string>11.0</string>\n\t<key>LSEnvironment</key>\n\t<dict>\n\t\t<key>PYTHONDONTWRITEBYTECODE</key>\n\t\t<string>1</string>\n\t</dict>\n\t<key>NSHighResolutionCapable</key>\n\t<true/>\n\t<key>NSPrincipalClass</key>\n\t<string>NSApplication</string>\n</dict>\n</plist>\n",
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>CFBundleDocumentTypes</key>\n\t<array>\n\t\t<dict>\n\t\t\t<key>CFBundleTypeRole</key>\n\t\t\t<string>Editor</string>\n\t\t\t<key>CFBundleTypeExtensions</key>\n\t\t\t<array>\n\t\t\t\t<string>pro</string>\n\t\t\t\t<string>kicad_pro</string>\n\t\t\t</array>\n\t\t\t<key>CFBundleTypeName</key>\n\t\t\t<string>KiCad project file</string>\n\t\t\t<key>LSHandlerRank</key>\n\t\t\t<string>Owner</string>\n\t\t</dict>\n\t\t<dict>\n\t\t\t<key>CFBundleTypeRole</key>\n\t\t\t<string>Editor</string>\n\t\t\t<key>CFBundleTypeExtensions</key>\n\t\t\t<array>\n\t\t\t\t<string>kicad_pcb</string>\n\t\t\t</array>\n\t\t\t<key>CFBundleTypeName</key>\n\t\t\t<string>KiCad board file</string>\n\t\t\t<key>LSHandlerRank</key>\n\t\t\t<string>Alternate</string>\n\t\t</dict>\n\t\t<dict>\n\t\t\t<key>CFBundleTypeRole</key>\n\t\t\t<string>Editor</string>\n\t\t\t<key>CFBundleTypeExtensions</key>\n\t\t\t<array>\n\t\t\t\t<string>kicad_sch</string>\n\t\t\t</array>\n\t\t\t<key>CFBundleTypeName</key>\n\t\t\t<string>KiCad schematic file</string>\n\t\t\t<key>LSHandlerRank</key>\n\t\t\t<string>Alternate</string>\n\t\t</dict>\n\t</array>\n\t<key>CFBundleName</key>\n\t<string>Falcon</string>\n\t<key>CFBundleDisplayName</key>\n\t<string>Falcon</string>\n\t<key>CFBundleIdentifier</key>\n\t<string>dev.falcon.Falcon</string>\n\t<key>CFBundleIconFile</key>\n\t<string>Falcon</string>\n\t<key>CFBundleExecutable</key>\n\t<string>falcon-app</string>\n\t<key>CFBundlePackageType</key>\n\t<string>APPL</string>\n\t<key>CFBundleVersion</key>\n\t<string>{version}</string>\n\t<key>CFBundleShortVersionString</key>\n\t<string>{version}</string>\n\t<key>LSMinimumSystemVersion</key>\n\t<string>11.0</string>\n\t<key>LSEnvironment</key>\n\t<dict>\n\t\t<key>PYTHONDONTWRITEBYTECODE</key>\n\t\t<string>1</string>\n\t</dict>\n\t<key>NSHighResolutionCapable</key>\n\t<true/>\n\t<key>NSPrincipalClass</key>\n\t<string>NSApplication</string>\n</dict>\n</plist>\n",
         version = env!("CARGO_PKG_VERSION")
     )
 }
@@ -112,7 +112,7 @@ fn stage(options: &Options) -> Result<(), String> {
     let built = env::current_exe().map_err(io("current exe"))?.parent().ok_or("the program has no folder")?.to_path_buf();
     let bin = program_folder(&options.folder);
     fs::create_dir_all(&bin).map_err(io("create bin"))?;
-    for name in ["kelvin", "kelvin-app"] {
+    for name in ["falcon", "falcon-app"] {
         let source = built.join(program_name(name));
         fs::copy(&source, bin.join(program_name(name))).map_err(|error| format!("{}: {error}; build the program first", source.display()))?;
         println!("program {}", program_name(name));
@@ -155,8 +155,8 @@ fn stage(options: &Options) -> Result<(), String> {
     stage_pcbnew(&pcbnew_source(repository), &pcbnew_folder(&options.folder))?;
     let licenses = license_folder(&options.folder);
     fs::create_dir_all(&licenses).map_err(io("create licenses"))?;
-    fs::copy(repository.join("LICENSE"), licenses.join("Kelvin-LICENSE.txt")).map_err(io("copy LICENSE"))?;
-    fs::copy(repository.join("NOTICE"), licenses.join("Kelvin-NOTICE.txt")).map_err(io("copy NOTICE"))?;
+    fs::copy(repository.join("LICENSE"), licenses.join("Falcon-LICENSE.txt")).map_err(io("copy LICENSE"))?;
+    fs::copy(repository.join("NOTICE"), licenses.join("Falcon-NOTICE.txt")).map_err(io("copy NOTICE"))?;
     fs::copy(repository.join("docs").join("credits").join("KICAD-AUTHORS.txt"), licenses.join("KiCad-AUTHORS.txt")).map_err(io("copy KiCad authors"))?;
     stage_demos(&share, &licenses)?;
     fs::copy(repository.join("docs").join("credits").join("kicad-demos.md"), licenses.join("KiCad-Demos.md")).map_err(io("copy demo credits"))?;
@@ -170,7 +170,7 @@ fn stage(options: &Options) -> Result<(), String> {
     if cfg!(target_os = "macos") {
         let bundle = options.folder.join(BUNDLE);
         fs::write(bundle.join("Contents").join("Info.plist"), info_plist()).map_err(io("write Info.plist"))?;
-        fs::write(bundle.join("Contents").join("Resources").join("Kelvin.icns"), BUNDLE_ICON).map_err(io("write icon"))?;
+        fs::write(bundle.join("Contents").join("Resources").join("Falcon.icns"), BUNDLE_ICON).map_err(io("write icon"))?;
         let signed = Command::new("codesign").args(["--force", "--deep", "--sign", "-"]).arg(&bundle).output().map_err(io("start codesign"))?;
         if !signed.status.success() {
             return Err(format!("codesign: {}", String::from_utf8_lossy(&signed.stderr)));
@@ -308,18 +308,18 @@ fn pcbnew_run(folder: &Path, scratch: &Path) -> Result<String, String> {
     let count = pcbnew_files_match(&pcbnew_source(repository), &shipped)?;
     let plugin = scratch.join("pcbnew-probe");
     fs::create_dir_all(&plugin).map_err(io("create the probe plugin"))?;
-    fs::write(plugin.join("kelvin-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'\n").map_err(io("write the probe manifest"))?;
-    fs::write(plugin.join("p.py"), "import importlib.util\ndef run(kelvin, params):\n    return importlib.util.find_spec('pcbnew').origin\n").map_err(io("write the probe"))?;
+    fs::write(plugin.join("falcon-plugin.toml"), "id='p'\nname='P'\nversion='1'\nruntime='python'\nentry='p.py'\n").map_err(io("write the probe manifest"))?;
+    fs::write(plugin.join("p.py"), "import importlib.util\ndef run(falcon, params):\n    return importlib.util.find_spec('pcbnew').origin\n").map_err(io("write the probe"))?;
     let run = |args: &[&std::ffi::OsStr]| -> Result<Vec<u8>, String> {
-        let mut command = isolated(program_folder(folder).join(program_name("kelvin")), scratch);
+        let mut command = isolated(program_folder(folder).join(program_name("falcon")), scratch);
         command.arg("plugin").args(args).env("KELVIN_OFFLINE", "1");
         let runtime = program_folder(folder).join("python-runtime").join("python.exe");
         if runtime.is_file() {
-            command.env("KELVIN_PYTHON", runtime);
+            command.env("FALCON_PYTHON", runtime);
         }
-        let ran = command.output().map_err(|error| format!("start kelvin: {error}"))?;
+        let ran = command.output().map_err(|error| format!("start falcon: {error}"))?;
         if !ran.status.success() {
-            return Err(format!("kelvin plugin exit {:?}: {}{}", ran.status.code(), String::from_utf8_lossy(&ran.stdout), String::from_utf8_lossy(&ran.stderr)));
+            return Err(format!("falcon plugin exit {:?}: {}{}", ran.status.code(), String::from_utf8_lossy(&ran.stdout), String::from_utf8_lossy(&ran.stderr)));
         }
         Ok(ran.stdout)
     };
@@ -336,18 +336,18 @@ fn pcbnew_run(folder: &Path, scratch: &Path) -> Result<String, String> {
 }
 
 fn query(folder: &Path, scratch: &Path, calls: &[(&str, Value)]) -> Result<Vec<Value>, String> {
-    let mut command = isolated(program_folder(folder).join(program_name("kelvin")), scratch);
+    let mut command = isolated(program_folder(folder).join(program_name("falcon")), scratch);
     command.args(["mcp", "--full-tools"]);
     if calls.iter().any(|(name, _)| matches!(*name, "sim_ngspice" | "sim_run")) {
         command.args(["--level", "all"]);
     }
-    let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|error| format!("start kelvin: {error}"))?;
+    let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|error| format!("start falcon: {error}"))?;
     let input = child.stdin.take().ok_or("no stdin")?;
     let output = BufReader::new(child.stdout.take().ok_or("no stdout")?);
     let result = replies(input, output, calls);
-    let status = child.wait().map_err(|error| format!("wait for kelvin: {error}"))?;
+    let status = child.wait().map_err(|error| format!("wait for falcon: {error}"))?;
     if !status.success() {
-        return Err(format!("kelvin mcp exited with {status}"));
+        return Err(format!("falcon mcp exited with {status}"));
     }
     result
 }
@@ -404,17 +404,17 @@ fn bom_script_run(folder: &Path, scratch: &Path) -> Result<String, String> {
     let system: Vec<_> = ["SystemRoot", "SYSTEMROOT", "WINDIR"].iter().filter_map(|name| env::var_os(name).map(|value| (*name, value))).collect();
     let xml = scratch.join("rectifier.xml");
     let schematic = scratch.join("rectifier").join("rectifier.kicad_sch");
-    let exported = Command::new(folder.join("bin").join(program_name("kelvin")))
+    let exported = Command::new(folder.join("bin").join(program_name("falcon")))
         .args(["sch", "export", "python-bom", "--output"]).arg(&xml).arg(&schematic)
-        .env_clear().envs(system.clone()).env("TEMP", scratch).env("TMP", scratch).output().map_err(|e| format!("start kelvin: {e}"))?;
+        .env_clear().envs(system.clone()).env("TEMP", scratch).env("TMP", scratch).output().map_err(|e| format!("start falcon: {e}"))?;
     if !exported.status.success() || !xml.is_file() {
         return Err(format!("python-bom export failed: {}", String::from_utf8_lossy(&exported.stderr)));
     }
     let runtime = folder.join("bin").join("python-runtime");
     let script = folder.join("bin").join("scripting").join("plugins").join("bom_csv_grouped_by_value.py");
     let csv = scratch.join("rectifier-bom");
-    let line = kelvin_engine::sch::bom_plugins::make_command_line(&format!("python \"{}\" \"%I\" \"%O\"", script.display()), &xml, &csv, &scratch.to_string_lossy());
-    let path = kelvin_engine::sch::bom_plugins::path_with_runtime(&runtime, None).ok_or("no search path")?;
+    let line = falcon_engine::sch::bom_plugins::make_command_line(&format!("python \"{}\" \"%I\" \"%O\"", script.display()), &xml, &csv, &scratch.to_string_lossy());
+    let path = falcon_engine::sch::bom_plugins::path_with_runtime(&runtime, None).ok_or("no search path")?;
     let mut command = Command::new("cmd");
     std::os::windows::process::CommandExt::raw_arg(command.arg("/S").arg("/C"), format!("\"{line}\""));
     let ran = command.env_clear().envs(system).env("PATH", path).env("TEMP", scratch).env("TMP", scratch).output().map_err(|e| format!("start cmd: {e}"))?;
@@ -430,9 +430,9 @@ fn model_export_run(folder: &Path, scratch: &Path) -> Result<String, String> {
         return Ok("not checked: the package was staged without --with-3dmodels".into());
     }
     let output = scratch.join("pic_programmer.glb");
-    let mut command = isolated(program_folder(folder).join(program_name("kelvin")), scratch);
+    let mut command = isolated(program_folder(folder).join(program_name("falcon")), scratch);
     command.args(["pcb", "export", "glb", "--output"]).arg(&output).arg(scratch.join("pic_programmer").join("pic_programmer.kicad_pcb"));
-    let ran = command.output().map_err(|error| format!("start kelvin: {error}"))?;
+    let ran = command.output().map_err(|error| format!("start falcon: {error}"))?;
     let text = format!("{}{}", String::from_utf8_lossy(&ran.stdout), String::from_utf8_lossy(&ran.stderr));
     let missing = text.matches("Could not add 3D model").count();
     if !ran.status.success() || missing > 0 {
@@ -449,7 +449,7 @@ fn system_libraries_run(_: &Path) -> Result<String, String> {
 
 #[cfg(target_os = "macos")]
 fn system_libraries_run(folder: &Path) -> Result<String, String> {
-    for name in ["kelvin", "kelvin-app"] {
+    for name in ["falcon", "falcon-app"] {
         let listed = Command::new("otool").arg("-L").arg(program_folder(folder).join(name)).output().map_err(|error| format!("start otool: {error}"))?;
         if !listed.status.success() {
             return Err(format!("otool -L {name}: {}", String::from_utf8_lossy(&listed.stderr)));
@@ -580,7 +580,7 @@ fn archives_match_notes(dir: &Path) -> Result<(), String> {
         if bytes.len() as u64 != count {
             return Err(format!("{name}: recorded {count} bytes, archive has {}", bytes.len()));
         }
-        let hash = kelvin_engine::project::backup::sha256_hex(&bytes);
+        let hash = falcon_engine::project::backup::sha256_hex(&bytes);
         let line = format!("{hash}  {name}");
         if hash != expected || !sums.lines().any(|entry| entry == line) {
             return Err(format!("SHA-256 differs from the notes or SHA256SUMS: {line}"));
@@ -606,7 +606,7 @@ pub fn check(folder: &str, archives: Option<&str>) -> ExitCode {
     } else {
         println!("package-check: archive sizes and hashes unchecked. Use --archives DIR to finish G6.");
     }
-    let scratch = env::temp_dir().join(format!("kelvin-package-check-{}", std::process::id()));
+    let scratch = env::temp_dir().join(format!("falcon-package-check-{}", std::process::id()));
     if fs::create_dir_all(&scratch).is_err() {
         eprintln!("package-check: cannot create {}", scratch.display());
         return ExitCode::FAILURE;
@@ -707,7 +707,7 @@ fn package_replies_follow_request_ids_and_reject_missing_duplicate_or_failed_ope
 #[cfg(test)]
 #[test]
 fn contract_a_package_takes_only_the_pcbnew_modules_it_imports() {
-    let root = env::temp_dir().join(format!("kelvin-pcbnew-stage-{}", std::process::id()));
+    let root = env::temp_dir().join(format!("falcon-pcbnew-stage-{}", std::process::id()));
     let (source, target) = (root.join("source"), root.join("target"));
     fs::create_dir_all(source.join("__pycache__")).unwrap();
     fs::create_dir_all(&target).unwrap();

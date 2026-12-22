@@ -1,11 +1,11 @@
 use std::path::PathBuf;
 
-use kelvin_engine::fab::ibom::{build, Options};
+use falcon_engine::fab::ibom::{build, Options};
 
 use crate::cli::Outcome;
 use crate::fab::failure;
 
-const USAGE: &str = "usage: kelvin pcb ibom BOARD [-o FILE.html] [--tracks]\n\
+const USAGE: &str = "usage: falcon pcb ibom BOARD [-o FILE.html] [--tracks]\n\
 \n\
 Writes one self-contained HTML file for assembly: the BOM beside front and back views of the board,\n\
 with search, highlighting, pin 1 marks and sourced and placed check marks. It needs no network.\n\

@@ -1,7 +1,7 @@
 use std::ffi::OsStr;
 use std::path::{Component, Path, PathBuf};
 
-use kelvin_engine::core::{DocId, Engine};
+use falcon_engine::core::{DocId, Engine};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -13,7 +13,7 @@ const DESIGN_EXTENSIONS: [&str; 18] = [
     "pro", "sch", "lib", "dcm", "brd", "mod",
 ];
 const LIBRARY_TABLES: [&str; 3] = ["sym-lib-table", "fp-lib-table", "design-block-lib-table"];
-const KEPT_FOLDERS: [&str; 3] = [".git", ".history", ".kelvin"];
+const KEPT_FOLDERS: [&str; 3] = [".git", ".history", ".falcon"];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Written {
@@ -106,7 +106,7 @@ impl Outputs {
             let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
             let existed = before.is_some();
             let undone = match before {
-                Some(bytes) => kelvin_engine::atomic_file::write(&path, &bytes),
+                Some(bytes) => falcon_engine::atomic_file::write(&path, &bytes),
                 None => std::fs::remove_file(&path),
             };
             match undone {
@@ -161,14 +161,14 @@ impl Outputs {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(failed)?;
         }
-        kelvin_engine::atomic_file::write(path, bytes).map_err(failed)?;
+        falcon_engine::atomic_file::write(path, bytes).map_err(failed)?;
         self.record(path);
         Ok(())
     }
 
     pub(crate) fn write_text(&mut self, op: &str, path: &Path, text: &str) -> Result<(), Failure> {
         self.provisional(op, path)?;
-        kelvin_engine::atomic_file::write_text(path, text).map_err(|error| Failure::new("cannot write the file", op, format!("{}: {error}", path.display()), "close the file in another program, or pick another name inside the project folder"))?;
+        falcon_engine::atomic_file::write_text(path, text).map_err(|error| Failure::new("cannot write the file", op, format!("{}: {error}", path.display()), "close the file in another program, or pick another name inside the project folder"))?;
         self.record(path);
         Ok(())
     }
@@ -202,7 +202,7 @@ pub(crate) fn confined(engine: &Engine, op: &str, full: &Path) -> Result<(), Fai
     };
     let named = full.strip_prefix(&root).unwrap_or(Path::new(""));
     if named.components().chain(resolved.components()).any(|part| KEPT_FOLDERS.contains(&plain_name(Some(part.as_os_str())).as_str())) {
-        return Err(refused_path(op, format!("{} is inside a version control or history folder, or .kelvin", full.display())));
+        return Err(refused_path(op, format!("{} is inside a version control or history folder, or .falcon", full.display())));
     }
     Ok(())
 }
@@ -336,7 +336,7 @@ pub(crate) fn write_staged(op: &str, path: &Path, bytes: &[u8]) -> Result<(), Fa
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(failed)?;
     }
-    kelvin_engine::atomic_file::write(path, bytes).map_err(failed)
+    falcon_engine::atomic_file::write(path, bytes).map_err(failed)
 }
 
 #[cfg(test)]

@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::fab::choice;
-use kelvin_plugins::{ParamKind, Runtime, Scope};
+use falcon_engine::fab::choice;
+use falcon_plugins::{ParamKind, Runtime, Scope};
 use rune::{Color, Cursor, El, FileDialogOptions, Key, KeyEvent, ScrollSpec, Tx, col, el, row, spacer, text, text_input};
 use rune_kit::glyphs;
 
@@ -149,7 +149,7 @@ impl State {
             };
             let Some(engine) = &s.engine else { return };
             let relative = chosen.strip_prefix(&root).ok().and_then(Path::to_str).map(|path| if path.is_empty() { "." } else { path });
-            let Some(folder) = relative.filter(|path| path.trim() == *path && kelvin_plugins::inside(engine, "Output folder", path).is_ok()) else {
+            let Some(folder) = relative.filter(|path| path.trim() == *path && falcon_plugins::inside(engine, "Output folder", path).is_ok()) else {
                 s.say(crate::shell::feedback::Kind::Refusal { near: None }, "Cannot use this folder", "Choose a writable folder inside the project, outside its history and settings folders.");
                 return;
             };
@@ -177,7 +177,7 @@ impl State {
 
     fn trust_and_run(&mut self) {
         let Some(dir) = self.native.panel.as_ref().and_then(|panel| self.native.plugin(&panel.id)).map(|plugin| plugin.dir.clone()) else { return };
-        match kelvin_plugins::trust(&dir) {
+        match falcon_plugins::trust(&dir) {
             Ok(()) => {
                 if let Some(panel) = self.native.panel.as_mut() {
                     panel.consent = None;
@@ -402,7 +402,7 @@ fn suggestions(s: &State, at: usize, c: &Colors) -> Option<El> {
     Some(col().ml(space::ROW_PAD + NAME_W + 8.0).mr(space::ROW_PAD).mb(4.0).padding(2.0).radius(radius::ROW).fill(c.well).children(rows))
 }
 
-fn write_failure(s: &State, panel: &super::Panel, failure: &kelvin_plugins::Failure, open: bool) -> Option<El> {
+fn write_failure(s: &State, panel: &super::Panel, failure: &falcon_plugins::Failure, open: bool) -> Option<El> {
     use crate::shell::explain::{ErrorKind, describe};
 
     let engine = s.engine.as_ref()?;
@@ -584,7 +584,7 @@ pub(in crate::shell) fn view(s: &State) -> Option<El> {
         Some(plugin) => {
             let language = if plugin.manifest.runtime == Runtime::Python { "Python" } else { "JavaScript" };
             let kind = match plugin.scope {
-                Scope::BuiltIn => "Built into Kelvin".to_string(),
+                Scope::BuiltIn => "Built into Falcon".to_string(),
                 Scope::Project if panel.consent.is_none() => format!("Project plugin, {language}. {}", abilities(plugin)),
                 Scope::Project => format!("Project plugin \u{b7} {language}"),
                 Scope::User => format!("User plugin \u{b7} {language}"),

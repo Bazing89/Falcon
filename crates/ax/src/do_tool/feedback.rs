@@ -1,5 +1,5 @@
 use super::{Action, Undo};
-use kelvin_engine::ax::Hint;
+use falcon_engine::ax::Hint;
 use serde_json::{Map, Value, json};
 
 pub(super) fn look<S>(state: &mut S, inner: super::Inner<S>, look: &Value, schematic: bool, reply: &mut Value, pictures: &mut Vec<String>) {
@@ -346,7 +346,7 @@ mod tests {
     #[test]
     fn a_whole_board_rule_is_not_sent_to_an_area_check_that_skips_it() {
         let verified = json!({ "drc": { "worse": [row("unconnected_items", "error", 1, "R1.1, R2.1")] } });
-        assert_eq!(hinted(json!({}), verified, true), ["do {code: \"return kelvin.board.opens()\"}", "render {violation: 1}", "do {undo: \"undo\"}"]);
+        assert_eq!(hinted(json!({}), verified, true), ["do {code: \"return falcon.board.opens()\"}", "render {violation: 1}", "do {undo: \"undo\"}"]);
     }
 
     #[test]
@@ -357,9 +357,9 @@ mod tests {
         });
         let calls = hinted(json!({}), verified, false);
         assert_eq!(calls, [
-            "do {code: \"return kelvin.board.opens()\"}",
-            "do {code: \"return kelvin.summary('J1.6')\"}",
-            "do {code: \"return kelvin.find({kind: 'pin', ref: 'U1'})\"}",
+            "do {code: \"return falcon.board.opens()\"}",
+            "do {code: \"return falcon.summary('J1.6')\"}",
+            "do {code: \"return falcon.find({kind: 'pin', ref: 'U1'})\"}",
             "render {violation: 1}",
         ]);
     }
@@ -388,6 +388,6 @@ mod tests {
     fn an_untrusted_verdict_gets_no_repair_advice() {
         let verified = json!({ "drc": { "not_checked": "DRC used stale copper", "worse": [row("starved_thermal", "error", 2, "J1.6")] } });
         let calls = hinted(json!({}), verified, false);
-        assert_eq!(calls, ["render {violation: 2}", "do {code: \"return kelvin.drc.local({parts: ['J1']})\"}"]);
+        assert_eq!(calls, ["render {violation: 2}", "do {code: \"return falcon.drc.local({parts: ['J1']})\"}"]);
     }
 }

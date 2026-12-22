@@ -4,7 +4,7 @@
 // the functions that nanodbc uses (with its Unicode option on, as KiCad builds it: the wide calls). The manager is
 // `odbc32.dll` on Windows and unixODBC on Linux and macOS (two bytes per character, the same library names as the KiCad
 // packages), or iODBC where unixODBC is absent (four bytes per character: nanodbc defines
-// `NANODBC_USE_IODBC_WIDE_STRINGS` there and its strings are UTF-32). Kelvin writes no data source and changes no ODBC
+// `NANODBC_USE_IODBC_WIDE_STRINGS` there and its strings are UTF-32). Falcon writes no data source and changes no ODBC
 // setting.
 // Forced by the drivers: the Microsoft Access text driver stops the process when two threads use it at the same time, so
 // one lock covers every call of the manager.

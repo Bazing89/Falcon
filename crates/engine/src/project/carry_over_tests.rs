@@ -45,7 +45,7 @@ fn folders(name: &str) -> (PathBuf, PathBuf) {
     let root = crate::test_ref::scratch(name);
     let source = root.join("kicad/9.0");
     profile(&source);
-    (source, root.join("kelvin/10.0"))
+    (source, root.join("falcon/10.0"))
 }
 
 fn tree(root: &Path) -> BTreeMap<String, Vec<u8>> {
@@ -93,7 +93,7 @@ fn all_four_parts_write_what_kicads_migration_takes_plus_user_hotkeys() {
 }
 
 #[test]
-fn without_libraries_kelvin_keeps_the_stock_tables_and_only_the_library_variables_are_dropped() {
+fn without_libraries_falcon_keeps_the_stock_tables_and_only_the_library_variables_are_dropped() {
     let (source, target) = folders("carry-no-libraries");
     clean(&bring_over(&target, &source, Parts { libraries: false, ..ALL }));
     for (name, table_type) in [("sym-lib-table", LibraryTableType::Symbol), ("fp-lib-table", LibraryTableType::Footprint)] {
@@ -120,7 +120,7 @@ fn kicads_folder_is_byte_identical_after_a_scan_two_imports_and_an_undo() {
     let before = tree(&source);
     let home = root.to_string_lossy().into_owned();
     assert_eq!(scan(Platform::Mac, &|name| (name == "HOME").then(|| home.clone())).found.len(), 1);
-    let target = root.join("Library/Preferences/kelvin/10.0");
+    let target = root.join("Library/Preferences/falcon/10.0");
     bring_over(&target, &source, ALL);
     bring_over(&target, &source, Parts { settings: false, ..ALL });
     undo(&target).unwrap();
@@ -161,10 +161,10 @@ fn undo_puts_back_the_files_it_replaced_and_removes_only_the_ones_it_wrote() {
 fn undo_after_a_second_import_removes_both_and_gives_back_what_the_user_changed_between_them() {
     let (source, target) = folders("carry-again");
     clean(&bring_over(&target, &source, ALL));
-    write(&target.join("colors/Work.json"), "changed in Kelvin");
+    write(&target.join("colors/Work.json"), "changed in Falcon");
     clean(&bring_over(&target, &source, Parts { colours: true, ..Parts::default() }));
     undo(&target).unwrap();
-    assert_eq!(fs::read_to_string(target.join("colors/Work.json")).unwrap(), "changed in Kelvin");
+    assert_eq!(fs::read_to_string(target.join("colors/Work.json")).unwrap(), "changed in Falcon");
     assert!(!target.join("eeschema.json").exists() && !target.join("user.hotkeys").exists(), "{:?}", files(&target));
 }
 
@@ -177,7 +177,7 @@ fn undo_after_a_retry_leaves_no_brought_file_behind() {
     for name in ["eeschema.json", "kicad.json", "pcbnew.json", "colors/Work.json", "user.hotkeys"] {
         assert!(!target.join(name).exists(), "{name}");
     }
-    assert!(target.join("kicad_common.json").is_file(), "Kelvin's own defaults keep the folder valid");
+    assert!(target.join("kicad_common.json").is_file(), "Falcon's own defaults keep the folder valid");
 }
 
 #[test]
@@ -195,7 +195,7 @@ fn a_record_that_names_a_file_outside_the_settings_folder_removes_nothing() {
 }
 
 #[test]
-fn nothing_is_written_when_kelvins_folder_lies_inside_kicads() {
+fn nothing_is_written_when_falcons_folder_lies_inside_kicads() {
     let (source, _) = folders("carry-inside");
     let kicad = source.parent().unwrap().to_path_buf();
     let before = tree(&kicad);

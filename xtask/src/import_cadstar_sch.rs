@@ -4,10 +4,10 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;
 
-use kelvin_engine::import::cadstar::sch_load::load_schematic_file;
-use kelvin_engine::import::cadstar::sch_parser::CadstarSchArchive;
-use kelvin_engine::import::cadstar::sch_schematic::{BlockType, SymbolVariantType};
-use kelvin_engine::import::common::wx_log::WxLog;
+use falcon_engine::import::cadstar::sch_load::load_schematic_file;
+use falcon_engine::import::cadstar::sch_parser::CadstarSchArchive;
+use falcon_engine::import::cadstar::sch_schematic::{BlockType, SymbolVariantType};
+use falcon_engine::import::common::wx_log::WxLog;
 
 use crate::import_eagle::{check_import, safe_name, ItemCounts};
 

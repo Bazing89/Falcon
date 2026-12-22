@@ -266,7 +266,7 @@ fn restyle_to_target(target: &Path) -> std::io::Result<bool> {
         return Ok(false);
     };
     let mut temporary = target.as_os_str().to_os_string();
-    temporary.push(".kelvin-rename");
+    temporary.push(".falcon-rename");
     let temporary = PathBuf::from(temporary);
     std::fs::rename(stored.path(), &temporary)?;
     std::fs::rename(&temporary, target)?;

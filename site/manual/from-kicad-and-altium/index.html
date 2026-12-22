@@ -4,19 +4,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Coming from KiCad and Altium | Kelvin</title>
-    <meta name="description" content="This page maps familiar KiCad 10 and Altium Designer workflows onto Kelvin. Use it to find where panels and tools live, switch to KiCad&amp;#39;s shortcuts..." />
+    <title>Coming from KiCad and Altium | Falcon</title>
+    <meta name="description" content="This page maps familiar KiCad 10 and Altium Designer workflows onto Falcon. Use it to find where panels and tools live, switch to KiCad&amp;#39;s shortcuts..." />
     <style>html { background: #ededee; }</style>
     <script type="module" src="/src/docs/main.ts"></script>
   </head>
   <body>
     <main id="doc" class="doc">
 <h1>Coming from KiCad and Altium</h1>
-<p class="doc-lead">This page maps familiar KiCad 10 and Altium Designer workflows onto Kelvin. Use it to find where panels and tools live, switch to KiCad&#39;s shortcuts and mouse behavior, import Altium designs, and see how project files move between Kelvin and KiCad.</p>
+<p class="doc-lead">This page maps familiar KiCad 10 and Altium Designer workflows onto Falcon. Use it to find where panels and tools live, switch to KiCad&#39;s shortcuts and mouse behavior, import Altium designs, and see how project files move between Falcon and KiCad.</p>
 <h2 id="from-kicad">From KiCad</h2>
-<p>Kelvin opens KiCad 10 files as they are (<code>.kicad_pro</code>, <code>.kicad_sch</code>, <code>.kicad_pcb</code>, <code>.kicad_sym</code>, and <code>.kicad_mod</code>) and saves them in the same format, so a project moves between Kelvin and KiCad 10 with no export step. Kelvin ports KiCad 10.0.8 and keeps KiCad&#39;s command names, menus, dialogs, and push-and-shove router. The differences are the single-window layout, a few default shortcuts, and default canvas navigation.</p>
+<p>Falcon opens KiCad 10 files as they are (<code>.kicad_pro</code>, <code>.kicad_sch</code>, <code>.kicad_pcb</code>, <code>.kicad_sym</code>, and <code>.kicad_mod</code>) and saves them in the same format, so a project moves between Falcon and KiCad 10 with no export step. Falcon ports KiCad 10.0.8 and keeps KiCad&#39;s command names, menus, dialogs, and push-and-shove router. The differences are the single-window layout, a few default shortcuts, and default canvas navigation.</p>
 <h3 id="what-is-where">What is where</h3>
-<div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">In KiCad</th><th scope="col">In Kelvin</th></tr></thead><tbody>
+<div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">In KiCad</th><th scope="col">In Falcon</th></tr></thead><tbody>
 <tr><th scope="row">Project Manager</th><td>The start screen and the project menu in the title bar. Run <strong>Switch to Project Manager</strong> (<code>Alt+M</code>) to return to it</td></tr>
 <tr><th scope="row">Schematic Editor, PCB Editor, Footprint Editor, Symbol Editor, Gerber Viewer, 3D Viewer</th><td>The <strong>Schematic</strong>, <strong>Board</strong>, <strong>Footprint</strong>, <strong>Symbol</strong>, <strong>Gerber</strong>, and <strong>3D</strong> views inside one window. Open two side by side with <a href="/manual/window/#split-view">split view</a></td></tr>
 <tr><th scope="row">Toolbars at the left, right, and top</th><td>The tool strip at the bottom of the canvas. Each editor&#39;s <strong>Toolbars</strong> page in <strong>Preferences</strong> customizes it</td></tr>
@@ -25,32 +25,32 @@
 <tr><th scope="row">DRC and ERC dialogs</th><td>The <strong>Checks</strong> panel on the right (<code>Alt+C</code>). See <a href="/manual/checks/">Checks</a></td></tr>
 <tr><th scope="row">Python scripting console</th><td><strong>Console</strong> in the bottom panel of the <strong>Board</strong> view, and <strong>Tools &gt; Scripting Console</strong></td></tr>
 <tr><th scope="row">Plugin and Content Manager</th><td>Run <strong>Plugin and Content Manager</strong> from the command palette. Built-in plugins in the palette include Part Import, Fab Bundle, Interactive Assembly BOM, Panelizer, Via Stitching, and Open in Blender</td></tr>
-<tr><th scope="row"><code>kicad-cli</code></th><td><code>kelvin</code>, which takes the same <code>pcb</code>, <code>sch</code>, <code>fp</code>, <code>sym</code>, <code>jobset</code>, and <code>version</code> commands. See <a href="/manual/command-line/">Command line</a></td></tr>
+<tr><th scope="row"><code>kicad-cli</code></th><td><code>falcon</code>, which takes the same <code>pcb</code>, <code>sch</code>, <code>fp</code>, <code>sym</code>, <code>jobset</code>, and <code>version</code> commands. See <a href="/manual/command-line/">Command line</a></td></tr>
 <tr><th scope="row">KiCad IPC API and Python action plugins</th><td>Supported. Existing action plugins appear in the board toolbar and under <strong>Tools &gt; External Plugins</strong></td></tr>
 </tbody></table></div>
 <p>All of KiCad&#39;s menus are present: <strong>File</strong>, <strong>Edit</strong>, <strong>View</strong>, <strong>Place</strong>, <strong>Route</strong>, <strong>Inspect</strong>, <strong>Tools</strong>, <strong>Preferences</strong>, and <strong>Help</strong>. Every command is also in the command palette (<code>Ctrl+K</code>), where typing <code>/</code> searches menu paths.</p>
 <h3 id="use-kicads-shortcuts">Use KiCad&#39;s shortcuts</h3>
-<p>Kelvin ships two key sets. <strong>Kelvin keys</strong> is the default and matches KiCad 10 for almost everything. See <a href="/manual/keyboard-shortcuts/#where-kelvin-keys-differ-from-kicad-10-keys">Keyboard shortcuts</a> or open <strong>Help &gt; Coming from KiCad</strong> for the exact differences on your platform.</p>
+<p>Falcon ships two key sets. <strong>Falcon keys</strong> is the default and matches KiCad 10 for almost everything. See <a href="/manual/keyboard-shortcuts/#where-falcon-keys-differ-from-kicad-10-keys">Keyboard shortcuts</a> or open <strong>Help &gt; Coming from KiCad</strong> for the exact differences on your platform.</p>
 <ul class="dots">
-<li>Press <code>Alt+K</code> (<strong>Switch between Kelvin and KiCad keys</strong>) to switch key sets.</li>
-<li>Run <strong>Work like KiCad</strong> from the command palette to change three behaviors at once: the key set, scroll-wheel and trackpad navigation, and smooth canvas motion. Run <strong>Work like Kelvin</strong> to revert them.</li>
+<li>Press <code>Alt+K</code> (<strong>Switch between Falcon and KiCad keys</strong>) to switch key sets.</li>
+<li>Run <strong>Work like KiCad</strong> from the command palette to change three behaviors at once: the key set, scroll-wheel and trackpad navigation, and smooth canvas motion. Run <strong>Work like Falcon</strong> to revert them.</li>
 <li>Open <strong>Preferences &gt; Common &gt; Hotkeys</strong> to rebind individual shortcuts or import a hotkeys file. First-run setup imports your KiCad <code>user.hotkeys</code> along with your other settings.</li>
 </ul>
-<p>Kelvin&#39;s default navigation differs from KiCad&#39;s in three ways, all of which <strong>Work like KiCad</strong> turns off: a two-finger trackpad drag pans instead of zooming, the canvas pans and zooms with a short animation, and the same scroll distance always produces the same zoom. Open <strong>Preferences &gt; Common &gt; Mouse and Touchpad</strong> for all options.</p>
+<p>Falcon&#39;s default navigation differs from KiCad&#39;s in three ways, all of which <strong>Work like KiCad</strong> turns off: a two-finger trackpad drag pans instead of zooming, the canvas pans and zooms with a short animation, and the same scroll distance always produces the same zoom. Open <strong>Preferences &gt; Common &gt; Mouse and Touchpad</strong> for all options.</p>
 <h3 id="settings-and-libraries">Settings and libraries</h3>
-<p>On first run, Kelvin detects existing KiCad installations and offers to import their settings, keys, colors, and libraries. Kelvin only reads your KiCad folders and keeps its own configuration in <code>~/Library/Preferences/kelvin/10.0</code> on macOS, <code>%APPDATA%\kelvin\10.0</code> on Windows, and <code>~/.config/kelvin/10.0</code> on Linux. Open <strong>Preferences &gt; Program &gt; Maintenance</strong> for <strong>Bring in KiCad settings again</strong>, <strong>Remove what was brought over</strong>, <strong>Show the first run screen</strong>, and <strong>Save my setup report</strong>.</p>
-<p>Kelvin bundles KiCad&#39;s stock symbol libraries, footprint libraries, and project templates. It leaves out the 3D models: install KiCad&#39;s models to see exact part shapes, or let the <strong>3D</strong> view fetch what a board needs and draw stand-in bodies for the rest.</p>
+<p>On first run, Falcon detects existing KiCad installations and offers to import their settings, keys, colors, and libraries. Falcon only reads your KiCad folders and keeps its own configuration in <code>~/Library/Preferences/falcon/10.0</code> on macOS, <code>%APPDATA%\falcon\10.0</code> on Windows, and <code>~/.config/falcon/10.0</code> on Linux. Open <strong>Preferences &gt; Program &gt; Maintenance</strong> for <strong>Bring in KiCad settings again</strong>, <strong>Remove what was brought over</strong>, <strong>Show the first run screen</strong>, and <strong>Save my setup report</strong>.</p>
+<p>Falcon bundles KiCad&#39;s stock symbol libraries, footprint libraries, and project templates. It leaves out the 3D models: install KiCad&#39;s models to see exact part shapes, or let the <strong>3D</strong> view fetch what a board needs and draw stand-in bodies for the rest.</p>
 <h3 id="files-and-going-back">Files and going back</h3>
-<p>Kelvin preserves KiCad&#39;s formatting, field order, and rounding. KiCad 10 files from the test corpus re-save byte-identical, so git diffs contain only your edits.</p>
-<p>A project from an older KiCad version opens in Kelvin and saves in the KiCad 10 format, which older KiCad versions cannot open. With backups enabled, Kelvin saves a copy before the first write.</p>
-<p>To go back to KiCad 10, open the same project files in KiCad 10. Every intentional difference from KiCad 10.0.8 is listed in <a href="https://github.com/hridaya423/kelvin/blob/main/docs/deviations.md" rel="noopener">deviations.md</a>. Because Kelvin and KiCad can flag different items on the same design, run checks in both before fabricating an important board.</p>
+<p>Falcon preserves KiCad&#39;s formatting, field order, and rounding. KiCad 10 files from the test corpus re-save byte-identical, so git diffs contain only your edits.</p>
+<p>A project from an older KiCad version opens in Falcon and saves in the KiCad 10 format, which older KiCad versions cannot open. With backups enabled, Falcon saves a copy before the first write.</p>
+<p>To go back to KiCad 10, open the same project files in KiCad 10. Every intentional difference from KiCad 10.0.8 is listed in <a href="https://github.com/hridaya423/kelvin/blob/main/docs/deviations.md" rel="noopener">deviations.md</a>. Because Falcon and KiCad can flag different items on the same design, run checks in both before fabricating an important board.</p>
 <h2 id="from-altium-designer">From Altium Designer</h2>
-<p>Kelvin imports Altium schematics and boards, and the terminology maps closely.</p>
+<p>Falcon imports Altium schematics and boards, and the terminology maps closely.</p>
 <h3 id="open-an-altium-design">Open an Altium design</h3>
-<p>In the schematic editor, choose <strong>File &gt; Import &gt; Non-KiCad Schematic...</strong>. In the board editor, choose <strong>File &gt; Import &gt; Import Non-KiCad Board File...</strong>. From a shell, run <code>kelvin pcb import</code> to convert a board file.</p>
-<p>Kelvin also imports Allegro, CADSTAR, Eagle, EasyEDA, EasyEDA Pro, Fabmaster, gEDA, LTspice, PADS, and P-CAD files. Inspect every imported design carefully: the importer maps Altium objects and rules to KiCad&#39;s model, and some rules have no KiCad equivalent.</p>
+<p>In the schematic editor, choose <strong>File &gt; Import &gt; Non-KiCad Schematic...</strong>. In the board editor, choose <strong>File &gt; Import &gt; Import Non-KiCad Board File...</strong>. From a shell, run <code>falcon pcb import</code> to convert a board file.</p>
+<p>Falcon also imports Allegro, CADSTAR, Eagle, EasyEDA, EasyEDA Pro, Fabmaster, gEDA, LTspice, PADS, and P-CAD files. Inspect every imported design carefully: the importer maps Altium objects and rules to KiCad&#39;s model, and some rules have no KiCad equivalent.</p>
 <h3 id="terms">Terms</h3>
-<div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Altium</th><th scope="col">Kelvin (KiCad)</th></tr></thead><tbody>
+<div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Altium</th><th scope="col">Falcon (KiCad)</th></tr></thead><tbody>
 <tr><th scope="row">Project (<code>.PrjPcb</code>)</th><td>Project (<code>.kicad_pro</code>)</td></tr>
 <tr><th scope="row">Schematic document (<code>.SchDoc</code>), sheet symbol</th><td>Schematic sheet (<code>.kicad_sch</code>), hierarchical sheet</td></tr>
 <tr><th scope="row">PCB document (<code>.PcbDoc</code>)</th><td>Board (<code>.kicad_pcb</code>)</td></tr>
@@ -67,8 +67,8 @@
 <tr><th scope="row">Cross probe</th><td>Select in one view and it is selected in the other when selection is linked</td></tr>
 </tbody></table></div>
 <h3 id="shortcuts">Shortcuts</h3>
-<p>Altium&#39;s multi-key sequences such as <code>P</code> then <code>T</code> have no equivalent in Kelvin. Press a single shortcut key or run the command from the command palette.</p>
-<div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">In Altium</th><th scope="col">In Kelvin</th></tr></thead><tbody>
+<p>Altium&#39;s multi-key sequences such as <code>P</code> then <code>T</code> have no equivalent in Falcon. Press a single shortcut key or run the command from the command palette.</p>
+<div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">In Altium</th><th scope="col">In Falcon</th></tr></thead><tbody>
 <tr><th scope="row"><code>Space</code> rotate while placing</th><td><code>R</code> rotates counterclockwise and <code>Shift+R</code> clockwise</td></tr>
 <tr><th scope="row"><code>X</code>, <code>Y</code> mirror in the schematic</th><td><code>X</code>, <code>Y</code> mirror horizontally and vertically in the schematic</td></tr>
 <tr><th scope="row"><code>L</code> flip a component to the other side</th><td><code>F</code> (<strong>Change Side / Flip</strong>)</td></tr>
@@ -84,7 +84,7 @@
 <tr><th scope="row">Repour all polygons</th><td><code>B</code> (<strong>Fill All Zones</strong>)</td></tr>
 <tr><th scope="row">Highlight a net (<code>Ctrl</code> and click)</th><td><code>`</code> (backquote) over a pad or track</td></tr>
 </tbody></table></div>
-<p>Altium shortcuts reflect Altium&#39;s default setup, and Kelvin shortcuts come from the <a href="/manual/keyboard-shortcuts/">shortcut list</a>. Open <strong>Preferences &gt; Common &gt; Hotkeys</strong> to rebind any Kelvin command.</p>
+<p>Altium shortcuts reflect Altium&#39;s default setup, and Falcon shortcuts come from the <a href="/manual/keyboard-shortcuts/">shortcut list</a>. Open <strong>Preferences &gt; Common &gt; Hotkeys</strong> to rebind any Falcon command.</p>
     </main>
   </body>
 </html>

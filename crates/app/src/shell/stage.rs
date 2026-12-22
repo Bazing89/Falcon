@@ -1,13 +1,13 @@
 use std::collections::HashSet;
 
-use kelvin_app::canvas::{self, Canvas, Insets};
-use kelvin_engine::drawing_sheet::PageInfo;
-use kelvin_engine::geom::V2;
-use kelvin_engine::gerber::IU_PER_MM;
-use kelvin_engine::geom::corner_strategy::CornerStrategy;
-use kelvin_engine::geom::shape::ARC_LOW_DEF;
-use kelvin_engine::geom::shape_poly_set::ShapePolySet;
-use kelvin_engine::kiid::Kiid;
+use falcon_app::canvas::{self, Canvas, Insets};
+use falcon_engine::drawing_sheet::PageInfo;
+use falcon_engine::geom::V2;
+use falcon_engine::gerber::IU_PER_MM;
+use falcon_engine::geom::corner_strategy::CornerStrategy;
+use falcon_engine::geom::shape::ARC_LOW_DEF;
+use falcon_engine::geom::shape_poly_set::ShapePolySet;
+use falcon_engine::kiid::Kiid;
 use rune::{Align, Cursor, El, PointerEvent, Tx, col, el, text};
 use serde_json::json;
 
@@ -316,7 +316,7 @@ impl State {
     }
 
     pub fn go_to_marker(&mut self, at: [i64; 2], items: &[String]) {
-        let ids: std::collections::HashSet<_> = items.iter().filter_map(|id| kelvin_engine::kiid::Kiid::parse(id)).collect();
+        let ids: std::collections::HashSet<_> = items.iter().filter_map(|id| falcon_engine::kiid::Kiid::parse(id)).collect();
         let selected = !ids.is_empty();
         self.set_selection(ids);
         if selected && self.selection_bounds().is_some() {
@@ -373,7 +373,7 @@ impl State {
         Some([x, y, x + f64::from(w), y + f64::from(h)])
     }
 
-    pub(super) fn cross_probing(&self) -> &kelvin_engine::settings::app_settings_params::AppSettingsParams {
+    pub(super) fn cross_probing(&self) -> &falcon_engine::settings::app_settings_params::AppSettingsParams {
         if matches!(self.ui.view, View::Board | View::Board3d) { &self.ui.pcbnew.base.params } else { &self.ui.eeschema.base.params }
     }
 
@@ -752,9 +752,9 @@ pub fn view(s: &State, frame: &Frame, scale: f32) -> El {
 }
 
 pub(super) fn empty_scene(s: &mut State, schematic: bool) {
-    use kelvin_engine::project::{create, env_vars::Environment};
+    use falcon_engine::project::{create, env_vars::Environment};
 
-    let folder = std::env::temp_dir().join(format!("kelvin-empty-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("falcon-empty-{}", std::process::id()));
     let project = folder.join("New board.kicad_pro");
     create::create_new_project(&project, schematic, &Environment::new()).expect("empty project");
     if !schematic {

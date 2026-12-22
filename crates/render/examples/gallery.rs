@@ -1,5 +1,5 @@
-use kelvin_engine::geom::V2;
-use kelvin_render::{Camera, Corners, Emphasis, LayerStyle, Scene, Shape, render_png};
+use falcon_engine::geom::V2;
+use falcon_render::{Camera, Corners, Emphasis, LayerStyle, Scene, Shape, render_png};
 
 const MM: i32 = 1_000_000;
 
@@ -79,7 +79,7 @@ fn main() {
     let far = V2::new(1_900_000_000, -1_900_000_000);
     let mut remote = Scene::new([0.07, 0.08, 0.10]);
     shapes(&mut remote, far, 10);
-    let layer = kelvin_render::LayerId(0);
+    let layer = falcon_render::LayerId(0);
     remote.insert(layer, &Shape::Segment { a: V2::new(far.x - 1_000_000_000, far.y + 175), b: V2::new(far.x + 1_000, far.y + 175), width: 6 });
     remote.insert(layer, &Shape::Ring { center: V2::new(far.x + 150, far.y + 400_000_000), radius: 400_000_000 - 200, width: 8 });
     let tiny = Camera::fit(V2::new(far.x - 25, far.y - 45), V2::new(far.x + 325, far.y + 235), (800, 640), 16.0);

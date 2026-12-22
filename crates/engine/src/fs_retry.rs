@@ -130,7 +130,7 @@ mod tests {
         remove_entrywise(&root).unwrap();
         assert!(!root.exists());
         let error = remove_entrywise(&root).unwrap_err();
-        assert!(error.to_string().contains("kelvin-fs-retry"), "{error}");
+        assert!(error.to_string().contains("falcon-fs-retry"), "{error}");
     }
 
 }

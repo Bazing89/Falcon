@@ -166,7 +166,7 @@ mod tests {
 
     #[test]
     fn an_unknown_subcircuit_in_the_ngspice_log_names_the_model_when_the_message_is_silent() {
-        let log = vec!["Circuit: kelvin".to_owned(), "Error: unknown subckt: x1 in out vcc gnd opamp741".to_owned()];
+        let log = vec!["Circuit: falcon".to_owned(), "Error: unknown subckt: x1 in out vcc gnd opamp741".to_owned()];
         let failure = classify(None, &log).unwrap();
         assert_eq!(failure.title, "Subcircuit opamp741 not found");
         assert_eq!(failure.subject, Some(("Model", "opamp741".to_owned())));

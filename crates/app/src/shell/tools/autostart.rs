@@ -1,18 +1,18 @@
 // Port of KiCad 10.0.8 eeschema/tools/sch_selection_tool.cpp (SCH_SELECTION_TOOL::autostartEvent) with IsPointClickableAnchor of eeschema/sch_line.h, sch_label.h, sch_sheet_pin.h, sch_pin.h and sch_symbol.cpp: a click on a dangling end starts the wire, bus or line tool.
 
-use kelvin_engine::geom::trigo::is_point_on_segment;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::connectivity::connection::is_bus_label;
-use kelvin_engine::sch::items::LineLayer;
-use kelvin_engine::sch::label::LabelKind;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_render::sch::{symbol_pins, transform_coordinate};
+use falcon_engine::geom::trigo::is_point_on_segment;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::connectivity::connection::is_bus_label;
+use falcon_engine::sch::items::LineLayer;
+use falcon_engine::sch::label::LabelKind;
+use falcon_engine::sch::screen::SchItem;
+use falcon_render::sch::{symbol_pins, transform_coordinate};
 use rune::{Cursor, CursorImage, Mods};
 
 use super::sheet_draw::{self, Kind};
 use super::super::{State, View};
 
-pub fn kind_at(s: &State, point: [f32; 2], id: Kiid) -> Option<(Kind, kelvin_engine::geom::V2)> {
+pub fn kind_at(s: &State, point: [f32; 2], id: Kiid) -> Option<(Kind, falcon_engine::geom::V2)> {
     if s.ui.view != View::Schematic || !s.ui.eeschema.drawing_auto_start_wires {
         return None;
     }
@@ -112,14 +112,14 @@ pub fn start(s: &mut State, point: [f32; 2], id: Kiid) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kelvin_render::sch::{Dangling, SheetContext};
-    use kelvin_engine::geom::V2;
+    use falcon_render::sch::{Dangling, SheetContext};
+    use falcon_engine::geom::V2;
     use crate::shell::SHEET;
     use crate::shell::tools::{Active, select, screen};
 
     use crate::test_ref::pic_project as pic_path;
 
-    fn dangling_wire_end(s: &State) -> Option<(Kiid, kelvin_engine::geom::V2)> {
+    fn dangling_wire_end(s: &State) -> Option<(Kiid, falcon_engine::geom::V2)> {
         let design = s.engine.as_ref()?.design();
         let schematic = design.schematic.as_ref()?;
         let sheets = s.sheets.as_ref()?;
@@ -155,7 +155,7 @@ mod tests {
         s.canvases[SHEET].set_viewport([1200.0, 800.0]);
         s.fit(View::Schematic, false);
         let document = crate::shell::palette::form::sheet_of(&s).0.expect("the sheet has a document");
-        s.engine_call(kelvin_engine::core::Call { command: "wire.add".into(), args: serde_json::json!({ "document": document, "points": [[38_100_000, 25_400_000], [63_500_000, 25_400_000]] }) });
+        s.engine_call(falcon_engine::core::Call { command: "wire.add".into(), args: serde_json::json!({ "document": document, "points": [[38_100_000, 25_400_000], [63_500_000, 25_400_000]] }) });
         let (id, end) = dangling_wire_end(&s).expect("the new wire has a dangling end");
         s.canvases[SHEET].jump_to(([f64::from(end.x), f64::from(end.y)], 0.0004));
         let point = screen(&s, end);
@@ -176,7 +176,7 @@ mod tests {
         s.canvases[SHEET].set_viewport([1200.0, 800.0]);
         s.fit(View::Schematic, false);
         let document = crate::shell::palette::form::sheet_of(&s).0.expect("the sheet has a document");
-        s.engine_call(kelvin_engine::core::Call { command: "wire.add".into(), args: serde_json::json!({ "document": document, "points": [[38_100_000, 25_400_000], [63_500_000, 25_400_000]] }) });
+        s.engine_call(falcon_engine::core::Call { command: "wire.add".into(), args: serde_json::json!({ "document": document, "points": [[38_100_000, 25_400_000], [63_500_000, 25_400_000]] }) });
         let (_, end) = dangling_wire_end(&s).expect("the new wire has a dangling end");
         s.canvases[SHEET].jump_to(([f64::from(end.x), f64::from(end.y)], 0.0004));
         (s, end)
@@ -192,7 +192,7 @@ mod tests {
         s.canvases[SHEET].set_viewport([1200.0, 800.0]);
         s.fit(View::Schematic, false);
         let document = crate::shell::palette::form::sheet_of(&s).0.expect("the sheet has a document");
-        s.engine_call(kelvin_engine::core::Call { command: "bus_entry.add".into(), args: serde_json::json!({ "document": document, "at": [38_100_000, 25_400_000], "direction": "down_right" }) });
+        s.engine_call(falcon_engine::core::Call { command: "bus_entry.add".into(), args: serde_json::json!({ "document": document, "at": [38_100_000, 25_400_000], "direction": "down_right" }) });
         let entry = {
             let design = s.engine.as_ref().unwrap().design();
             let sheets = s.sheets.as_ref().unwrap();
@@ -207,7 +207,7 @@ mod tests {
         s.canvases[SHEET].jump_to(([f64::from(far.x), f64::from(far.y)], 0.0004));
         let (kind, at) = kind_at(&s, screen(&s, far), entry.uuid).expect("a free end starts a tool");
         assert_eq!((kind, at), (Kind::Bus, far), "an entry that touches no bus starts a bus");
-        s.engine_call(kelvin_engine::core::Call { command: "bus.add".into(), args: serde_json::json!({ "document": document, "points": [[(entry_at.x - 50_000) * 100, entry_at.y * 100], [(entry_at.x + 50_000) * 100, entry_at.y * 100]] }) });
+        s.engine_call(falcon_engine::core::Call { command: "bus.add".into(), args: serde_json::json!({ "document": document, "points": [[(entry_at.x - 50_000) * 100, entry_at.y * 100], [(entry_at.x + 50_000) * 100, entry_at.y * 100]] }) });
         let (kind, at) = kind_at(&s, screen(&s, far), entry.uuid).expect("the free end still starts a tool");
         assert_eq!((kind, at), (Kind::Wire, far), "an entry whose other end is on a bus starts a wire");
         assert!(kind_at(&s, screen(&s, entry_at), entry.uuid).is_none(), "the end on the bus is not a start point");

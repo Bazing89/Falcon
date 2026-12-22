@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::{env, fs};
 
-use kelvin_engine::properties;
+use falcon_engine::properties;
 
 #[derive(Debug, Default, Clone)]
 pub struct Registration {
@@ -395,7 +395,7 @@ pub fn check() -> ExitCode {
     }
     let (mut missing, mut extra, mut total_cxx, mut total_rust) = (0, 0, 0, 0);
     let classes: BTreeSet<&String> = cxx.keys().chain(rust.keys()).collect();
-    println!("{:<28} {:>6} {:>6}", "class", "KiCad", "Kelvin");
+    println!("{:<28} {:>6} {:>6}", "class", "KiCad", "Falcon");
     for class in classes {
         let empty = BTreeSet::new();
         let (c, r) = (cxx.get(class).unwrap_or(&empty), rust.get(class).unwrap_or(&empty));
@@ -404,14 +404,14 @@ pub fn check() -> ExitCode {
         println!("{class:<28} {:>6} {:>6}", c.len(), r.len());
         for name in c.difference(r) {
             missing += 1;
-            println!("    missing in Kelvin: {name}");
+            println!("    missing in Falcon: {name}");
         }
         for name in r.difference(c) {
             extra += 1;
-            println!("    extra in Kelvin:   {name}");
+            println!("    extra in Falcon:   {name}");
         }
     }
-    println!("properties: KiCad {total_cxx}, Kelvin {total_rust}; parity doc has 366");
+    println!("properties: KiCad {total_cxx}, Falcon {total_rust}; parity doc has 366");
     println!("unresolved names in source: {}", unresolved.len());
     for line in &unresolved {
         println!("    {line}");
@@ -444,29 +444,29 @@ pub fn check() -> ExitCode {
     ] {
         for key in cxx_set.difference(rust_set) {
             rules += 1;
-            println!("{label} missing in Kelvin: {key:?}");
+            println!("{label} missing in Falcon: {key:?}");
         }
         for key in rust_set.difference(cxx_set) {
             rules += 1;
-            println!("{label} extra in Kelvin: {key:?}");
+            println!("{label} extra in Falcon: {key:?}");
         }
     }
     for key in scan.replaced.difference(&rust_replaced) {
         rules += 1;
-        println!("ReplaceProperty missing in Kelvin: {key:?}");
+        println!("ReplaceProperty missing in Falcon: {key:?}");
     }
     for key in rust_replaced.difference(&scan.replaced) {
         rules += 1;
-        println!("ReplaceProperty extra in Kelvin: {key:?}");
+        println!("ReplaceProperty extra in Falcon: {key:?}");
     }
     let cxx_inherits: BTreeSet<(String, String)> = scan.inherits.iter().cloned().collect();
     for key in cxx_inherits.difference(&rust_inherits) {
         rules += 1;
-        println!("InheritsAfter missing in Kelvin: {key:?}");
+        println!("InheritsAfter missing in Falcon: {key:?}");
     }
     for key in rust_inherits.difference(&cxx_inherits) {
         rules += 1;
-        println!("InheritsAfter extra in Kelvin: {key:?}");
+        println!("InheritsAfter extra in Falcon: {key:?}");
     }
     let incomplete = properties::incomplete();
     for (class, name, note) in &incomplete {

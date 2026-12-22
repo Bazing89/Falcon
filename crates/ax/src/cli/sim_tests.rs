@@ -1,5 +1,5 @@
-use kelvin_engine::sim::simulator::ngspice::{Plot, SimResults};
-use kelvin_engine::sim::simulator::raw::{Data, RawPlot, Vector};
+use falcon_engine::sim::simulator::ngspice::{Plot, SimResults};
+use falcon_engine::sim::simulator::raw::{Data, RawPlot, Vector};
 use serde_json::json;
 
 use super::*;
@@ -31,7 +31,7 @@ fn transient(log: &str, out: &[f64]) -> Simulation {
 fn schematic(directives: &[&str]) -> std::path::PathBuf {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let number = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("kelvin-sim-embedded-{}-{number}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-sim-embedded-{}-{number}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let texts: String = directives
         .iter()
@@ -228,7 +228,7 @@ fn contract_json_errors_are_json_and_text_errors_stay_text() {
     assert_eq!((refused.code, refused.stderr.as_str(), &reply["ok"], &reply["exit_code"], &reply["signals"]), (ERR_ARGS, "", &json!(false), &json!(1), &json!([])));
     assert!(reply["problems"][0].as_str().unwrap().contains("need --signal"), "{reply}");
     let text = run(&argv(&["--brief", "a.kicad_sch"]));
-    assert!(text.code == ERR_ARGS && text.stdout.is_empty() && text.stderr.contains("need --signal") && text.stderr.contains("Usage: kelvin sch sim"), "{text:?}");
+    assert!(text.code == ERR_ARGS && text.stdout.is_empty() && text.stderr.contains("need --signal") && text.stderr.contains("Usage: falcon sch sim"), "{text:?}");
 }
 
 #[test]

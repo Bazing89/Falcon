@@ -110,7 +110,7 @@ impl RouteLoan {
 }
 
 fn discard(warm: Warm) {
-    let _ = std::thread::Builder::new().name("kelvin-router-drop".into()).spawn(move || drop(warm));
+    let _ = std::thread::Builder::new().name("falcon-router-drop".into()).spawn(move || drop(warm));
 }
 
 impl RouteSession {
@@ -231,7 +231,7 @@ impl RouteSession {
         self.settings = Some(tool.settings());
         self.generation += 1;
         self.inputs = None;
-        let _ = std::thread::Builder::new().name("kelvin-router-drop".into()).spawn(move || drop(tool));
+        let _ = std::thread::Builder::new().name("falcon-router-drop".into()).spawn(move || drop(tool));
     }
 
     pub(super) fn take_for_commit(&mut self) -> Option<RouterTool> {

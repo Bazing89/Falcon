@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_ax::ax::Syntax;
-use kelvin_ax::do_tool::{self, Answer};
-use kelvin_engine::ax::toon;
-use kelvin_engine::vcs::DraftState;
+use falcon_ax::ax::Syntax;
+use falcon_ax::do_tool::{self, Answer};
+use falcon_engine::ax::toon;
+use falcon_engine::vcs::DraftState;
 use serde_json::{Value, json};
 
 use crate::jobs::noted;
@@ -17,7 +17,7 @@ type Inner<S> = fn(&mut S, &str, Value) -> Result<ToolOutput, String>;
 const OPEN: &str = "Design summary (mm). Optional.";
 
 const DO_HEAD: &str = "JS code or plan. ";
-const DO_PATH: &str = "path: project or file. To check Gerbers and drills, return kelvin.fab.check({folder:\"fab\"}). ";
+const DO_PATH: &str = "path: project or file. To check Gerbers and drills, return falcon.fab.check({folder:\"fab\"}). ";
 const DO_ATTACHED: &str = "The app holds the design. Design edits and saves apply there and can be undone as a run. Other file writes still need approval. Stop in the app. ";
 const DO_TAIL: &str = "Checked save. wait: 1–300s, defaults to limit clamped to 45–300. why: 80 chars.";
 
@@ -40,7 +40,7 @@ fn open_schema() -> Value {
         }),
         &["path"],
     );
-    kelvin_ax::ax::constrain_open(&mut schema);
+    falcon_ax::ax::constrain_open(&mut schema);
     schema
 }
 
@@ -70,7 +70,7 @@ fn do_schema(takes_path: bool) -> Value {
         }),
         &[],
     );
-    let settings = if takes_path { "Clean project: kelvin.setup patch." } else { "kelvin.setup patch for app review." };
+    let settings = if takes_path { "Clean project: falcon.setup patch." } else { "falcon.setup patch for app review." };
     schema["properties"]["setup"] = json!({"type":"object","description":settings});
     if takes_path {
         schema["properties"]["path"] = json!({ "type": "string" });
@@ -78,7 +78,7 @@ fn do_schema(takes_path: bool) -> Value {
         schema["properties"]["create"] = json!({ "type": "boolean" });
         schema["properties"]["recover"] = json!({ "enum": ["load", true], "description": "load writes nothing; true also saves" });
     }
-    kelvin_ax::ax::constrain_do(&mut schema);
+    falcon_ax::ax::constrain_do(&mut schema);
     schema
 }
 
@@ -106,7 +106,7 @@ pub(crate) fn tools() -> Vec<Tool<Session>> {
 
 pub(crate) fn attached() -> Vec<Tool<Remote>> {
     let mut attach_open = object(json!({ "focus": { "type": "string" }, "check": { "type": "boolean" }, "erc": { "type": "boolean" } }), &[]);
-    kelvin_ax::ax::constrain_open(&mut attach_open);
+    falcon_ax::ax::constrain_open(&mut attach_open);
     let mut tools = vec![
         Tool { name: "open".to_owned(), title: "Open", description: "Current design, selection and view. Use focus for a part, pad, net or symbol. Add check for violations.".to_owned(), input_schema: attach_open, hints: Hints { read_only: true, destructive: false, idempotent: true, open_world: false }, call: open_remote },
         Tool { name: "do".to_owned(), title: "Do", description: do_description(true), input_schema: do_schema(false), hints: Hints::unspecified(), call: do_remote },
@@ -117,7 +117,7 @@ pub(crate) fn attached() -> Vec<Tool<Remote>> {
 
 fn local_call(session: &mut Session, tool: &str, args: Value) -> Result<ToolOutput, String> {
     session.syntax = Syntax::Do;
-    if tool == "search" && let Some(text) = kelvin_ax::ax::session_search(&args, false) {
+    if tool == "search" && let Some(text) = falcon_ax::ax::session_search(&args, false) {
         return Ok(ToolOutput { text, png_base64: Vec::new() });
     }
     let dispatch = session.local_tools.get_or_init(agent_tools).iter().find(|def| def.name == tool).ok_or_else(|| format!("no tool {tool}"))?.call;
@@ -192,7 +192,7 @@ pub(crate) fn full_save(session: &mut Session, _: &str, mut args: Value) -> Resu
     session.admit("save", &mut args)?;
     engine(session)?;
     let checked = checked_to_save(session, &mut args)?;
-    let checked: kelvin_engine::ax::CheckedSave = serde_json::from_value(checked).map_err(|error| error.to_string())?;
+    let checked: falcon_engine::ax::CheckedSave = serde_json::from_value(checked).map_err(|error| error.to_string())?;
     let engine = engine(session)?;
     engine.checked_save_holds(&checked).map_err(|why| format!("nothing was written: {why}"))?;
     let written = engine.save().map_err(|error| error.to_string())?;
@@ -231,12 +231,12 @@ fn same_project(one: &Path, other: &Path) -> bool {
 const UNSAVED: &str = "the open design has unsaved changes. Save them (do {save: true}), take them back (do {undo: \"undo\"}), or only to abandon them, call the open tool with path and discard:true. Passing discard to do cannot switch projects with unsaved work.";
 
 fn is_open(session: &Session, asked: &str) -> bool {
-    session.opened.as_deref().is_some_and(|opened| same_project(opened, &kelvin_ax::ax::design_file(Path::new(asked)).unwrap_or_else(|| asked.into())))
+    session.opened.as_deref().is_some_and(|opened| same_project(opened, &falcon_ax::ax::design_file(Path::new(asked)).unwrap_or_else(|| asked.into())))
 }
 
 fn deleted_project(session: &Session, asked: &Path) -> bool {
     let Some(opened) = session.opened.as_deref() else { return false };
-    let project = kelvin_engine::project::create::new_project_file(asked, asked.extension().is_none());
+    let project = falcon_engine::project::create::new_project_file(asked, asked.extension().is_none());
     let folder = |path: &Path| std::fs::canonicalize(path.parent()?.join(".")).ok();
     opened.file_name() == project.file_name()
         && folder(opened).is_some_and(|dir| folder(&project) == Some(dir))
@@ -292,7 +292,7 @@ fn do_syntax(tool: &str, mut args: Value) -> Value {
 }
 
 fn forward_do(remote: &mut Remote, tool: &str, args: Value) -> Result<ToolOutput, String> {
-    if tool == "search" && let Some(text) = kelvin_ax::ax::session_search(&args, true) {
+    if tool == "search" && let Some(text) = falcon_ax::ax::session_search(&args, true) {
         return Ok(ToolOutput { text, png_base64: Vec::new() });
     }
     forward(remote, tool, do_syntax(tool, args))
@@ -303,7 +303,7 @@ fn observed_do(remote: &mut Remote, tool: &str, args: Value) -> Result<ToolOutpu
 }
 
 fn open_remote(remote: &mut Remote, _: &str, args: Value) -> Result<ToolOutput, String> {
-    kelvin_ax::ax::attached_open_args(&args)?;
+    falcon_ax::ax::attached_open_args(&args)?;
     remote.begin_observing(&args);
     let mut calls = vec![("summary", json!({}))];
     calls.extend(open_calls(&args));
@@ -351,7 +351,7 @@ fn loaded_only(draft: &DraftState) -> ToolOutput {
 
 fn apply_setup(session: &mut Session, mut args: Value) -> Result<ToolOutput, String> {
     if session.has_unsaved() {
-        return Err("do: setup needs a clean design. Review pending edits before saving, or use kelvin.setup in code to keep editing.".into());
+        return Err("do: setup needs a clean design. Review pending edits before saving, or use falcon.setup in code to keep editing.".into());
     }
     let save = args.as_object_mut().and_then(|fields| fields.remove("save"));
     let declare = save == Some(json!(true)) && args["preview"] != true && setup::declarable(&args["snapshot"]);
@@ -379,7 +379,7 @@ pub(crate) fn do_once(session: &mut Session, args: Value) -> Result<ToolOutput, 
 
 fn do_request(session: &mut Session, mut args: Value, replace_missing: bool, once: bool) -> Result<ToolOutput, String> {
     if !args["deliver"].is_null() {
-        session.access.level().require(kelvin_ax::access::Level::Project, "deliver").map_err(|error| error.to_string())?;
+        session.access.level().require(falcon_ax::access::Level::Project, "deliver").map_err(|error| error.to_string())?;
     }
     let path = args.as_object_mut().and_then(|given| given.remove("path")).filter(|path| !path.is_null());
     let create = match args.as_object_mut().and_then(|given| given.remove("create")).filter(|value| !value.is_null()) {
@@ -432,7 +432,7 @@ fn do_request(session: &mut Session, mut args: Value, replace_missing: bool, onc
         }
         if !retried_create {
             let chosen = Path::new(&path);
-            let project = kelvin_engine::project::create::new_project_file(chosen, chosen.extension().is_none());
+            let project = falcon_engine::project::create::new_project_file(chosen, chosen.extension().is_none());
             let project = project.strip_prefix(".").unwrap_or(&project);
             let files = ["kicad_pro", "kicad_sch", "kicad_pcb"].map(|ext| project.with_extension(ext).to_string_lossy().replace('\\', "/"));
             created = format!("{}\n", toon::to_string(&json!({ "created": files })));
@@ -508,7 +508,7 @@ fn do_remote(remote: &mut Remote, _: &str, args: Value) -> Result<ToolOutput, St
     if !args["deliver"].is_null() {
         return Err("do: deliver needs a standalone session. Attached saves require app review.".into());
     }
-    kelvin_ax::ax::attached_do_args(&args)?;
+    falcon_ax::ax::attached_do_args(&args)?;
     remote.begin_observing(&args);
     let mut keys = std::mem::take(&mut remote.keys);
     let outcome = do_tool::run(remote, &mut keys, |remote, tool, args| observed_do(remote, tool, args).map(answer_of), args).map(output_of);
@@ -518,7 +518,7 @@ fn do_remote(remote: &mut Remote, _: &str, args: Value) -> Result<ToolOutput, St
 
 #[cfg(test)]
 mod tests {
-    use kelvin_ax::access::{Access, Level};
+    use falcon_ax::access::{Access, Level};
     use serde_json::{Value, json};
 
     use crate::session::Session;
@@ -585,7 +585,7 @@ mod tests {
         assert!(inside.is_file());
         let import = json!({ "project": project, "input": source });
         let reply = call(&mut session, "project_import_board", import.clone()).unwrap();
-        let held = |session: &Session| session.engine.as_ref().unwrap().design().render(kelvin_engine::core::DocId::Board);
+        let held = |session: &Session| session.engine.as_ref().unwrap().design().render(falcon_engine::core::DocId::Board);
         assert!(reply.contains("reloaded") && held(&session).contains("(title \"imported\")"), "{reply}");
         call(&mut session, "board_set_page_settings", json!({ "title": "pending" })).unwrap();
         let written = std::fs::read(&board).unwrap();
@@ -611,12 +611,12 @@ mod tests {
         }
         std::fs::write(template.join("meta/info.html"), "<html><head><title>T</title></head></html>").unwrap();
         let (project, board, zip) = (open.join("t.kicad_pro"), open.join("t.kicad_pcb"), dir.join("source.zip"));
-        kelvin_engine::core::project_op("project.archive", &json!({ "project": source.join("t.kicad_pro"), "output": zip })).unwrap();
+        falcon_engine::core::project_op("project.archive", &json!({ "project": source.join("t.kicad_pro"), "output": zip })).unwrap();
         let mut session = Session::new(None);
         session.access = Access::new(Level::All);
         let tools = crate::session::tools();
         let call = |session: &mut Session, name: &str, args: Value| (tools.iter().find(|tool| tool.name == name).unwrap().call)(session, name, args).map(|out| out.text);
-        let held = |session: &Session| session.engine.as_ref().unwrap().design().render(kelvin_engine::core::DocId::Board);
+        let held = |session: &Session| session.engine.as_ref().unwrap().design().render(falcon_engine::core::DocId::Board);
         call(&mut session, "open", json!({ "path": project })).unwrap();
         let unarchive = json!({ "archive": zip, "dest": open });
         let reply = call(&mut session, "project_unarchive", unarchive.clone()).unwrap();
@@ -664,7 +664,7 @@ mod tests {
             let refused = super::do_local(&mut session, "do", json!({ "path": first, "code": "return 1;", name: true })).map(|out| out.text).unwrap_err();
             assert!(refused.contains("nothing was done"), "{name}: {refused}");
             assert_eq!(session.opened, opened, "{name} switched projects before refusing");
-            let attached = kelvin_ax::do_tool::run(&mut (), &mut kelvin_ax::do_keys::Keys::default(), |(), _, _| unreachable!("a refused call reaches no tool"), json!({ "code": "return 1;", name: true })).unwrap_err();
+            let attached = falcon_ax::do_tool::run(&mut (), &mut falcon_ax::do_keys::Keys::default(), |(), _, _| unreachable!("a refused call reaches no tool"), json!({ "code": "return 1;", name: true })).unwrap_err();
             assert!(attached.contains("nothing was done"), "{name}: {attached}");
         }
         drop(session);
@@ -675,7 +675,7 @@ mod tests {
     fn a_denied_later_project_step_prevents_an_earlier_edit() {
         let dir = crate::replay::scratch("cli-plan-access");
         let board = dir.join("t.kicad_pcb");
-        std::fs::write(&board, kelvin_engine::pcb::write_board(&kelvin_engine::pcb::board::Board::default())).unwrap();
+        std::fs::write(&board, falcon_engine::pcb::write_board(&falcon_engine::pcb::board::Board::default())).unwrap();
         std::fs::write(dir.join("t.kicad_pro"), "{}").unwrap();
         let mut session = Session::new(None);
         session.access = Access::new(Level::Design);
@@ -693,7 +693,7 @@ mod tests {
         let board = dir.join("t.kicad_pcb");
         std::fs::write(&board, "(kicad_pcb (version 20260206) (generator \"pcbnew\") (generator_version \"10.0\") (general (thickness 1.6)) (paper \"A4\") (layers (0 \"F.Cu\" signal) (2 \"B.Cu\" signal) (25 \"Edge.Cuts\" user)))").unwrap();
         std::fs::write(dir.join("t.kicad_pro"), "{}").unwrap();
-        let outside = dir.parent().unwrap().join(format!("kelvin-outside-{}", std::process::id()));
+        let outside = dir.parent().unwrap().join(format!("falcon-outside-{}", std::process::id()));
         std::fs::create_dir_all(&outside).unwrap();
         std::fs::write(outside.join("x.net"), "(export (version D))").unwrap();
         let mut session = Session::new(None);
@@ -814,8 +814,8 @@ mod tests {
             std::fs::write(&board, "(kicad_pcb (version 20260206) (generator \"pcbnew\") (generator_version \"10.0\") (general (thickness 1.6)) (paper \"A4\") (layers (0 \"F.Cu\" signal) (2 \"B.Cu\" signal) (25 \"Edge.Cuts\" user)))").unwrap();
             let project = dir.join("t.kicad_pro");
             std::fs::write(&project, "{}").unwrap();
-            let mut session = Session::new(Some(kelvin_engine::core::Engine::open(&board).unwrap()));
-            let ignored = [kelvin_engine::core::Call { command: "drc.set_severity".to_owned(), args: json!({ "code": "clearance", "severity": "ignore" }) }];
+            let mut session = Session::new(Some(falcon_engine::core::Engine::open(&board).unwrap()));
+            let ignored = [falcon_engine::core::Call { command: "drc.set_severity".to_owned(), args: json!({ "code": "clearance", "severity": "ignore" }) }];
             session.engine.as_mut().unwrap().apply_batch(&ignored).unwrap();
             let save = tools.iter().find(|tool| tool.name == "save").unwrap();
             let mut call = |args: Value| (save.call)(&mut session, "save", args).map(|out| out.text);
@@ -840,7 +840,7 @@ mod tests {
         let dir = crate::replay::scratch("do-wait-bounds");
         let board = dir.join("t.kicad_pcb");
         std::fs::write(&board, "(kicad_pcb (version 20260206) (generator pcbnew))").unwrap();
-        let mut session = Session::new(Some(kelvin_engine::core::Engine::open(&board).unwrap()));
+        let mut session = Session::new(Some(falcon_engine::core::Engine::open(&board).unwrap()));
         for (name, seconds, allowed) in [
             ("limit", 0, false), ("limit", 1, true), ("limit", 900, true), ("limit", 901, false),
             ("wait", 0, false), ("wait", 1, true), ("wait", 300, true), ("wait", 600, true),
@@ -860,8 +860,8 @@ mod tests {
     fn always_on_texts() -> Vec<String> {
         let mut texts: Vec<String> = super::tools().iter().map(|tool| tool.description.clone()).collect();
         texts.extend(super::attached().iter().map(|tool| tool.description.clone()));
-        texts.push(kelvin_ax::do_tool::instructions(false));
-        texts.push(kelvin_ax::do_tool::instructions(true));
+        texts.push(falcon_ax::do_tool::instructions(false));
+        texts.push(falcon_ax::do_tool::instructions(true));
         texts
     }
 
@@ -883,10 +883,10 @@ mod tests {
 
     #[test]
     fn every_name_in_the_always_on_text_exists() {
-        let known: Vec<String> = kelvin_ax::codemode::docs().iter().map(|doc| doc.name.clone()).collect();
-        let resolves = |name: &str| known.iter().any(|held| held == name || held == &format!("kelvin.{name}"));
+        let known: Vec<String> = falcon_ax::codemode::docs().iter().map(|doc| doc.name.clone()).collect();
+        let resolves = |name: &str| known.iter().any(|held| held == name || held == &format!("falcon.{name}"));
         for text in always_on_texts() {
-            let mut names = dotted_names(&text, "kelvin.");
+            let mut names = dotted_names(&text, "falcon.");
             names.extend(dotted_names(&text, "board."));
             names.extend(dotted_names(&text, "zone."));
             names.extend(dotted_names(&text, "item."));
@@ -907,7 +907,7 @@ mod tests {
         }
         assert!(!local_keys.iter().any(|k| k == "discard"));
         assert!(!attached_keys.iter().any(|k| matches!(k.as_str(), "stop" | "discard" | "drop_copper" | "replace_missing")));
-        assert!(!kelvin_ax::do_tool::instructions(true).contains("recover"), "the attached instructions name recover, which the attached do does not take");
+        assert!(!falcon_ax::do_tool::instructions(true).contains("recover"), "the attached instructions name recover, which the attached do does not take");
     }
 
     #[test]

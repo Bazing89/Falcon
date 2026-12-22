@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs the test programs of one cargo selection and lists the slowest tests.
 
-Usage: test-times.py [--top N] [--out FILE] <cargo test selection, for example -p kelvin-engine --lib>
+Usage: test-times.py [--top N] [--out FILE] <cargo test selection, for example -p falcon-engine --lib>
 Builds with `cargo test --no-run`, runs every test program that cargo reports (never another binary) with
 libtest's per-test timer (an unstable libtest option, switched on with RUSTC_BOOTSTRAP=1 for the run only),
 prints wall and CPU seconds of each program, the slowest tests and the time per module.

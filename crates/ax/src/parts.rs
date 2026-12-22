@@ -3,19 +3,19 @@ use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
-use kelvin_engine::parts::import::ImportOptions;
-use kelvin_engine::parts::check::Verification;
-use kelvin_engine::parts::{CreateReport, Fetcher, ImportReport, PartError, PartLibrary, PartNumber, Supply, create_part, import_part, parse_spec, search, spec_help};
+use falcon_engine::parts::import::ImportOptions;
+use falcon_engine::parts::check::Verification;
+use falcon_engine::parts::{CreateReport, Fetcher, ImportReport, PartError, PartLibrary, PartNumber, Supply, create_part, import_part, parse_spec, search, spec_help};
 
 use crate::cli::Outcome;
 use crate::cli::common::{ERR_ARGS, ERR_INVALID_INPUT_FILE, ERR_UNKNOWN};
 
 mod check;
 
-pub const USAGE: &str = "usage: kelvin parts import <C-number>... [--project DIR] [--replace] [--refresh] [--json]
-       kelvin parts search <part number or keywords> [--limit N] [--refresh] [--json]
-       kelvin parts create-part --spec part.json [--project DIR] [--replace] [--json]
-       kelvin parts check [LIBRARY.kicad_sym] [FOOTPRINT.kicad_mod] [--symbol NAME] [--json]
+pub const USAGE: &str = "usage: falcon parts import <C-number>... [--project DIR] [--replace] [--refresh] [--json]
+       falcon parts search <part number or keywords> [--limit N] [--refresh] [--json]
+       falcon parts create-part --spec part.json [--project DIR] [--replace] [--json]
+       falcon parts check [LIBRARY.kicad_sym] [FOOTPRINT.kicad_mod] [--symbol NAME] [--json]
 Check local files, create a part from dimensions or search and import LCSC parts. With --json, import prints {imported, failed}.";
 
 pub const CHECK_HELP: &str = "Read one or both local files. For a library with multiple symbols give --symbol NAME. Checks the symbol and footprint with the editor checks, and compares pin and pad numbers when both files are given. Does not check a datasheet or load project library tables.
@@ -217,9 +217,9 @@ fn run_search(fetcher: &Fetcher, args: &Args) -> Outcome {
             let _ = writeln!(text, "{:<10} {:<28} {:<16} {:>9} in stock  {price:<9} {class:<8} {}", part.number, part.mpn, part.package, part.stock, part.manufacturer);
         }
         if result.exact {
-            let _ = writeln!(text, "next: kelvin parts import {}", result.parts[0].number);
+            let _ = writeln!(text, "next: falcon parts import {}", result.parts[0].number);
         } else {
-            let _ = writeln!(text, "no part number here is exactly {query:?}; check the one you pick, then: kelvin parts import <C-number>");
+            let _ = writeln!(text, "no part number here is exactly {query:?}; check the one you pick, then: falcon parts import <C-number>");
         }
     }
     Outcome { stdout: text, ..Outcome::default() }

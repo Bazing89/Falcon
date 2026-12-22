@@ -96,10 +96,10 @@ mod pin_select_tests;
 mod sheet_sub_tests;
 mod symbol;
 mod symbol_draw;
-use kelvin_app::canvas::Canvas;
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_render::Handle;
+use falcon_app::canvas::Canvas;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_render::Handle;
 use rune::{Drag, El, KeyEvent, Mods, Phase, PointerEvent, Tx};
 
 use lifecycle::{cancel_variant, end_active, same_tool, take_over};
@@ -545,7 +545,7 @@ pub fn start_offset(s: &mut State) {
     s.tools.active = Some(Active::Measure(measure::Measure::offsetting()));
 }
 
-pub fn offset_pending(s: &State) -> Option<(kelvin_engine::geom::V2, kelvin_engine::geom::V2)> {
+pub fn offset_pending(s: &State) -> Option<(falcon_engine::geom::V2, falcon_engine::geom::V2)> {
     match &s.tools.active {
         Some(Active::Measure(m)) => m.pending(),
         _ => None,
@@ -815,7 +815,7 @@ pub fn reference_scene(s: &mut State) {
 
 pub fn bench_drag_scene(s: &mut State) {
     s.set_view(View::Board);
-    let movable = |b: &kelvin_engine::pcb::board::Board, index: usize| !board::locked(b, kelvin_engine::pcb::expr::item::ItemId::Footprint(index as u32));
+    let movable = |b: &falcon_engine::pcb::board::Board, index: usize| !board::locked(b, falcon_engine::pcb::expr::item::ItemId::Footprint(index as u32));
     let Some((id, at)) = s.engine.as_ref().and_then(|e| e.design().board.as_ref()).and_then(|(_, b)| b.footprints.iter().enumerate().filter(|&(index, _)| movable(b, index)).max_by_key(|(_, f)| f.pads.len()).map(|(_, f)| (f.uuid, f.pos))) else { return };
     s.set_selection(std::iter::once(id).collect());
     s.ui.pointer = Some(screen(s, at));
@@ -848,7 +848,7 @@ pub use edit::start as edit_start;
 pub use edit::keeps_connections as move_keeps_connections;
 
 pub fn wire_end(s: &State, id: Kiid) -> Option<V2> {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     let sheets = s.sheets.as_ref()?;
     sheets.screen(s.engine.as_ref()?.design().schematic()).items.iter().find_map(|item| match item {
         SchItem::Line(line) if line.uuid == id => Some(line.end),
@@ -1382,8 +1382,8 @@ pub fn status(s: &State) -> Option<String> {
         Some(Active::Move(m)) if m.pattern_preview.is_some() => return Some("Move tuning pattern · click to place · Esc cancels".into()),
         Some(Active::Move(m)) if m.pasting() => return Some("Paste · click to place · Esc cancels the paste".to_owned()),
         Some(Active::Move(m)) if m.duplicating() => return Some(edit::duplicating_status(s, m)),
-        Some(Active::Move(m)) if m.placed_command().and_then(kelvin_engine::core::find_command).is_some() => {
-            let title = m.placed_command().and_then(kelvin_engine::core::find_command).map_or("", |command| command.title);
+        Some(Active::Move(m)) if m.placed_command().and_then(falcon_engine::core::find_command).is_some() => {
+            let title = m.placed_command().and_then(falcon_engine::core::find_command).map_or("", |command| command.title);
             return Some(format!("{title} · click to place · Esc puts it back"));
         }
         Some(Active::Move(m)) if m.pin_wiring() => return Some("Wire Pins · click to place the wire ends · Esc removes the wires".to_owned()),
@@ -1436,14 +1436,14 @@ pub fn status(s: &State) -> Option<String> {
 }
 
 pub fn image_properties_scene(s: &mut State) {
-    let directory = std::env::temp_dir().join("kelvin-image-properties-scene");
+    let directory = std::env::temp_dir().join("falcon-image-properties-scene");
     let _ = std::fs::create_dir_all(&directory);
     let file = directory.join("picture.png");
     let picture = image::RgbImage::from_fn(240, 140, |x, y| image::Rgb([(x * 255 / 239) as u8, (y * 255 / 139) as u8, 90]));
     if picture.save(&file).is_err() {
         return;
     }
-    s.engine_call(kelvin_engine::core::Call { command: "board.add_reference_image".into(), args: serde_json::json!({ "layer": "F.SilkS", "file": file.to_string_lossy(), "at": [150_000_000, 100_000_000] }) });
+    s.engine_call(falcon_engine::core::Call { command: "board.add_reference_image".into(), args: serde_json::json!({ "layer": "F.SilkS", "file": file.to_string_lossy(), "at": [150_000_000, 100_000_000] }) });
     let image = std::mem::take(&mut s.last_added);
     s.set_selection(image.into_iter().collect());
     s.run(crate::shell::keymap::Action::Properties);

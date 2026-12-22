@@ -154,7 +154,7 @@ pub(crate) fn route_agent_event(s: &mut State, event: super::attach::Event) -> O
 pub fn tabs(s: &State) -> Vec<TabInfo> {
     let w = &s.workspace;
     if w.tabs.len() < 2 {
-        let title = if s.doc.project.is_empty() && matches!(s.opening, Opening::Empty) { "Kelvin".to_owned() } else { title_of(s) };
+        let title = if s.doc.project.is_empty() && matches!(s.opening, Opening::Empty) { "Falcon".to_owned() } else { title_of(s) };
         let memory = w.tabs.first().map_or(Memory::Unknown, |tab| tab.memory);
         return vec![TabInfo { index: 0, title, unsaved: s.doc.dirty || s.symbol_editor.edited || s.unsaved_jobset().is_some(), active: true, memory, agent: s.agents.waits_for_review().map(str::to_owned) }];
     }
@@ -409,7 +409,7 @@ fn ask_next(s: &mut State, quit: Box<dyn FnOnce(&mut State)>) {
             let name = tabs(s).get(index).map(|tab| tab.title.clone()).unwrap_or_default();
             let why = why_busy(s).unwrap_or_default();
             super::bell::ring();
-            s.say(Kind::Refusal { near: None }, "Kelvin did not quit", format!("{name} has unsaved changes. {why}"));
+            s.say(Kind::Refusal { near: None }, "Falcon did not quit", format!("{name} has unsaved changes. {why}"));
         }
         None => quit(s),
     }
@@ -494,7 +494,7 @@ fn measure(s: &mut State) {
         Memory::Unknown | Memory::Measured(_) if loading => resident_bytes().map_or(Memory::Unknown, Memory::Opening),
         Memory::Opening(before) if settled => resident_bytes().map_or(Memory::Unknown, |after| {
             let added = after.saturating_sub(before);
-            eprintln!("kelvin: {} added {:.0} MB resident", s.doc.project, added as f64 / 1e6);
+            eprintln!("falcon: {} added {:.0} MB resident", s.doc.project, added as f64 / 1e6);
             Memory::Measured(added)
         }),
         other => other,
@@ -513,7 +513,7 @@ fn warn_on_memory(s: &mut State) {
         return;
     }
     let gb = |bytes: u64| bytes as f64 / 1e9;
-    s.say(Kind::Info, "Open tabs use much memory", format!("The {} open projects hold about {:.1} GB of this computer's {:.0} GB. Close a tab you do not need to keep Kelvin quick.", s.workspace.tabs.len(), gb(held), gb(physical)));
+    s.say(Kind::Info, "Open tabs use much memory", format!("The {} open projects hold about {:.1} GB of this computer's {:.0} GB. Close a tab you do not need to keep Falcon quick.", s.workspace.tabs.len(), gb(held), gb(physical)));
 }
 
 #[cfg(test)]

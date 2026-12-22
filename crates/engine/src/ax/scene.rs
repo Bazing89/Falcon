@@ -118,7 +118,7 @@ impl State {
         self.released = false;
         if !self.watching {
             let weak = Arc::downgrade(slots);
-            self.watching = crate::threads::spawn_or_give_back("kelvin-drc-scene-idle", move || release_when_idle(weak)).is_ok();
+            self.watching = crate::threads::spawn_or_give_back("falcon-drc-scene-idle", move || release_when_idle(weak)).is_ok();
         }
     }
 
@@ -188,7 +188,7 @@ pub fn request(slots: &Arc<Slots>, input: Input) {
     if !state.working {
         state.working = true;
         let owned = slots.clone();
-        if let Err(work) = crate::threads::spawn_or_give_back("kelvin-drc-scene", move || work(&owned)) {
+        if let Err(work) = crate::threads::spawn_or_give_back("falcon-drc-scene", move || work(&owned)) {
             drop(state);
             work();
         }
@@ -266,7 +266,7 @@ pub fn scene(slots: &Arc<Slots>, input: Input) -> Arc<Scene> {
 
 impl Scene {
     pub fn of(input: Input, base: Option<&Scene>) -> Scene {
-        let audit = base.and(std::env::var_os("KELVIN_SCENE_AUDIT")).map(|path| (path, input.clone()));
+        let audit = base.and(std::env::var_os("FALCON_SCENE_AUDIT")).map(|path| (path, input.clone()));
         let scene = Scene::build(input, base, base.map(|base| base.scoped.board_uuid()));
         if let Some((path, reference)) = audit {
             audit_against_full(&path, &scene, reference);
@@ -404,7 +404,7 @@ impl Scene {
         let sub = Region::of_boxes(Vec::new()).build(&propagated, &frame, &members);
         let hidden_zones = members.hidden;
         narrowed.zones_hidden.0 = hidden_zones.iter().filter(|&&hidden| hidden).count();
-        if std::env::var_os("KELVIN_DRC_TRACE").is_some() {
+        if std::env::var_os("FALCON_DRC_TRACE").is_some() {
             let examined = narrowed.tracks.as_ref().map_or(propagated.tracks.len(), |tracks| tracks.len());
             let skipped: Vec<&str> = narrowed.skipped.iter().map(|code| code.settings_key()).collect();
             let (hidden, zones) = narrowed.zones_hidden;
@@ -412,7 +412,7 @@ impl Scene {
         }
         drop(_splice);
         let _local_pass = phase("updated: local pass");
-        if std::env::var_os("KELVIN_DRC_TRACE").is_some() {
+        if std::env::var_os("FALCON_DRC_TRACE").is_some() {
             eprintln!("drc scene: sub board {} footprints, {} tracks, {} drawings, margin {margin}, {} dirty boxes", sub.footprints.len(), sub.tracks.len(), sub.drawings.len(), dirty.len());
         }
         let near = Arc::new(dirty.iter().chain(&far).map(|bbox| bbox.inflated_by(margin.saturating_add(EXACT_REACH))).collect::<Vec<_>>());

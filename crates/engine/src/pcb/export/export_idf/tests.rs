@@ -35,10 +35,10 @@ fn export(unit: IdfUnit) -> IdfFiles {
 #[test]
 fn the_board_file_keeps_kicads_outline_rules() {
     let files = export(IdfUnit::Mm);
-    assert_eq!(files.library, ".HEADER\nLIBRARY_FILE 3.0 \"Created by KiCad 10.0.8-kelvin\" 2026/00/5.4:8:0 1\n.END_HEADER\n\n");
+    assert_eq!(files.library, ".HEADER\nLIBRARY_FILE 3.0 \"Created by KiCad 10.0.8-falcon\" 2026/00/5.4:8:0 1\n.END_HEADER\n\n");
     let expected = "\
 .HEADER
-BOARD_FILE 3.0 \"Created by KiCad 10.0.8-kelvin\" 2026/00/5.4:8:0 1
+BOARD_FILE 3.0 \"Created by KiCad 10.0.8-falcon\" 2026/00/5.4:8:0 1
 \"idf.kicad_pcb\" MM
 .END_HEADER
 
@@ -74,7 +74,7 @@ fn thou_scales_every_length() {
     assert!(files.board.contains("\n39.4 393.7 -196.9 PTH \"J1\" PIN ECAD\n"));
 }
 
-const BOX_OUTLINE: &str = "# Hand-made for Kelvin
+const BOX_OUTLINE: &str = "# Hand-made for Falcon
 .ELECTRICAL
 \"BOX\" \"PART1\" MM 2.5
 0 0 0 0
@@ -82,7 +82,7 @@ const BOX_OUTLINE: &str = "# Hand-made for Kelvin
 0 4 3 0
 0 0 3 0
 0 0 0 0
-PROP \"VENDOR\" \"Kelvin\"
+PROP \"VENDOR\" \"Falcon\"
 PROP \"COLOR\" \"BLACK\"
 .END_ELECTRICAL
 ";
@@ -141,13 +141,13 @@ fn idf_export_model_cases() {
         ("idf_models_become_library_outlines_and_placements", || {
             let top = footprint_with_model("J2", "F.Cu", "130 70 90", "{DIR}/box.idf", "1 2 0.5", 30.0);
             let bottom = footprint_with_model("B1", "B.Cu", "110 60 30", "{DIR}/can.idf", "1 0 0.5", 10.0);
-            let files = export_models("kelvin-idf-models", &[("box.idf", BOX_OUTLINE), ("can.idf", CAN_OUTLINE)], &[top, bottom]).expect("the board exports");
+            let files = export_models("falcon-idf-models", &[("box.idf", BOX_OUTLINE), ("can.idf", CAN_OUTLINE)], &[top, bottom]).expect("the board exports");
             let expected_library = "\
 .HEADER
-LIBRARY_FILE 3.0 \"Created by KiCad 10.0.8-kelvin\" 2026/00/5.4:8:0 1
+LIBRARY_FILE 3.0 \"Created by KiCad 10.0.8-falcon\" 2026/00/5.4:8:0 1
 .END_HEADER
 
-# Hand-made for Kelvin
+# Hand-made for Falcon
 .ELECTRICAL
 \"BOX\" \"PART1\" MM 2.50000
 0 0.00000 0.00000 0
@@ -156,7 +156,7 @@ LIBRARY_FILE 3.0 \"Created by KiCad 10.0.8-kelvin\" 2026/00/5.4:8:0 1
 0 0.00000 3.00000 0
 0 0.00000 0.00000 0
 PROP \"COLOR\" \"BLACK\"
-PROP \"VENDOR\" \"Kelvin\"
+PROP \"VENDOR\" \"Falcon\"
 .END_ELECTRICAL
 
 .MECHANICAL
@@ -182,13 +182,13 @@ PROP \"VENDOR\" \"Kelvin\"
         }),
         ("a_reference_without_text_gets_a_numbered_placement_name", || {
             let footprint = footprint_with_model("", "F.Cu", "120 65", "{DIR}/box.idf", "0 0 0", 0.0);
-            let files = export_models("kelvin-idf-norefdes", &[("box.idf", BOX_OUTLINE)], &[footprint]).expect("the board exports");
+            let files = export_models("falcon-idf-norefdes", &[("box.idf", BOX_OUTLINE)], &[footprint]).expect("the board exports");
             assert!(files.board.ends_with(".PLACEMENT\n\"BOX\" \"PART1\" NOREFDES\n0.00000 0.00000 0.000 0.000 TOP ECAD\n.END_PLACEMENT\n"), "{}", files.board);
         }),
         ("two_footprints_with_one_reference_at_different_places_conflict", || {
             let first = footprint_with_model("U1", "F.Cu", "120 65", "{DIR}/box.idf", "0 0 0", 0.0);
             let second = footprint_with_model("U1", "F.Cu", "121 65", "{DIR}/box.idf", "0 0 0", 0.0);
-            let error = export_models("kelvin-idf-conflict", &[("box.idf", BOX_OUTLINE)], &[first, second]).expect_err("the references conflict");
+            let error = export_models("falcon-idf-conflict", &[("box.idf", BOX_OUTLINE)], &[first, second]).expect_err("the references conflict");
             assert_eq!(
                 error.message,
                 "* export_idf.cpp:566:idf_export_footprint():\n* conflicting Reference Designator 'U1'\n* X loc: 1 vs. 0\n* Y loc: 0 vs. 0\n* angle: 0 vs. 0\n* TOP vs. TOP"
@@ -198,7 +198,7 @@ PROP \"VENDOR\" \"Kelvin\"
             let other = BOX_OUTLINE.replace("0 4 3 0", "0 5 3 0");
             let first = footprint_with_model("U1", "F.Cu", "120 65", "{DIR}/box.idf", "0 0 0", 0.0);
             let second = footprint_with_model("U2", "F.Cu", "121 65", "{DIR}/other.idf", "0 0 0", 0.0);
-            let error = export_models("kelvin-idf-duplicate", &[("box.idf", BOX_OUTLINE), ("other.idf", &other)], &[first, second]).expect_err("the shapes differ");
+            let error = export_models("falcon-idf-duplicate", &[("box.idf", BOX_OUTLINE), ("other.idf", &other)], &[first, second]).expect_err("the shapes differ");
             assert!(error.message.contains("duplicate UID for different Component Outlines: 'BOX_PART1'"), "{}", error.message);
         }),
     ];

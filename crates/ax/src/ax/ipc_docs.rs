@@ -1,6 +1,6 @@
 pub(crate) mod python;
 
-use kelvin_engine::ax::{Doc, DocArg, merged, needs};
+use falcon_engine::ax::{Doc, DocArg, merged, needs};
 
 const IPC_GUIDE: &str = include_str!("../../../../docs/ax/ipc.md");
 const GAPS_START: &str = "<!-- pcbnew-gaps:start -->";
@@ -15,28 +15,28 @@ const HEADER: Field = ("header", "ItemHeader", "required", "Names the open board
 
 const MESSAGES: [(&str, &str, &[Field]); 11] = [
     (
-        "ipc.command.KelvinCommand",
-        "IPC API message that runs one engine edit command. It is kiapi.board.commands.KelvinCommand and answers Empty. It applies at once as its own undo step, also while a commit is open. In the pcbnew package SaveBoard and FOOTPRINT.GetField send it.",
+        "ipc.command.FalconCommand",
+        "IPC API message that runs one engine edit command. It is kiapi.board.commands.FalconCommand and answers Empty. It applies at once as its own undo step, also while a commit is open. In the pcbnew package SaveBoard and FOOTPRINT.GetField send it.",
         &[HEADER, ("name", "text", "required", "The edit command."), ("arguments", "text", "required", "Its arguments, a JSON object. Lengths in nanometres.")],
     ),
     (
-        "ipc.query.KelvinQuery",
-        "IPC API message that reads one value of the pcbnew query set. It is kiapi.board.commands.KelvinQuery and answers JSON text (connectivity, geometry, net classes, libraries). It is not the engine query list, and an unknown name is AS_BAD_REQUEST.",
+        "ipc.query.FalconQuery",
+        "IPC API message that reads one value of the pcbnew query set. It is kiapi.board.commands.FalconQuery and answers JSON text (connectivity, geometry, net classes, libraries). It is not the engine query list, and an unknown name is AS_BAD_REQUEST.",
         &[HEADER, ("name", "text", "required", "The query of the pcbnew set."), ("arguments", "text", "required", "A JSON object. Lengths in nanometres.")],
     ),
     (
-        "ipc.zone_fill.KelvinFillZones",
-        "IPC API message that fills only the listed zones. It is kiapi.board.commands.KelvinFillZones and runs the engine operation `zone.fill_selected`. It answers Empty and applies at once, also while a commit is open. RefillZones with a zone list is AS_UNIMPLEMENTED. ZONE_FILLER.Fill sends it.",
+        "ipc.zone_fill.FalconFillZones",
+        "IPC API message that fills only the listed zones. It is kiapi.board.commands.FalconFillZones and runs the engine operation `zone.fill_selected`. It answers Empty and applies at once, also while a commit is open. RefillZones with a zone list is AS_UNIMPLEMENTED. ZONE_FILLER.Fill sends it.",
         &[HEADER, ("zones", "KIID[]", "required", "The zones to fill.")],
     ),
     (
-        "ipc.items_move.KelvinMoveItems",
-        "IPC API message that moves top-level board items by a vector. It is kiapi.board.commands.KelvinMoveItems, answers KelvinMoveItemsResponse with a status for each id, and joins an open commit. BOARD_ITEM.Move and FOOTPRINT.SetPosition send it.",
+        "ipc.items_move.FalconMoveItems",
+        "IPC API message that moves top-level board items by a vector. It is kiapi.board.commands.FalconMoveItems, answers FalconMoveItemsResponse with a status for each id, and joins an open commit. BOARD_ITEM.Move and FOOTPRINT.SetPosition send it.",
         &[HEADER, ("items", "KIID[]", "required", "Items of the board."), ("delta", "Vector2", "required", "The move in nanometres.")],
     ),
     (
-        "ipc.items_rotate.KelvinRotateItems",
-        "IPC API message that turns items or sets footprint orientation. It is kiapi.board.commands.KelvinRotateItems, answers KelvinMoveItemsResponse and joins an open commit. BOARD_ITEM.Rotate and FOOTPRINT.SetOrientationDegrees send it.",
+        "ipc.items_rotate.FalconRotateItems",
+        "IPC API message that turns items or sets footprint orientation. It is kiapi.board.commands.FalconRotateItems, answers FalconMoveItemsResponse and joins an open commit. BOARD_ITEM.Rotate and FOOTPRINT.SetOrientationDegrees send it.",
         &[
             HEADER,
             ("items", "KIID[]", "required", "Items of the board."),
@@ -46,38 +46,38 @@ const MESSAGES: [(&str, &str, &[Field]); 11] = [
         ],
     ),
     (
-        "ipc.item_settings.KelvinSetItemSettings",
-        "IPC API message for text box and dimension settings. It is kiapi.board.commands.KelvinSetItemSettings and answers Empty. The item messages lack these fields. The next CreateItems or UpdateItems that names the item applies them.",
+        "ipc.item_settings.FalconSetItemSettings",
+        "IPC API message for text box and dimension settings. It is kiapi.board.commands.FalconSetItemSettings and answers Empty. The item messages lack these fields. The next CreateItems or UpdateItems that names the item applies them.",
         &[
             HEADER,
             ("item", "KIID", "required", "The item."),
-            ("text_box", "KelvinTextBoxSettings", "optional", "Border, its width and the margins."),
+            ("text_box", "FalconTextBoxSettings", "optional", "Border, its width and the margins."),
             ("dimension_units", "DimensionUnit", "optional", "The unit of a dimension in automatic mode."),
         ],
     ),
     (
-        "ipc.merge_primitives.KelvinMergePrimitives",
-        "IPC API message that reads the merged polygon of a custom pad. It is kiapi.board.commands.KelvinMergePrimitives and answers KelvinMergePrimitivesResponse in pad coordinates. No pcbnew method sends it.",
+        "ipc.merge_primitives.FalconMergePrimitives",
+        "IPC API message that reads the merged polygon of a custom pad. It is kiapi.board.commands.FalconMergePrimitives and answers FalconMergePrimitivesResponse in pad coordinates. No pcbnew method sends it.",
         &[HEADER, ("pad", "KIID", "required", "The pad."), ("layer", "BoardLayer", "required", "The copper layer."), ("error_outside", "bool", "optional", "Put the arc approximation outside.")],
     ),
     (
-        "ipc.arc_centers.KelvinGetArcCenters",
-        "IPC API message that reads the stored centre of every arc shape. It is kiapi.board.commands.KelvinGetArcCenters and answers KelvinArcCentersResponse, footprint arcs included. The pcbnew arc reads send it.",
+        "ipc.arc_centers.FalconGetArcCenters",
+        "IPC API message that reads the stored centre of every arc shape. It is kiapi.board.commands.FalconGetArcCenters and answers FalconArcCentersResponse, footprint arcs included. The pcbnew arc reads send it.",
         &[HEADER],
     ),
     (
-        "ipc.specctra_export.KelvinExportSpecctraDsn",
-        "IPC API message that returns the Specctra DSN text of the board. It is kiapi.board.commands.KelvinExportSpecctraDsn and runs the engine operation `board.export_specctra_dsn`. The client writes the file. ExportSpecctraDSN sends it.",
+        "ipc.specctra_export.FalconExportSpecctraDsn",
+        "IPC API message that returns the Specctra DSN text of the board. It is kiapi.board.commands.FalconExportSpecctraDsn and runs the engine operation `board.export_specctra_dsn`. The client writes the file. ExportSpecctraDSN sends it.",
         &[HEADER, ("path", "text", "required", "The PCB name written inside the text.")],
     ),
     (
-        "ipc.specctra_import.KelvinImportSpecctraSession",
-        "IPC API message that imports a routed Specctra session. It is kiapi.board.commands.KelvinImportSpecctraSession and runs the engine operation `board.import_specctra_session`. It answers Empty and applies at once, also while a commit is open. ImportSpecctraSES sends it.",
+        "ipc.specctra_import.FalconImportSpecctraSession",
+        "IPC API message that imports a routed Specctra session. It is kiapi.board.commands.FalconImportSpecctraSession and runs the engine operation `board.import_specctra_session`. It answers Empty and applies at once, also while a commit is open. ImportSpecctraSES sends it.",
         &[HEADER, ("text", "text", "required", "The session file text.")],
     ),
     (
-        "ipc.checked_save.KelvinCheckedSave",
-        "IPC API message that saves only when the host's save check passes. Use pcbnew.KelvinCheckedSave(board) or kiapi.board.commands.KelvinCheckedSave. Success returns Empty. A hold returns AS_BAD_REQUEST with the blocking checks. A server with no gate answers AS_UNIMPLEMENTED. SaveDocument skips these checks.",
+        "ipc.checked_save.FalconCheckedSave",
+        "IPC API message that saves only when the host's save check passes. Use pcbnew.FalconCheckedSave(board) or kiapi.board.commands.FalconCheckedSave. Success returns Empty. A hold returns AS_BAD_REQUEST with the blocking checks. A server with no gate answers AS_UNIMPLEMENTED. SaveDocument skips these checks.",
         &[
             ("document", "DocumentSpecifier", "required", "The open board."),
             ("expected_rules", "text", "optional", "JSON array of exact reviewed rule changes with path, before and after. A mismatch holds the save."),
@@ -89,15 +89,15 @@ const MESSAGES: [(&str, &str, &[Field]); 11] = [
 const NOTES: [(&str, &str); 3] = [
     (
         "ipc.unhandled.UpdateBoardStackup",
-        "IPC API request with no handler; it answers AS_UNHANDLED. kiapi.board.commands.UpdateBoardStackup has no handler in KiCad 10.0.8 either. Send KelvinCommand with `board_stackup.set` or `board_stackup.apply_preset` instead.",
+        "IPC API request with no handler; it answers AS_UNHANDLED. kiapi.board.commands.UpdateBoardStackup has no handler in KiCad 10.0.8 either. Send FalconCommand with `board_stackup.set` or `board_stackup.apply_preset` instead.",
     ),
     (
         "ipc.unhandled.RefreshEditor",
-        "IPC API request with no handler; it answers AS_UNHANDLED. kiapi.common.commands.RefreshEditor has no handler in KiCad 10.0.8 either. Nothing needs to be sent, because the Kelvin app redraws after each change.",
+        "IPC API request with no handler; it answers AS_UNHANDLED. kiapi.common.commands.RefreshEditor has no handler in KiCad 10.0.8 either. Nothing needs to be sent, because the Falcon app redraws after each change.",
     ),
     (
         "ipc.headless",
-        "IPC API on a headless server, what editor-only requests answer. `kelvin api serve` has no editor, so RunAction and InteractiveMoveItems answer AS_UNIMPLEMENTED, as does RefillZones with a zone list. Selection, visible layers, active layer and appearance stay in server memory. SaveDocument writes the board file.",
+        "IPC API on a headless server, what editor-only requests answer. `falcon api serve` has no editor, so RunAction and InteractiveMoveItems answer AS_UNIMPLEMENTED, as does RefillZones with a zone list. Selection, visible layers, active layer and appearance stay in server memory. SaveDocument writes the board file.",
     ),
 ];
 
@@ -108,7 +108,7 @@ fn table(start: &str, end: &str) -> impl Iterator<Item = Vec<&'static str>> {
 
 fn gaps() -> String {
     let rows = table(GAPS_START, GAPS_END).map(|cells| format!("{} {}", cells[0].trim_matches('`'), cells[1].trim_matches('`')));
-    format!("IPC API Python package pcbnew: these methods raise NotImplementedError in Kelvin. {}.", rows.collect::<Vec<_>>().join("; "))
+    format!("IPC API Python package pcbnew: these methods raise NotImplementedError in Falcon. {}.", rows.collect::<Vec<_>>().join("; "))
 }
 
 fn doc(name: &str, about: String, args: Vec<DocArg>) -> Doc {
@@ -121,7 +121,7 @@ fn request(cells: Vec<&str>) -> Doc {
     let equivalent = if equivalent == "none" { String::new() } else { format!("Agent equivalent {equivalent}. ") };
     doc(
         &format!("ipc.request.{name}"),
-        format!("{equivalent}{does}. IPC API request kiapi.{package}.commands.{name} of a plugin. Documents: {documents}. kelvin api serve: {headless}. Writes: {writes}."),
+        format!("{equivalent}{does}. IPC API request kiapi.{package}.commands.{name} of a plugin. Documents: {documents}. falcon api serve: {headless}. Writes: {writes}."),
         Vec::new(),
     )
 }
@@ -185,12 +185,12 @@ mod tests {
     }
 
     #[test]
-    fn contract_each_handled_kelvin_message_has_a_doc_with_the_fields_of_the_schema() {
-        let handled: BTreeSet<&str> = HANDLERS.split("\"kiapi.board.commands.").skip(1).filter_map(|rest| rest.split_once('"')).map(|(name, _)| name).filter(|name| name.starts_with("Kelvin")).collect();
+    fn contract_each_handled_falcon_message_has_a_doc_with_the_fields_of_the_schema() {
+        let handled: BTreeSet<&str> = HANDLERS.split("\"kiapi.board.commands.").skip(1).filter_map(|rest| rest.split_once('"')).map(|(name, _)| name).filter(|name| name.starts_with("Falcon")).collect();
         let documented: BTreeMap<String, Vec<String>> = docs()
             .into_iter()
             .filter(|doc| doc.name.starts_with("ipc."))
-            .filter_map(|doc| doc.name.rsplit_once('.').filter(|(_, name)| name.starts_with("Kelvin")).map(|(_, name)| (name.to_owned(), doc.args.iter().map(|arg| arg.name.clone()).collect())))
+            .filter_map(|doc| doc.name.rsplit_once('.').filter(|(_, name)| name.starts_with("Falcon")).map(|(_, name)| (name.to_owned(), doc.args.iter().map(|arg| arg.name.clone()).collect())))
             .collect();
         assert_eq!(documented.keys().map(String::as_str).collect::<BTreeSet<_>>(), handled);
         for (message, fields) in &documented {
@@ -219,7 +219,7 @@ mod tests {
             let reply: Value = serde_json::from_str(&reply.text).unwrap();
             reply["results"].to_string()
         };
-        for (query, message) in [("ipc fill zones", "KelvinFillZones"), ("ipc rotate items", "KelvinRotateItems"), ("ipc specctra import", "KelvinImportSpecctraSession"), ("UpdateBoardStackup ipc", "AS_UNHANDLED"), ("set the board origin from a plugin", "ipc.request.SetBoardOrigin"), ("set the board origin from a plugin", "board.set_origin"), ("SetTitleBlockInfo", "board.set_title_block"), ("python LoadBoard", "pcbnew.LoadBoard")] {
+        for (query, message) in [("ipc fill zones", "FalconFillZones"), ("ipc rotate items", "FalconRotateItems"), ("ipc specctra import", "FalconImportSpecctraSession"), ("UpdateBoardStackup ipc", "AS_UNHANDLED"), ("set the board origin from a plugin", "ipc.request.SetBoardOrigin"), ("set the board origin from a plugin", "board.set_origin"), ("SetTitleBlockInfo", "board.set_title_block"), ("python LoadBoard", "pcbnew.LoadBoard")] {
             assert!(found(query).contains(message), "{query}: {}", found(query));
         }
         assert!(found("ipc.pcbnew_gaps").contains("_table.py PCB_TABLE.Autosize"), "{}", found("ipc.pcbnew_gaps"));

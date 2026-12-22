@@ -63,11 +63,11 @@ impl LiveConnectivity {
         self.get();
         let data = self.ready.take().expect("connectivity is ready");
         let source = board.clone();
-        let computing = std::thread::Builder::new().name("kelvin-ratsnest".into()).spawn(move || {
+        let computing = std::thread::Builder::new().name("falcon-ratsnest".into()).spawn(move || {
             crate::trace::mark("ratsnest thread: start");
             let done = ratsnest_pool().install(|| {
                 std::panic::catch_unwind(AssertUnwindSafe(|| rebuild(data, &source))).unwrap_or_else(|_| {
-                    eprintln!("kelvin: the ratsnest rebuild panicked; building the connectivity again from the board");
+                    eprintln!("falcon: the ratsnest rebuild panicked; building the connectivity again from the board");
                     connectivity_from_board(&source)
                 })
             });
@@ -77,7 +77,7 @@ impl LiveConnectivity {
         match computing {
             Ok(computing) => *self.computing.get_mut().unwrap_or_else(PoisonError::into_inner) = Some(computing),
             Err(error) => {
-                eprintln!("kelvin: the ratsnest thread did not start ({error}); building the connectivity now");
+                eprintln!("falcon: the ratsnest thread did not start ({error}); building the connectivity now");
                 self.ready = std::sync::OnceLock::from(ratsnest_pool().install(|| connectivity_from_board(&board)));
             }
         }
@@ -94,7 +94,7 @@ fn connectivity_from_board(board: &Board) -> ConnectivityData {
 
 fn ratsnest_pool() -> &'static rayon::ThreadPool {
     static POOL: std::sync::OnceLock<rayon::ThreadPool> = std::sync::OnceLock::new();
-    POOL.get_or_init(|| rayon::ThreadPoolBuilder::new().thread_name(|index| format!("kelvin-ratsnest-{index}")).build().expect("the ratsnest thread pool starts"))
+    POOL.get_or_init(|| rayon::ThreadPoolBuilder::new().thread_name(|index| format!("falcon-ratsnest-{index}")).build().expect("the ratsnest thread pool starts"))
 }
 
 pub(crate) fn board_connectivity(board: &mut Arc<Board>) -> (ConnectivityData, crate::pcb::connectivity::StaleNetRefs) {

@@ -18,7 +18,7 @@ case "$(uname -s)" in
     MINGW*|MSYS*) python=python ;;
     *) python=python3 ;;
 esac
-r=$(mktemp -d "${TMPDIR:-${TMP:-/tmp}}/kelvin-$job.XXXXXXXX")
+r=$(mktemp -d "${TMPDIR:-${TMP:-/tmp}}/falcon-$job.XXXXXXXX")
 r=$(cd "$r" && pwd)
 echo "Run directory $r" >&2
 export KELVIN_KICAD_CONFIG="$r/kicad-config"
@@ -44,18 +44,18 @@ if [[ $mode != --live ]]; then
     echo "Dry run $job seed $seed. Would run claude-sonnet-5-5 in $r/work with $r/prompt.txt"
     exit 0
 fi
-[[ -z ${CI:-} && -x /c/kelvin-build/kcli && -f /c/kelvin-build/user-files-check ]] || { echo "Live jobs require the private PC wrapper outside CI" >&2; exit 2; }
-binary=$(command -v "${KELVIN:-kelvin}")
+[[ -z ${CI:-} && -x /c/falcon-build/kcli && -f /c/falcon-build/user-files-check ]] || { echo "Live jobs require the private PC wrapper outside CI" >&2; exit 2; }
+binary=$(command -v "${FALCON:-falcon}")
 export CLAUDE_CONFIG_DIR="$r/client/.claude" KICAD_CONFIG_HOME="$r/client/kicad" KICAD_CACHE_HOME="$r/client/cache"
 mkdir -p "$CLAUDE_CONFIG_DIR" "$KICAD_CONFIG_HOME" "$KICAD_CACHE_HOME" "$r/bin"
 "$binary" ax setup --install claude-code > "$r/setup.log" 2>&1
 "$python" - "$CLAUDE_CONFIG_DIR/.claude.json" > "$r/mcp.json" <<'PY'
 import json, sys
 with open(sys.argv[1]) as f:
-    json.dump({'mcpServers': {'kelvin': json.load(f)['mcpServers']['kelvin']}}, sys.stdout)
+    json.dump({'mcpServers': {'falcon': json.load(f)['mcpServers']['falcon']}}, sys.stdout)
 PY
-printf '#!/bin/sh\nexec "%s" "$@"\n' "$binary" > "$r/bin/kelvin"
-chmod +x "$r/bin/kelvin"
+printf '#!/bin/sh\nexec "%s" "$@"\n' "$binary" > "$r/bin/falcon"
+chmod +x "$r/bin/falcon"
 export PATH="$r/bin:$PATH" CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 CLAUDE_CODE_DISABLE_BUNDLED_SKILLS=1
 cd "$r/work"
 status=0
@@ -69,7 +69,7 @@ case $job in
     j3) board=CM5_MINIMA_3 ;;
 esac
 drc=0
-timeout 120 /c/kelvin-build/kcli pcb drc --format json -o "$r/drc.json" "$board.kicad_pcb" >&2 || drc=$?
-sh /c/kelvin-build/user-files-check >&2
+timeout 120 /c/falcon-build/kcli pcb drc --format json -o "$r/drc.json" "$board.kicad_pcb" >&2 || drc=$?
+sh /c/falcon-build/user-files-check >&2
 echo "$drc" > "$r/drc-exit"
 "$python" "$here/analyze.py" "$r" "$job"

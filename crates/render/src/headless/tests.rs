@@ -1,4 +1,4 @@
-    use kelvin_engine::geom::V2;
+    use falcon_engine::geom::V2;
 
     use super::*;
     use crate::scene::{LayerStyle, Shape};
@@ -429,13 +429,13 @@
     #[test]
     #[ignore = "release: Board scene patched on a thread after delete/undo/move equals whole build; parses board, threaded GPU patch"]
     fn a_board_scene_patched_on_a_thread_after_deletes_undos_and_moves_draws_the_pixels_of_a_whole_build() {
-        use kelvin_engine::core::pcb_item::{move_item, BoardItem};
-        use kelvin_engine::pcb::board::Board;
+        use falcon_engine::core::pcb_item::{move_item, BoardItem};
+        use falcon_engine::pcb::board::Board;
 
         use crate::pcb::{BoardScene, Inputs, ViewOptions};
         use crate::scene::{Emphasis, Handle};
 
-        let board = kelvin_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
+        let board = falcon_engine::pcb::parse_board(include_str!("../color_preview_board.kicad_pcb")).expect("the preview board parses");
         let plain = Inputs::default();
         let f = board.footprints.iter().position(|fp| fp.reference() == "R74").expect("R74 is on the board");
         let mut deleted = board.clone();
@@ -447,7 +447,7 @@
         move_item(&mut item, V2::new(2_540_000, -1_270_000));
         let BoardItem::Footprint(footprint) = item else { unreachable!("a footprint stays a footprint") };
         moved.footprints[f] = footprint.into();
-        let steps: [(&Board, &Board, Vec<kelvin_engine::kiid::Kiid>); 3] = [(&board, &deleted, removed.clone()), (&deleted, &board, removed), (&board, &moved, vec![board.footprints[f].uuid])];
+        let steps: [(&Board, &Board, Vec<falcon_engine::kiid::Kiid>); 3] = [(&board, &deleted, removed.clone()), (&deleted, &board, removed), (&board, &moved, vec![board.footprints[f].uuid])];
         let size = (240, 160);
         for flipped in [false, true] {
             let view = ViewOptions { flipped, ..ViewOptions::default() };

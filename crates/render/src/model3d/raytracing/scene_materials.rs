@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use kelvin_engine::pcb::model3d::viewer::board_adapter::BoardAdapter;
+use falcon_engine::pcb::model3d::viewer::board_adapter::BoardAdapter;
 
 use super::color_space::convert_srgb_to_linear;
 use super::material::{Material, MaterialDefaults, MaterialGenerator};

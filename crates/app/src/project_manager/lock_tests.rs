@@ -50,7 +50,7 @@ fn a_second_holder_of_a_locked_project_gets_no_valid_lock_and_the_first_lock_sta
     open(&mut first, &project, false);
     assert_eq!(first.manager.locks.len(), 1);
 
-    let lock = kelvin_engine::project::lockfile::Lockfile::new(&project);
+    let lock = falcon_engine::project::lockfile::Lockfile::new(&project);
     assert!(!lock.valid(), "a second holder does not get a valid lock while the first one has it");
     drop(lock);
     assert!(scratch.0.join("~busy.kicad_pro.lck").is_file(), "the failed attempt leaves the first lock in place");

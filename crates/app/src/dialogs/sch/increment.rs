@@ -1,7 +1,7 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_increment_annotations_base.cpp as SCH_EDITOR_CONTROL::IncrementAnnotations
 // (eeschema/tools/sch_editor_control.cpp) shows it.
 
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::{ArgDef, ArgKind};
 use serde_json::json;
 
 use super::{current_sheet, text};

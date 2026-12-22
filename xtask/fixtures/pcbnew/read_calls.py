@@ -48,7 +48,7 @@ SKIP_BY_CLASS = {
     "PAD": TAKES_ARGUMENTS["PAD"] | {"GetBoundingRadius", "GetCustomShapeAsPolygon", "GetCustomShapeInZoneOpt"},
     "PCB_TEXT": TAKES_ARGUMENTS["PCB_TEXT"],
 }
-EXTRA = [x for x in os.environ.get("KELVIN_READ_CLASSES", "").split(",") if x]
+EXTRA = [x for x in os.environ.get("FALCON_READ_CLASSES", "").split(",") if x]
 
 
 def inherited_members(class_name):

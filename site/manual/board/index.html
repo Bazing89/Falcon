@@ -4,20 +4,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Board layout and routing | Kelvin</title>
-    <meta name="description" content="This page walks through laying out and routing a .kicad_pcb board in Kelvin: bringing in footprints from the schematic, setting up the stack-up and design..." />
+    <title>Board layout and routing | Falcon</title>
+    <meta name="description" content="This page walks through laying out and routing a .kicad_pcb board in Falcon: bringing in footprints from the schematic, setting up the stack-up and design..." />
     <style>html { background: #ededee; }</style>
     <script type="module" src="/src/docs/main.ts"></script>
   </head>
   <body>
     <main id="doc" class="doc">
 <h1>Board layout and routing</h1>
-<p class="doc-lead">This page walks through laying out and routing a <code>.kicad_pcb</code> board in Kelvin: bringing in footprints from the schematic, setting up the stack-up and design rules, placing and orienting parts, routing tracks and vias, tuning lengths or autorouting, pouring zones, managing layers, and inspecting the finished board.</p>
+<p class="doc-lead">This page walks through laying out and routing a <code>.kicad_pcb</code> board in Falcon: bringing in footprints from the schematic, setting up the stack-up and design rules, placing and orienting parts, routing tracks and vias, tuning lengths or autorouting, pouring zones, managing layers, and inspecting the finished board.</p>
 <p>Open the <strong>Board</strong> view to edit a project&#39;s <code>.kicad_pcb</code>. The left sidebar holds the appearance panel (<strong>Layers</strong>, <strong>Objects</strong>, and <strong>Nets</strong>), the tool strip sits at the bottom of the canvas, and <strong>Checks</strong> opens on the right. All of KiCad&#39;s board menus (<strong>File</strong>, <strong>Edit</strong>, <strong>View</strong>, <strong>Place</strong>, <strong>Route</strong>, <strong>Inspect</strong>, <strong>Tools</strong>, and <strong>Preferences</strong>) are present, and every command named here can be run from the <a href="/manual/window/#search-and-the-command-palette">command palette</a>.</p>
 <h2 id="get-the-netlist-onto-the-board">Get the netlist onto the board</h2>
 <p>Run <strong>Update PCB from Schematic...</strong> (<code>F8</code>) whenever you change the schematic. New footprints arrive beside the board, unrouted, while existing placement and routing stay in place. See <a href="/manual/schematic/#send-the-schematic-to-the-board">Schematic editing</a>.</p>
 <h2 id="board-setup">Board setup</h2>
-<p>Open <strong>File &gt; Board Setup...</strong> to configure the board stack-up, net classes, design rule constraints, pre-defined track and via sizes, and the severity of each DRC rule. Kelvin saves this setup in the project files so KiCad 10 reads it directly. For board-house stack-ups and the track widths that hit a target impedance, see <code>kelvin pcb stackup</code> in <a href="/manual/command-line/">Command line</a>.</p>
+<p>Open <strong>File &gt; Board Setup...</strong> to configure the board stack-up, net classes, design rule constraints, pre-defined track and via sizes, and the severity of each DRC rule. Falcon saves this setup in the project files so KiCad 10 reads it directly. For board-house stack-ups and the track widths that hit a target impedance, see <code>falcon pcb stackup</code> in <a href="/manual/command-line/">Command line</a>.</p>
 <h2 id="place-footprints">Place footprints</h2>
 <ul class="dots">
 <li>To place a footprint from a library, choose <strong>Place</strong> in the tool strip or press <code>A</code>, then search the footprint libraries in the chooser.</li>
@@ -38,7 +38,7 @@
 <li><strong>Constrain angles:</strong> Turn on <strong>Preferences &gt; PCB Editor &gt; Editing Options &gt; Constrain actions to H, V, 45 degrees</strong> to constrain moves. While drawing, press <code>Shift+Space</code> to cycle the line mode.</li>
 </ul>
 <h2 id="route">Route</h2>
-<p>Choose <strong>Route</strong> in the tool strip, or press <code>X</code> for a single track or <code>6</code> for a differential pair. Click a pad or track end to start, click to place corners, and press <code>End</code> to finish. Kelvin runs KiCad&#39;s push-and-shove router.</p>
+<p>Choose <strong>Route</strong> in the tool strip, or press <code>X</code> for a single track or <code>6</code> for a differential pair. Click a pad or track end to start, click to place corners, and press <code>End</code> to finish. Falcon runs KiCad&#39;s push-and-shove router.</p>
 <p>While you route, a readout beside the track shows the segment length, total net length, width, and an estimated impedance with the stack-up it assumes (for example, <strong>Microstrip over bottom_layer</strong>). The sidebar displays the current route&#39;s layer, width, corner mode, and router mode.</p>
 <p>Track widths and via sizes come from each net&#39;s net class and the pre-defined sizes in <strong>File &gt; Board Setup...</strong>. Run <strong>Differential Pair Dimensions...</strong> to set a differential pair&#39;s width, gap, and via gap.</p>
 <div class="table-wrap"><table class="dt dt--wide"><thead><tr><th scope="col">Action while routing</th><th scope="col">Key or command</th></tr></thead><tbody>
@@ -62,8 +62,8 @@
 <h3 id="tune-length">Tune length</h3>
 <p>Run <strong>Route &gt; Tune Length of a Single Track</strong> (<code>7</code>), <strong>Tune Length of a Differential Pair</strong> (<code>8</code>), or <strong>Tune Skew of a Differential Pair</strong> (<code>9</code>) to add meanders to a track. Press <code>1</code> and <code>2</code> to increase and decrease meander spacing, and <code>3</code> and <code>4</code> to increase and decrease amplitude. Run <strong>Length Tuning Settings</strong> (<code>Ctrl+L</code>) to open the tuner settings.</p>
 <h3 id="autoroute">Autoroute</h3>
-<p>Run <strong>Attempt Finish Selected (Autoroute)</strong> (<code>Shift+F</code>) to open the <strong>Autoroute</strong> tab in the bottom panel. It routes the whole board, the selected items, or a list of nets in the background. You can stop a run while it is working, inspect routed and failed connections, choose which nets to keep, and press <strong>Keep</strong> (<code>Ctrl+Enter</code>) or <strong>Discard</strong> (<code>Ctrl+Backspace</code>). One undo removes everything the run added. Existing tracks and vias stay in place unless you allow Kelvin to move them.</p>
-<p>The autorouter uses through vias and targets small and medium two-layer boards and selected nets. Dense or multilayer boards can leave connections open, and Kelvin does not plan BGA escapes. Check its report, refill zones, and run DRC before fabrication. See the <a href="https://github.com/hridaya423/kelvin/blob/main/docs/release/0.2.0-router.md" rel="noopener">router guide</a> for the full checks and limits.</p>
+<p>Run <strong>Attempt Finish Selected (Autoroute)</strong> (<code>Shift+F</code>) to open the <strong>Autoroute</strong> tab in the bottom panel. It routes the whole board, the selected items, or a list of nets in the background. You can stop a run while it is working, inspect routed and failed connections, choose which nets to keep, and press <strong>Keep</strong> (<code>Ctrl+Enter</code>) or <strong>Discard</strong> (<code>Ctrl+Backspace</code>). One undo removes everything the run added. Existing tracks and vias stay in place unless you allow Falcon to move them.</p>
+<p>The autorouter uses through vias and targets small and medium two-layer boards and selected nets. Dense or multilayer boards can leave connections open, and Falcon does not plan BGA escapes. Check its report, refill zones, and run DRC before fabrication. See the <a href="https://github.com/hridaya423/kelvin/blob/main/docs/release/0.2.0-router.md" rel="noopener">router guide</a> for the full checks and limits.</p>
 <h2 id="zones">Zones</h2>
 <ul class="dots">
 <li>To draw a filled zone, choose <strong>Zone</strong> in the tool strip or press <code>Alt+Z</code>.</li>

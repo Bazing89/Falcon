@@ -329,15 +329,15 @@ pad-backdrill	differs	pad-properties 0.3,0.2,0.4,0.5 0.8	the backdrill section s
 pad-backdrill	shows	Backdrill	the backdrill option is drawn
 parts-imported	differs	parts-offer 0.2,0.15,0.6,0.5 0.8	the import result replaces the offer
 parts-imported	shows	Imported C900001 as	the imported symbol is named
-parts-imported	env	KELVIN_PARTS_CACHE=xtask/fixtures/parts-cache
+parts-imported	env	FALCON_PARTS_CACHE=xtask/fixtures/parts-cache
 parts-imported-footprint	differs	parts-imported 0.2,0.3,0.6,0.4 0.8	the footprint result differs
 parts-imported-footprint	shows	Imported C900002 as	the imported footprint is named
-parts-imported-footprint	env	KELVIN_PARTS_CACHE=xtask/fixtures/parts-cache
+parts-imported-footprint	env	FALCON_PARTS_CACHE=xtask/fixtures/parts-cache
 parts-imported-3d	differs	parts-imported-footprint 0.7,0.2,0.3,0.4 0.08	the 3D preview differs
-parts-imported-3d	env	KELVIN_PARTS_CACHE=xtask/fixtures/parts-cache
+parts-imported-3d	env	FALCON_PARTS_CACHE=xtask/fixtures/parts-cache
 parts-imported-dark	differs	parts-imported 0.2,0.3,0.6,0.4 0.8	the dark result differs
 parts-imported-dark	shows	Imported C900001 as	the imported symbol is named in the dark
-parts-imported-dark	env	KELVIN_PARTS_CACHE=xtask/fixtures/parts-cache
+parts-imported-dark	env	FALCON_PARTS_CACHE=xtask/fixtures/parts-cache
 pad-backdrill	extra	wide	
 pad-backdrill	arg	--script	the backdrill section is below the first view of the form
 pad-backdrill	arg	xtask/fixtures/scripts/pad-backdrill-scroll.json	scrolls the form to the backdrill section
@@ -662,7 +662,7 @@ first-run-report	design	none
 first-run-report	grade	skip onboarding
 first-run-intro	design	none	The scene supplies its own project or has none.
 first-run-intro	grade	skip onboarding	The first-run review covers this screen.
-first-run-intro	env	KELVIN_INTRO_FILM=assets/brand/film/kelvin-intro.mp4	Use the same film as the package.
+first-run-intro	env	FALCON_INTRO_FILM=assets/brand/film/kelvin-intro.mp4	Use the same film as the package.
 agent-presence	extra	small	Show the activity below the toolbar when the title bar has no room.
 agent-presence	shows	Moving 6 capacitors near U3	The activity comes from the call.
 agent-run	extra	small	Keep both decisions in reach.

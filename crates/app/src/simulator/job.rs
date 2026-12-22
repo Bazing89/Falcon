@@ -5,8 +5,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Duration;
 
-use kelvin_engine::sim::simulator::ngspice::{CANCELLED, CancelFlag, Live, REFRESH_INTERVAL};
-use kelvin_engine::sim::simulator::queries::{RunRequest, run_request, simulation_input};
+use falcon_engine::sim::simulator::ngspice::{CANCELLED, CancelFlag, Live, REFRESH_INTERVAL};
+use falcon_engine::sim::simulator::queries::{RunRequest, run_request, simulation_input};
 use rune::Tx;
 use serde_json::{Value, json};
 
@@ -28,7 +28,7 @@ pub struct Running {
     cancel: Arc<AtomicBool>,
 }
 
-pub fn project_compatibility(engine: Option<&kelvin_engine::core::Engine>) -> i64 {
+pub fn project_compatibility(engine: Option<&falcon_engine::core::Engine>) -> i64 {
     let project = engine.and_then(|engine| simulation_input(engine).ok()).and_then(|loaded| loaded.project);
     project.and_then(|project| project.get("schematic.ngspice.model_mode").and_then(Value::as_i64)).unwrap_or(4)
 }
@@ -38,7 +38,7 @@ fn default_signals(reply: &Value) -> Vec<String> {
     offered.filter(|signal| signal.starts_with("V(")).take(DEFAULT_TRACES).map(str::to_owned).collect()
 }
 
-fn run_all(loaded: &kelvin_engine::sch::eeschema_helpers::LoadedSchematic, request: RunRequest) -> Outcome {
+fn run_all(loaded: &falcon_engine::sch::eeschema_helpers::LoadedSchematic, request: RunRequest) -> Outcome {
     let first = run_request(loaded, &request).map_err(|error| error.to_string())?;
     if request.signals.is_empty() {
         let defaults = default_signals(&first);
@@ -116,7 +116,7 @@ impl State {
             ..request
         };
         std::thread::Builder::new()
-            .name("kelvin-simulator".into())
+            .name("falcon-simulator".into())
             .spawn(move || {
                 let _ = send.send(Message::Done(run_all(&loaded, request)));
                 if let Some(waker) = waker {

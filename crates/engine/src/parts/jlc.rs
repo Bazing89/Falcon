@@ -46,7 +46,7 @@ pub fn search(fetcher: &Fetcher, query: &str, limit: usize) -> Result<SearchResu
     let what = format!("the search for {query:?}");
     let (mut result, fetched) = fetcher
         .fetch(&key, &what, Freshness::Day, Request::PostJson(SEARCH_URL, &body), |bytes| parse_search(bytes, &what))
-        .map_err(|error| error.recover(&format!("kelvin lib search {query:?} --refresh")))?;
+        .map_err(|error| error.recover(&format!("falcon lib search {query:?} --refresh")))?;
     result.stale = fetched.stale_since.is_some();
     rank(&mut result, query);
     result.parts.truncate(limit);
@@ -74,7 +74,7 @@ pub fn part_data(fetcher: &Fetcher, number: &PartNumber) -> Result<Option<(PartD
     let what = format!("stock and price of {number}");
     let (result, fetched) = fetcher
         .fetch(&key, &what, Freshness::Day, Request::PostJson(SEARCH_URL, &body), |bytes| parse_search(bytes, &what))
-        .map_err(|error| error.recover(&format!("kelvin lib import {number} --refresh")))?;
+        .map_err(|error| error.recover(&format!("falcon lib import {number} --refresh")))?;
     Ok(result.parts.into_iter().find(|part| part.number == number.as_str()).map(|part| (part, fetched.stale_since.is_some())))
 }
 

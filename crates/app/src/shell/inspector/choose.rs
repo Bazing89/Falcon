@@ -3,10 +3,10 @@
 
 use std::borrow::Cow;
 
-use kelvin_engine::libeval::units::wild_compare_string;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::layer::{B_CU, F_CU, PcbLayerId};
-use kelvin_engine::sch::lib_symbol::str_num_cmp_ignore_case;
+use falcon_engine::libeval::units::wild_compare_string;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::layer::{B_CU, F_CU, PcbLayerId};
+use falcon_engine::sch::lib_symbol::str_num_cmp_ignore_case;
 use rune::{Color, Cursor, El, GrowthSpec, Key, KeyEvent, Tx, col, el, row, text, text_input};
 
 use super::super::props::ChoiceList;
@@ -63,7 +63,7 @@ fn nets(names: &[String], filter: &str, mixed: bool) -> Vec<Choice> {
 
 fn fonts(filter: &str) -> Vec<Choice> {
     let filter = filter.to_lowercase();
-    kelvin_engine::font::font_choices(true).into_iter().enumerate().filter(|(_, name)| name.to_lowercase().contains(&filter)).map(|(at, label)| Choice { value: at as i32, label, layer: false }).collect()
+    falcon_engine::font::font_choices(true).into_iter().enumerate().filter(|(_, name)| name.to_lowercase().contains(&filter)).map(|(at, label)| Choice { value: at as i32, label, layer: false }).collect()
 }
 
 pub fn filtered(list: ChoiceList) -> bool {

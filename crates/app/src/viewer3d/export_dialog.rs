@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::settings::eda_3d_viewer_settings::Eda3dViewerSettings;
+use falcon_engine::settings::eda_3d_viewer_settings::Eda3dViewerSettings;
 use rune::{El, FileDialogOptions, Key, TextEdit, Tx, col, el, row, text};
 use rune_kit::{Checkbox, Kit, TextInput};
 
@@ -265,7 +265,7 @@ fn choose_folder(s: &mut State, tx: &mut Tx) {
         }
         Ok(None) => {}
         Err(error) => {
-            eprintln!("kelvin: {error}");
+            eprintln!("falcon: {error}");
             s.say(Kind::Refusal { near: None }, "Can’t open the folder picker", "Enter the destination path instead.");
         }
     });

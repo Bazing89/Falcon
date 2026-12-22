@@ -122,7 +122,7 @@ fn excerpt(text: &str) -> String {
 }
 
 fn brief_parts(value: &Value) -> Option<(&Value, &Value)> {
-    let map = value.as_object().filter(|map| map.len() == 3 && map.get("$kelvin").is_some_and(|tag| tag == "brief"))?;
+    let map = value.as_object().filter(|map| map.len() == 3 && map.get("$falcon").is_some_and(|tag| tag == "brief"))?;
     Some((map.get("summary")?, map.get("details")?))
 }
 
@@ -315,7 +315,7 @@ impl<'a> Reader<'a> {
                 Value::Object(map) if map.is_empty() => "an empty object".to_owned(),
                 Value::Object(map) => {
                     let named = brief_parts(node).is_some();
-                    let mut names = map.keys().filter(|key| !named || *key != "$kelvin").take(NAMES_SHOWN).map(|key| excerpt(&escape(key))).collect::<Vec<_>>().join(", ");
+                    let mut names = map.keys().filter(|key| !named || *key != "$falcon").take(NAMES_SHOWN).map(|key| excerpt(&escape(key))).collect::<Vec<_>>().join(", ");
                     if map.len() > NAMES_SHOWN {
                         names.push_str(&format!(", and {} more", map.len() - NAMES_SHOWN));
                     }
@@ -399,7 +399,7 @@ mod tests {
     use crate::do_keys::{Keys, Selection, take_kept};
 
     fn brief(summary: Value, details: Value) -> Value {
-        json!({"$kelvin": "brief", "summary": summary, "details": details})
+        json!({"$falcon": "brief", "summary": summary, "details": details})
     }
 
     fn nested() -> Value {

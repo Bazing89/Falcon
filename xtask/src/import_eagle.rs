@@ -3,13 +3,13 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;
 
-use kelvin_engine::import::common::wx_log::WxLog;
-use kelvin_engine::import::eagle::sch_io_eagle::{can_read_schematic_file, load_schematic_file};
-use kelvin_engine::import::eagle::xml::{parse_document, XmlNode};
-use kelvin_engine::sch::items::LineLayer;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::sch::hierarchy::Schematic;
-use kelvin_engine::sch::{parse_schematic, parse_symbol_lib, write_screen, write_symbol_lib, Screen, SymbolLib};
+use falcon_engine::import::common::wx_log::WxLog;
+use falcon_engine::import::eagle::sch_io_eagle::{can_read_schematic_file, load_schematic_file};
+use falcon_engine::import::eagle::xml::{parse_document, XmlNode};
+use falcon_engine::sch::items::LineLayer;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::sch::hierarchy::Schematic;
+use falcon_engine::sch::{parse_schematic, parse_symbol_lib, write_screen, write_symbol_lib, Screen, SymbolLib};
 
 use crate::import_easyeda::first_line_difference;
 
@@ -132,10 +132,10 @@ pub(crate) fn check_import(schematic: &Schematic, library_name: &str, library: &
         match parse_schematic(&text) {
             Ok(reread) => {
                 if let Some((line, a, b)) = first_line_difference(&text, &write_screen(&reread, &context)) {
-                    problems.push(format!("Kelvin's re-save of {page_name} differs at line {line}: {a:?} / {b:?}"));
+                    problems.push(format!("Falcon's re-save of {page_name} differs at line {line}: {a:?} / {b:?}"));
                 }
             }
-            Err(error) => problems.push(format!("Kelvin cannot read {page_name}: {error}")),
+            Err(error) => problems.push(format!("Falcon cannot read {page_name}: {error}")),
         }
         fs::create_dir_all(private).expect("create a private directory");
         fs::write(private.join(&page_name), &text).expect("write the page");
@@ -152,10 +152,10 @@ pub(crate) fn check_import(schematic: &Schematic, library_name: &str, library: &
     match parse_symbol_lib(&library_text) {
         Ok(reread) => {
             if let Some((line, a, b)) = first_line_difference(&library_text, &write_symbol_lib(&reread)) {
-                problems.push(format!("Kelvin's re-save of {library_file} differs at line {line}: {a:?} / {b:?}"));
+                problems.push(format!("Falcon's re-save of {library_file} differs at line {line}: {a:?} / {b:?}"));
             }
         }
-        Err(error) => problems.push(format!("Kelvin cannot read {library_file}: {error}")),
+        Err(error) => problems.push(format!("Falcon cannot read {library_file}: {error}")),
     }
     fs::write(private.join(&library_file), &library_text).expect("write the library");
     problems.extend(kicad_resave("sym", &private.join("kicad-lib"), &library_file, &library_text, &library_text));

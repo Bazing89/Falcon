@@ -1,16 +1,16 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_field_properties.cpp (the Text Item Properties of one field), with the field attributes of eeschema/fields_grid_table.cpp.
 
-use kelvin_engine::core::{ArgDef, ArgKind, Call};
-use kelvin_engine::font::strings::{EscapeContext, escape_string};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::properties::field_justify::{effective_horiz, effective_vert};
-use kelvin_engine::properties::symbol_view::{Owner, SymbolView};
-use kelvin_engine::sch::annotate::symbol_ref;
-use kelvin_engine::sch::bounding_box::field_drawn_pos;
-use kelvin_engine::sch::common::{Color, HAlign, KiidPath, VAlign, unescape_string};
-use kelvin_engine::sch::field::{Field, FieldId, FieldParent, is_generated_field};
-use kelvin_engine::sch::lib_symbol::LibSymbol;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::{ArgDef, ArgKind, Call};
+use falcon_engine::font::strings::{EscapeContext, escape_string};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::properties::field_justify::{effective_horiz, effective_vert};
+use falcon_engine::properties::symbol_view::{Owner, SymbolView};
+use falcon_engine::sch::annotate::symbol_ref;
+use falcon_engine::sch::bounding_box::field_drawn_pos;
+use falcon_engine::sch::common::{Color, HAlign, KiidPath, VAlign, unescape_string};
+use falcon_engine::sch::field::{Field, FieldId, FieldParent, is_generated_field};
+use falcon_engine::sch::lib_symbol::LibSymbol;
+use falcon_engine::sch::screen::SchItem;
 use serde_json::{Value, json};
 
 use super::text;
@@ -126,7 +126,7 @@ fn shown(values: &Values, name: &str) -> bool {
     name != "unit" || (text(values, "field") == "Reference" && !text(values, "unit").is_empty())
 }
 
-fn row(field: &Field, parent: FieldParent, text: String, owner: &Owner, at: kelvin_engine::geom::V2) -> Value {
+fn row(field: &Field, parent: FieldParent, text: String, owner: &Owner, at: falcon_engine::geom::V2) -> Value {
     let name = if parent == FieldParent::Symbol { field.display_name() } else { field.canonical_name(parent) };
     json!({
         "name": name,
@@ -170,7 +170,7 @@ fn rows(item: &SchItem, path: &KiidPath, lib: Option<&LibSymbol>) -> Vec<Value> 
         }
         SchItem::Sheet(sheet) => sheet.fields.iter().map(|field| row(field, FieldParent::Sheet, field.text.text.clone(), &Owner::default(), field.text.pos)).collect(),
         SchItem::Label(label) => {
-            let parent = if label.kind == kelvin_engine::sch::label::LabelKind::Global { FieldParent::GlobalLabel } else { FieldParent::Label };
+            let parent = if label.kind == falcon_engine::sch::label::LabelKind::Global { FieldParent::GlobalLabel } else { FieldParent::Label };
             label.fields.iter().map(|field| row(field, parent, field.text.text.clone(), &Owner::default(), field.text.pos)).collect()
         }
         _ => Vec::new(),

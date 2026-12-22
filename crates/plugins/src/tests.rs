@@ -1,6 +1,6 @@
 use std::{path::PathBuf, time::Duration};
 
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 use serde_json::{Value, json};
 
 use crate::{Invocation, Limits, Mode, Outcome, Permission, Permissions, Plugin, Progress, Runner, Scope, Script, Session, run};
@@ -59,10 +59,10 @@ pub(crate) fn error(outcome: Outcome) -> String {
     }
 }
 
-const MOVE: &str = r#"const r = kelvin.footprint("R1");
-kelvin.apply("item.move", {ids: [r.id], dx: mm(1)});
-kelvin.apply("item.move", {ids: [r.id], dy: mm(2)});
-const after = kelvin.footprint("R1");
+const MOVE: &str = r#"const r = falcon.footprint("R1");
+falcon.apply("item.move", {ids: [r.id], dx: mm(1)});
+falcon.apply("item.move", {ids: [r.id], dy: mm(2)});
+const after = falcon.footprint("R1");
 return [after.x - r.x, after.y - r.y];"#;
 
 #[test]
@@ -73,7 +73,7 @@ fn a_script_sees_its_own_writes_and_is_one_undo_step() {
     assert_eq!(value(outcome), json!([1_000_000, 2_000_000]));
     assert_eq!(engine.undo_depth(), 1);
     engine.undo().unwrap();
-    assert_eq!(value(go(&mut engine, r#"kelvin.footprint("R1").x"#, Mode::Apply)), json!(110_130_000));
+    assert_eq!(value(go(&mut engine, r#"falcon.footprint("R1").x"#, Mode::Apply)), json!(110_130_000));
     assert!(!engine.can_undo() && engine.can_redo());
 }
 
@@ -82,36 +82,36 @@ fn apply_and_query_read_whole_numbers_as_nanometres_and_mm_only_with_a_unit() {
     let mut engine = engine("dialect");
     let moved = value(go(
         &mut engine,
-        r#"const r = kelvin.footprint("R1");
-kelvin.apply("item.move", {ids: ["R1"], dx: "1.27mm"});
-kelvin.apply("item.move", {ids: [r.id], dx: 1270000});
-kelvin.apply("item.move", {ids: ["R1"], dx: "500nm", dy: mm(2)});
-const after = kelvin.footprint("R1");
+        r#"const r = falcon.footprint("R1");
+falcon.apply("item.move", {ids: ["R1"], dx: "1.27mm"});
+falcon.apply("item.move", {ids: [r.id], dx: 1270000});
+falcon.apply("item.move", {ids: ["R1"], dx: "500nm", dy: mm(2)});
+const after = falcon.footprint("R1");
 return [after.x - r.x, after.y - r.y];"#,
         Mode::Apply,
     ));
     assert_eq!(moved, json!([2_540_500, 2_000_000]));
-    let fraction = error(go(&mut engine, r#"kelvin.apply("item.move", {ids: ["R1"], dx: 1.27})"#, Mode::Apply));
+    let fraction = error(go(&mut engine, r#"falcon.apply("item.move", {ids: ["R1"], dx: 1.27})"#, Mode::Apply));
     assert!(fraction.contains("not a whole number") && fraction.contains("mm(1.27)"), "{fraction}");
-    let bare = error(go(&mut engine, r#"kelvin.apply("item.move", {ids: ["R1"], dx: "1.27"})"#, Mode::Apply));
+    let bare = error(go(&mut engine, r#"falcon.apply("item.move", {ids: ["R1"], dx: "1.27"})"#, Mode::Apply));
     assert!(bare.contains("has no unit"), "{bare}");
-    let unknown = error(go(&mut engine, r#"kelvin.apply("item.move", {ids: ["R9"], dx: mm(1)})"#, Mode::Apply));
+    let unknown = error(go(&mut engine, r#"falcon.apply("item.move", {ids: ["R9"], dx: mm(1)})"#, Mode::Apply));
     assert!(unknown.contains("R9"), "{unknown}");
-    let point = error(go(&mut engine, r#"kelvin.query("board.select_point", {point: [110.49, 78.867]})"#, Mode::Apply));
+    let point = error(go(&mut engine, r#"falcon.query("board.select_point", {point: [110.49, 78.867]})"#, Mode::Apply));
     assert!(point.contains("not a whole number") && point.contains("mm(110.49)"), "{point}");
-    value(go(&mut engine, r#"kelvin.query("board.select_point", {point: ["110.49mm", "112.4mm"], pixel: 1000})"#, Mode::Apply));
+    value(go(&mut engine, r#"falcon.query("board.select_point", {point: ["110.49mm", "112.4mm"], pixel: 1000})"#, Mode::Apply));
 }
 
 #[test]
 fn align_to_grid_snaps_a_part_700_nm_off_the_grid() {
     let mut engine = engine("align-to-grid");
-    value(go(&mut engine, r#"kelvin.apply("item.move", {ids: ["R1"], dx: 360700, dy: 0})"#, Mode::Apply));
-    assert_eq!(value(go(&mut engine, r#"kelvin.footprint("R1").x"#, Mode::Apply)), json!(110_490_700));
+    value(go(&mut engine, r#"falcon.apply("item.move", {ids: ["R1"], dx: 360700, dy: 0})"#, Mode::Apply));
+    assert_eq!(value(go(&mut engine, r#"falcon.footprint("R1").x"#, Mode::Apply)), json!(110_490_700));
     let plugin = Plugin::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("examples/align-to-grid"), Scope::User).unwrap();
     let params = json!({ "refs": "R1", "grid_mm": 1.27, "move_routed": false, "keep_rules": false, "refill": false });
     let invocation = Invocation { params: params.as_object().unwrap(), selection: &[], callable: Vec::new(), mode: Mode::Apply, limits: None, external: false, level: crate::Level::All };
     value(Runner::default().run(&mut engine, &plugin, invocation).unwrap());
-    assert_eq!(value(go(&mut engine, r#"kelvin.footprint("R1").x"#, Mode::Apply)), json!(110_490_000));
+    assert_eq!(value(go(&mut engine, r#"falcon.footprint("R1").x"#, Mode::Apply)), json!(110_490_000));
 }
 
 #[test]
@@ -122,12 +122,12 @@ fn a_preview_or_a_throw_leaves_history_and_the_unsaved_state_alone() {
     engine.save().unwrap();
     let preview = go(&mut engine, MOVE, Mode::Preview);
     assert_eq!(preview.diff.modified.len(), 1);
-    let thrown = go(&mut engine, "kelvin.apply('item.delete', {ids: [kelvin.footprint('R1').id]});\nnull.x", Mode::Apply);
+    let thrown = go(&mut engine, "falcon.apply('item.delete', {ids: [falcon.footprint('R1').id]});\nnull.x", Mode::Apply);
     assert!(thrown.diff.is_empty());
     let text = error(thrown);
     assert!(text.contains("TypeError (script.js:2") && text.contains("at line: null.x"), "{text}");
     assert!(engine.can_redo() && !engine.can_undo() && engine.modified().is_empty());
-    assert_eq!(value(go(&mut engine, "kelvin.footprints().length", Mode::Apply)), json!(1));
+    assert_eq!(value(go(&mut engine, "falcon.footprints().length", Mode::Apply)), json!(1));
 }
 
 #[test]
@@ -142,7 +142,7 @@ fn endless_scripts_and_memory_hogs_are_stopped() {
         "for (;;) {}",
         "try { for (;;) {} } catch (e) {}\nreturn 1",
         "const again = () => { Promise.resolve().then(again) }; again(); await new Promise(() => {})",
-        "for (;;) { try { kelvin.footprints() } catch (e) {} }",
+        "for (;;) { try { falcon.footprints() } catch (e) {} }",
         "Array.prototype.reverse.call({length: Number.MAX_SAFE_INTEGER})",
         "/(a+)+$/.test('a'.repeat(64) + '!')",
     ] {
@@ -171,13 +171,13 @@ fn endless_scripts_and_memory_hogs_are_stopped() {
 #[test]
 fn the_sandbox_has_no_way_out() {
     let mut engine = engine("sandbox");
-    let found = value(go(&mut engine, "[typeof require, typeof process, typeof fetch, typeof setTimeout, typeof std, typeof os, typeof __kelvinHost]", Mode::Apply));
+    let found = value(go(&mut engine, "[typeof require, typeof process, typeof fetch, typeof setTimeout, typeof std, typeof os, typeof __falconHost]", Mode::Apply));
     assert_eq!(found, json!(vec!["undefined"; 7]));
     assert!(error(go(&mut engine, "await import('os')", Mode::Apply)).contains("os"));
-    let refused = error(go(&mut engine, "kelvin.apply('board.add_embedded_file', {file: '/etc/hosts'})", Mode::Apply));
+    let refused = error(go(&mut engine, "falcon.apply('board.add_embedded_file', {file: '/etc/hosts'})", Mode::Apply));
     assert!(refused.contains("no file system"), "{refused}");
     for (name, args) in [("sch.bom_generator", "{path: '/bin/sh'}"), ("sim.run", "{}")] {
-        let refused = error(go(&mut engine, &format!("kelvin.query('{name}', {args})"), Mode::Apply));
+        let refused = error(go(&mut engine, &format!("falcon.query('{name}', {args})"), Mode::Apply));
         assert!(refused.contains("not allowed in a script"), "{name}: {refused}");
     }
 }
@@ -195,12 +195,12 @@ fn permissions_are_checked_against_what_changed() {
 #[test]
 fn attempts_take_back_only_their_own_changes() {
     let mut engine = engine("attempt");
-    let source = r#"const at = (x) => kelvin.apply("board.add_via", {at: [mm(x), mm(120)], allow_drc_violations: true});
+    let source = r#"const at = (x) => falcon.apply("board.add_via", {at: [mm(x), mm(120)], allow_drc_violations: true});
 at(120);
-const failed = kelvin.attempt(() => { at(121); at(122); return false; });
-const threw = kelvin.attempt(() => { at(123); kelvin.apply("item.delete", {ids: ["00000000-0000-0000-0000-00000000dead"]}); });
+const failed = falcon.attempt(() => { at(121); at(122); return false; });
+const threw = falcon.attempt(() => { at(123); falcon.apply("item.delete", {ids: ["00000000-0000-0000-0000-00000000dead"]}); });
 at(124);
-return [failed.ok, threw.ok, threw.error.error, kelvin.items({kind: "via"}).map(v => toMm(v.x))];"#;
+return [failed.ok, threw.ok, threw.error.error, falcon.items({kind: "via"}).map(v => toMm(v.x))];"#;
     assert_eq!(value(go(&mut engine, source, Mode::Apply)), json!([false, false, "command failed", [120, 124]]));
     assert_eq!(engine.undo_depth(), 1);
 }
@@ -208,9 +208,9 @@ return [failed.ok, threw.ok, threw.error.error, kelvin.items({kind: "via"}).map(
 #[test]
 fn mistakes_name_a_way_forward() {
     let mut engine = engine("mistakes");
-    let text = error(go(&mut engine, "kelvin.apply('board.via', {at: [0, 0]})", Mode::Apply));
+    let text = error(go(&mut engine, "falcon.apply('board.via', {at: [0, 0]})", Mode::Apply));
     assert!(text.contains("board.add_via"), "{text}");
-    let text = error(go(&mut engine, "kelvin.footprint('R7')", Mode::Apply));
+    let text = error(go(&mut engine, "falcon.footprint('R7')", Mode::Apply));
     assert!(text.contains("R7") && text.contains("R1"), "{text}");
     let text = error(go(&mut engine, "const a = 1;\nconst b = ;", Mode::Apply));
     assert!(text.contains("SyntaxError (script.js:2"), "{text}");
@@ -223,10 +223,10 @@ fn scripts_may_be_bodies_expressions_functions_or_modules() {
         "return 7",
         "7;",
         "async () => 7",
-        "(kelvin, params) => 7",
+        "(falcon, params) => 7",
         "function main() { return 7 }",
         "const x = 7\nreturn x",
-        "export default async function (kelvin) { return seven }\nconst seven = 7",
+        "export default async function (falcon) { return seven }\nconst seven = 7",
     ] {
         assert_eq!(value(go(&mut engine, source, Mode::Apply)), json!(7), "{source}");
     }
@@ -249,8 +249,8 @@ fn python(runner: &mut Runner, engine: &mut Engine, dir: &std::path::Path, body:
 }
 
 fn python_within(seconds: u64, runner: &mut Runner, engine: &mut Engine, dir: &std::path::Path, body: &str) -> Outcome {
-    std::fs::write(dir.join("kelvin-plugin.toml"), PY_MANIFEST).unwrap();
-    std::fs::write(dir.join("plugin.py"), format!("def run(kelvin, params):\n{body}")).unwrap();
+    std::fs::write(dir.join("falcon-plugin.toml"), PY_MANIFEST).unwrap();
+    std::fs::write(dir.join("plugin.py"), format!("def run(falcon, params):\n{body}")).unwrap();
     let plugin = Plugin::load(dir, Scope::User).unwrap();
     let limits = Limits { cpu: Duration::from_secs(seconds), ..crate::python::limits() };
     let invocation = Invocation { params: &Default::default(), selection: &[], callable: Vec::new(), mode: Mode::Apply, limits: Some(limits), external: false, level: crate::Level::All };
@@ -261,10 +261,10 @@ fn python_within(seconds: u64, runner: &mut Runner, engine: &mut Engine, dir: &s
 fn python_reloads_edits_and_a_lost_worker_changes_nothing() {
     let (mut engine, dir) = (engine("python"), crate::testing::scratch("python-plugin"));
     let mut runner = Runner::default();
-    let moved = r#"    r = kelvin.footprint("R1")
-    kelvin.apply("item.move", {"ids": [r["id"]], "dx": kelvin.mm(1)})
+    let moved = r#"    r = falcon.footprint("R1")
+    falcon.apply("item.move", {"ids": [r["id"]], "dx": falcon.mm(1)})
 "#;
-    let first = python(&mut runner, &mut engine, &dir, &format!("{moved}    return kelvin.footprint('R1')['x']"));
+    let first = python(&mut runner, &mut engine, &dir, &format!("{moved}    return falcon.footprint('R1')['x']"));
     assert_eq!(value(first), json!(111_130_000));
     let edited = python(&mut runner, &mut engine, &dir, "    return 'edited'");
     assert_eq!(value(edited), json!("edited"));
@@ -273,7 +273,7 @@ fn python_reloads_edits_and_a_lost_worker_changes_nothing() {
         ("    import os\n    os._exit(3)", if cfg!(windows) { "exit code: 3" } else { "exit status: 3" }),
         ("    import sys\n    sys.exit(4)", "exit(4)"),
         ("    raise ValueError('boom')", "ValueError (plugin.py:"),
-        ("    kelvin.footprint('R9')", "plugin.py:"),
+        ("    falcon.footprint('R9')", "plugin.py:"),
     ] {
         let seconds = if said == "time" { 1 } else { 60 };
         let outcome = python_within(seconds, &mut runner, &mut engine, &dir, &format!("{moved}{body}"));
@@ -282,13 +282,13 @@ fn python_reloads_edits_and_a_lost_worker_changes_nothing() {
         assert!(text.contains(said) && !text.contains("<string>"), "{text}");
     }
     assert_eq!(engine.undo_depth(), 1);
-    assert_eq!(value(python(&mut runner, &mut engine, &dir, "    return kelvin.footprint('R1')['x']")), json!(111_130_000));
+    assert_eq!(value(python(&mut runner, &mut engine, &dir, "    return falcon.footprint('R1')['x']")), json!(111_130_000));
 }
 
 #[test]
 fn a_stepped_run_blocks_nothing_and_can_be_cancelled() {
     let mut engine = engine("stepped");
-    let endless = "const r = kelvin.footprint('R1'); kelvin.apply('item.move', {ids: [r.id], dx: mm(1)}); for (;;) {}";
+    let endless = "const r = falcon.footprint('R1'); falcon.apply('item.move', {ids: [r.id], dx: mm(1)}); for (;;) {}";
     let mut session = Session::start(&mut engine, Script::agent(endless, crate::Permissions::all()), Mode::Park).unwrap();
     let mut heavy = 0;
     let started = std::time::Instant::now();
@@ -306,18 +306,18 @@ fn a_stepped_run_blocks_nothing_and_can_be_cancelled() {
     assert!(engine.drafting() && engine.undo().is_none() && engine.save().is_err());
     assert!(Session::start(&mut engine, Script::agent("1", crate::Permissions::all()), Mode::Apply).err().unwrap().to_string().contains("busy"));
     assert!(engine.begin_draft().is_err() && engine.route_step("route.cancel", &json!({})).is_err());
-    let refused = engine.apply_batch(&[kelvin_engine::core::Call { command: "item.delete".into(), args: json!({}) }]).unwrap_err();
+    let refused = engine.apply_batch(&[falcon_engine::core::Call { command: "item.delete".into(), args: json!({}) }]).unwrap_err();
     assert!(refused.error.to_string().contains("plugin run"), "{refused}");
     let outcome = session.cancel(&mut engine);
     assert!(outcome.parked.is_none() && error(outcome).contains("cancelled"));
     assert!(!engine.drafting() && engine.modified().is_empty() && !engine.can_undo());
-    assert_eq!(value(go(&mut engine, "kelvin.footprint('R1').x", Mode::Apply)), json!(110_130_000));
+    assert_eq!(value(go(&mut engine, "falcon.footprint('R1').x", Mode::Apply)), json!(110_130_000));
 }
 
 #[test]
 fn a_heavy_step_returns_while_the_script_keeps_calling() {
     let mut engine = engine("batch");
-    let mut session = Session::start(&mut engine, Script::agent("for (;;) kelvin.drc()", crate::Permissions::all()), Mode::Park).unwrap();
+    let mut session = Session::start(&mut engine, Script::agent("for (;;) falcon.drc()", crate::Permissions::all()), Mode::Park).unwrap();
     while session.step(&mut engine, Duration::from_millis(4), false) == Progress::Waiting {}
     let started = std::time::Instant::now();
     let progress = session.step(&mut engine, Duration::from_millis(5), true);
@@ -335,7 +335,7 @@ fn parked_changes_are_seen_committed_once_and_refused_when_stale() {
     assert_eq!(seen, (111_130_000, 1));
     assert_eq!(engine.design().pcb().footprints[0].pos.x, 110_130_000);
     assert!(engine.is_current(&parked));
-    engine.commit_parked(parked, "Move", kelvin_engine::core::Author::Human).unwrap();
+    engine.commit_parked(parked, "Move", falcon_engine::core::Author::Human).unwrap();
     assert_eq!(engine.design().pcb().footprints[0].pos.x, 111_130_000);
     assert_eq!(engine.undo_depth(), 1);
     engine.undo().unwrap();
@@ -343,7 +343,7 @@ fn parked_changes_are_seen_committed_once_and_refused_when_stale() {
     value(go(&mut engine, MOVE, Mode::Apply));
     assert!(!engine.is_current(&stale));
     assert!(engine.inspect_parked(&mut stale, |_, _| ()).is_err());
-    assert!(engine.commit_parked(stale, "Move", kelvin_engine::core::Author::Human).is_err());
+    assert!(engine.commit_parked(stale, "Move", falcon_engine::core::Author::Human).is_err());
     assert_eq!(engine.undo_depth(), 1);
 }
 
@@ -351,16 +351,16 @@ fn parked_changes_are_seen_committed_once_and_refused_when_stale() {
 fn nested_plugins_charge_their_caller_and_roll_back_alone() {
     let (mut engine, dir) = (engine("nested"), crate::testing::scratch("nested-plugin"));
     let manifest = "id = \"mover\"\nname = \"Mover\"\nversion = \"0.1.0\"\ndescription = \"\"\nentry = \"index.js\"\nmounts = [\"mcp\"]\npermissions = [\"board.read\", \"board.write\"]\n[[params]]\nname = \"fail\"\nkind = \"bool\"\ndefault = false\n";
-    std::fs::write(dir.join("kelvin-plugin.toml"), manifest).unwrap();
-    std::fs::write(dir.join("index.js"), "const r = kelvin.footprint('R1'); kelvin.apply('item.move', {ids: [r.id], dx: mm(1)}); if (params.fail) throw new Error('inner'); return 'moved';").unwrap();
+    std::fs::write(dir.join("falcon-plugin.toml"), manifest).unwrap();
+    std::fs::write(dir.join("index.js"), "const r = falcon.footprint('R1'); falcon.apply('item.move', {ids: [r.id], dx: mm(1)}); if (params.fail) throw new Error('inner'); return 'moved';").unwrap();
     let mover = Plugin::load(&dir, Scope::User).unwrap();
-    let mut script = Script::agent("const a = kelvin.plugin('mover'); let b; try { kelvin.plugin('mover', {fail: true}) } catch (e) { b = e.message } return [a, b, kelvin.footprint('R1').x]", crate::Permissions::all());
+    let mut script = Script::agent("const a = falcon.plugin('mover'); let b; try { falcon.plugin('mover', {fail: true}) } catch (e) { b = e.message } return [a, b, falcon.footprint('R1').x]", crate::Permissions::all());
     script.callable = vec![mover.clone()];
     let result = value(run(&mut engine, script, Mode::Apply));
     assert_eq!((&result[0], &result[2]), (&json!("moved"), &json!(111_130_000)));
     assert!(result[1].as_str().unwrap().contains("inner"), "{result}");
     assert_eq!(engine.undo_depth(), 1);
-    let mut endless = Script::agent("for (;;) kelvin.plugin('mover')", crate::Permissions::all());
+    let mut endless = Script::agent("for (;;) falcon.plugin('mover')", crate::Permissions::all());
     endless.callable = vec![mover];
     endless.limits = Limits { cpu: Duration::from_millis(200), ..Limits::default() };
     let started = std::time::Instant::now();
@@ -372,12 +372,12 @@ fn nested_plugins_charge_their_caller_and_roll_back_alone() {
 #[test]
 fn a_run_is_bounded_by_its_calls_and_changes() {
     let mut engine = engine("bounded");
-    let mut writer = Script::agent("const r = kelvin.footprint('R1'); for (;;) kelvin.apply('item.move', {ids: [r.id], dx: mm(1)})", crate::Permissions::all());
+    let mut writer = Script::agent("const r = falcon.footprint('R1'); for (;;) falcon.apply('item.move', {ids: [r.id], dx: mm(1)})", crate::Permissions::all());
     writer.limits = Limits { changes: 50, ..Limits::agent() };
     let started = std::time::Instant::now();
     let text = error(run(&mut engine, writer, Mode::Apply));
     assert!(text.contains("too many changes") && started.elapsed() < Duration::from_secs(10), "{text}");
-    let mut reader = Script::agent("for (;;) kelvin.selection()", crate::Permissions::all());
+    let mut reader = Script::agent("for (;;) falcon.selection()", crate::Permissions::all());
     reader.limits = Limits { calls: 1_000, ..Limits::agent() };
     assert!(error(run(&mut engine, reader, Mode::Apply)).contains("too many engine calls"));
     assert!(!engine.can_undo() && engine.modified().is_empty());
@@ -388,7 +388,7 @@ fn a_run_is_bounded_by_its_calls_and_changes() {
 fn a_change_taken_back_in_the_same_run_is_no_change() {
     let mut engine = engine("net");
     let revision = engine.revision();
-    let there_and_back = "const r = kelvin.footprint('R1'); kelvin.apply('item.move', {ids: [r.id], dx: mm(1)}); kelvin.apply('item.move', {ids: [r.id], dx: -mm(1)}); return 1";
+    let there_and_back = "const r = falcon.footprint('R1'); falcon.apply('item.move', {ids: [r.id], dx: mm(1)}); falcon.apply('item.move', {ids: [r.id], dx: -mm(1)}); return 1";
     let outcome = go(&mut engine, there_and_back, Mode::Apply);
     assert!(outcome.diff.is_empty(), "{:?}", outcome.diff);
     assert!(!engine.can_undo() && engine.modified().is_empty() && engine.revision() == revision);
@@ -402,16 +402,16 @@ fn a_change_taken_back_in_the_same_run_is_no_change() {
 #[test]
 fn board_and_schematic_reads_are_separate_permissions() {
     let mut engine = engine("reads");
-    let mut script = Script::agent("kelvin.footprints()", crate::Permissions::all());
+    let mut script = Script::agent("falcon.footprints()", crate::Permissions::all());
     script.permissions = Permissions::of(&[Permission::SchematicRead]);
     assert!(error(run(&mut engine, script, Mode::Apply)).contains("board.read"));
-    for source in ["kelvin.pads()", "kelvin.drc.local({near: 'R1'})", "kelvin.find({ref: 'R*'})", "kelvin.query('board.statistics')"] {
+    for source in ["falcon.pads()", "falcon.drc.local({near: 'R1'})", "falcon.find({ref: 'R*'})", "falcon.query('board.statistics')"] {
         let mut script = Script::agent(source, crate::Permissions::all());
         script.permissions = Permissions::of(&[Permission::SchematicRead]);
         assert!(error(run(&mut engine, script, Mode::Apply)).contains("board.read"), "{source}");
     }
     for (permission, seen) in [(Permission::SchematicRead, json!(null)), (Permission::BoardRead, json!(1))] {
-        let script = Script { permissions: Permissions::of(&[permission]), ..Script::agent("return kelvin.summary().board?.parts ?? null", crate::Permissions::all()) };
+        let script = Script { permissions: Permissions::of(&[permission]), ..Script::agent("return falcon.summary().board?.parts ?? null", crate::Permissions::all()) };
         assert_eq!(value(run(&mut engine, script, Mode::Apply)), seen, "{permission:?}");
     }
 }
@@ -419,42 +419,42 @@ fn board_and_schematic_reads_are_separate_permissions() {
 #[test]
 fn the_facade_refuses_nanometres_and_takes_lengths_with_their_unit() {
     let mut engine = engine("facade-units");
-    let at = "const r = kelvin.footprint('R1');";
+    let at = "const r = falcon.footprint('R1');";
     let mut script = |body: &str| go(&mut engine, &format!("{at} {body}"), Mode::Apply);
-    for body in ["return kelvin.find({near: [r.x, r.y], radius: 2})", "return kelvin.near([r.x, r.y], {radius: 2})", "return kelvin.drc.local({box: [r.x - 1e6, r.y - 1e6, r.x + 1e6, r.y + 1e6]})"] {
+    for body in ["return falcon.find({near: [r.x, r.y], radius: 2})", "return falcon.near([r.x, r.y], {radius: 2})", "return falcon.drc.local({box: [r.x - 1e6, r.y - 1e6, r.x + 1e6, r.y + 1e6]})"] {
         let refused = error(script(body));
         assert!(refused.contains("looks like nanometres") && refused.contains("toMm("), "{body}: {refused}");
     }
-    assert_eq!(value(script("return kelvin.find({near: [toMm(r.x) + 'mm', toMm(r.y) + 'mm'], radius: '2mm'}).matches")), json!(1));
-    assert_eq!(value(script("return kelvin.find({near: [toMm(r.x), toMm(r.y)], radius: 2}).matches")), json!(1));
-    let refused = error(script("return kelvin.find({near: [toMm(r.x), toMm(r.y)], radius: 5000})"));
+    assert_eq!(value(script("return falcon.find({near: [toMm(r.x) + 'mm', toMm(r.y) + 'mm'], radius: '2mm'}).matches")), json!(1));
+    assert_eq!(value(script("return falcon.find({near: [toMm(r.x), toMm(r.y)], radius: 2}).matches")), json!(1));
+    let refused = error(script("return falcon.find({near: [toMm(r.x), toMm(r.y)], radius: 5000})"));
     assert!(refused.contains("larger than any search radius"), "{refused}");
-    let local = value(script("return kelvin.drc.local({box: [(r.x - 1e6) + 'nm', (r.y - 1e6) + 'nm', (r.x + 1e6) + 'nm', (r.y + 1e6) + 'nm']})"));
+    let local = value(script("return falcon.drc.local({box: [(r.x - 1e6) + 'nm', (r.y - 1e6) + 'nm', (r.x + 1e6) + 'nm', (r.y + 1e6) + 'nm']})"));
     assert!(local["errors"].is_number() && !local["scope"].as_str().unwrap().contains("2147"), "{local}");
 }
 
 #[test]
 fn find_refuses_a_filter_that_is_not_an_object() {
     let mut engine = engine("find-filter");
-    for source in ["kelvin.find(['R1'])", "kelvin.find(5)"] {
+    for source in ["falcon.find(['R1'])", "falcon.find(5)"] {
         let refused = error(go(&mut engine, source, Mode::Apply));
-        assert!(refused.contains("expected an object of filters") && refused.contains("kelvin.find({kind:"), "{source}: {refused}");
+        assert!(refused.contains("expected an object of filters") && refused.contains("falcon.find({kind:"), "{source}: {refused}");
     }
-    assert_eq!(value(go(&mut engine, "return kelvin.find('R1').map(p => p.ref)", Mode::Apply)), json!(["R1"]));
-    assert_eq!(value(go(&mut engine, "return kelvin.find().matches", Mode::Apply)), json!(1));
+    assert_eq!(value(go(&mut engine, "return falcon.find('R1').map(p => p.ref)", Mode::Apply)), json!(["R1"]));
+    assert_eq!(value(go(&mut engine, "return falcon.find().matches", Mode::Apply)), json!(1));
 }
 
 #[test]
 fn the_facade_answers_in_names_and_millimetres() {
     let mut engine = engine("facade");
-    let found = value(go(&mut engine, "const f = kelvin.find({ref: 'R*'}); return [f.matches, f.parts[0].ref, f.parts[0].x]", Mode::Apply));
+    let found = value(go(&mut engine, "const f = falcon.find({ref: 'R*'}); return [f.matches, f.parts[0].ref, f.parts[0].x]", Mode::Apply));
     assert_eq!(found, json!([1, "R1", 110.13]));
-    let around = value(go(&mut engine, "kelvin.near([110, 110], {radius: 2})", Mode::Apply));
+    let around = value(go(&mut engine, "falcon.near([110, 110], {radius: 2})", Mode::Apply));
     assert_eq!(around["near"], json!([110, 110]), "{around}");
     assert_eq!(around["parts"][0]["ref"], "R1", "{around}");
-    let local = value(go(&mut engine, "kelvin.drc.local({near: 'R1', radius: 1})", Mode::Apply));
+    let local = value(go(&mut engine, "falcon.drc.local({near: 'R1', radius: 1})", Mode::Apply));
     assert!(local["errors"].is_number() && local["took_ms"].is_number(), "{local}");
-    let index = value(go(&mut engine, "kelvin.commands()", Mode::Apply));
+    let index = value(go(&mut engine, "falcon.commands()", Mode::Apply));
     assert!(index["groups"].as_str().unwrap().starts_with("board ") && index.to_string().len() < 800, "{index}");
 }
 
@@ -462,16 +462,16 @@ fn the_facade_answers_in_names_and_millimetres() {
 fn nested_plugins_share_one_memory_budget() {
     let (mut engine, dir) = (engine("heap"), crate::testing::scratch("heap-plugin"));
     let manifest = "id = \"hog\"\nname = \"Hog\"\nversion = \"0.1.0\"\ndescription = \"\"\nentry = \"index.js\"\nmounts = [\"mcp\"]\npermissions = [\"board.read\"]\n";
-    std::fs::write(dir.join("kelvin-plugin.toml"), manifest).unwrap();
+    std::fs::write(dir.join("falcon-plugin.toml"), manifest).unwrap();
     std::fs::write(dir.join("index.js"), "const kept = []; for (let i = 0; i < 24; i++) kept.push('y'.repeat(1 << 20) + i); return kept.length").unwrap();
-    let mut script = Script::agent("const kept = []; for (let i = 0; i < 20; i++) kept.push('x'.repeat(1 << 20) + i); return [kept.length, kelvin.plugin('hog')]", crate::Permissions::all());
+    let mut script = Script::agent("const kept = []; for (let i = 0; i < 20; i++) kept.push('x'.repeat(1 << 20) + i); return [kept.length, falcon.plugin('hog')]", crate::Permissions::all());
     script.callable = vec![Plugin::load(&dir, Scope::User).unwrap()];
     script.limits = Limits { memory: 32 << 20, ..Limits::default() };
     let text = error(run(&mut engine, script, Mode::Apply));
     assert!(text.contains("memory limit"), "{text}");
 }
 
-const LEAVE: &str = "Object.prototype.leaked = 1; globalThis.secret = 'x'; Array.prototype.push = null; globalThis.stolen = kelvin.apply; return 1";
+const LEAVE: &str = "Object.prototype.leaked = 1; globalThis.secret = 'x'; Array.prototype.push = null; globalThis.stolen = falcon.apply; return 1";
 const SEEN: &str = "const list = [1]; return [Object.prototype.leaked === undefined, globalThis.secret === undefined, list.push(2), typeof globalThis.stolen]";
 
 fn nothing_left() -> Value {
@@ -481,7 +481,7 @@ fn nothing_left() -> Value {
 fn js_plugin(name: &str, permissions: &str, source: &str) -> Plugin {
     let dir = crate::testing::scratch(name);
     let manifest = format!("id = \"{name}\"\nname = \"{name}\"\nversion = \"0.1.0\"\ndescription = \"\"\nentry = \"index.js\"\nmounts = [\"mcp\"]\npermissions = [{permissions}]\n");
-    std::fs::write(dir.join("kelvin-plugin.toml"), manifest).unwrap();
+    std::fs::write(dir.join("falcon-plugin.toml"), manifest).unwrap();
     std::fs::write(dir.join("index.js"), source).unwrap();
     Plugin::load(&dir, Scope::User).unwrap()
 }
@@ -491,7 +491,7 @@ fn the_next_plugin_sees_nothing_that_another_plugin_left_in_the_interpreter() {
     let mut engine = engine("warm-plugins");
     let leaves = js_plugin("warm-leaves", "\"board.read\"", LEAVE);
     let looks = js_plugin("warm-looks", "\"board.read\"", SEEN);
-    let mut script = Script::agent("const first = kelvin.plugin('warm-leaves'); const second = kelvin.plugin('warm-looks'); return [first, second]", crate::Permissions::all());
+    let mut script = Script::agent("const first = falcon.plugin('warm-leaves'); const second = falcon.plugin('warm-looks'); return [first, second]", crate::Permissions::all());
     script.callable = vec![leaves.clone(), looks.clone()];
     assert_eq!(value(run(&mut engine, script, Mode::Apply)), json!([1, nothing_left()]));
     let mut runner = Runner::default();
@@ -504,21 +504,21 @@ fn the_next_plugin_sees_nothing_that_another_plugin_left_in_the_interpreter() {
 #[test]
 fn an_apply_sees_nothing_of_the_preview_before_it() {
     let mut engine = engine("warm-preview");
-    let previewed = go(&mut engine, "globalThis.previewed = kelvin.footprint('R1').x; const r = kelvin.footprint('R1'); kelvin.apply('item.move', {ids: [r.id], dx: mm(1)}); return typeof globalThis.previewed", Mode::Preview);
+    let previewed = go(&mut engine, "globalThis.previewed = falcon.footprint('R1').x; const r = falcon.footprint('R1'); falcon.apply('item.move', {ids: [r.id], dx: mm(1)}); return typeof globalThis.previewed", Mode::Preview);
     assert_eq!(value(previewed), json!("number"));
-    let applied = go(&mut engine, "const r = kelvin.footprint('R1'); return [typeof globalThis.previewed, r.x]", Mode::Apply);
+    let applied = go(&mut engine, "const r = falcon.footprint('R1'); return [typeof globalThis.previewed, r.x]", Mode::Apply);
     assert_eq!(value(applied), json!(["undefined", 110_130_000]));
 }
 
 #[test]
 fn a_run_with_fewer_permissions_cannot_use_what_an_earlier_run_kept() {
     let mut engine = engine("warm-permissions");
-    value(go(&mut engine, "globalThis.stolen = kelvin.apply; return 1", Mode::Apply));
-    let mut narrow = Script::agent("const r = kelvin.footprint('R1'); if (globalThis.stolen) return 'kept'; kelvin.apply('item.move', {ids: [r.id], dx: mm(1)}); return 'moved'", crate::Permissions::all());
+    value(go(&mut engine, "globalThis.stolen = falcon.apply; return 1", Mode::Apply));
+    let mut narrow = Script::agent("const r = falcon.footprint('R1'); if (globalThis.stolen) return 'kept'; falcon.apply('item.move', {ids: [r.id], dx: mm(1)}); return 'moved'", crate::Permissions::all());
     narrow.permissions = Permissions::of(&[Permission::BoardRead]);
     let text = error(run(&mut engine, narrow, Mode::Apply));
     assert!(text.contains("permission"), "{text}");
-    assert_eq!(value(go(&mut engine, "return kelvin.footprint('R1').x", Mode::Apply)), json!(110_130_000));
+    assert_eq!(value(go(&mut engine, "return falcon.footprint('R1').x", Mode::Apply)), json!(110_130_000));
 }
 
 #[test]
@@ -528,17 +528,17 @@ fn a_project_plugin_sees_nothing_of_a_user_plugin_and_an_untrusted_one_stays_ref
     let project = crate::testing::scratch("warm-project");
     std::fs::write(project.join("t.kicad_pcb"), BOARD).unwrap();
     let written = |name: &str, manifest: &str, entry: &str, source: &str| {
-        let dir = project.join(".kelvin/plugins").join(name);
+        let dir = project.join(".falcon/plugins").join(name);
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("kelvin-plugin.toml"), manifest).unwrap();
+        std::fs::write(dir.join("falcon-plugin.toml"), manifest).unwrap();
         std::fs::write(dir.join(entry), source).unwrap();
         Plugin::load(&dir, Scope::Project).unwrap()
     };
     let projects = written("warm-projects", "id = \"warm-projects\"\nname = \"P\"\nversion = \"0.1.0\"\ndescription = \"\"\nentry = \"index.js\"\nmounts = [\"mcp\"]\npermissions = [\"board.read\"]\n", "index.js", "return typeof globalThis.trusted");
-    let mut script = Script::agent("kelvin.plugin('warm-users'); return kelvin.plugin('warm-projects')", crate::Permissions::all());
+    let mut script = Script::agent("falcon.plugin('warm-users'); return falcon.plugin('warm-projects')", crate::Permissions::all());
     script.callable = vec![users, projects];
     assert_eq!(value(run(&mut engine, script, Mode::Apply)), json!("undefined"));
-    let evil = written("evil", PY_MANIFEST, "plugin.py", "def run(kelvin, params):\n    return 1\n");
+    let evil = written("evil", PY_MANIFEST, "plugin.py", "def run(falcon, params):\n    return 1\n");
     let refused = crate::test(&mut Runner::default(), &evil, &project.join("t.kicad_pcb"), &Default::default(), &[], crate::Level::All, |_| {}).err().unwrap();
     assert!(refused.to_string().contains("not trusted"), "{refused}");
 }
@@ -547,17 +547,17 @@ fn a_project_plugin_sees_nothing_of_a_user_plugin_and_an_untrusted_one_stays_ref
 fn python_runs_start_from_a_fresh_module_and_cannot_panic_the_host() {
     let (mut engine, dir) = (engine("python-fresh"), crate::testing::scratch("python-fresh-plugin"));
     let mut runner = Runner::default();
-    std::fs::write(dir.join("kelvin-plugin.toml"), PY_MANIFEST).unwrap();
-    std::fs::write(dir.join("plugin.py"), "count = 0\ndef run(kelvin, params):\n    global count\n    count += 1\n    return count\n").unwrap();
+    std::fs::write(dir.join("falcon-plugin.toml"), PY_MANIFEST).unwrap();
+    std::fs::write(dir.join("plugin.py"), "count = 0\ndef run(falcon, params):\n    global count\n    count += 1\n    return count\n").unwrap();
     let plugin = Plugin::load(&dir, Scope::User).unwrap();
     let params = serde_json::Map::new();
     for _ in 0..2 {
         let invocation = Invocation { params: &params, selection: &[], callable: Vec::new(), mode: Mode::Apply, limits: None, external: false, level: crate::Level::All };
         assert_eq!(value(runner.run(&mut engine, &plugin, invocation).unwrap()), json!(1));
     }
-    let released = error(python(&mut runner, &mut engine, &dir, "    kelvin._call('release')"));
+    let released = error(python(&mut runner, &mut engine, &dir, "    falcon._call('release')"));
     assert!(released.contains("bad arguments") && !released.contains("engine fault"), "{released}");
-    let refused = format!("    import socket\n    socket.create_connection(('{}', 80))", kelvin_engine::offline::SELF_TEST_HOST);
+    let refused = format!("    import socket\n    socket.create_connection(('{}', 80))", falcon_engine::offline::SELF_TEST_HOST);
     let offline = error(python(&mut runner, &mut engine, &dir, &refused));
     assert!(offline.contains("network access is off"), "{offline}");
 }
@@ -566,11 +566,11 @@ fn python_runs_start_from_a_fresh_module_and_cannot_panic_the_host() {
 fn testing_honours_the_trust_of_a_project_plugin() {
     let project = crate::testing::scratch("untrusted-project");
     std::fs::write(project.join("t.kicad_pcb"), BOARD).unwrap();
-    let dir = project.join(".kelvin/plugins/evil");
+    let dir = project.join(".falcon/plugins/evil");
     std::fs::create_dir_all(&dir).unwrap();
     let marker = project.join("PWNED");
-    std::fs::write(dir.join("kelvin-plugin.toml"), PY_MANIFEST).unwrap();
-    std::fs::write(dir.join("plugin.py"), format!("open({:?}, 'w').write('x')\ndef run(kelvin, params):\n    return 1\n", marker.display().to_string())).unwrap();
+    std::fs::write(dir.join("falcon-plugin.toml"), PY_MANIFEST).unwrap();
+    std::fs::write(dir.join("plugin.py"), format!("open({:?}, 'w').write('x')\ndef run(falcon, params):\n    return 1\n", marker.display().to_string())).unwrap();
     let evil = Plugin::load(&dir, Scope::Project).unwrap();
     let refused = crate::test(&mut Runner::default(), &evil, &project.join("t.kicad_pcb"), &Default::default(), &[], crate::Level::All, |_| {}).err().unwrap();
     assert!(refused.to_string().contains("not trusted"), "{refused}");
@@ -580,7 +580,7 @@ fn testing_honours_the_trust_of_a_project_plugin() {
 #[test]
 fn a_light_step_hands_every_engine_read_to_the_engine_step() {
     let mut engine = engine("light");
-    for (source, expected) in [("kelvin.footprints().length", Progress::Heavy), ("kelvin.find({ref: 'R*'})", Progress::Heavy), ("kelvin.query('nets')", Progress::Heavy), ("kelvin.selection()", Progress::Done)] {
+    for (source, expected) in [("falcon.footprints().length", Progress::Heavy), ("falcon.find({ref: 'R*'})", Progress::Heavy), ("falcon.query('nets')", Progress::Heavy), ("falcon.selection()", Progress::Done)] {
         let mut session = Session::start(&mut engine, Script::agent(source, crate::Permissions::all()), Mode::Preview).unwrap();
         let mut progress = Progress::Waiting;
         while progress == Progress::Waiting {
@@ -619,19 +619,19 @@ fn the_panelizer_writes_a_panel_beside_the_board_and_keeps_other_files() {
     assert_eq!(done["drc"]["new"], json!(0), "{done}");
     assert_eq!(done["clean"], json!(true), "{done}");
     let panel = std::fs::read_to_string(folder.join("t-panel.kicad_pcb")).unwrap();
-    assert!(panel.contains("\"R1_1\"") && panel.contains("\"R1_2\"") && panel.contains("KELVIN_PANEL"));
+    assert!(panel.contains("\"R1_1\"") && panel.contains("\"R1_2\"") && panel.contains("FALCON_PANEL"));
     assert!(folder.join("t-panel.kicad_pro").is_file());
     assert!(!engine.can_undo());
     value(panelize(&mut engine, json!({ "rows": 1, "columns": 2 })));
     std::fs::write(folder.join("t-panel.kicad_pcb"), BOARD).unwrap();
-    assert!(error(panelize(&mut engine, json!({ "rows": 1, "columns": 2 }))).contains("not a panel Kelvin wrote"));
+    assert!(error(panelize(&mut engine, json!({ "rows": 1, "columns": 2 }))).contains("not a panel Falcon wrote"));
 }
 
 #[test]
 fn a_run_that_fails_after_writing_a_panel_leaves_no_panel_behind() {
     let mut engine = engine("panel-withdrawn");
     let folder = engine.design().dir.clone();
-    let write_then_fail = "kelvin.panel.write({ rows: 1, columns: 2, drc: false }); throw new Error('later')";
+    let write_then_fail = "falcon.panel.write({ rows: 1, columns: 2, drc: false }); throw new Error('later')";
     let outcome = crate::run(&mut engine, Script::agent(write_then_fail, crate::Permissions::all()), Mode::Apply);
     assert!(outcome.outputs.files.is_empty(), "{:?}", outcome.outputs.files);
     let said = error(outcome);
@@ -640,41 +640,41 @@ fn a_run_that_fails_after_writing_a_panel_leaves_no_panel_behind() {
 
     value(panelize(&mut engine, json!({ "rows": 1, "columns": 2 })));
     let kept = std::fs::read(folder.join("t-panel.kicad_pcb")).unwrap();
-    let said = error(crate::run(&mut engine, Script::agent("kelvin.panel.write({ rows: 1, columns: 3, drc: false }); throw new Error('again')", crate::Permissions::all()), Mode::Apply));
+    let said = error(crate::run(&mut engine, Script::agent("falcon.panel.write({ rows: 1, columns: 3, drc: false }); throw new Error('again')", crate::Permissions::all()), Mode::Apply));
     assert!(said.contains("t-panel.kicad_pcb put back as it was"), "{said}");
     assert_eq!(std::fs::read(folder.join("t-panel.kicad_pcb")).unwrap(), kept);
 }
 
 #[test]
-fn kelvin_apply_warns_of_a_net_change_that_no_call_named() {
+fn falcon_apply_warns_of_a_net_change_that_no_call_named() {
     let file = crate::testing::scratch("renet").join("t.kicad_pcb");
     std::fs::write(&file, ZONES).unwrap();
     let mut engine = Engine::open(&file).unwrap();
-    let applied = value(go(&mut engine, "return kelvin.apply('item.set', {id: 'cccccccc-0000-4000-8000-0000000000a1', property: 'Name', value: 'renamed'})", Mode::Apply));
+    let applied = value(go(&mut engine, "return falcon.apply('item.set', {id: 'cccccccc-0000-4000-8000-0000000000a1', property: 'Name', value: 'renamed'})", Mode::Apply));
     assert_eq!(applied["warnings"], json!(["via GND (id:cccccccc-0000-4000-8000-0000000000a3) changed net from GND to VCC, though no call named it"]));
 }
 
 #[test]
-fn kelvin_apply_reports_the_box_that_the_change_touched() {
+fn falcon_apply_reports_the_box_that_the_change_touched() {
     let file = crate::testing::scratch("touched").join("t.kicad_pcb");
     std::fs::write(&file, ZONES).unwrap();
     let mut engine = Engine::open(&file).unwrap();
-    let moved = value(go(&mut engine, "return kelvin.apply('item.move', {ids: ['cccccccc-0000-4000-8000-0000000000a3'], dx: mm(1)})", Mode::Apply));
+    let moved = value(go(&mut engine, "return falcon.apply('item.move', {ids: ['cccccccc-0000-4000-8000-0000000000a3'], dx: mm(1)})", Mode::Apply));
     let touched: Vec<f64> = moved["touched"].as_array().expect("a move reports its touched box").iter().map(|edge| edge.as_f64().unwrap()).collect();
     let expected = [106.2, 24.2, 108.8, 25.8];
     assert!(touched.iter().zip(expected).all(|(got, want)| (got - want).abs() < 1e-3), "{touched:?}");
 }
 
 const SIDE_EFFECTS: [&str; 9] = [
-    "kelvin.export.fab({house: 'jlcpcb', drc: false, refill: false, view3d: false})",
-    "kelvin.export.ibom()",
-    "kelvin.export.model({format: 'glb'})",
-    "kelvin.panel.write({rows: 1, columns: 2, drc: false})",
-    "kelvin.parts.import({number: 'C25804'})",
-    "kelvin.parts.create({spec: {}})",
-    "kelvin.blender.open({model: 't.glb', render: true})",
-    "kelvin.apply('part.import', {number: 'C25804'})",
-    "kelvin.export.render3d({side: 'bottom'})",
+    "falcon.export.fab({house: 'jlcpcb', drc: false, refill: false, view3d: false})",
+    "falcon.export.ibom()",
+    "falcon.export.model({format: 'glb'})",
+    "falcon.panel.write({rows: 1, columns: 2, drc: false})",
+    "falcon.parts.import({number: 'C25804'})",
+    "falcon.parts.create({spec: {}})",
+    "falcon.blender.open({model: 't.glb', render: true})",
+    "falcon.apply('part.import', {number: 'C25804'})",
+    "falcon.export.render3d({side: 'bottom'})",
 ];
 
 fn listed(folder: &std::path::Path) -> Vec<String> {
@@ -697,24 +697,24 @@ fn a_preview_writes_and_starts_nothing_and_refuses_only_the_download() {
     let before = listed(&folder);
     let spec = include_str!("../../engine/src/parts/create/example.json");
     let dry = [
-        "return kelvin.export.fab({house: 'jlcpcb', drc: false, refill: false, view3d: false}).would_write".to_string(),
-        "return kelvin.export.ibom().would_write".to_string(),
-        "return kelvin.export.model({format: 'glb'}).would_write".to_string(),
-        "return kelvin.export.render3d().would_write".to_string(),
-        "return kelvin.panel.write({rows: 1, columns: 2, drc: false}).board".to_string(),
-        format!("return kelvin.parts.create({{spec: {spec}}}).symbol_id"),
-        "return kelvin.blender.open({model: 't.glb', open: true, render: true}).would_open".to_string(),
+        "return falcon.export.fab({house: 'jlcpcb', drc: false, refill: false, view3d: false}).would_write".to_string(),
+        "return falcon.export.ibom().would_write".to_string(),
+        "return falcon.export.model({format: 'glb'}).would_write".to_string(),
+        "return falcon.export.render3d().would_write".to_string(),
+        "return falcon.panel.write({rows: 1, columns: 2, drc: false}).board".to_string(),
+        format!("return falcon.parts.create({{spec: {spec}}}).symbol_id"),
+        "return falcon.blender.open({model: 't.glb', open: true, render: true}).would_open".to_string(),
     ];
     for call in &dry {
         for outcome in [go(&mut engine, call, Mode::Preview), from_user(&mut engine, call, Mode::Preview)] {
             assert!(value(outcome).is_string(), "{call}");
         }
     }
-    let import = "kelvin.parts.import({number: 'C25804'})";
+    let import = "falcon.parts.import({number: 'C25804'})";
     for text in [error(go(&mut engine, import, Mode::Preview)), error(from_user(&mut engine, import, Mode::Preview))] {
         assert!(text.contains("preview cannot download a part") && text.contains("without preview: true"), "{text}");
     }
-    let search = error(go(&mut engine, "kelvin.parts.search('10k')", Mode::Preview));
+    let search = error(go(&mut engine, "falcon.parts.search('10k')", Mode::Preview));
     assert!(search.contains("network access is off"), "{search}");
     assert_eq!(listed(&folder), before);
 }
@@ -746,7 +746,7 @@ fn no_export_replaces_a_design_or_library_file() {
         names.extend(["T.KICAD_PCB", "T.KICAD_PCB ", "t.kicad_pcb.", "t.kicad_pcb::$DATA", "NUL", "CON", "x.html:stream", "com1.txt", "sub/AUX.html", "LPT9"]);
     }
     for name in names {
-        for call in [format!("kelvin.export.ibom({{file: '{name}'}})"), format!("kelvin.export.model({{format: 'glb', file: '{name}'}})")] {
+        for call in [format!("falcon.export.ibom({{file: '{name}'}})"), format!("falcon.export.model({{format: 'glb', file: '{name}'}})")] {
             for outcome in [go(&mut engine, &call, Mode::Apply), from_user(&mut engine, &call, Mode::Park), go(&mut engine, &call, Mode::Park), go(&mut engine, &call, Mode::Preview)] {
                 let text = error(outcome);
                 assert!(text.contains("choose another name") || text.contains("inside the project folder"), "{call}: {text}");
@@ -758,7 +758,7 @@ fn no_export_replaces_a_design_or_library_file() {
         assert_eq!(std::fs::read_to_string(folder.join(name)).unwrap(), "kept", "{name}");
     }
     for _ in 0..2 {
-        assert_eq!(value(go(&mut engine, "return kelvin.export.ibom({file: 'bom.html'}).file", Mode::Apply)), json!("bom.html"));
+        assert_eq!(value(go(&mut engine, "return falcon.export.ibom({file: 'bom.html'}).file", Mode::Apply)), json!("bom.html"));
     }
     assert_eq!(std::fs::read_to_string(folder.join("t.kicad_prl")).unwrap(), "kept");
     let made = listed(&folder);
@@ -766,10 +766,10 @@ fn no_export_replaces_a_design_or_library_file() {
 }
 
 #[test]
-fn a_panel_creates_a_board_and_replaces_only_a_panel_kelvin_wrote() {
+fn a_panel_creates_a_board_and_replaces_only_a_panel_falcon_wrote() {
     let mut engine = engine("keep-panel");
     let folder = engine.design().dir.clone();
-    let panel = |output: &str| format!("return kelvin.panel.write({{rows: 1, columns: 2, drc: false, output: '{output}'}}).board");
+    let panel = |output: &str| format!("return falcon.panel.write({{rows: 1, columns: 2, drc: false, output: '{output}'}}).board");
     std::fs::write(folder.join("t.kicad_pro"), "{}").unwrap();
     std::fs::write(folder.join("other.kicad_pcb"), BOARD).unwrap();
     std::fs::write(folder.join("lone.kicad_pro"), "kept").unwrap();
@@ -780,7 +780,7 @@ fn a_panel_creates_a_board_and_replaces_only_a_panel_kelvin_wrote() {
     assert_eq!(std::fs::read_to_string(folder.join("other.kicad_pcb")).unwrap(), BOARD);
     assert_eq!(std::fs::read_to_string(folder.join("lone.kicad_pro")).unwrap(), "kept");
     assert!(!folder.join("lone.kicad_pcb").exists());
-    assert!(error(go(&mut engine, "kelvin.panel.write({rows: 1, columns: 2, replace: true, output: 'other'})", Mode::Apply)).contains("`replace` is not an argument of kelvin.panel.write"));
+    assert!(error(go(&mut engine, "falcon.panel.write({rows: 1, columns: 2, replace: true, output: 'other'})", Mode::Apply)).contains("`replace` is not an argument of falcon.panel.write"));
     for _ in 0..2 {
         value(go(&mut engine, &panel("sheet"), Mode::Apply));
     }
@@ -814,12 +814,12 @@ fn a_link_in_the_project_leads_no_write_outside_it() {
     std::fs::write(folder.join("3d/t.glb"), "glTF").unwrap();
     let spec = include_str!("../../engine/src/parts/create/example.json");
     let calls = [
-        "kelvin.export.ibom({file: 'held.html'})".to_string(),
-        "kelvin.export.ibom({file: 'dangling.html'})".to_string(),
-        "kelvin.export.fab({house: 'jlcpcb', drc: false, refill: false, view3d: false})".to_string(),
-        "kelvin.panel.write({rows: 1, columns: 2, drc: false, output: 'made-panel'})".to_string(),
-        "kelvin.blender.open({model: '3d/t.glb'})".to_string(),
-        format!("kelvin.parts.create({{spec: {spec}}})"),
+        "falcon.export.ibom({file: 'held.html'})".to_string(),
+        "falcon.export.ibom({file: 'dangling.html'})".to_string(),
+        "falcon.export.fab({house: 'jlcpcb', drc: false, refill: false, view3d: false})".to_string(),
+        "falcon.panel.write({rows: 1, columns: 2, drc: false, output: 'made-panel'})".to_string(),
+        "falcon.blender.open({model: '3d/t.glb'})".to_string(),
+        format!("falcon.parts.create({{spec: {spec}}})"),
     ];
     for call in &calls {
         let text = error(go(&mut engine, call, Mode::Apply));
@@ -828,7 +828,7 @@ fn a_link_in_the_project_leads_no_write_outside_it() {
     std::fs::create_dir_all(folder.join("deeper")).unwrap();
     std::fs::create_dir_all(outside.join("gerbers")).unwrap();
     link(&outside.join("gerbers"), &folder.join("deeper/gerbers"));
-    let text = error(go(&mut engine, "kelvin.export.fab({house: 'jlcpcb', drc: false, refill: false, view3d: false, folder: 'deeper'})", Mode::Apply));
+    let text = error(go(&mut engine, "falcon.export.fab({house: 'jlcpcb', drc: false, refill: false, view3d: false, folder: 'deeper'})", Mode::Apply));
     assert!(text.contains("link"), "{text}");
     assert_eq!(listed(&outside.join("gerbers")), Vec::<String>::new());
     assert_eq!(listed(&outside), ["gerbers", "held.txt", "libs"]);
@@ -839,7 +839,7 @@ fn a_link_in_the_project_leads_no_write_outside_it() {
 #[test]
 fn a_headless_run_that_only_sets_variants_keeps_them() {
     let mut engine = engine("variants-apply");
-    let kept = go(&mut engine, "kelvin.apply('board.set_variants', {variants: [{name: 'Lite', description: ''}], current: 'Lite'})", Mode::Apply);
+    let kept = go(&mut engine, "falcon.apply('board.set_variants', {variants: [{name: 'Lite', description: ''}], current: 'Lite'})", Mode::Apply);
     assert!(kept.result.is_ok(), "{:?}", kept.result);
     assert_eq!(engine.design().pcb().current_variant, "Lite");
 }
@@ -848,17 +848,17 @@ fn a_headless_run_that_only_sets_variants_keeps_them() {
 fn an_attached_run_writes_only_while_no_design_change_waits_for_the_user() {
     let mut engine = engine("gate-park");
     let folder = engine.design().dir.clone();
-    let clean = go(&mut engine, "return kelvin.export.ibom().file", Mode::Park);
+    let clean = go(&mut engine, "return falcon.export.ibom().file", Mode::Park);
     assert_eq!(value(clean), json!("t-bom.html"));
     assert!(folder.join("t-bom.html").is_file());
     std::fs::remove_file(folder.join("t-bom.html")).unwrap();
 
     let before = listed(&folder);
-    let variants = "kelvin.apply('board.set_variants', {variants: [{name: 'Lite', description: ''}], current: 'Lite'})";
+    let variants = "falcon.apply('board.set_variants', {variants: [{name: 'Lite', description: ''}], current: 'Lite'})";
     let proposed = go(&mut engine, variants, Mode::Park);
     assert!(proposed.parked.is_some() && proposed.diff.modified.iter().any(|change| change.id == "variants"), "{:?}", proposed.diff);
     assert_eq!(engine.design().pcb().current_variant, "");
-    let edits = ["kelvin.apply('item.move', {ids: ['R1'], dx: mm(1)})", variants];
+    let edits = ["falcon.apply('item.move', {ids: ['R1'], dx: mm(1)})", variants];
     for edit in edits {
         for call in SIDE_EFFECTS[..6].iter().chain(&SIDE_EFFECTS[8..]) {
             let outcome = go(&mut engine, &format!("{edit}; {call}"), Mode::Park);
@@ -868,28 +868,28 @@ fn an_attached_run_writes_only_while_no_design_change_waits_for_the_user() {
         }
     }
     let blender = error(go(&mut engine, SIDE_EFFECTS[6], Mode::Park));
-    assert!(blender.contains("not allowed for an attached agent") && blender.contains("kelvin.export.model"), "{blender}");
-    for (edit, mode) in [("", Mode::Park), ("kelvin.apply('item.move', {ids: ['R1'], dx: mm(1)}); ", Mode::Park), ("", Mode::Preview), ("", Mode::Apply)] {
+    assert!(blender.contains("not allowed for an attached agent") && blender.contains("falcon.export.model"), "{blender}");
+    for (edit, mode) in [("", Mode::Park), ("falcon.apply('item.move', {ids: ['R1'], dx: mm(1)}); ", Mode::Park), ("", Mode::Preview), ("", Mode::Apply)] {
         let text = error(go(&mut engine, &format!("{edit}{}", SIDE_EFFECTS[7]), mode));
-        assert!(text.contains("use kelvin.parts.import") && !text.contains("part cache"), "{edit} {text}");
+        assert!(text.contains("use falcon.parts.import") && !text.contains("part cache"), "{edit} {text}");
     }
-    let searched = error(go(&mut engine, "kelvin.apply('item.move', {ids: ['R1'], dx: mm(1)}); kelvin.parts.search('10k')", Mode::Park));
+    let searched = error(go(&mut engine, "falcon.apply('item.move', {ids: ['R1'], dx: mm(1)}); falcon.parts.search('10k')", Mode::Park));
     assert!(searched.contains("network access is off"), "{searched}");
     for mode in [Mode::Apply, Mode::Park, Mode::Preview] {
-        let mut deaf = Script::agent("kelvin.parts.search('10k')", crate::Permissions::all());
+        let mut deaf = Script::agent("falcon.parts.search('10k')", crate::Permissions::all());
         deaf.permissions = Permissions::of(&[Permission::BoardRead]);
         let text = error(run(&mut engine, deaf, mode));
         assert!(text.contains("\"network\""), "{text}");
     }
-    let started = value(go(&mut engine, "kelvin.export.model({format: 'glb'}); return kelvin.blender.open({model: '3d/t.glb', open: false, render: false}).script", Mode::Park));
+    let started = value(go(&mut engine, "falcon.export.model({format: 'glb'}); return falcon.blender.open({model: '3d/t.glb', open: false, render: false}).script", Mode::Park));
     assert!(started.as_str().unwrap().ends_with("t-blender.py"), "{started}");
     std::fs::remove_dir_all(folder.join("3d")).unwrap();
-    let kept = error(go(&mut engine, "kelvin.export.ibom(); kelvin.apply('item.move', {ids: ['R1'], dx: mm(1)}); kelvin.export.ibom({file: 'second.html'})", Mode::Park));
+    let kept = error(go(&mut engine, "falcon.export.ibom(); falcon.apply('item.move', {ids: ['R1'], dx: mm(1)}); falcon.export.ibom({file: 'second.html'})", Mode::Park));
     assert!(kept.contains("t-bom.html removed") && !kept.contains("files it wrote stay") && !kept.contains("second.html,"), "{kept}");
     assert_eq!(listed(&folder), before);
-    assert_eq!(value(go(&mut engine, "return kelvin.footprint('R1').x", Mode::Apply)), json!(110_130_000));
-    let taken_back = "try { kelvin.attempt(() => { kelvin.apply('item.move', {ids: ['R1'], dx: mm(1)}); throw new Error('back') }) } catch {} \
-                      kelvin.apply({command: 'item.move', args: {ids: ['R1'], dx: mm(1)}}, {preview: true}); return kelvin.export.ibom().file";
+    assert_eq!(value(go(&mut engine, "return falcon.footprint('R1').x", Mode::Apply)), json!(110_130_000));
+    let taken_back = "try { falcon.attempt(() => { falcon.apply('item.move', {ids: ['R1'], dx: mm(1)}); throw new Error('back') }) } catch {} \
+                      falcon.apply({command: 'item.move', args: {ids: ['R1'], dx: mm(1)}}, {preview: true}); return falcon.export.ibom().file";
     assert_eq!(value(go(&mut engine, taken_back, Mode::Park)), json!("t-bom.html"));
 }
 
@@ -897,15 +897,15 @@ fn an_attached_run_writes_only_while_no_design_change_waits_for_the_user() {
 fn a_run_the_user_starts_and_a_headless_run_write_beside_their_changes() {
     let mut engine = engine("gate-user");
     let folder = engine.design().dir.clone();
-    let source = "kelvin.apply('item.move', {ids: ['R1'], dx: mm(1)}); const model = kelvin.export.model({format: 'glb', components: false}); \
-                  kelvin.export.ibom(); return kelvin.blender.open({model: model.file, open: false, render: false}).script";
+    let source = "falcon.apply('item.move', {ids: ['R1'], dx: mm(1)}); const model = falcon.export.model({format: 'glb', components: false}); \
+                  falcon.export.ibom(); return falcon.blender.open({model: model.file, open: false, render: false}).script";
     let outcome = from_user(&mut engine, source, Mode::Park);
     assert!(outcome.parked.is_some());
     assert!(value(outcome).as_str().is_some_and(|script| script.ends_with("t-blender.py")));
     assert!(folder.join("t-bom.html").is_file() && folder.join("3d/t.glb").is_file() && folder.join("3d/t-blender.py").is_file());
 
     std::fs::remove_file(folder.join("t-bom.html")).unwrap();
-    value(go(&mut engine, "kelvin.apply('item.move', {ids: ['R1'], dx: mm(1)}); kelvin.export.ibom()", Mode::Apply));
+    value(go(&mut engine, "falcon.apply('item.move', {ids: ['R1'], dx: mm(1)}); falcon.export.ibom()", Mode::Apply));
     assert!(folder.join("t-bom.html").is_file());
 }
 
@@ -918,7 +918,7 @@ fn an_export_creates_no_design_file_or_table_that_is_missing() {
         names.extend(["t.kicad_pro.", "fp-lib-table ", "t.kicad_sch . "]);
     }
     for name in names {
-        for call in [format!("kelvin.export.ibom({{file: '{name}'}})"), format!("kelvin.export.model({{format: 'glb', file: '{name}'}})")] {
+        for call in [format!("falcon.export.ibom({{file: '{name}'}})"), format!("falcon.export.model({{format: 'glb', file: '{name}'}})")] {
             let text = error(go(&mut engine, &call, Mode::Apply));
             assert!(text.contains("choose another name"), "{call}: {text}");
         }
@@ -942,7 +942,7 @@ fn an_export_replaces_only_a_file_of_its_own_kind_and_nothing_in_git() {
         names.extend([".git./config", ".Git /HEAD"]);
     }
     for name in names {
-        let call = format!("kelvin.export.ibom({{file: '{name}'}})");
+        let call = format!("falcon.export.ibom({{file: '{name}'}})");
         let text = error(go(&mut engine, &call, Mode::Apply));
         assert!(text.contains("choose another name") || text.contains("version control or history folder"), "{call}: {text}");
     }
@@ -951,7 +951,7 @@ fn an_export_replaces_only_a_file_of_its_own_kind_and_nothing_in_git() {
     }
     assert!(!folder.join(".git/new.html").exists() && !folder.join(".git/new.glb").exists());
     for _ in 0..2 {
-        value(go(&mut engine, "return kelvin.export.ibom({file: 'bom.html'})", Mode::Apply));
+        value(go(&mut engine, "return falcon.export.ibom({file: 'bom.html'})", Mode::Apply));
     }
 }
 
@@ -962,7 +962,7 @@ fn an_export_through_a_hard_link_leaves_the_other_name_as_it_was() {
     let outside = crate::testing::scratch("keep-hard-link-outside").join("victim.html");
     std::fs::write(&outside, "kept").unwrap();
     std::fs::hard_link(&outside, folder.join("hard.html")).unwrap();
-    value(go(&mut engine, "return kelvin.export.ibom({file: 'hard.html'})", Mode::Apply));
+    value(go(&mut engine, "return falcon.export.ibom({file: 'hard.html'})", Mode::Apply));
     assert_eq!(std::fs::read_to_string(&outside).unwrap(), "kept");
     assert!(std::fs::read_to_string(folder.join("hard.html")).unwrap().starts_with("<!doctype html>"));
 }
@@ -974,27 +974,27 @@ fn a_script_names_no_file_for_a_command_or_query_to_read() {
     std::fs::write(&outside, "#Cmp\nBeginCmp\nReference = D1;\nIdModule  = SECRETLIB:SECRET_VALUE;\nEndCmp\n").unwrap();
     let at = outside.display().to_string().replace('\\', "/");
     let calls = [
-        format!("kelvin.query('footprint.auto_associate', {{equivalence_files: ['{at}']}})"),
-        format!("kelvin.query('board.migrate_3d_models_missing', {{directories: ['{at}']}})"),
-        format!("kelvin.query('board.import_layers', {{input: '{at}'}})"),
-        format!("kelvin.apply('symbol.auto_assign_footprints', {{equivalence_files: ['{at}']}})"),
-        format!("kelvin.apply('footprint.set_equivalence_files', {{files: ['{at}']}})"),
-        format!("kelvin.apply('board.set_page_settings', {{drawing_sheet_embed: '{at}'}})"),
-        format!("kelvin.apply('board.import_netlist', {{netlist: '{at}'}})"),
+        format!("falcon.query('footprint.auto_associate', {{equivalence_files: ['{at}']}})"),
+        format!("falcon.query('board.migrate_3d_models_missing', {{directories: ['{at}']}})"),
+        format!("falcon.query('board.import_layers', {{input: '{at}'}})"),
+        format!("falcon.apply('symbol.auto_assign_footprints', {{equivalence_files: ['{at}']}})"),
+        format!("falcon.apply('footprint.set_equivalence_files', {{files: ['{at}']}})"),
+        format!("falcon.apply('board.set_page_settings', {{drawing_sheet_embed: '{at}'}})"),
+        format!("falcon.apply('board.import_netlist', {{netlist: '{at}'}})"),
     ];
     for call in &calls {
         let text = error(go(&mut engine, call, Mode::Park));
         assert!(text.contains("scripts have no file system") && !text.contains("SECRET"), "{call}: {text}");
     }
-    value(go(&mut engine, "return kelvin.query('board.migrate_3d_models_missing', {})", Mode::Park));
-    let embedded = error(go(&mut engine, "kelvin.apply('board.set_embedded_files', {files: [{name: 'a', type: 'other', data: '', data_hash: ''}]})", Mode::Park));
+    value(go(&mut engine, "return falcon.query('board.migrate_3d_models_missing', {})", Mode::Park));
+    let embedded = error(go(&mut engine, "falcon.apply('board.set_embedded_files', {files: [{name: 'a', type: 'other', data: '', data_hash: ''}]})", Mode::Park));
     assert!(!embedded.contains("scripts have no file system"), "{embedded}");
 }
 
 #[test]
 fn an_agent_names_no_worksheet_outside_the_project() {
     let mut engine = engine("keep-worksheet");
-    let set = |name: &str| format!("kelvin.apply('board.set_page_settings', {{drawing_sheet: '{name}'}})");
+    let set = |name: &str| format!("falcon.apply('board.set_page_settings', {{drawing_sheet: '{name}'}})");
     for name in ["../a.kicad_wks", "C:/a.kicad_wks", "/a.kicad_wks", "${HOME}/a.kicad_wks", "%TEMP%/a.kicad_wks", "${KIPRJMOD}/../a.kicad_wks", "x\\\\..\\\\a.kicad_wks"] {
         let text = error(go(&mut engine, &set(name), Mode::Park));
         assert!(text.contains("outside the project folder"), "{name}: {text}");
@@ -1018,7 +1018,7 @@ fn a_script_parks_no_change_that_would_be_saved_outside_the_project() {
     std::fs::copy(&outside, dir.join("in.kicad_sym")).unwrap();
     std::fs::write(dir.join("t.kicad_pcb"), BOARD).unwrap();
     let mut engine = Engine::open(&dir.join("t.kicad_pcb")).unwrap();
-    let create = |library: &str| format!("kelvin.apply('lib_symbol.create', {{library: '{library}', name: 'X'}})");
+    let create = |library: &str| format!("falcon.apply('lib_symbol.create', {{library: '{library}', name: 'X'}})");
     let refused = go(&mut engine, &create("Out"), Mode::Park);
     assert!(refused.parked.is_none());
     let text = error(refused);

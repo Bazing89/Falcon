@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 cvpcb/cvpcb_mainframe.cpp (the three panes of CVPCB_MAINFRAME::ReCreateHToolbar and the status bar) in Kelvin's look.
+// Port of KiCad 10.0.8 cvpcb/cvpcb_mainframe.cpp (the three panes of CVPCB_MAINFRAME::ReCreateHToolbar and the status bar) in Falcon's look.
 
 use std::borrow::Cow;
 
@@ -11,7 +11,7 @@ use crate::shell::PREVIEW;
 use crate::shell::chrome::{Cut, group_label};
 use crate::shell::dialog_shell;
 use crate::theme::{Colors, motion, radius, space, text as ty};
-use kelvin_app::canvas::CANVAS_MARK;
+use falcon_app::canvas::CANVAS_MARK;
 
 const WIDTH: f32 = 1240.0;
 const COMPACT_W: f32 = 1100.0;

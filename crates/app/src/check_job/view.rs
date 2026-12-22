@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 common/dialogs/dialog_rc_job_base.cpp and pcbnew/dialogs/dialog_board_stats_job_base.cpp (the layout of the constructors) in Kelvin's look.
+// Port of KiCad 10.0.8 common/dialogs/dialog_rc_job_base.cpp and pcbnew/dialogs/dialog_board_stats_job_base.cpp (the layout of the constructors) in Falcon's look.
 
 use rune::{El, col, row, text};
 use rune_kit::{Checkbox, SegmentedControl, TextInput};

@@ -1,23 +1,23 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::{DocId, Engine};
-use kelvin_engine::core::checks::DrcInput;
-use kelvin_engine::fab::bundle::{Options, build};
-use kelvin_engine::fab::checks::{Check as HouseCheck, Level, outline as board_outline};
-use kelvin_engine::fab::house::{House, layer_list, safe_name};
-use kelvin_engine::jobs::{DrillFormat, DrillOrigin, DrillUnits, ExportPcbDrill, ExportPcbGerbers, ExportPcbPos, Job, PosFormat, PosSide, PosUnits, ZerosFormat};
-use kelvin_engine::libeval::drc_rule::Severity as DrcSeverity;
-use kelvin_engine::libeval::units::EdaUnits;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::drc::code::DrcCode;
-use kelvin_engine::pcb::drc::provider::RunOptions;
-use kelvin_engine::pcb::drc::report::MarkerType;
-use kelvin_engine::pcb::export::Severity;
-use kelvin_engine::pcb::export::jobs::JobOutcome;
-use kelvin_engine::pcb::layer::{B_MASK, B_PASTE, B_SILKS, EDGE_CUTS, F_MASK, F_PASTE, F_SILKS, PcbLayerId};
-use kelvin_engine::progress_reporter::ProgressReporter;
-use kelvin_render::export::Shot;
+use falcon_engine::core::{DocId, Engine};
+use falcon_engine::core::checks::DrcInput;
+use falcon_engine::fab::bundle::{Options, build};
+use falcon_engine::fab::checks::{Check as HouseCheck, Level, outline as board_outline};
+use falcon_engine::fab::house::{House, layer_list, safe_name};
+use falcon_engine::jobs::{DrillFormat, DrillOrigin, DrillUnits, ExportPcbDrill, ExportPcbGerbers, ExportPcbPos, Job, PosFormat, PosSide, PosUnits, ZerosFormat};
+use falcon_engine::libeval::drc_rule::Severity as DrcSeverity;
+use falcon_engine::libeval::units::EdaUnits;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::drc::code::DrcCode;
+use falcon_engine::pcb::drc::provider::RunOptions;
+use falcon_engine::pcb::drc::report::MarkerType;
+use falcon_engine::pcb::export::Severity;
+use falcon_engine::pcb::export::jobs::JobOutcome;
+use falcon_engine::pcb::layer::{B_MASK, B_PASTE, B_SILKS, EDGE_CUTS, F_MASK, F_PASTE, F_SILKS, PcbLayerId};
+use falcon_engine::progress_reporter::ProgressReporter;
+use falcon_render::export::Shot;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -29,7 +29,7 @@ use crate::testing::{Scratch, copy_design};
 
 pub(super) mod bom;
 
-const OP: &str = "kelvin.export.fab";
+const OP: &str = "falcon.export.fab";
 const BUNDLE_ENDS: [&str; 8] = ["-gerbers.zip", "-bom.csv", "-cpl.csv", "-order.txt", "-preflight.png", "-report.json", "-top.png", "-bottom.png"];
 const FILES_SHOWN: usize = 12;
 const REPLY_BUDGET: usize = 1200;
@@ -104,7 +104,7 @@ fn with_slash(path: &Path) -> String {
 }
 
 fn outcome_error(outcome: Option<JobOutcome>, what: &str) -> Result<(), Failure> {
-    let outcome = outcome.ok_or_else(|| Failure::new("the fab export failed", OP, format!("no runner for the {what} job"), "this is a fault in Kelvin; report it with the export options"))?;
+    let outcome = outcome.ok_or_else(|| Failure::new("the fab export failed", OP, format!("no runner for the {what} job"), "this is a fault in Falcon; report it with the export options"))?;
     if outcome.code != 0 {
         let messages: Vec<String> = outcome
             .reporter
@@ -161,7 +161,7 @@ fn csv_field(text: &str) -> String {
 }
 
 fn board_bom(board: &Board, board_path: &Path) -> String {
-    let parts = kelvin_engine::fab::assembly::parts(board, board_path);
+    let parts = falcon_engine::fab::assembly::parts(board, board_path);
     let mut groups: Vec<(String, String, Vec<String>)> = Vec::new();
     for part in parts.iter().filter(|part| !part.excluded_from_bom) {
         match groups.iter_mut().find(|(value, footprint, _)| *value == part.value && *footprint == part.footprint) {
@@ -196,7 +196,7 @@ fn check_link(engine: &Engine, target: &Path) -> Result<(), Failure> {
     Ok(())
 }
 
-fn first_text(violation: &kelvin_engine::pcb::drc::report::Violation) -> String {
+fn first_text(violation: &falcon_engine::pcb::drc::report::Violation) -> String {
     format!("{} at {},{}", violation.code.settings_key(), mm_text(violation.position.x), mm_text(violation.position.y))
 }
 
@@ -222,7 +222,7 @@ fn drc_rows(engine: &Engine, snapshot: &Snapshot, refill: bool) -> Result<(Value
     let options = RunOptions { units: EdaUnits::Mm, report_all_track_errors: false, test_footprints: beside && !snapshot.unsaved_schematic };
     let (violations, footprint_tests) = input.run(options, Some(&reporter), |_, _, found, run| (found.to_vec(), run)).map_err(|refused| refused.to_string())?;
     let project = engine.project.as_ref().map(|project| project.file.clone());
-    let settings = kelvin_engine::pcb::design_settings::BoardDesignSettings::load(project.as_ref(), engine.design().pcb());
+    let settings = falcon_engine::pcb::design_settings::BoardDesignSettings::load(project.as_ref(), engine.design().pcb());
     let design = &settings;
     let (mut errors, mut unconnected, mut warnings, mut first) = (0usize, 0usize, 0usize, None::<String>);
     let (mut parity_errors, mut parity_warnings, mut parity_first) = (0usize, 0usize, None::<String>);
@@ -458,7 +458,7 @@ fn stage_schematic(engine: &Engine, folder: &Path) -> Result<(), Failure> {
 
 fn plain_exports(args: &FabArgs, snapshot: &Snapshot, staging: &Path, variant: &str) -> Result<(), Failure> {
     let board_path = snapshot.board.as_path();
-    let board = kelvin_engine::fab::bundle::load(board_path).map_err(|error| Failure::new("the fab export failed", OP, error.to_string(), "save the design, then run the export again"))?;
+    let board = falcon_engine::fab::bundle::load(board_path).map_err(|error| Failure::new("the fab export failed", OP, error.to_string(), "save the design, then run the export again"))?;
     let layers = plain_layers(&board, &args.layers)?;
     for sub in ["gerbers", "drill", "pos", "bom"] {
         std::fs::create_dir_all(staging.join(sub)).map_err(|error| Failure::new("the fab export failed", OP, format!("{}: {error}", staging.join(sub).display()), "free space in the project folder, then run the export again"))?;
@@ -483,7 +483,7 @@ fn plain_exports(args: &FabArgs, snapshot: &Snapshot, staging: &Path, variant: &
     gerbers.gerber.use_x2_format = true;
     gerbers.gerber.use_protel_file_extension = true;
     gerbers.gerber.precision = 6;
-    outcome_error(kelvin_engine::pcb::plot::jobs::run(&Job::ExportPcbGerbers(gerbers)), "Gerber")?;
+    outcome_error(falcon_engine::pcb::plot::jobs::run(&Job::ExportPcbGerbers(gerbers)), "Gerber")?;
     let mut drill = ExportPcbDrill::default();
     drill.filename = board_path.to_string_lossy().into_owned();
     drill.base.set_configured_output_path(&with_slash(&staging.join("drill")));
@@ -499,7 +499,7 @@ fn plain_exports(args: &FabArgs, snapshot: &Snapshot, staging: &Path, variant: &
     drill.generate_report = false;
     drill.generate_tenting = false;
     drill.gerber_precision = 6;
-    outcome_error(kelvin_engine::pcb::export::jobs::run(&Job::ExportPcbDrill(drill)), "drill")?;
+    outcome_error(falcon_engine::pcb::export::jobs::run(&Job::ExportPcbDrill(drill)), "drill")?;
     let mut pos = ExportPcbPos::default();
     pos.filename = board_path.to_string_lossy().into_owned();
     pos.base.set_configured_output_path(&staging.join("pos").join("cpl.csv").display().to_string());
@@ -511,7 +511,7 @@ fn plain_exports(args: &FabArgs, snapshot: &Snapshot, staging: &Path, variant: &
     pos.smd_only = args.smd_only;
     pos.use_drill_place_file_origin = false;
     pos.negate_bottom_x = false;
-    outcome_error(kelvin_engine::pcb::export::jobs::run(&Job::ExportPcbPos(pos)), "position")?;
+    outcome_error(falcon_engine::pcb::export::jobs::run(&Job::ExportPcbPos(pos)), "position")?;
     let bom_path = staging.join("bom").join("bom.csv");
     if let Some(schematic) = &snapshot.schematic {
         outcome_error(bom::export(schematic, &bom_path, &args.bom_fields, variant), "BOM")?;
@@ -590,7 +590,7 @@ pub(super) fn rebuild(engine: &Engine, args: &FabArgs) -> Result<Rebuilt, Failur
     let house = house_of(args)?;
     let origin = outputs::board_path(engine, OP)?;
     let (scratch, board) = copy_design(&origin)?;
-    let out = scratch.path().join(".kelvin-proof");
+    let out = scratch.path().join(".falcon-proof");
     let design = engine.design();
     let screens = design.schematic.as_ref().map_or(0, |schematic| schematic.screens.len());
     let sheets_copied = (0..screens).all(|index| design.file(DocId::Screen(index)).starts_with(&design.dir));
@@ -728,7 +728,7 @@ pub(crate) fn fab(engine: &Engine, reach: &Reach, written: &mut Outputs, args: F
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::core::Engine;
+    use falcon_engine::core::Engine;
     use serde_json::json;
 
     use crate::Mode;
@@ -777,7 +777,7 @@ mod tests {
     fn fab_ready_is_false_when_the_drc_has_an_error_and_says_which() {
         let mut engine = seeded("fab-drc-error", CLEARANCE);
         let folder = engine.design().dir.clone();
-        let reply = value(go(&mut engine, "return kelvin.fab({folder: 'fab'})", Mode::Apply));
+        let reply = value(go(&mut engine, "return falcon.fab({folder: 'fab'})", Mode::Apply));
         assert_eq!(reply["ready"], json!(false), "{reply:#}");
         let drc = preflight_row(&reply, "drc");
         assert_eq!(drc["status"], json!("FAIL"), "{reply:#}");
@@ -791,7 +791,7 @@ mod tests {
     #[test]
     fn a_check_that_could_not_run_is_a_fail_row_and_not_a_pass() {
         let mut engine = engine("fab-not-checked");
-        let reply = value(go(&mut engine, "return kelvin.fab({folder: 'fab', drc: false, refill: false})", Mode::Apply));
+        let reply = value(go(&mut engine, "return falcon.fab({folder: 'fab', drc: false, refill: false})", Mode::Apply));
         assert_eq!(reply["ready"], json!(false), "{reply:#}");
         let drc = preflight_row(&reply, "drc");
         assert_eq!(drc["status"], json!("FAIL"), "{reply:#}");
@@ -804,7 +804,7 @@ mod tests {
         let demo = std::path::PathBuf::from(std::env::var("KELVIN_REF").expect("KELVIN_REF is set (see .cargo/config.toml)")).join("kicad/demos/pic_programmer/pic_programmer.kicad_pro");
         let (_scratch, project) = copy_design(&demo).unwrap();
         let mut engine = Engine::open(&project).unwrap();
-        let reply = value(go(&mut engine, "kelvin.apply({command: 'item.set', args: {id: 'sch:R1', property: 'Value', value: '999k'}}); return kelvin.fab({folder: 'out', drc: false, refill: false})", Mode::Apply));
+        let reply = value(go(&mut engine, "falcon.apply({command: 'item.set', args: {id: 'sch:R1', property: 'Value', value: '999k'}}); return falcon.fab({folder: 'out', drc: false, refill: false})", Mode::Apply));
         let bom = std::fs::read_to_string(engine.design().dir.join("out").join("bom.csv")).unwrap();
         assert!(bom.contains("999k"), "{bom}\n{reply:#}");
     }
@@ -821,11 +821,11 @@ mod tests {
         let demo = std::path::PathBuf::from(std::env::var("KELVIN_REF").expect("KELVIN_REF is set (see .cargo/config.toml)")).join("kicad/demos/pic_programmer/pic_programmer.kicad_pro");
         let (_scratch, project) = copy_design(&demo).unwrap();
         let mut engine = Engine::open(&project).unwrap();
-        let plain = "return kelvin.fab({folder: 'plain', refill: false})";
-        let house = "return kelvin.fab({house: 'jlcpcb', folder: 'house', refill: false, view3d: false})";
+        let plain = "return falcon.fab({folder: 'plain', refill: false})";
+        let house = "return falcon.fab({house: 'jlcpcb', folder: 'house', refill: false, view3d: false})";
         assert_eq!(preflight_row(&value(go(&mut engine, plain, Mode::Apply)), "parity")["status"], "pass");
         assert_eq!(preflight_row(&value(go(&mut engine, house, Mode::Apply)), "parity")["status"], "pass");
-        value(go(&mut engine, "kelvin.apply('symbol.set_fields', {edits: [{reference: 'R1', field: 'Value', value: '999k'}]}); kelvin.apply('item.move', {ids: [kelvin.footprint('R2').id], dx: mm(1)})", Mode::Apply));
+        value(go(&mut engine, "falcon.apply('symbol.set_fields', {edits: [{reference: 'R1', field: 'Value', value: '999k'}]}); falcon.apply('item.move', {ids: [falcon.footprint('R2').id], dx: mm(1)})", Mode::Apply));
         let out = |name: &str| engine.design().dir.join(name);
         let (plain_folder, house_folder) = (out("plain"), out("house"));
 
@@ -836,7 +836,7 @@ mod tests {
 
         let reply = value(go(&mut engine, house, Mode::Apply));
         check_mismatch(&reply);
-        value(go(&mut engine, "kelvin.apply('symbol.set_fields', {edits: [{reference: 'R1', field: 'LCSC', value: 'C99999'}]})", Mode::Apply));
+        value(go(&mut engine, "falcon.apply('symbol.set_fields', {edits: [{reference: 'R1', field: 'LCSC', value: 'C99999'}]})", Mode::Apply));
         let reply = value(go(&mut engine, house, Mode::Apply));
         let bom = folder_bytes(&house_folder).into_iter().find(|(name, _)| name.ends_with("-bom.csv")).map(|(_, bytes)| String::from_utf8_lossy(&bytes).into_owned()).expect("the bundle holds a BOM");
         assert!(bom.contains("C99999"), "{bom}\n{reply:#}");
@@ -846,7 +846,7 @@ mod tests {
     fn the_plain_package_writes_the_kicad_files() {
         let mut engine = seeded("fab-plain", BOARD);
         let folder = engine.design().dir.clone();
-        let reply = value(go(&mut engine, "return kelvin.fab({folder: 'out'})", Mode::Apply));
+        let reply = value(go(&mut engine, "return falcon.fab({folder: 'out'})", Mode::Apply));
         assert_eq!(reply["house"], json!("kicad"), "{reply:#}");
         let out = folder.join("out");
         for name in ["bom.csv", "cpl.csv"] {
@@ -855,10 +855,10 @@ mod tests {
         assert_eq!(std::fs::read_to_string(out.join("bom.csv")).unwrap(), "Reference,Value,Footprint,Quantity\nR1,10k,R,1\n");
         let gerbers: Vec<String> = std::fs::read_dir(&out).unwrap().map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned()).filter(|name| name.ends_with(".gtl") || name.ends_with(".gbl")).collect();
         assert_eq!(gerbers.len(), 2, "{gerbers:?}");
-        let preview = value(go(&mut engine, "return kelvin.fab({folder: 'later'}).would_write", Mode::Preview));
+        let preview = value(go(&mut engine, "return falcon.fab({folder: 'later'}).would_write", Mode::Preview));
         assert_eq!(preview, json!("later"));
         assert!(!folder.join("later").exists());
-        let refused = error(go(&mut engine, "kelvin.fab({house: 'acme'})", Mode::Apply));
+        let refused = error(go(&mut engine, "falcon.fab({house: 'acme'})", Mode::Apply));
         assert!(refused.contains("kicad, jlcpcb"), "{refused}");
     }
 
@@ -866,13 +866,13 @@ mod tests {
     fn a_failed_run_leaves_the_fab_folder_as_it_was() {
         let mut engine = seeded("fab-rollback", BOARD);
         let folder = engine.design().dir.clone();
-        value(go(&mut engine, "return kelvin.fab({house: 'jlcpcb', folder: 'out', drc: false, refill: false, view3d: false})", Mode::Apply));
+        value(go(&mut engine, "return falcon.fab({house: 'jlcpcb', folder: 'out', drc: false, refill: false, view3d: false})", Mode::Apply));
         let out = folder.join("out");
         let gerber = folder_bytes(&out).keys().find(|name| name.ends_with(".gtl")).expect("the bundle holds a gerber").clone();
         std::fs::write(out.join(&gerber), b"SENTINEL").unwrap();
         std::fs::write(out.join("gerbers/keep.txt"), b"keep").unwrap();
         let before = folder_bytes(&out);
-        let failed = error(go(&mut engine, "kelvin.fab({house: 'jlcpcb', folder: 'out', drc: false, refill: false, view3d: false}); throw new Error('boom')", Mode::Apply));
+        let failed = error(go(&mut engine, "falcon.fab({house: 'jlcpcb', folder: 'out', drc: false, refill: false, view3d: false}); throw new Error('boom')", Mode::Apply));
         assert!(failed.contains("boom"), "{failed}");
         assert_eq!(folder_bytes(&out), before, "the failed run changed the fab folder");
     }

@@ -27,7 +27,7 @@ pub use jlc::{PartData, SearchResult, search};
 pub use library::{FileWrite, PartLibrary, write_all};
 pub use named::{NamedReport, NamedSpec, PlannedNamed, plan_named};
 
-pub const LIBRARY_NICKNAME: &str = "kelvin-parts";
+pub const LIBRARY_NICKNAME: &str = "falcon-parts";
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct PartNumber(String);

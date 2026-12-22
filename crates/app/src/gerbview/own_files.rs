@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::jobs::{ExportPcbDrill, ExportPcbGerbers, Job};
-use kelvin_engine::pcb::export::jobs::run as run_export;
-use kelvin_engine::pcb::plot::jobs::run as run_plot;
+use falcon_engine::jobs::{ExportPcbDrill, ExportPcbGerbers, Job};
+use falcon_engine::pcb::export::jobs::run as run_export;
+use falcon_engine::pcb::plot::jobs::run as run_plot;
 
 use crate::shell::State;
 
@@ -37,7 +37,7 @@ impl Drop for ScratchDirectory {
 
 impl State {
     pub fn open_plotted_board_in_gerber_viewer(&mut self, project: &Path) {
-        let directory = std::env::temp_dir().join(format!("kelvin-gerber-scene-{}", std::process::id()));
+        let directory = std::env::temp_dir().join(format!("falcon-gerber-scene-{}", std::process::id()));
         self.gerbview.scratch = None;
         let _ = std::fs::remove_dir_all(&directory);
         let files = plot(&project.with_extension("kicad_pcb"), &directory);

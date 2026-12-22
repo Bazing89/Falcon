@@ -1,10 +1,10 @@
 // Port of KiCad 10.0.8 3d-viewer/3d_canvas/eda_3d_canvas.cpp (DoRePaint): the GPU side of the 3D view, which draws
 // the board before the interface pass and puts the picture into the slot of the 3D view.
 
-use kelvin_app::canvas::slot_rect;
-use kelvin_render::CompositeTarget;
-use kelvin_render::model3d::canvas::Canvas3d;
-use kelvin_render::model3d::pbr::{Backdrop, ModelArrays, StudioCanvas, View};
+use falcon_app::canvas::slot_rect;
+use falcon_render::CompositeTarget;
+use falcon_render::model3d::canvas::Canvas3d;
+use falcon_render::model3d::pbr::{Backdrop, ModelArrays, StudioCanvas, View};
 use rune::compose::{DeviceKey, Frame};
 use rune::render::EffectSite;
 

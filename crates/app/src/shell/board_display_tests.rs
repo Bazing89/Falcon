@@ -1,5 +1,5 @@
 
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 
 use super::keymap::Action;
 use super::{State, View};
@@ -16,7 +16,7 @@ use crate::test_ref::pic_board as board;
 fn the_3d_view_rebuilds_after_a_board_change_only_with_refresh_3d_view_automatically() {
     let mut s = board();
     let id = s.engine.as_ref().unwrap().design().pcb().footprints[0].uuid;
-    let edit = |s: &mut State| s.engine_call(kelvin_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [id.to_string()], "dx": 1_000_000, "dy": 0 }) });
+    let edit = |s: &mut State| s.engine_call(falcon_engine::core::Call { command: "item.move".into(), args: serde_json::json!({ "ids": [id.to_string()], "dx": 1_000_000, "dy": 0 }) });
     s.set_view(View::Board3d);
     s.ui.pcbnew.pcb_display_live_3d_refresh = false;
     edit(&mut s);
@@ -29,7 +29,7 @@ fn the_3d_view_rebuilds_after_a_board_change_only_with_refresh_3d_view_automatic
 
 #[test]
 fn automatically_refill_zones_fills_the_zones_that_an_edit_made_stale_in_the_step_of_the_edit() {
-    use kelvin_engine::core::design::DocId;
+    use falcon_engine::core::design::DocId;
     let mut s = board();
     let (file, at) = {
         let design = s.engine.as_ref().unwrap().design();

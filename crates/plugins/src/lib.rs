@@ -39,7 +39,7 @@ mod trust;
 pub use clock::{Clock, Limits};
 pub use outputs::{Outputs, Written, copy_assembly_marks, inside};
 pub use picture::{Band, Image, stack};
-pub use python::{kelvin_program, package_folder as python_package_folder, program as python_program, this_program_is_kelvin};
+pub use python::{falcon_program, package_folder as python_package_folder, program as python_program, this_program_is_falcon};
 pub use error::Failure;
 pub use export::{check_fab_package, publish_package};
 pub use invoke::{Invocation, Runner, SELECTION, asks_to_open, files_of_project, params};

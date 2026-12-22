@@ -53,7 +53,7 @@ impl TerminalSession {
         let mut command = CommandBuilder::new(&profile.program);
         command.args(&profile.args);
         command.cwd(&profile.cwd);
-        for key in ["KELVIN_ATTACH_PORT", kelvin_ax::attach::TOKEN_VAR] {
+        for key in ["FALCON_ATTACH_PORT", falcon_ax::attach::TOKEN_VAR] {
             command.env_remove(key);
         }
         for (key, value) in &profile.env {
@@ -86,7 +86,7 @@ impl TerminalSession {
         let output = parser.clone();
         let output_status = status.clone();
         if let Err(error) = thread::Builder::new()
-            .name("kelvin-terminal-reader".into())
+            .name("falcon-terminal-reader".into())
             .spawn(move || {
                 let mut buffer = [0_u8; 8192];
                 loop {
@@ -112,7 +112,7 @@ impl TerminalSession {
         }
 
         if let Err(error) = thread::Builder::new()
-            .name("kelvin-terminal-writer".into())
+            .name("falcon-terminal-writer".into())
             .spawn(move || {
                 while let Ok(bytes) = input.recv() {
                     if writer
@@ -135,7 +135,7 @@ impl TerminalSession {
         let watched = child.clone();
         let exit_status = status.clone();
         if let Err(error) = thread::Builder::new()
-            .name("kelvin-terminal-reaper".into())
+            .name("falcon-terminal-reaper".into())
             .spawn(move || {
                 let mut child = watched.lock().unwrap_or_else(PoisonError::into_inner);
                 loop {

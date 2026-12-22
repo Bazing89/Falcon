@@ -1,4 +1,4 @@
-use kelvin_engine::core::{Author, Call, DocId, Transaction};
+use falcon_engine::core::{Author, Call, DocId, Transaction};
 use serde_json::json;
 
 use super::super::model::AgentMode;
@@ -32,7 +32,7 @@ fn dnp_u1(s: &State) -> Option<(Call, Call)> {
 
 pub fn ghost_fields(s: &mut State) {
     let Some((call, asked)) = dnp_u1(s) else {
-        eprintln!("kelvin: scene set-up proposal-ghost-fields: no part U1");
+        eprintln!("falcon: scene set-up proposal-ghost-fields: no part U1");
         return;
     };
     proposed(s, vec![call], vec![asked]);
@@ -42,7 +42,7 @@ pub fn ghost_fields(s: &mut State) {
 
 pub fn ghost_edits(s: &mut State) {
     let (Some((moved, moved_asked)), Some((call, asked))) = (move_u2(s), dnp_u1(s)) else {
-        eprintln!("kelvin: scene set-up proposal-ghost-edits: no part U1 or U2");
+        eprintln!("falcon: scene set-up proposal-ghost-edits: no part U1 or U2");
         return;
     };
     proposed(s, moved.into_iter().chain([call]).collect(), moved_asked.into_iter().chain([asked]).collect());
@@ -52,7 +52,7 @@ pub fn ghost_edits(s: &mut State) {
 
 pub fn ghost(s: &mut State) {
     let Some((calls, asked)) = move_u2(s) else {
-        eprintln!("kelvin: scene set-up proposal-ghost: no part U2 to move");
+        eprintln!("falcon: scene set-up proposal-ghost: no part U2 to move");
         return;
     };
     proposed(s, calls, asked);
@@ -68,16 +68,16 @@ fn settle_board_check(s: &mut State) {
 
 pub fn added(s: &mut State) {
     let Some(engine) = s.engine.as_ref() else {
-        eprintln!("kelvin: scene set-up proposal-added: no engine is open");
+        eprintln!("falcon: scene set-up proposal-added: no engine is open");
         return;
     };
     let design = engine.design();
     let Some(file) = design.file(DocId::Board).file_name().map(|name| name.to_string_lossy().into_owned()) else {
-        eprintln!("kelvin: scene set-up proposal-added: the board has no file name");
+        eprintln!("falcon: scene set-up proposal-added: the board has no file name");
         return;
     };
     let Some(at) = design.board.as_ref().and_then(|(_, board)| engine.ax().names().part("U2").ok().map(|index| board.footprints[index as usize].pos)) else {
-        eprintln!("kelvin: scene set-up proposal-added: no part U2 on the board");
+        eprintln!("falcon: scene set-up proposal-added: no part U2 on the board");
         return;
     };
     let (x, y) = (f64::from(at.x) / 1e6, f64::from(at.y) / 1e6 + 8.0);
@@ -96,18 +96,18 @@ pub fn added(s: &mut State) {
 
 pub fn removed(s: &mut State) {
     let Some(engine) = s.engine.as_ref() else {
-        eprintln!("kelvin: scene set-up proposal-removed: no engine is open");
+        eprintln!("falcon: scene set-up proposal-removed: no engine is open");
         return;
     };
     let Some((_, board)) = engine.design().board.as_ref() else {
-        eprintln!("kelvin: scene set-up proposal-removed: no board is open");
+        eprintln!("falcon: scene set-up proposal-removed: no board is open");
         return;
     };
     let Some(track) = board.tracks.iter().find_map(|track| match track {
-        kelvin_engine::pcb::track::BoardTrack::Track(track) if kelvin_engine::ax::mm(i64::from((track.end.x - track.start.x).abs() + (track.end.y - track.start.y).abs())) > 10.0 => Some(track.uuid.to_string()),
+        falcon_engine::pcb::track::BoardTrack::Track(track) if falcon_engine::ax::mm(i64::from((track.end.x - track.start.x).abs() + (track.end.y - track.start.y).abs())) > 10.0 => Some(track.uuid.to_string()),
         _ => None,
     }) else {
-        eprintln!("kelvin: scene set-up proposal-removed: no track longer than 10 mm");
+        eprintln!("falcon: scene set-up proposal-removed: no track longer than 10 mm");
         return;
     };
     proposed(s, vec![Call { command: "item.delete".into(), args: json!({ "ids": [track.clone()] }) }], vec![Call { command: "item.delete".into(), args: json!({ "ids": [track] }) }]);
@@ -115,7 +115,7 @@ pub fn removed(s: &mut State) {
 
 pub(super) fn user_deletes_u2(s: &mut State) {
     let Some(u2) = part(s, "U2") else {
-        eprintln!("kelvin: scene set-up proposal-stale: no part U2 to delete");
+        eprintln!("falcon: scene set-up proposal-stale: no part U2 to delete");
         return;
     };
     if let Some(engine) = s.engine.as_mut() {
@@ -133,7 +133,7 @@ fn tick_until(s: &mut State, done: impl Fn(&mut State) -> bool) {
 
 pub fn stale(s: &mut State) {
     let Some((calls, asked)) = move_u2(s) else {
-        eprintln!("kelvin: scene set-up proposal-stale: no part U2 to move");
+        eprintln!("falcon: scene set-up proposal-stale: no part U2 to move");
         return;
     };
     proposed(s, calls, asked);
@@ -155,7 +155,7 @@ fn run(s: &mut State, stale: bool) {
     let ids: Vec<_> = s.engine.as_ref().and_then(|engine| engine.design().board.as_ref())
         .into_iter().flat_map(|(_, board)| &board.footprints).take(12).map(|footprint| (footprint.uuid.to_string(), footprint.reference().to_string())).collect();
     if ids.len() != 12 {
-        eprintln!("kelvin: scene set-up agent-run needs 12 footprints");
+        eprintln!("falcon: scene set-up agent-run needs 12 footprints");
         return;
     }
     for (id, name) in ids {
@@ -185,7 +185,7 @@ pub fn run_card_stale(s: &mut State) {
 
 pub fn stale_before_the_ghost(s: &mut State) {
     let Some((calls, asked)) = move_u2(s) else {
-        eprintln!("kelvin: scene set-up proposal-stale: no part U2 to move");
+        eprintln!("falcon: scene set-up proposal-stale: no part U2 to move");
         return;
     };
     proposed(s, calls, asked);

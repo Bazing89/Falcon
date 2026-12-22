@@ -44,7 +44,7 @@ fn literal_patch(code: &str) -> Option<Value> {
     if source.rest.len() == after.len() {
         return None;
     }
-    source.rest = source.rest.strip_prefix("kelvin.setup")?;
+    source.rest = source.rest.strip_prefix("falcon.setup")?;
     source.mark('(')?;
     let patch = source.object(DEPTH)?;
     source.mark(')')?;
@@ -166,7 +166,7 @@ mod tests {
     use crate::session::Session;
 
     const BOARD: &str = "(kicad_pcb (version 20260206) (generator \"pcbnew\") (generator_version \"10.0\") (general (thickness 1.6)) (paper \"A4\") (layers (0 \"F.Cu\" signal) (2 \"B.Cu\" signal) (25 \"Edge.Cuts\" user)))";
-    const LITERAL: &str = "return kelvin.setup({constraints: {min_clearance_mm: 0.35}, text_variables: {REV: 'kv-marker'}});";
+    const LITERAL: &str = "return falcon.setup({constraints: {min_clearance_mm: 0.35}, text_variables: {REV: 'kv-marker'}});";
 
     fn project(name: &str) -> PathBuf {
         let dir = crate::replay::scratch(name);
@@ -187,7 +187,7 @@ mod tests {
     #[test]
     fn a_literal_setup_script_reads_the_patch_the_script_would_pass() {
         let code = r#"
-            return  kelvin.setup({
+            return  falcon.setup({
               text_variables: {REV: 'a "b" \' c', "NAME": "x\ny"},
               net_classes: {classes: [{name: "Power", track_mm: 5e-1},], patterns: []},
               board_stackup: {impedance_controlled: true, copper_mm: [0.035, -1.5, null]},
@@ -204,57 +204,57 @@ mod tests {
     #[test]
     fn anything_but_one_literal_setup_call_is_not_read_as_one() {
         for code in [
-            "return\nkelvin.setup({a: 1})",
-            "return/**/kelvin.setup({a: 1})",
-            "returnkelvin.setup({a: 1})",
-            "kelvin.setup({a: 1})",
-            "return await kelvin.setup({a: 1})",
-            "return (kelvin.setup({a: 1}))",
-            "return kelvin['setup']({a: 1})",
-            "return kelvin.setupAll({a: 1})",
-            "return kelvin.apply({a: 1})",
-            "return kelvin.setup()",
-            "return kelvin.setup({})",
-            "return kelvin.setup(['title_block'])",
-            "return kelvin.setup(patch)",
-            "return kelvin.setup({a: 1}, 2)",
-            "return kelvin.setup({a: 1}).constraints",
-            "return kelvin.setup({a: 1}) && kelvin.apply('item.remove', {})",
-            "return kelvin.setup({a: 1}); kelvin.apply('item.remove', {})",
-            "kelvin.apply('item.remove', {}); return kelvin.setup({a: 1})",
-            "return kelvin.setup({a: 1}) // checked",
-            "return kelvin.setup({a: 1 /* checked */})",
-            "return kelvin.setup({a: x})",
-            "return kelvin.setup({a})",
-            "return kelvin.setup({...x})",
-            "return kelvin.setup({[x]: 1})",
-            "return kelvin.setup({a() { return 1 }})",
-            "return kelvin.setup({get a() { return 1 }})",
-            "return kelvin.setup({a: mm(1)})",
-            "return kelvin.setup({a: 1 + 1})",
-            "return kelvin.setup({a: `b`})",
-            "return kelvin.setup({a: undefined})",
-            "return kelvin.setup({a: NaN})",
-            "return kelvin.setup({a: -Infinity})",
-            "return kelvin.setup({a: 010})",
-            "return kelvin.setup({a: 0x10})",
-            "return kelvin.setup({a: 1_000})",
-            "return kelvin.setup({a: 1e400})",
-            "return kelvin.setup({a: 'b\\x41'})",
-            "return kelvin.setup({a: 'b\nc'})",
-            "return kelvin.setup({__proto__: {net_classes: {replace: true}}})",
-            "return kelvin.setup({net_classes: {'__pr\\u006fto__': {replace: true}}})",
-            "return kelvin.setup({a: 1, 'a': 2})",
-            "return kelvin.setup({1: 'b'})",
-            "return kelvin.setup({a: [,]})",
-            "return kelvin.setup({a: [1,,2]})",
-            "return kelvin.setup({a: 1,,})",
-            "return kelvin.setup({a: 1)",
-            "return kelvin.setup({a: 'b})",
+            "return\nfalcon.setup({a: 1})",
+            "return/**/falcon.setup({a: 1})",
+            "returnfalcon.setup({a: 1})",
+            "falcon.setup({a: 1})",
+            "return await falcon.setup({a: 1})",
+            "return (falcon.setup({a: 1}))",
+            "return falcon['setup']({a: 1})",
+            "return falcon.setupAll({a: 1})",
+            "return falcon.apply({a: 1})",
+            "return falcon.setup()",
+            "return falcon.setup({})",
+            "return falcon.setup(['title_block'])",
+            "return falcon.setup(patch)",
+            "return falcon.setup({a: 1}, 2)",
+            "return falcon.setup({a: 1}).constraints",
+            "return falcon.setup({a: 1}) && falcon.apply('item.remove', {})",
+            "return falcon.setup({a: 1}); falcon.apply('item.remove', {})",
+            "falcon.apply('item.remove', {}); return falcon.setup({a: 1})",
+            "return falcon.setup({a: 1}) // checked",
+            "return falcon.setup({a: 1 /* checked */})",
+            "return falcon.setup({a: x})",
+            "return falcon.setup({a})",
+            "return falcon.setup({...x})",
+            "return falcon.setup({[x]: 1})",
+            "return falcon.setup({a() { return 1 }})",
+            "return falcon.setup({get a() { return 1 }})",
+            "return falcon.setup({a: mm(1)})",
+            "return falcon.setup({a: 1 + 1})",
+            "return falcon.setup({a: `b`})",
+            "return falcon.setup({a: undefined})",
+            "return falcon.setup({a: NaN})",
+            "return falcon.setup({a: -Infinity})",
+            "return falcon.setup({a: 010})",
+            "return falcon.setup({a: 0x10})",
+            "return falcon.setup({a: 1_000})",
+            "return falcon.setup({a: 1e400})",
+            "return falcon.setup({a: 'b\\x41'})",
+            "return falcon.setup({a: 'b\nc'})",
+            "return falcon.setup({__proto__: {net_classes: {replace: true}}})",
+            "return falcon.setup({net_classes: {'__pr\\u006fto__': {replace: true}}})",
+            "return falcon.setup({a: 1, 'a': 2})",
+            "return falcon.setup({1: 'b'})",
+            "return falcon.setup({a: [,]})",
+            "return falcon.setup({a: [1,,2]})",
+            "return falcon.setup({a: 1,,})",
+            "return falcon.setup({a: 1)",
+            "return falcon.setup({a: 'b})",
         ] {
             assert_eq!(literal_patch(code), None, "{code}");
         }
-        let nested = |depth: usize| format!("return kelvin.setup({}1{})", "{a:".repeat(depth), "}".repeat(depth));
+        let nested = |depth: usize| format!("return falcon.setup({}1{})", "{a:".repeat(depth), "}".repeat(depth));
         assert!(literal_patch(&nested(8)).is_some());
         assert_eq!(literal_patch(&nested(100_000)), None);
     }
@@ -268,7 +268,7 @@ mod tests {
             ("preview", json!(true)),
             ("expected_rules", json!("rules-1")),
             ("accept", json!(["rules"])),
-            ("code", json!("return kelvin.setup({net_classes: {replace: true, classes: [{name: 'Default'}], patterns: []}})")),
+            ("code", json!("return falcon.setup({net_classes: {replace: true, classes: [{name: 'Default'}], patterns: []}})")),
         ] {
             let mut other = args.clone();
             other[name] = value;
@@ -282,10 +282,10 @@ mod tests {
         let args = json!({"setup":{"unknown_page":{}, "text_variables":{"REV":"do-not-echo"}},"save":true});
         let message = change(&mut Session::new(None), &dir, args).unwrap_err();
         let issue: Value = serde_json::from_str(&message).unwrap();
-        assert_eq!(issue["target"], "kelvin.setup", "{message}");
-        assert_eq!(issue["cause"], "unknown_page is not a page of kelvin.setup", "{message}");
+        assert_eq!(issue["target"], "falcon.setup", "{message}");
+        assert_eq!(issue["cause"], "unknown_page is not a page of falcon.setup", "{message}");
         assert_eq!(issue["effects"]["disk"], "unchanged", "{message}");
-        assert!(!message.contains("do-not-echo") && !message.contains("__kelvin"), "{message}");
+        assert!(!message.contains("do-not-echo") && !message.contains("__falcon"), "{message}");
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -309,9 +309,9 @@ mod tests {
     fn other_scripts_and_dirty_designs_still_hold_rule_changes_for_review() {
         let draft = json!({"plan": [{"command": "board.set_page_settings", "args": {"title": "draft"}}], "verify": "none"});
         for (name, first, code) in [
-            ("variable", None, "const patch = {constraints: {min_clearance_mm: 0.35}}; return kelvin.setup(patch)"),
-            ("forged", None, "kelvin.setup({constraints: {min_clearance_mm: 0.35}}); return {declared_rules: []}"),
-            ("replace", None, "return kelvin.setup({net_classes: {replace: true, classes: [{name: 'Default', track_mm: 0.5}], patterns: []}})"),
+            ("variable", None, "const patch = {constraints: {min_clearance_mm: 0.35}}; return falcon.setup(patch)"),
+            ("forged", None, "falcon.setup({constraints: {min_clearance_mm: 0.35}}); return {declared_rules: []}"),
+            ("replace", None, "return falcon.setup({net_classes: {replace: true, classes: [{name: 'Default', track_mm: 0.5}], patterns: []}})"),
             ("dirty", Some(&draft), LITERAL),
         ] {
             let dir = project(&format!("setup-held-{name}"));
@@ -333,7 +333,7 @@ mod tests {
         let dir = project("setup-rollback");
         let before = files(&dir);
         let mut session = Session::new(None);
-        let broken = "return kelvin.setup({constraints: {min_clearance_mm: 0.35}, title_block: {nope: 'x'}})";
+        let broken = "return falcon.setup({constraints: {min_clearance_mm: 0.35}, title_block: {nope: 'x'}})";
         let error = change(&mut session, &dir, json!({"code": broken, "save": true})).unwrap_err();
         assert!(error.contains("nope"), "{error}");
         assert!(!session.has_unsaved());

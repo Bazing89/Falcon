@@ -1,17 +1,17 @@
-// Port of KiCad 10.0.8 pcbnew/connectivity/connectivity_data.cpp: the CONNECTIVITY_DATA queries that the Python package pcbnew sends as KelvinQuery.
+// Port of KiCad 10.0.8 pcbnew/connectivity/connectivity_data.cpp: the CONNECTIVITY_DATA queries that the Python package pcbnew sends as FalconQuery.
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::box2::Box2I;
-use kelvin_engine::geom::shape::ErrorLoc;
-use kelvin_engine::geom::shape_line_chain::ShapeLineChain;
-use kelvin_engine::geom::shape_poly_set::ShapePolySet;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::board_connected_item::ItemRef as ConnectedRef;
-use kelvin_engine::pcb::connectivity::ConnectivityData;
-use kelvin_engine::pcb::item_hit::Area;
-use kelvin_engine::pcb::layer::PcbLayerId;
+use falcon_engine::core::Engine;
+use falcon_engine::geom::V2;
+use falcon_engine::geom::box2::Box2I;
+use falcon_engine::geom::shape::ErrorLoc;
+use falcon_engine::geom::shape_line_chain::ShapeLineChain;
+use falcon_engine::geom::shape_poly_set::ShapePolySet;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::board_connected_item::ItemRef as ConnectedRef;
+use falcon_engine::pcb::connectivity::ConnectivityData;
+use falcon_engine::pcb::item_hit::Area;
+use falcon_engine::pcb::layer::PcbLayerId;
 use serde_json::{json, Value};
 
 use super::info::{connected_item, connected_ref_by_uuid, item_uuid};
@@ -146,30 +146,30 @@ fn answer(engine: &Engine, board: &Board, data: &ConnectivityData, name: &str, a
 }
 
 impl PcbHandler {
-    pub(super) fn handle_query(&mut self, engine: &mut Engine, request: &bc::KelvinQuery) -> Result<bc::KelvinQueryResponse, ApiResponseStatus> {
+    pub(super) fn handle_query(&mut self, engine: &mut Engine, request: &bc::FalconQuery) -> Result<bc::FalconQueryResponse, ApiResponseStatus> {
         if Self::validate_item_header_document(engine, request.header.as_ref()).is_err() {
             return Err(unhandled());
         }
         let arguments = Arguments(serde_json::from_str(&request.arguments).map_err(|error| bad_request(format!("the arguments are not JSON: {error}")))?);
         if request.name == "shape.call" {
             let result = super::query_shape::answer(&arguments.0)?;
-            return Ok(bc::KelvinQueryResponse { header: request.header.clone(), result: result.to_string() });
+            return Ok(bc::FalconQueryResponse { header: request.header.clone(), result: result.to_string() });
         }
         if request.name == "step.call" {
             let result = super::query_step::answer(&arguments.0)?;
-            return Ok(bc::KelvinQueryResponse { header: request.header.clone(), result: result.to_string() });
+            return Ok(bc::FalconQueryResponse { header: request.header.clone(), result: result.to_string() });
         }
         let (_, board) = board(engine)?;
         if request.name == "board.targets" {
-            return Ok(bc::KelvinQueryResponse { header: request.header.clone(), result: super::query_targets::answer(board).to_string() });
+            return Ok(bc::FalconQueryResponse { header: request.header.clone(), result: super::query_targets::answer(board).to_string() });
         }
         if request.name.starts_with("library.") {
             let result = super::query_library::answer(engine, board, self.board_uuid, &request.name, &arguments)?;
-            return Ok(bc::KelvinQueryResponse { header: request.header.clone(), result: result.to_string() });
+            return Ok(bc::FalconQueryResponse { header: request.header.clone(), result: result.to_string() });
         }
         let data = engine.design().connectivity().ok_or_else(|| bad_request("the board has no connectivity data"))?;
         let result = answer(engine, board, data, &request.name, &arguments)?;
-        Ok(bc::KelvinQueryResponse { header: request.header.clone(), result: result.to_string() })
+        Ok(bc::FalconQueryResponse { header: request.header.clone(), result: result.to_string() })
     }
 }
 

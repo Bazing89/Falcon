@@ -215,7 +215,7 @@ impl<'a> DrcRun<'a> {
             return;
         }
         self.paused = true;
-        let Some(name) = std::env::var_os("KELVIN_SLOW_BOARD").filter(|_| cfg!(debug_assertions)) else { return };
+        let Some(name) = std::env::var_os("FALCON_SLOW_BOARD").filter(|_| cfg!(debug_assertions)) else { return };
         if !self.board.board.file_name.contains(&name.to_string_lossy().into_owned()) {
             return;
         }

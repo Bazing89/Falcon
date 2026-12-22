@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::gerber::{OUTDATED_JOB_FILE, UNSELECTED_LAYER};
-use kelvin_engine::pcb::layer::F_CU;
+use falcon_engine::gerber::{OUTDATED_JOB_FILE, UNSELECTED_LAYER};
+use falcon_engine::pcb::layer::F_CU;
 
 use super::load::Kind;
 use super::super::keymap::Action;
@@ -194,12 +194,12 @@ fn export_to_pcb_editor_refuses_an_empty_view_and_writes_a_board_from_the_layers
     }
     assert!(s.gerbview.export.is_none(), "the panel closes after the export");
     let file_image = &s.gerbview.files[s.gerbview.slots[0].unwrap()];
-    let layers = [kelvin_engine::gerber::ExportLayer { image: &file_image.image, excellon: file_image.excellon, pcb_layer: F_CU.0 }];
-    let expected = kelvin_engine::gerber::export_pcb(&layers, s.gerbview.export_copper);
+    let layers = [falcon_engine::gerber::ExportLayer { image: &file_image.image, excellon: file_image.excellon, pcb_layer: F_CU.0 }];
+    let expected = falcon_engine::gerber::export_pcb(&layers, s.gerbview.export_copper);
     assert_eq!(std::fs::read_to_string(directory.join("noname.kicad_pcb")).unwrap(), expected);
     let file = directory.join("noname.kicad_pcb");
     assert_eq!(toast_detail(&s, "Exported to PCB Editor"), file.display().to_string());
-    let board = kelvin_engine::pcb::parse_board(&std::fs::read_to_string(&file).unwrap()).expect("the exported file is a board that the engine reads");
+    let board = falcon_engine::pcb::parse_board(&std::fs::read_to_string(&file).unwrap()).expect("the exported file is a board that the engine reads");
     assert!(!board.drawings.is_empty() || !board.zones.is_empty() || !board.tracks.is_empty(), "the board holds what the layer drew");
     assert_eq!(board.drawings.iter().filter(|drawing| drawing.layer() == F_CU).count(), 2, "both drawings sit on the mapped layer");
     assert_eq!(board.tracks.iter().filter(|track| track.layer() == F_CU).count(), 1, "the track sits on the mapped layer");

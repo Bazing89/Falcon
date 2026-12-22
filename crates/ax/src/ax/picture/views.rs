@@ -1,16 +1,16 @@
 use std::borrow::Cow;
 
-use kelvin_engine::ax::{AxError, Fault};
-use kelvin_engine::core::Engine;
-use kelvin_engine::jobs::Job;
-use kelvin_engine::library::{LibraryError, split_lib_id};
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::export::{BoardFile, Reporter, Severity};
-use kelvin_engine::pcb::layer::{B_CU, B_SILKS, EDGE_CUTS, F_CU, F_SILKS, Lset, PcbLayerId};
-use kelvin_engine::settings::layer_ids::{LAYER_ANCHOR, LAYER_BOARD_OUTLINE_AREA, LAYER_DRAWINGSHEET, LAYER_PAD_NETNAMES, LAYER_POINTS, LAYER_RATSNEST, LAYER_VIA_NETNAMES, PCB_LAYER_ID_COUNT};
-use kelvin_render::library::{footprint_preview, symbol_preview};
-use kelvin_render::model3d::encode_png;
-use kelvin_render::pcb::{DisplayOptions, Palette, ViewOptions, Visibility};
+use falcon_engine::ax::{AxError, Fault};
+use falcon_engine::core::Engine;
+use falcon_engine::jobs::Job;
+use falcon_engine::library::{LibraryError, split_lib_id};
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::export::{BoardFile, Reporter, Severity};
+use falcon_engine::pcb::layer::{B_CU, B_SILKS, EDGE_CUTS, F_CU, F_SILKS, Lset, PcbLayerId};
+use falcon_engine::settings::layer_ids::{LAYER_ANCHOR, LAYER_BOARD_OUTLINE_AREA, LAYER_DRAWINGSHEET, LAYER_PAD_NETNAMES, LAYER_POINTS, LAYER_RATSNEST, LAYER_VIA_NETNAMES, PCB_LAYER_ID_COUNT};
+use falcon_render::library::{footprint_preview, symbol_preview};
+use falcon_render::model3d::encode_png;
+use falcon_render::pcb::{DisplayOptions, Palette, ViewOptions, Visibility};
 use serde::Deserialize;
 
 use super::save::{Delivered, SaveSpec, deliver};
@@ -111,18 +111,18 @@ pub(super) fn render_3d(engine: &Engine, args: &RenderArgs, size: u32, save: Opt
     let Some((path, shared)) = engine.design().board.as_ref() else { return Err(AxError::no_board()) };
     let bottom = matches!(args.side, Some(Side::Bottom | Side::Back));
     let (width, height, file) = (size.to_string(), (size * 3 / 4).to_string(), path.to_string_lossy().into_owned());
-    let argv = ["kelvin", "pcb", "render", "--side", if bottom { "bottom" } else { "top" }, "--width", &width, "--height", &height, "-o", "render.png", &file].map(str::to_owned);
+    let argv = ["falcon", "pcb", "render", "--side", if bottom { "bottom" } else { "top" }, "--width", &width, "--height", &height, "-o", "render.png", &file].map(str::to_owned);
     let job = match job_from_argv(&argv) {
         Ok(Job::PcbRender(job)) => job,
         Ok(_) => unreachable!("pcb render parses to a render job"),
-        Err(failure) => return Err(AxError::new(Fault::Refused, None, failure.message.unwrap_or_default(), "run kelvin pcb render in a shell")),
+        Err(failure) => return Err(AxError::new(Fault::Refused, None, failure.message.unwrap_or_default(), "run falcon pcb render in a shell")),
     };
     let board_file = BoardFile::new(path);
     let mut reporter = Reporter::default();
     let Some(traced) = trace_picture_owned(&job, (**shared).clone(), &board_file, &mut reporter) else {
         let why = reporter.messages.iter().filter(|(severity, _)| *severity == Severity::Error).map(|(_, message)| message.trim()).filter(|message| !message.is_empty()).collect::<Vec<_>>().join("; ");
         let cause = if why.is_empty() { "the 3D picture could not be rendered".to_string() } else { format!("the 3D picture could not be rendered: {why}") };
-        return Err(AxError::new(Fault::Refused, None, cause, "run kelvin pcb render in a shell, or open the board in the 3D viewer"));
+        return Err(AxError::new(Fault::Refused, None, cause, "run falcon pcb render in a shell, or open the board in the 3D viewer"));
     };
     let pixels = (traced.size[0], traced.size[1]);
     let frame = engine.ax().outline().map_or([0.0; 4], |outline| box_mm(outline, 1e6));
@@ -168,15 +168,15 @@ pub(super) fn render_library(engine: &Engine, views: &mut Views, args: &RenderAr
             Some(edited) => edited?,
             None => libraries.symbol_library(nickname).ok()?.flattened(name).ok()?,
         };
-        let linked = &symbol.field(kelvin_engine::sch::field::FieldId::Footprint)?.text.text;
+        let linked = &symbol.field(falcon_engine::sch::field::FieldId::Footprint)?.text.text;
         let (lib, part) = split_lib_id(linked).ok()?;
         if linked == of || !design.editor_footprint(lib, part).map_or_else(|| libraries.footprint(linked).is_ok(), |edited| edited.is_some()) {
             return None;
         }
         Some(format!("the symbol {of:?} specifies render {{view: \"footprint\", of: {linked:?}}}"))
     };
-    let no_library = |error: LibraryError| AxError::argument("of", format!("no {view_name} library {nickname:?}: {error}"), package().unwrap_or_else(|| "kelvin.lib.libraries lists the libraries".into()));
-    let no_part = |error: LibraryError| AxError::argument("of", format!("no {view_name} {of:?}: {error}"), package().unwrap_or_else(|| format!("kelvin.lib.find lists the {view_name}s")));
+    let no_library = |error: LibraryError| AxError::argument("of", format!("no {view_name} library {nickname:?}: {error}"), package().unwrap_or_else(|| "falcon.lib.libraries lists the libraries".into()));
+    let no_part = |error: LibraryError| AxError::argument("of", format!("no {view_name} {of:?}: {error}"), package().unwrap_or_else(|| format!("falcon.lib.find lists the {view_name}s")));
     let preview = if footprint {
         let part = match design.editor_footprint(nickname, name) {
             Some(edited) => Cow::Borrowed(edited.ok_or_else(|| no_part(gone()))?),

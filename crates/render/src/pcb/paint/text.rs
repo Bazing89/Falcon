@@ -3,25 +3,25 @@
 // (GetDrawPos, GetShownText), common/eda_shape.cpp (GetCornersInSequence), pcbnew/pcb_table.cpp (DrawBorders), and the
 // FOOTPRINT and BOARD text variable resolvers.
 
-use kelvin_engine::font::attributes::{HAlign as FHAlign, Metrics, TextAttributes, VAlign as FVAlign};
-use kelvin_engine::font::fontconfig::{FindResult, find_font};
-use kelvin_engine::font::geometry::Angle;
-use kelvin_engine::font::strings::resolve_text_vars;
-use kelvin_engine::font::{get_font, Glyph};
-use kelvin_engine::geom::convert_basic_shapes_to_polygon::transform_oval_to_polygon;
-use kelvin_engine::geom::eda_angle::EdaAngle as GeomAngle;
-use kelvin_engine::geom::shape::ErrorLoc;
-use kelvin_engine::geom::shape_line_chain::ShapeLineChain;
-use kelvin_engine::geom::shape_poly_set::ShapePolySet;
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::layer::{LayerType, PcbLayerId};
-use kelvin_engine::pcb::shape::{EdaShape, LineStyle, ShapeType, Stroke};
-use kelvin_engine::pcb::table::Table;
-use kelvin_engine::pcb::text::{EdaText, Field, FieldId, HAlign, Text, VAlign};
-use kelvin_engine::pcb::textbox::TextBox;
-use kelvin_engine::pcb::trigo::EdaAngle;
-use kelvin_engine::settings::layer_ids::*;
+use falcon_engine::font::attributes::{HAlign as FHAlign, Metrics, TextAttributes, VAlign as FVAlign};
+use falcon_engine::font::fontconfig::{FindResult, find_font};
+use falcon_engine::font::geometry::Angle;
+use falcon_engine::font::strings::resolve_text_vars;
+use falcon_engine::font::{get_font, Glyph};
+use falcon_engine::geom::convert_basic_shapes_to_polygon::transform_oval_to_polygon;
+use falcon_engine::geom::eda_angle::EdaAngle as GeomAngle;
+use falcon_engine::geom::shape::ErrorLoc;
+use falcon_engine::geom::shape_line_chain::ShapeLineChain;
+use falcon_engine::geom::shape_poly_set::ShapePolySet;
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::layer::{LayerType, PcbLayerId};
+use falcon_engine::pcb::shape::{EdaShape, LineStyle, ShapeType, Stroke};
+use falcon_engine::pcb::table::Table;
+use falcon_engine::pcb::text::{EdaText, Field, FieldId, HAlign, Text, VAlign};
+use falcon_engine::pcb::textbox::TextBox;
+use falcon_engine::pcb::trigo::EdaAngle;
+use falcon_engine::settings::layer_ids::*;
 
 use super::geometry::*;
 use super::shape::{dashed_outline, line_thickness, stroke_pattern, stroke_segment};
@@ -63,7 +63,7 @@ pub fn text_attributes(t: &EdaText, angle: EdaAngle) -> TextAttributes {
     }
 }
 
-fn layer_name(board: &kelvin_engine::pcb::board::Board, layer: PcbLayerId) -> String {
+fn layer_name(board: &falcon_engine::pcb::board::Board, layer: PcbLayerId) -> String {
     let canonical = layer.name();
     board
         .layers
@@ -199,7 +199,7 @@ pub fn text_polylines(t: &Text) -> (Vec<Vec<V2>>, i32) {
     (lines, attrs.stroke_width)
 }
 
-fn is_side_specific(board: &kelvin_engine::pcb::board::Board, layer: PcbLayerId) -> bool {
+fn is_side_specific(board: &falcon_engine::pcb::board::Board, layer: PcbLayerId) -> bool {
     if layer.is_copper() || is_front_layer(layer.0) || is_back_layer(layer.0) {
         return true;
     }
@@ -245,9 +245,9 @@ impl Painter<'_> {
                 let Some(pad) = fp.pads.iter().find(|p| p.number == number) else { return self.board_text_var(token) };
                 let name = self.net_name(pad.net);
                 *token = if t.starts_with("SHORT_NET_NAME") {
-                    kelvin_engine::font::strings::unescape_string(name.rsplit('/').next().unwrap_or(""))
+                    falcon_engine::font::strings::unescape_string(name.rsplit('/').next().unwrap_or(""))
                 } else if t.starts_with("NET_NAME") {
-                    kelvin_engine::font::strings::unescape_string(&name)
+                    falcon_engine::font::strings::unescape_string(&name)
                 } else if t.starts_with("NET_CLASS") {
                     "Default".into()
                 } else {
@@ -401,7 +401,7 @@ impl Painter<'_> {
         if text.locked || fp.is_some_and(|f| f.locked) {
             layers.push(LAYER_LOCKED_ITEM_SHADOW);
         }
-        layers.retain(|&view_layer| !self.private_layer_hides(fp, kelvin_engine::pcb::layer::Lset::of(&[text.layer]), view_layer));
+        layers.retain(|&view_layer| !self.private_layer_hides(fp, falcon_engine::pcb::layer::Lset::of(&[text.layer]), view_layer));
         layers
     }
 
@@ -544,7 +544,7 @@ impl Painter<'_> {
         poly.rotate(GeomAngle::degrees(-angle.0), pos);
         let b = poly.bbox(clearance);
         let corners = [V2::new(b.left(), b.top()), V2::new(b.right(), b.top()), V2::new(b.right(), b.bottom()), V2::new(b.left(), b.bottom())];
-        corners.iter().map(|&c| kelvin_engine::pcb::trigo::rotate_point_about(c, pos, angle)).collect()
+        corners.iter().map(|&c| falcon_engine::pcb::trigo::rotate_point_about(c, pos, angle)).collect()
     }
 
     fn draw_text(&mut self, text: &Text, fp: Option<&Footprint>, layer: i32) {
@@ -575,7 +575,7 @@ impl Painter<'_> {
         }
         attrs.stroke_width = if self.st.display.text_fill { line_thickness(base.effective_pen_width()) } else { 1 };
         if self.st.flipped && !is_side_specific(self.st.board, text.layer) {
-            let width = kelvin_engine::font::text::TextItem { shown_text: shown.clone(), draw_pos: base.pos, attributes: attrs.clone() }
+            let width = falcon_engine::font::text::TextItem { shown_text: shown.clone(), draw_pos: base.pos, attributes: attrs.clone() }
                 .text_box(-1, &Metrics::DEFAULT)
                 .width as i32;
             let mut w = V2::new(width, 0);
@@ -608,7 +608,7 @@ impl Painter<'_> {
             layers.push(LAYER_LOCKED_ITEM_SHADOW);
         }
         for view_layer in layers {
-            if self.private_layer_hides(fp, kelvin_engine::pcb::layer::Lset::of(&[tb.layer]), view_layer) {
+            if self.private_layer_hides(fp, falcon_engine::pcb::layer::Lset::of(&[tb.layer]), view_layer) {
                 continue;
             }
             if view_layer == LAYER_LOCKED_ITEM_SHADOW

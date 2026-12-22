@@ -1,4 +1,4 @@
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 use serde_json::json;
 
 use crate::{Mode, Permission, Permissions, Script, run};
@@ -26,8 +26,8 @@ fn contract_a_script_find_of_wires_by_net_keeps_both_instances_of_a_shared_sheet
     std::fs::write(dir.join("t.kicad_sch"), ROOT).unwrap();
     std::fs::write(dir.join("child.kicad_sch"), CHILD).unwrap();
     let mut engine = Engine::open(&dir.join("t.kicad_sch")).unwrap();
-    let source = r#"const both = kelvin.find("wires", {net: ["/A/SIG", "/B/SIG"], fields: ["x2"]});
-        return [both.wires.map(w => [w.x2, w.sheet]), kelvin.find("wire", "/B/SIG").map(w => w.sheet)]"#;
+    let source = r#"const both = falcon.find("wires", {net: ["/A/SIG", "/B/SIG"], fields: ["x2"]});
+        return [both.wires.map(w => [w.x2, w.sheet]), falcon.find("wire", "/B/SIG").map(w => w.sheet)]"#;
     let outcome = run(&mut engine, Script::agent(source, Permissions::all()), Mode::Apply);
     assert_eq!(outcome.result.unwrap(), Some(json!([[[35.56, "/A/"], [35.56, "/B/"]], ["/B/"]])));
 }
@@ -53,10 +53,10 @@ fn contract_a_graphic_find_shows_the_loose_ends_of_an_open_edge_cuts_outline() {
     let sides = [([0.0, 0.0], [10.0, 0.0]), ([10.0, 0.0], [10.0, 10.0]), ([10.0, 10.0], [0.0, 10.0]), ([0.0, 10.0], [0.0, 0.05])];
     let text = board_with(&sides.iter().enumerate().map(|(n, (from, to))| drawn("Edge.Cuts", *from, *to, 0.1, n)).collect::<String>());
     let mut engine = open_board("find-graphic-open", &text);
-    let source = r#"const rows = kelvin.find({kind: "graphic", layer: "Edge.Cuts"});
-        const named = kelvin.find("graphic", "Edge.Cuts");
+    let source = r#"const rows = falcon.find({kind: "graphic", layer: "Edge.Cuts"});
+        const named = falcon.find("graphic", "Edge.Cuts");
         const loose = rows.filter(row => row.loose).map(row => [row.shape, row.loose, row.gap]);
-        const whole = kelvin.find({kind: "graphic", layer: "Edge.Cuts", fields: ["*"]});
+        const whole = falcon.find({kind: "graphic", layer: "Edge.Cuts", fields: ["*"]});
         const text = JSON.stringify;
         return {count: rows.length, named: named.length, kind: rows.kind, loose: text(loose), ends: text(whole[0].ends), points: text(whole[0].points), box: text([whole[0].x1, whole[0].y1, whole[0].x2, whole[0].y2])}"#;
     let reply = crate::tests::value(crate::tests::go(&mut engine, source, Mode::Apply));
@@ -74,10 +74,10 @@ fn contract_a_graphic_find_keeps_only_the_shapes_whose_stroke_meets_the_box() {
     let text = board_with(&drawn("F.SilkS", [0.0, 0.0], [10.0, 10.0], 0.1, 0));
     let mut engine = open_board("find-graphic-box", &text);
     let source = r#"return JSON.stringify([
-        kelvin.find({kind: "graphic", box: [8, 0, 10, 2]}).length,
-        kelvin.find({kind: "graphic", box: [8, 8, 10, 10]}).length,
-        kelvin.find({kind: "graphic", near: [8, 2], radius: 4.1}).length,
-        kelvin.find({kind: "graphic", near: [8, 2], radius: 4.3, fields: ["dist"]})[0].dist,
+        falcon.find({kind: "graphic", box: [8, 0, 10, 2]}).length,
+        falcon.find({kind: "graphic", box: [8, 8, 10, 10]}).length,
+        falcon.find({kind: "graphic", near: [8, 2], radius: 4.1}).length,
+        falcon.find({kind: "graphic", near: [8, 2], radius: 4.3, fields: ["dist"]})[0].dist,
       ])"#;
     let reply = crate::tests::value(crate::tests::go(&mut engine, source, Mode::Apply));
     assert_eq!(reply, json!("[0,1,0,4.1926]"), "the box of the line reaches the corner, its stroke does not");
@@ -86,9 +86,9 @@ fn contract_a_graphic_find_keeps_only_the_shapes_whose_stroke_meets_the_box() {
 #[test]
 fn contract_a_ratsnest_find_points_to_the_opens() {
     let mut engine = open_board("find-ratsnest", &board_with(""));
-    for source in [r#"kelvin.find({kind: "ratsnest"})"#, r#"kelvin.find("ratsnest", {net: "GND"})"#] {
+    for source in [r#"falcon.find({kind: "ratsnest"})"#, r#"falcon.find("ratsnest", {net: "GND"})"#] {
         let refused = crate::tests::error(crate::tests::go(&mut engine, source, Mode::Apply));
-        assert!(refused.contains("kelvin.board.opens") && !refused.contains("expected one of"), "{refused}");
+        assert!(refused.contains("falcon.board.opens") && !refused.contains("expected one of"), "{refused}");
     }
 }
 
@@ -107,9 +107,9 @@ const DRILLED: &str = r#"(kicad_pcb (version 20260206) (generator "pcbnew") (gen
 #[test]
 fn contract_a_hole_find_takes_the_pad_and_column_aliases_without_turning_into_a_pad_find() {
     let mut engine = open_board("find-holes", DRILLED);
-    let source = r#"const slot = kelvin.find({kind: "holes", pad: "J1.2", fields: ["diameter", "layer", "length", "slot"]});
-        const named = kelvin.find("hole", "J1");
-        const grounded = kelvin.find({kind: "hole", net: "GND", fields: ["type", "from", "to", "id"]});
+    let source = r#"const slot = falcon.find({kind: "holes", pad: "J1.2", fields: ["diameter", "layer", "length", "slot"]});
+        const named = falcon.find("hole", "J1");
+        const grounded = falcon.find({kind: "hole", net: "GND", fields: ["type", "from", "to", "id"]});
         return JSON.stringify({kind: slot.kind, slot: slot.map(row => [row.drill, row.layers, row.length, row.slot]), named: named.map(row => row.pad), grounded: grounded.map(row => [row.type, row.from, row.to, row.id]), matches: named.matches})"#;
     let reply = crate::tests::value(crate::tests::go(&mut engine, source, Mode::Apply));
     let reply: serde_json::Value = serde_json::from_str(reply.as_str().unwrap()).unwrap();
@@ -126,10 +126,10 @@ fn contract_a_hole_find_takes_the_pad_and_column_aliases_without_turning_into_a_
 #[test]
 fn contract_a_hole_find_needs_board_read_and_not_schematic_read() {
     let mut engine = open_board("find-holes-permission", DRILLED);
-    let mut script = Script::agent(r#"kelvin.find({kind: "hole"})"#, Permissions::all());
+    let mut script = Script::agent(r#"falcon.find({kind: "hole"})"#, Permissions::all());
     script.permissions = Permissions::of(&[Permission::SchematicRead]);
     assert!(crate::tests::error(run(&mut engine, script, Mode::Apply)).contains("board.read"));
-    let mut script = Script::agent(r#"return kelvin.find({kind: "hole"}).matches"#, Permissions::all());
+    let mut script = Script::agent(r#"return falcon.find({kind: "hole"}).matches"#, Permissions::all());
     script.permissions = Permissions::of(&[Permission::BoardRead]);
     assert_eq!(run(&mut engine, script, Mode::Apply).result.unwrap(), Some(json!(3)));
 }

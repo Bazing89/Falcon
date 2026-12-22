@@ -23,7 +23,7 @@ fn the_footprint_editor_keeps_its_own_grid_origin_which_set_and_reset_change() {
     let origin = |s: &State| s.footprint_editor.board.as_ref().unwrap().design.grid_origin;
     super::tools::start_grid_origin(&mut s);
     assert!(s.tools.active.is_some(), "the set tool starts in the footprint editor");
-    super::tools::grid_origin_click(&mut s, kelvin_engine::geom::V2::new(1_500_000, 2_500_000));
+    super::tools::grid_origin_click(&mut s, falcon_engine::geom::V2::new(1_500_000, 2_500_000));
     assert_eq!((origin(&s).x, origin(&s).y), (1_500_000, 2_500_000), "the click snaps to the grid, as the board tool does");
     assert_eq!(super::tools::editor(&s).grid_origin(&s).x, 1_500_000, "the snapper takes the grid from the new origin");
     s.run(Action::GridResetOrigin);
@@ -32,7 +32,7 @@ fn the_footprint_editor_keeps_its_own_grid_origin_which_set_and_reset_change() {
 
 #[test]
 fn the_lasso_mode_selects_the_footprints_inside_a_polygon_of_the_board_and_nothing_outside_it() {
-    use kelvin_engine::geom::V2;
+    use falcon_engine::geom::V2;
     let mut s = board_state();
     s.run(Action::SelectLasso);
     assert_eq!(s.tools.select.mode, super::tools::Mode::Lasso, "the action sets the lasso mode");
@@ -58,9 +58,9 @@ fn reset_local_coordinates_keeps_one_origin_for_each_editor_at_the_snapped_point
         s.set_view(view);
         s.canvases[canvas].set_viewport([1200.0, 800.0]);
         s.ui.pointer = Some([600.0, 400.0]);
-        assert_eq!(s.local_origin(), kelvin_engine::geom::V2::ZERO, "{view:?} starts at zero");
+        assert_eq!(s.local_origin(), falcon_engine::geom::V2::ZERO, "{view:?} starts at zero");
         s.run(Action::ResetLocalCoordinates);
-        assert_ne!(s.local_origin(), kelvin_engine::geom::V2::ZERO, "{view:?} takes the pointer as its origin");
+        assert_ne!(s.local_origin(), falcon_engine::geom::V2::ZERO, "{view:?} takes the pointer as its origin");
     }
     let sheet = s.local_origin();
     s.set_view(View::Board);
@@ -80,7 +80,7 @@ fn revert_never_discards_without_the_dialog_answer() {
     s.run(Action::Revert);
     assert_eq!(s.ui.toasts.last().map(|t| t.title.as_str()), Some("Nothing to revert"));
     assert!(!s.confirm.is_open(), "nothing to revert asks nothing");
-    s.engine_call(kelvin_engine::core::Call { command: "board.set_origin".into(), args: serde_json::json!({ "type": "grid", "point": [4_000_000, 0] }) });
+    s.engine_call(falcon_engine::core::Call { command: "board.set_origin".into(), args: serde_json::json!({ "type": "grid", "point": [4_000_000, 0] }) });
     assert_eq!(origin(&s), 4_000_000);
     s.run(Action::Revert);
     assert!(s.confirm.is_open(), "revert asks in a dialog");
@@ -103,9 +103,9 @@ fn revert_never_discards_without_the_dialog_answer() {
 #[test]
 fn show_datasheet_resolves_the_datasheet_field_of_the_selected_symbol_and_reports_a_missing_one() {
     use super::datasheet::Document;
-    use kelvin_engine::core::Call;
-    use kelvin_engine::sch::field::FieldId;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::core::Call;
+    use falcon_engine::sch::field::FieldId;
+    use falcon_engine::sch::screen::SchItem;
     use serde_json::json;
     let mut s = board_state();
     s.set_view(View::Schematic);
@@ -229,8 +229,8 @@ fn a_selected_footprint_selects_its_symbol_and_the_other_editor_shows_the_pair()
 
 #[test]
 fn select_connection_expands_a_selected_wire_to_its_connection_and_a_second_press_goes_further() {
-    use kelvin_engine::sch::items::LineLayer;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::items::LineLayer;
+    use falcon_engine::sch::screen::SchItem;
     let mut s = board_state();
     s.set_view(View::Schematic);
     let wires: Vec<_> = {
@@ -263,13 +263,13 @@ fn select_connection_expands_a_selected_wire_to_its_connection_and_a_second_pres
 
 #[test]
 fn select_connection_adds_the_pins_of_the_answer_by_their_uuid_and_the_other_commands_leave_them_alone() {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     let mut s = board_state();
     s.set_view(View::Schematic);
     let (wires, pins): (Vec<_>, std::collections::HashSet<_>) = {
         let schematic = s.engine.as_ref().unwrap().design().schematic.as_ref().unwrap();
         let screen = s.sheets.as_ref().unwrap().screen(schematic);
-        let wires = screen.items.iter().filter_map(|item| match item { SchItem::Line(line) if line.layer == kelvin_engine::sch::items::LineLayer::Wire => Some(item.uuid()), _ => None }).collect();
+        let wires = screen.items.iter().filter_map(|item| match item { SchItem::Line(line) if line.layer == falcon_engine::sch::items::LineLayer::Wire => Some(item.uuid()), _ => None }).collect();
         let pins = screen.items.iter().filter_map(|item| match item { SchItem::Symbol(symbol) => Some(symbol.pins.iter().map(|pin| pin.uuid)), _ => None }).flatten().collect();
         (wires, pins)
     };
@@ -306,7 +306,7 @@ fn select_connection_adds_the_pins_of_the_answer_by_their_uuid_and_the_other_com
 
 #[test]
 fn the_schematic_selection_filter_keeps_the_turned_off_kinds_out_of_the_selection() {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     let mut s = board_state();
     s.set_view(View::Schematic);
     let rows = crate::shell::tools::filter_rows_of_view(&s);
@@ -314,7 +314,7 @@ fn the_schematic_selection_filter_keeps_the_turned_off_kinds_out_of_the_selectio
     assert_eq!(labels, ["Locked items", "Symbols", "Pins", "Wires", "Labels", "Graphics", "Images", "Text", "Rule Areas", "Other items"]);
     let symbols_of = |s: &State| {
         let design = s.engine.as_ref().unwrap().design();
-        let ids: Vec<_> = design.documents().into_iter().filter(|doc| matches!(doc, kelvin_engine::core::DocId::Screen(_))).flat_map(|doc| design.screen(doc).items.iter().filter_map(|item| matches!(item, SchItem::Symbol(_)).then(|| item.uuid())).collect::<Vec<_>>()).collect();
+        let ids: Vec<_> = design.documents().into_iter().filter(|doc| matches!(doc, falcon_engine::core::DocId::Screen(_))).flat_map(|doc| design.screen(doc).items.iter().filter_map(|item| matches!(item, SchItem::Symbol(_)).then(|| item.uuid())).collect::<Vec<_>>()).collect();
         ids
     };
     let symbols = symbols_of(&s);

@@ -1,8 +1,8 @@
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 
 use super::{Mode, go, project, value};
 
-const SPEC: &str = r##"return kelvin.build({
+const SPEC: &str = r##"return falcon.build({
   parts: [{ref: "R1", pick: "res 10k 0603"}, {ref: "R2", pick: "res 1k 0603"}],
   board: {place: "auto", size_mm: [20, 20], keepouts: [{name: "ANT", box_mm: [100, 100, 120, 108], layers: ["F.Cu", "B.Cu"], forbids: ["tracks", "vias", "pads", "copperpour", "footprints"]}]},
 })"##;

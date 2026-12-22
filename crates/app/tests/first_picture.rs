@@ -20,12 +20,12 @@ fn open(root: &Path, project: &Path, frames: &str, size: &str) -> (String, Vec<P
     std::fs::create_dir_all(&out).expect("the frame folder is made");
     let own = root.join("own");
     std::fs::create_dir_all(&own).expect("the settings folder is made");
-    let mut command = Command::new(env!("CARGO_BIN_EXE_kelvin-app"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_falcon-app"));
     command.arg(project.file_name().expect("a file name")).current_dir(project.parent().expect("a folder")).args(["--size", size, "--scale", "1", "--realtime", "--fps", "30", "--frames", "150", "--every", "5", "--out"]).arg(&out);
     for name in ["APPDATA", "LOCALAPPDATA", "HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "KICAD_CONFIG_HOME", "KICAD_CACHE_HOME", "TMP", "TEMP", "TMPDIR"] {
         command.env(name, &own);
     }
-    command.env("KELVIN_CACHE_DIR", root.join("cache")).env("KELVIN_OFFLINE", "1").env("KELVIN_OPEN_TRACE", "1").stdin(Stdio::null());
+    command.env("FALCON_CACHE_DIR", root.join("cache")).env("KELVIN_OFFLINE", "1").env("FALCON_OPEN_TRACE", "1").stdin(Stdio::null());
     let output = command.output().expect("the app starts");
     let log = String::from_utf8_lossy(&output.stderr).into_owned();
     assert!(output.status.success(), "the app ended with {}:\n{log}", output.status);
@@ -54,7 +54,7 @@ fn middle_of_the_canvas(frame: &Path) -> Vec<u8> {
 #[ignore = "release: first picture integration copies pic_programmer demo opens frames size 924x822 stored not rewritten no jump"]
 fn an_open_keeps_the_boards_picture_and_the_next_open_of_the_same_board_shows_it_without_a_jump() {
     let reference = PathBuf::from(std::env::var_os("KELVIN_REF").expect("KELVIN_REF names the KiCad reference directory"));
-    let root = std::env::temp_dir().join(format!("kelvin-first-picture-run-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("falcon-first-picture-run-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let copy = root.join("project");
     std::fs::create_dir_all(&copy).expect("the project folder is made");

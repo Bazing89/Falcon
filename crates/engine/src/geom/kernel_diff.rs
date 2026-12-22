@@ -97,7 +97,7 @@ pub fn turn_on() {
 
 pub fn enabled() -> bool {
     static FROM_ENV: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    FORCED.load(Ordering::Relaxed) || *FROM_ENV.get_or_init(|| std::env::var_os("KELVIN_KERNEL_DIFF").is_some_and(|value| value == "1"))
+    FORCED.load(Ordering::Relaxed) || *FROM_ENV.get_or_init(|| std::env::var_os("FALCON_KERNEL_DIFF").is_some_and(|value| value == "1"))
 }
 
 pub fn report() -> Report {

@@ -1,11 +1,11 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_table_properties.cpp (the Table Properties of the schematic editor: cell contents, border and separators).
 
-use kelvin_engine::core::sch_properties::convert_kiids_to_refs;
-use kelvin_engine::core::{ArgDef, ArgKind};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::common::LineStyle;
-use kelvin_engine::sch::items::Table;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::sch_properties::convert_kiids_to_refs;
+use falcon_engine::core::{ArgDef, ArgKind};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::common::LineStyle;
+use falcon_engine::sch::items::Table;
+use falcon_engine::sch::screen::SchItem;
 use serde_json::json;
 
 use super::field_properties::color_text;

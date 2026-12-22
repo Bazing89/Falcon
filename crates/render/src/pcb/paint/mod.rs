@@ -15,15 +15,15 @@ mod misc;
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::board_connected_item::ItemRef;
-use kelvin_engine::pcb::connectivity::ConnectivityData;
-use kelvin_engine::pcb::footprint::Footprint;
-use kelvin_engine::pcb::layer::{Lset, PcbLayerId};
-use kelvin_engine::pcb::pad::PadAttrib;
-use kelvin_engine::pcb::padstack::UnconnectedLayerMode;
-use kelvin_engine::pcb::track::BoardTrack;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::board_connected_item::ItemRef;
+use falcon_engine::pcb::connectivity::ConnectivityData;
+use falcon_engine::pcb::footprint::Footprint;
+use falcon_engine::pcb::layer::{Lset, PcbLayerId};
+use falcon_engine::pcb::pad::PadAttrib;
+use falcon_engine::pcb::padstack::UnconnectedLayerMode;
+use falcon_engine::pcb::track::BoardTrack;
 
 use super::color::{takes_net_color, HighContrastMode, ItemClass, Paint};
 use super::layers::{is_pcb_layer, is_physical_layer, Visibility};
@@ -237,7 +237,7 @@ impl<'a> Painter<'a> {
     pub fn fade_text(&mut self, height: i32) {
         let height = f64::from(height.abs());
         if height > 0.0 {
-            self.gal.fade = view_scale(super::kelvin::READABLE_TEXT_POINTS / height);
+            self.gal.fade = view_scale(super::falcon::READABLE_TEXT_POINTS / height);
         }
     }
 
@@ -346,7 +346,7 @@ pub fn board_item_iter(board: &Board) -> impl Iterator<Item = ItemId> + '_ {
 #[cfg(test)]
 mod inputs_tests {
     use super::*;
-    use kelvin_engine::pcb::connectivity::build_connectivity;
+    use falcon_engine::pcb::connectivity::build_connectivity;
 
     fn old_inputs(board: &Board, connectivity: &ConnectivityData) -> HashSet<(Kiid, PcbLayerId)> {
         let mut unconnected = HashSet::new();
@@ -379,7 +379,7 @@ mod inputs_tests {
         for name in ["kit-dev-coldfire-xilinx_5213/kit-dev-coldfire-xilinx_5213", "pic_programmer/pic_programmer", "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard"] {
             let path = std::path::PathBuf::from(&root).join("kicad/demos").join(format!("{name}.kicad_pcb"));
             let Ok(text) = std::fs::read(&path) else { continue };
-            let mut board = kelvin_engine::pcb::parse_board(&String::from_utf8_lossy(&text)).unwrap();
+            let mut board = falcon_engine::pcb::parse_board(&String::from_utf8_lossy(&text)).unwrap();
             let connectivity = build_connectivity(&mut board);
             let reading: HashSet<Kiid> = board
                 .tracks

@@ -1,4 +1,4 @@
-use kelvin_engine::settings::toolbar_settings::{ToolbarConfiguration, ToolbarItem};
+use falcon_engine::settings::toolbar_settings::{ToolbarConfiguration, ToolbarItem};
 
 use crate::shell::keymap::Action;
 use crate::shell::toolbar_config::{Slot, ToolbarEditor, current_config, default_config, slots};

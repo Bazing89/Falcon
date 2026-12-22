@@ -22,7 +22,7 @@ settings_struct! {
         param template_recent_templates: Vec<String> = Param::new("template.recent_templates", Vec::<String>::new()),
         param template_filter: i32 = Param::new("template.filter", 0),
         param template_browsed_path: String = Param::new("template.browsed_path", "".to_string()),
-        param kelvin_new_project_fab: String = Param::new("kelvin.new_project.fab", "".to_string()),
+        param falcon_new_project_fab: String = Param::new("falcon.new_project.fab", "".to_string()),
         param pcm_repositories: Value = lambda_json("pcm.repositories", serde_json::json!([{"name": "KiCad official repository", "url": "https://repository.kicad.org/repository.json"}])),
         param libraries_overrides: Value = lambda_json("libraries.overrides", serde_json::json!({})),
         param pcm_last_download_dir: String = Param::new("pcm.last_download_dir", "".to_string()),

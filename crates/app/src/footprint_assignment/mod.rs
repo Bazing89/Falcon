@@ -7,18 +7,18 @@ pub mod equ_paths;
 pub mod scenes;
 pub mod view;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::core::sch_cvpcb::{auto_associate, filter_status, footprint_list_counting, footprint_list_timestamp, footprint_reader, read_components};
-use kelvin_engine::library::LibraryKind;
+use falcon_engine::core::Call;
+use falcon_engine::core::sch_cvpcb::{auto_associate, filter_status, footprint_list_counting, footprint_list_timestamp, footprint_reader, read_components};
+use falcon_engine::library::LibraryKind;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Duration;
 
-use kelvin_engine::sch::cvpcb::associate::{Assignments, Association, FilterOptions};
-use kelvin_engine::sch::cvpcb::footprints::FootprintList;
-use kelvin_engine::sch::lib_symbol::str_num_cmp_ignore_case;
-use kelvin_render::library::footprint_preview_with_pin_functions;
+use falcon_engine::sch::cvpcb::associate::{Assignments, Association, FilterOptions};
+use falcon_engine::sch::cvpcb::footprints::FootprintList;
+use falcon_engine::sch::lib_symbol::str_num_cmp_ignore_case;
+use falcon_render::library::footprint_preview_with_pin_functions;
 use rune::TextEdit;
 use rune_kit::Kit;
 use serde_json::json;
@@ -117,7 +117,7 @@ impl State {
         let progress = tool(self).progress.clone();
         let cached = self.footprint_cache.as_deref().cloned();
         std::thread::Builder::new()
-            .name("kelvin-footprint-list".into())
+            .name("falcon-footprint-list".into())
             .spawn(move || {
                 let stamp = footprint_list_timestamp(&reader);
                 let read = match cached {
@@ -515,7 +515,7 @@ impl State {
         assign.ask = None;
         assign.message = Some("The footprint assignments are in the schematic.".to_owned());
         if and_file {
-            self.request_save(kelvin_engine::core::Editor::Schematic);
+            self.request_save(falcon_engine::core::Editor::Schematic);
         }
         true
     }

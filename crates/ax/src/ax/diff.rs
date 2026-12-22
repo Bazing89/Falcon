@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::ax::{AxError, Compared, DEFAULT_LIMIT, DiffPicture, DiffReport, DocumentDiff, diff_fault, diff_targets};
-use kelvin_engine::vcs::diff::{DocKind, named_design};
-use kelvin_render::diff::StripOptions;
+use falcon_engine::ax::{AxError, Compared, DEFAULT_LIMIT, DiffPicture, DiffReport, DocumentDiff, diff_fault, diff_targets};
+use falcon_engine::vcs::diff::{DocKind, named_design};
+use falcon_render::diff::StripOptions;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -10,7 +10,7 @@ use super::shell::{find_project, save_picture};
 use super::{Out, parse};
 use crate::diff::compare;
 
-const DEFAULT_STRIP: &str = "kelvin-diff.png";
+const DEFAULT_STRIP: &str = "falcon-diff.png";
 const MOST_CROPS: usize = 40;
 
 #[derive(Deserialize)]
@@ -111,7 +111,7 @@ fn strip_path(base: &Path, kind: DocKind, strips: usize) -> PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::ax::Hint;
+    use falcon_engine::ax::Hint;
 
     use super::super::{Format, Syntax};
     use super::*;
@@ -127,6 +127,6 @@ mod tests {
     #[test]
     fn the_recovery_call_repeats_the_revisions_as_words() {
         let hint = Hint::new("diff", "").arg("versions", json!(["main..HEAD"])).arg("project", "hw/x.kicad_pro").arg("view", "board").arg("limit", 412);
-        assert_eq!(Out { format: Format::Toon, syntax: Syntax::Shell }.call(&hint), "kelvin ax diff main..HEAD --project hw/x.kicad_pro --view board --limit 412");
+        assert_eq!(Out { format: Format::Toon, syntax: Syntax::Shell }.call(&hint), "falcon ax diff main..HEAD --project hw/x.kicad_pro --view board --limit 412");
     }
 }

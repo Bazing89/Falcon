@@ -26,7 +26,7 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub const BUILD_VERSION: &str = "10.0.8-kelvin";
+pub const BUILD_VERSION: &str = "10.0.8-falcon";
 
 pub const MAJOR_MINOR_PATCH_VERSION: &str = "10.0.8";
 

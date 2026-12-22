@@ -1,9 +1,9 @@
 // Port of KiCad 10.0.8 eeschema/dialogs/dialog_shape_properties.cpp (TransferDataToWindow and TransferDataFromWindow of a shape in the symbol editor: border width, style and color, fill, private, common to all units and body styles).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::common::FillType;
-use kelvin_engine::sch::lib_symbol::LibItem;
+use falcon_engine::core::{ArgDef, ArgKind};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::common::FillType;
+use falcon_engine::sch::lib_symbol::LibItem;
 use serde_json::{Value, json};
 
 use super::field_properties::color_text;
@@ -95,7 +95,7 @@ fn load(s: &State, form: &mut Form) {
     if shape.stroke.width > 0 {
         form.fill_length("stroke_width", i64::from(shape.stroke.width) * 100);
     }
-    form.choose("line_style", kelvin_engine::sch::line_style_token(shape.stroke.style));
+    form.choose("line_style", falcon_engine::sch::line_style_token(shape.stroke.style));
     form.fill("line_color", &color_text(shape.stroke.color));
     form.choose("fill", fill_token(shape.fill.kind));
     form.fill("fill_color", &color_text(shape.fill.color));

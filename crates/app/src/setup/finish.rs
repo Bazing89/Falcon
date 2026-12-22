@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 pcbnew/board_stackup_manager/panel_board_finish.cpp.
 
-use kelvin_engine::core::setup::{EDGE_CONNECTORS, FINISHES};
+use falcon_engine::core::setup::{EDGE_CONNECTORS, FINISHES};
 use rune::{El, col};
 use rune_kit::{Checkbox, Kit, Select};
 use serde_json::{Value, json};

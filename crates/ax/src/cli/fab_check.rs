@@ -1,14 +1,14 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 use serde_json::Value;
 
 use super::Outcome;
 use super::common::{ERR_ARGS, ERR_INVALID_INPUT_FILE, ERR_RC_VIOLATIONS};
 
-const USAGE: &str = "Usage: kelvin fab check PROJECT FOLDER [--bare-board] [--json]";
+const USAGE: &str = "Usage: falcon fab check PROJECT FOLDER [--bare-board] [--json]";
 
-const HELP: &str = "Checks a fab output folder against the saved board with the kelvin.fab.check verifier. Nothing is written.
+const HELP: &str = "Checks a fab output folder against the saved board with the falcon.fab.check verifier. Nothing is written.
 
   PROJECT    A project folder, or a .kicad_pro or .kicad_pcb file
   FOLDER     A folder inside the project, absolute or relative to the project folder. A folder elsewhere is refused: copy it into the project first
@@ -18,7 +18,7 @@ const HELP: &str = "Checks a fab output folder against the saved board with the 
 Prints the status, each problem with its evidence and the files it names, what could not be verified and why, the files that are not parsed (not defects), and suggested fixes.
 Exit code 0: no problem found. Exit code 5: at least one problem. Exit code 3: the project or folder cannot be read.
 Only one Gerber may claim a given copper, mask, paste, silkscreen or outline layer. Copper layer numbers and sides must agree with the board stack. Drill coordinates use the board origin. Positions and diameters allow 0.005 mm rounding. Gerber job paths must exist. Declared layer functions must match the file headers when present. For a bundle it also checks the ZIP and export report.
-For delivery.json, Kelvin exports again in a temporary copy, checks the files and repeats preflight. A loose package cannot prove a passing board preflight.";
+For delivery.json, Falcon exports again in a temporary copy, checks the files and repeats preflight. A loose package cannot prove a passing board preflight.";
 
 struct Request {
     project: PathBuf,
@@ -40,7 +40,7 @@ fn arguments(argv: &[String]) -> Result<Option<Request>, String> {
     }
     match words.as_slice() {
         [project, folder] if !folder.is_empty() => Ok(Some(Request { project: PathBuf::from(project), folder: (*folder).to_string(), json, bare_board })),
-        _ => Err("kelvin fab check takes a PROJECT and a FOLDER".to_string()),
+        _ => Err("falcon fab check takes a PROJECT and a FOLDER".to_string()),
     }
 }
 
@@ -73,7 +73,7 @@ fn project_relative(root: &Path, folder: &str) -> String {
 
 fn outside_project(request: &Request) -> String {
     let project = request.project.display();
-    format!("FOLDER must be inside the project folder: kelvin fab check reads no files outside it, and a link that leaves it is refused.\nnext: copy the folder into the project folder, for example as vendor-gerbers, then run: kelvin fab check {project} vendor-gerbers")
+    format!("FOLDER must be inside the project folder: falcon fab check reads no files outside it, and a link that leaves it is refused.\nnext: copy the folder into the project folder, for example as vendor-gerbers, then run: falcon fab check {project} vendor-gerbers")
 }
 
 fn names(files: &[&Value]) -> String {
@@ -196,7 +196,7 @@ pub fn run(argv: &[String]) -> Outcome {
         }
     };
     let folder = project_relative(&engine.design().dir, &request.folder);
-    match kelvin_plugins::check_fab_package(&engine, &folder, request.bare_board) {
+    match falcon_plugins::check_fab_package(&engine, &folder, request.bare_board) {
         Ok(reply) => {
             out.out(&if request.json { reply.to_string() } else { render(&reply) });
             out.code = if reply["ok"] == true { 0 } else { ERR_RC_VIOLATIONS };

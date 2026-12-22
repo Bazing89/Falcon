@@ -145,7 +145,7 @@ fn a_checked_save_holds_for_a_later_edit_and_for_a_file_another_program_wrote() 
     engine.accept_disk_changes();
     engine.save().unwrap();
     edited(&mut engine, via(26.0));
-    assert_eq!(engine.checked_save_holds(&stamped(&engine)), Ok(()), "Kelvin's own save moves the record");
+    assert_eq!(engine.checked_save_holds(&stamped(&engine)), Ok(()), "Falcon's own save moves the record");
 }
 
 #[test]

@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 common/background_jobs_monitor.cpp (BACKGROUND_JOB_LIST, BACKGROUND_JOB_PANEL) and common/widgets/kistatusbar.cpp (the background text and gauge of the status bar): the first job in the status bar, and the list of all jobs that opens from it.
 
-use kelvin_engine::background_jobs::JobProgress;
+use falcon_engine::background_jobs::JobProgress;
 use rune::{Align, Cursor, El, Side, col, el, row, text};
 use rune_kit::{Button, ButtonVariant, ControlSize};
 
@@ -92,8 +92,8 @@ pub fn fill_scene(s: &mut State) {
 
 pub fn notices_scene(s: &mut State) {
     s.say(Kind::Info, "Fill all zones", "The board changed during the 8.9 s of the fill, so the new fills were not kept. Fill again.");
-    s.say(Kind::Info, "Kelvin quits when the install is done", "The Plugin and Content Manager is still installing.");
+    s.say(Kind::Info, "Falcon quits when the install is done", "The Plugin and Content Manager is still installing.");
     s.say(Kind::Info, "Fill all zones", "The project was left, so the running fill was stopped.");
-    s.say(Kind::Info, "Saving", "Kelvin saves again as soon as the running save ends.");
+    s.say(Kind::Info, "Saving", "Falcon saves again as soon as the running save ends.");
 }
 

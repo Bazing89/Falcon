@@ -57,13 +57,13 @@ pub fn invocation(name: &str) -> Option<String> {
     let args = ARGS.iter().find(|(op, _)| *op == name).map_or_else(|| required(name, &found), |(_, args)| (*args).to_owned());
     let bare = args == "{}";
     let call = match found.form {
-        Form::Query if bare => format!("kelvin.query({name:?})"),
-        Form::Query => format!("kelvin.query({name:?}, {args})"),
-        Form::Apply if runs_as_written(&args) && !args.contains("dry_run: true") && !args.contains("apply: false") => format!("kelvin.apply({name:?}, {args}, {{preview: true}})"),
-        Form::Apply => format!("kelvin.apply({name:?}, {args})"),
+        Form::Query if bare => format!("falcon.query({name:?})"),
+        Form::Query => format!("falcon.query({name:?}, {args})"),
+        Form::Apply if runs_as_written(&args) && !args.contains("dry_run: true") && !args.contains("apply: false") => format!("falcon.apply({name:?}, {args}, {{preview: true}})"),
+        Form::Apply => format!("falcon.apply({name:?}, {args})"),
         Form::Plan if bare => format!("do {{plan: [{{command: {name:?}}}]}}"),
         Form::Plan => format!("do {{plan: [{{command: {name:?}, args: {args}}}]}}"),
-        Form::Route => format!("{} {args} // needs kelvin mcp --full-tools", name.replace('.', "_")),
+        Form::Route => format!("{} {args} // needs falcon mcp --full-tools", name.replace('.', "_")),
     };
     Some(format!("{call}{note}"))
 }
@@ -160,66 +160,66 @@ const NOTES: &[(&str, &str)] = &[
 ];
 
 const CALLS: &[(&str, &str)] = &[
-    ("board.model3d", r#"kelvin.query("board.model3d", {detail: true, layers: ["TopCopper"]}) // without args: a bounded summary"#),
+    ("board.model3d", r#"falcon.query("board.model3d", {detail: true, layers: ["TopCopper"]}) // without args: a bounded summary"#),
     (
         "predefined_sizes.set",
-        r#"const sizes = kelvin.query("setup", {page: "predefined_sizes"}); kelvin.apply("predefined_sizes.set", {...sizes, track_widths: [...sizes.track_widths, mm(width)]})"#,
+        r#"const sizes = falcon.query("setup", {page: "predefined_sizes"}); falcon.apply("predefined_sizes.set", {...sizes, track_widths: [...sizes.track_widths, mm(width)]})"#,
     ),
     (
         "component_classes.set",
-        r#"const held = kelvin.query("setup", {page: "component_classes"}); kelvin.apply("component_classes.set", {...held, assignments: [...held.assignments, {component_class, match_all: true, conditions: [{type: "REFERENCE", primary: reference, secondary: ""}]}]})"#,
+        r#"const held = falcon.query("setup", {page: "component_classes"}); falcon.apply("component_classes.set", {...held, assignments: [...held.assignments, {component_class, match_all: true, conditions: [{type: "REFERENCE", primary: reference, secondary: ""}]}]})"#,
     ),
     (
         "net_classes.set",
-        r#"const held = kelvin.query("setup", {page: "net_classes"}); kelvin.apply("net_classes.set", {...held, classes: [...held.classes, {name}]})"#,
+        r#"const held = falcon.query("setup", {page: "net_classes"}); falcon.apply("net_classes.set", {...held, classes: [...held.classes, {name}]})"#,
     ),
     (
         "bus_aliases.set",
-        r#"const {aliases} = kelvin.query("setup", {page: "bus_aliases"}); kelvin.apply("bus_aliases.set", {aliases: [...aliases, {name, members}]})"#,
+        r#"const {aliases} = falcon.query("setup", {page: "bus_aliases"}); falcon.apply("bus_aliases.set", {aliases: [...aliases, {name, members}]})"#,
     ),
     (
         "field_name_templates.set",
-        r#"const {templates} = kelvin.query("setup", {page: "field_name_templates"}); kelvin.apply("field_name_templates.set", {templates: [...templates, {name, visible: false, url: false}]})"#,
+        r#"const {templates} = falcon.query("setup", {page: "field_name_templates"}); falcon.apply("field_name_templates.set", {templates: [...templates, {name, visible: false, url: false}]})"#,
     ),
     (
         "pin_map.set",
-        r#"const {pin_map} = kelvin.query("setup", {page: "pin_map"}); pin_map[row][column] = pin_map[column][row] = level; kelvin.apply("pin_map.set", {pin_map})"#,
+        r#"const {pin_map} = falcon.query("setup", {page: "pin_map"}); pin_map[row][column] = pin_map[column][row] = level; falcon.apply("pin_map.set", {pin_map})"#,
     ),
     (
         "tuning_profiles.set",
-        r#"const {profiles} = kelvin.query("setup", {page: "tuning_profiles"}); kelvin.apply("tuning_profiles.set", {profiles: [...profiles, profile]})"#,
+        r#"const {profiles} = falcon.query("setup", {page: "tuning_profiles"}); falcon.apply("tuning_profiles.set", {profiles: [...profiles, profile]})"#,
     ),
     (
         "layer_presets.set",
-        r#"const {presets} = kelvin.query("setup", {page: "layer_presets"}); kelvin.apply("layer_presets.set", {presets: [...presets, preset]})"#,
+        r#"const {presets} = falcon.query("setup", {page: "layer_presets"}); falcon.apply("layer_presets.set", {presets: [...presets, preset]})"#,
     ),
     (
         "viewports_2d.set",
-        r#"const {viewports_2d} = kelvin.query("setup", {page: "viewports"}); kelvin.apply("viewports_2d.set", {viewports: [...viewports_2d, {name, x: mm(x), y: mm(y), w: mm(width), h: mm(height)}]})"#,
+        r#"const {viewports_2d} = falcon.query("setup", {page: "viewports"}); falcon.apply("viewports_2d.set", {viewports: [...viewports_2d, {name, x: mm(x), y: mm(y), w: mm(width), h: mm(height)}]})"#,
     ),
     (
         "viewports_3d.set",
-        r#"const {viewports_3d} = kelvin.query("setup", {page: "viewports"}); kelvin.apply("viewports_3d.set", {viewports: [...viewports_3d, viewport]})"#,
+        r#"const {viewports_3d} = falcon.query("setup", {page: "viewports"}); falcon.apply("viewports_3d.set", {viewports: [...viewports_3d, viewport]})"#,
     ),
     (
         "custom_rules.set",
-        r#"const rules = kelvin.query("setup", {page: "custom_rules"}); kelvin.apply("custom_rules.set", {text: rules.text + "\n" + rule})"#,
+        r#"const rules = falcon.query("setup", {page: "custom_rules"}); falcon.apply("custom_rules.set", {text: rules.text + "\n" + rule})"#,
     ),
     (
         "board.set_enabled_layers",
-        r#"const on = kelvin.query("setup", {page: "board_layers"}).layers.filter(l => l.enabled).map(l => l.id); kelvin.apply("board.set_enabled_layers", {layers: [...on, layer], copper_layers: on.filter(id => id.endsWith(".Cu")).length})"#,
+        r#"const on = falcon.query("setup", {page: "board_layers"}).layers.filter(l => l.enabled).map(l => l.id); falcon.apply("board.set_enabled_layers", {layers: [...on, layer], copper_layers: on.filter(id => id.endsWith(".Cu")).length})"#,
     ),
     (
         "board.edit_footprint_fields",
-        r#"const rows = kelvin.query("board.footprint_field_table", {footprint}).fields; rows[1].text = value; kelvin.apply("board.edit_footprint_fields", {footprint, rows})"#,
+        r#"const rows = falcon.query("board.footprint_field_table", {footprint}).fields; rows[1].text = value; falcon.apply("board.edit_footprint_fields", {footprint, rows})"#,
     ),
     (
         "footprint.edit_fields",
-        r#"const rows = kelvin.query("footprint.field_table", {document}).fields; rows[1].text = value; kelvin.apply("footprint.edit_fields", {document, rows})"#,
+        r#"const rows = falcon.query("footprint.field_table", {document}).fields; rows[1].text = value; falcon.apply("footprint.edit_fields", {document, rows})"#,
     ),
     (
         "lib_symbol.pin_table_text",
-        r#"const rows = kelvin.query("lib_symbol.pin_table", {library, symbol}).pins; kelvin.query("lib_symbol.pin_table_text", {library, symbol, rows})"#,
+        r#"const rows = falcon.query("lib_symbol.pin_table", {library, symbol}).pins; falcon.query("lib_symbol.pin_table_text", {library, symbol, rows})"#,
     ),
 ];
 
@@ -377,7 +377,7 @@ mod tests {
 
     fn argument_object(name: &str, call: &str) -> Option<String> {
         let tool = format!("{} ", name.replace('.', "_"));
-        let openings = [format!("kelvin.apply({name:?}, "), format!("kelvin.query({name:?}, "), format!("command: {name:?}, args: "), tool];
+        let openings = [format!("falcon.apply({name:?}, "), format!("falcon.query({name:?}, "), format!("command: {name:?}, args: "), tool];
         let start = openings.iter().find_map(|opening| call.rfind(opening.as_str()).map(|at| at + opening.len()))?;
         let mut depth = 0;
         for (at, c) in unquoted(&call[start..]).char_indices() {
@@ -461,7 +461,7 @@ mod tests {
     fn a_script_edit_that_runs_as_written_only_previews() {
         for name in names() {
             let call = invocation(name).expect("a call");
-            let Some(object) = argument_object(name, &code(&call)).filter(|_| call.starts_with("kelvin.apply(")) else { continue };
+            let Some(object) = argument_object(name, &code(&call)).filter(|_| call.starts_with("falcon.apply(")) else { continue };
             if runs_as_written(&object) {
                 assert!(["preview: true", "dry_run: true", "apply: false"].iter().any(|safe| call.contains(safe)), "{call}");
             }
@@ -471,7 +471,7 @@ mod tests {
     #[test]
     fn no_supplied_value_is_a_reserved_word_or_a_script_global() {
         const TAKEN: [&str; 24] = [
-            "class", "const", "default", "delete", "export", "extends", "function", "import", "in", "new", "package", "private", "public", "return", "static", "super", "switch", "this", "var", "void", "with", "kelvin", "toMm", "console",
+            "class", "const", "default", "delete", "export", "extends", "function", "import", "in", "new", "package", "private", "public", "return", "static", "super", "switch", "this", "var", "void", "with", "falcon", "toMm", "console",
         ];
         for name in names() {
             let call = invocation(name).expect("a call");
@@ -485,17 +485,17 @@ mod tests {
     #[test]
     fn lengths_say_their_unit_in_each_form() {
         let call = |name: &str| invocation(name).expect("a call");
-        assert_eq!(call("board.add_line"), r#"kelvin.apply("board.add_line", {layer, start: [mm(x1), mm(y1)], end: [mm(x2), mm(y2)]})"#);
-        assert_eq!(call("board_item.fillet_tracks"), r#"kelvin.apply("board_item.fillet_tracks", {ids, radius: mm(radius)})"#);
+        assert_eq!(call("board.add_line"), r#"falcon.apply("board.add_line", {layer, start: [mm(x1), mm(y1)], end: [mm(x2), mm(y2)]})"#);
+        assert_eq!(call("board_item.fillet_tracks"), r#"falcon.apply("board_item.fillet_tracks", {ids, radius: mm(radius)})"#);
         assert_eq!(call("sim.probe"), r#"do {plan: [{command: "sim.probe", args: {x: x_nm, y: y_nm}}]}"#);
-        assert_eq!(call("route.move"), "route_move {at: [x_nm, y_nm]} // needs kelvin mcp --full-tools");
+        assert_eq!(call("route.move"), "route_move {at: [x_nm, y_nm]} // needs falcon mcp --full-tools");
     }
 
     #[test]
     fn scripts_reads_and_barred_operations_each_get_their_own_form() {
         let call = |name: &str| invocation(name).expect("a call");
-        assert_eq!(call("nets"), r#"kelvin.query("nets")"#);
-        assert_eq!(call("zone.fill"), r#"kelvin.apply("zone.fill", {}, {preview: true})"#);
+        assert_eq!(call("nets"), r#"falcon.query("nets")"#);
+        assert_eq!(call("zone.fill"), r#"falcon.apply("zone.fill", {}, {preview: true})"#);
         assert_eq!(call("vcs.status"), r#"do {plan: [{command: "vcs.status"}]}"#);
         assert_eq!(call("project.lock"), r#"do {plan: [{command: "project.lock", args: {file}}]}"#);
         assert_eq!(call("pcm.install"), r#"do {plan: [{command: "pcm.install", args: {repository, package: package_id}}]}"#);

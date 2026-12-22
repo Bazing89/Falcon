@@ -3,13 +3,13 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use kelvin_engine::core::{ArgDef, ArgKind, DocId, Engine};
-use kelvin_engine::jobs::{ExportSchPlot, SchPlotFormat};
-use kelvin_engine::project::{Project, env_vars::stock_data_dir, user_settings_dir};
-use kelvin_engine::plot::dxf::DxfUnits;
-use kelvin_engine::sch::plot::job::run_export_in;
-use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
-use kelvin_engine::settings::settings_manager::SettingsManager;
+use falcon_engine::core::{ArgDef, ArgKind, DocId, Engine};
+use falcon_engine::jobs::{ExportSchPlot, SchPlotFormat};
+use falcon_engine::project::{Project, env_vars::stock_data_dir, user_settings_dir};
+use falcon_engine::plot::dxf::DxfUnits;
+use falcon_engine::sch::plot::job::run_export_in;
+use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
+use falcon_engine::settings::settings_manager::SettingsManager;
 use serde_json::{Value, json};
 
 use super::palette::form::{ExportSpec, Form, JobOption, JobSpec, no_preview, Runner, Task, Written};
@@ -146,7 +146,7 @@ impl Snapshot {
         for file in &screens {
             base = base.ancestors().find(|ancestor| file.starts_with(ancestor)).ok_or("The sheets are on different drives.")?.to_path_buf();
         }
-        let directory = std::env::temp_dir().join(format!("kelvin-plot-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let directory = std::env::temp_dir().join(format!("falcon-plot-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         let snapshot = Snapshot { root: directory.join(root.strip_prefix(&base).map_err(|error| error.to_string())?), directory };
         let write = |relative: &Path, text: &[u8]| -> Result<(), String> {
             let target = snapshot.directory.join(relative);
@@ -167,7 +167,7 @@ impl Snapshot {
 fn project_drawing_sheet(root: &Path) -> String {
     let Ok(project) = Project::open(&root.with_extension("kicad_pro")) else { return String::new() };
     let name = project.file.schematic_drawing_sheet_file();
-    if name.is_empty() || name.starts_with(kelvin_engine::project::EMBED_PREFIX) {
+    if name.is_empty() || name.starts_with(falcon_engine::project::EMBED_PREFIX) {
         return name;
     }
     let expanded = project.environment.expand(&name, true);

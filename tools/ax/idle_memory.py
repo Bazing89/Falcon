@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Working set at rest of `kelvin mcp` and KiCad's `pcbnew` with one board loaded, and the MCP tool counts.
+"""Working set at rest of `falcon mcp` and KiCad's `pcbnew` with one board loaded, and the MCP tool counts.
 
 Memory needs Windows. `--counts-only` runs anywhere. See docs/audit/2026-12-16/sweeps/idle.md.
 """
@@ -29,7 +29,7 @@ board = pcbnew.LoadBoard(sys.argv[1])
 print({MARK!r} + json.dumps({{"pid": os.getpid(), "version": pcbnew.GetBuildVersion(), "python": sys.version, "footprints": len(board.GetFootprints()), "tracks_and_vias": len(board.GetTracks()), "nets": board.GetNetCount()}}), flush=True)
 sys.stdin.read()
 """
-SURFACE_SWITCHES = ("KELVIN_MCP_TOOLS", "KELVIN_MCP_INSTRUCTIONS", "KELVIN_ATTACH_PORT", "KELVIN_LEVEL")
+SURFACE_SWITCHES = ("FALCON_MCP_TOOLS", "FALCON_MCP_INSTRUCTIONS", "FALCON_ATTACH_PORT", "FALCON_LEVEL")
 
 
 class Child:
@@ -102,7 +102,7 @@ def memory(process):
     return {"working_set_bytes": counters.WorkingSetSize, "peak_working_set_bytes": counters.PeakWorkingSetSize, "private_bytes": counters.PrivateUsage}
 
 
-def load_kelvin(child, project, deadline):
+def load_falcon(child, project, deadline):
     server = child.initialize(deadline)
     _, result = child.rpc("tools/call", {"name": "open", "arguments": {"path": str(project)}}, deadline)
     text = "".join(block.get("text", "") for block in result["content"])
@@ -127,8 +127,8 @@ def load_pcbnew(child, project, deadline):
     return loaded
 
 
-def same_board(kelvin, pcbnew):
-    ours, theirs = kelvin["loaded"], pcbnew["loaded"]
+def same_board(falcon, pcbnew):
+    ours, theirs = falcon["loaded"], pcbnew["loaded"]
     return ours["parts"] == theirs["footprints"] and ours["tracks"] + ours.get("vias", 0) == theirs["tracks_and_vias"]
 
 
@@ -139,8 +139,8 @@ def measure(side, options, env, scratch):
     try:
         shutil.copytree(options.board, folder / "board", ignore=shutil.ignore_patterns("*.lck"))
         project = folder / "board" / options.project
-        if side == "kelvin":
-            command, load = [str(options.kelvin), "mcp"], load_kelvin
+        if side == "falcon":
+            command, load = [str(options.falcon), "mcp"], load_falcon
         else:
             command, load = [str(options.python), "-I", "-c", PCBNEW, str(project.with_suffix(".kicad_pcb"))], load_pcbnew
         child = Child(command, env, folder)
@@ -168,7 +168,7 @@ def count_tools(options, flags, env, scratch):
     child = None
     started = time.monotonic()
     try:
-        child = Child([str(options.kelvin), "mcp", *flags], env, folder)
+        child = Child([str(options.falcon), "mcp", *flags], env, folder)
         deadline = child.started + 120
         server = child.initialize(deadline)
         params, pages, entries, cursors = {}, [], [], set()
@@ -221,7 +221,7 @@ def report(label, value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--kelvin", required=True, type=Path, help="a `perf` profile kelvin binary")
+    parser.add_argument("--falcon", required=True, type=Path, help="a `perf` profile falcon binary")
     parser.add_argument("--out", required=True, type=Path, help="JSON result, must not exist")
     parser.add_argument("--counts-only", action="store_true")
     parser.add_argument("--python", type=Path, default=Path("D:/KiCad/bin/python.exe"))
@@ -233,7 +233,7 @@ def main():
     parser.add_argument("--at", type=float, default=60, help="seconds from process start to the sample")
     parser.add_argument("--load-timeout", type=float, default=45, help="seconds from process start; a slower load gives no number")
     options = parser.parse_args()
-    options.kelvin = options.kelvin.resolve(strict=True)
+    options.falcon = options.falcon.resolve(strict=True)
     if options.out.exists():
         parser.error(f"{options.out} exists")
     if not 0 < options.load_timeout <= options.at:
@@ -251,13 +251,13 @@ def main():
 
     base = {name: value for name, value in os.environ.items() if name.upper() not in SURFACE_SWITCHES}
     base["KELVIN_OFFLINE"] = "1"
-    commit = options.kelvin.parent / "COMMIT.txt"
+    commit = options.falcon.parent / "COMMIT.txt"
     result = {
         "started": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "command": sys.argv,
         "host": {"platform": platform.platform(), "python": sys.version, "temp": tempfile.gettempdir()},
-        "kelvin": identity(options.kelvin),
-        "kelvin_commit_file": commit.read_text().strip() if commit.is_file() else None,
+        "falcon": identity(options.falcon),
+        "falcon_commit_file": commit.read_text().strip() if commit.is_file() else None,
     }
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="idle-memory-", ignore_cleanup_errors=True) as scratch:
@@ -279,17 +279,17 @@ def main():
             used = []
             for attempt in range(1, options.max_attempts + 1):
                 pair = {}
-                for side in ("kelvin", "pcbnew"):
+                for side in ("falcon", "pcbnew"):
                     pair[side] = measure(side, options, env, scratch)
                     report(f"attempt {attempt} {side}", pair[side])
-                pair["used"] = pair["kelvin"]["ok"] and pair["pcbnew"]["ok"] and same_board(pair["kelvin"], pair["pcbnew"])
+                pair["used"] = pair["falcon"]["ok"] and pair["pcbnew"]["ok"] and same_board(pair["falcon"], pair["pcbnew"])
                 result["attempts"].append(pair)
                 if pair["used"]:
                     used.append(pair)
                 if len(used) == options.pairs:
                     break
             enough = len(used) == options.pairs
-            result["median_working_set_bytes"] = {side: statistics.median(pair[side]["working_set_bytes"] for pair in used) if enough else None for side in ("kelvin", "pcbnew")}
+            result["median_working_set_bytes"] = {side: statistics.median(pair[side]["working_set_bytes"] for pair in used) if enough else None for side in ("falcon", "pcbnew")}
             result["median_working_set_mib"] = {side: None if value is None else round(value / 2**20, 1) for side, value in result["median_working_set_bytes"].items()}
             complete = complete and enough
             report("median MiB", result["median_working_set_mib"])

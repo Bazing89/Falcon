@@ -372,7 +372,7 @@ fn seed_rail_mismatch(work: &Path) -> Result<(), String> {
     })?;
     edit_file(&work.join("pic_programmer.kicad_sch"), |text| {
         let (reference, value) = AUDIT_SCH_SEED;
-        let root = kelvin_engine::sexpr::parse(text).map_err(|e| e.to_string())?;
+        let root = falcon_engine::sexpr::parse(text).map_err(|e| e.to_string())?;
         let symbol = root
             .children()
             .find(|item| item.name() == "symbol" && board::property(item, "Reference").is_some_and(|p| board::text_of(p, 1) == reference))
@@ -458,7 +458,7 @@ const PAIR: [&str; 2] = ["/D+", "/D-"];
 
 fn seed_unrouted_pair(work: &Path) -> Result<(), String> {
     edit_file(&work.join(STICKHUB), |text| {
-        let names = board::net_names(&kelvin_engine::sexpr::parse(text).map_err(|e| e.to_string())?);
+        let names = board::net_names(&falcon_engine::sexpr::parse(text).map_err(|e| e.to_string())?);
         let (text, removed) = without_items(text, |item| matches!(item.name(), "segment" | "arc" | "via") && PAIR.contains(&board::net_name(item, &names).as_str()))?;
         if removed < 10 { Err(format!("only {removed} items of the pair found")) } else { Ok(text) }
     })

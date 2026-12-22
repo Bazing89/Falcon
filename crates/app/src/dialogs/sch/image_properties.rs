@@ -1,11 +1,11 @@
 // Port of KiCad 10.0.8 common/dialogs/panel_image_editor.cpp (the scale, the resolution and the conversion to greyscale of the image of a schematic or of a board).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
-use kelvin_engine::drawing_sheet::PngHeader;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::sch::items::base64_decode;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::{ArgDef, ArgKind};
+use falcon_engine::drawing_sheet::PngHeader;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::sch::items::base64_decode;
+use falcon_engine::sch::screen::SchItem;
 use serde_json::json;
 
 use crate::dialogs::{Button, Control, Dialog, Values, no_check, no_close, title_key, unchanged};

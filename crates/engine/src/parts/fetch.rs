@@ -7,7 +7,7 @@ use super::PartError;
 use crate::atomic_file::write as atomic_write;
 use crate::http_lib::transport::{get_bytes, post_bytes};
 
-pub const CACHE_VARIABLE: &str = "KELVIN_PARTS_CACHE";
+pub const CACHE_VARIABLE: &str = "FALCON_PARTS_CACHE";
 const DAY: Duration = Duration::from_secs(24 * 60 * 60);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,7 +46,7 @@ impl Fetcher {
         if crate::project::user_settings_protected() {
             return None;
         }
-        Some(crate::project::pcm::user_cache_base()?.join("kelvin").join("parts"))
+        Some(crate::project::pcm::user_cache_base()?.join("falcon").join("parts"))
     }
 
     pub fn for_user() -> Fetcher {
@@ -100,7 +100,7 @@ fn private_cache() -> PathBuf {
     static CACHE: LazyLock<PathBuf> = LazyLock::new(|| {
         let process = std::process::id();
         let seed = RandomState::new().hash_one(process);
-        let dir = std::env::temp_dir().join(format!("kelvin-parts-cache-{process}-{seed:016x}"));
+        let dir = std::env::temp_dir().join(format!("falcon-parts-cache-{process}-{seed:016x}"));
         #[cfg(unix)]
         let made = std::os::unix::fs::DirBuilderExt::mode(&mut std::fs::DirBuilder::new(), 0o700).create(&dir);
         #[cfg(not(unix))]
@@ -151,8 +151,8 @@ mod tests {
     fn the_fallback_cache_belongs_to_this_process_alone() {
         let dir = private_cache();
         assert_eq!(dir, private_cache());
-        assert_ne!(dir, std::env::temp_dir().join("kelvin-parts-cache"));
-        assert!(dir.file_name().unwrap().to_str().unwrap().starts_with(&format!("kelvin-parts-cache-{}-", std::process::id())));
+        assert_ne!(dir, std::env::temp_dir().join("falcon-parts-cache"));
+        assert!(dir.file_name().unwrap().to_str().unwrap().starts_with(&format!("falcon-parts-cache-{}-", std::process::id())));
         assert!(dir.is_dir());
         #[cfg(unix)]
         assert_eq!(std::os::unix::fs::PermissionsExt::mode(&dir.metadata().unwrap().permissions()) & 0o777, 0o700);

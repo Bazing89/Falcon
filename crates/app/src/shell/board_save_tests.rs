@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use kelvin_engine::core::DocId;
+use falcon_engine::core::DocId;
 
 use super::confirm::{self, Reply};
 use super::keymap::Action;
@@ -24,7 +24,7 @@ fn save_a_copy_writes_the_board_and_a_project_and_keeps_the_open_board() {
     assert!(!s.take_save_board(&mut rune::Tx::default()), "once");
     let target = folder("copy-target");
     s.save_board_to(&target.join("copy"), true);
-    assert_eq!(std::fs::read_to_string(target.join("copy.kicad_pcb")).unwrap(), kelvin_engine::richio::text_mode(&board_text(&s)));
+    assert_eq!(std::fs::read_to_string(target.join("copy.kicad_pcb")).unwrap(), falcon_engine::richio::text_mode(&board_text(&s)));
     assert!(target.join("copy.kicad_pro").is_file());
     let open_board = s.engine.as_ref().unwrap().design().board.as_ref().unwrap().0.clone();
     assert_eq!(open_board, directory.join("pic_programmer.kicad_pcb"), "the open board keeps its file");
@@ -72,7 +72,7 @@ fn save_a_copy_in_the_schematic_editor_writes_every_sheet_and_a_project_and_keep
 
 #[test]
 fn schematic_save_as_switches_the_open_document_and_save_a_copy_does_not() {
-    use kelvin_engine::core::Call;
+    use falcon_engine::core::Call;
     let (directory, mut s) = board_copy("sch-switch");
     s.set_view(super::View::Schematic);
     let root_file = |s: &State| s.engine.as_ref().unwrap().design().schematic.as_ref().unwrap().screens[s.engine.as_ref().unwrap().design().schematic.as_ref().unwrap().top_levels[0].screen].file.clone();

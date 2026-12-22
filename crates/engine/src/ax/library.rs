@@ -232,7 +232,7 @@ fn unconfigured(manager: &LibraryManager, kind: LibraryKind) -> String {
 fn not_found(manager: &LibraryManager, lib_id: &str, kind: LibraryKind, error: LibraryError) -> AxError {
     let name = lib_id.rsplit(':').next().unwrap_or(lib_id);
     let hint = match unconfigured(manager, kind) {
-        note if note.is_empty() => format!("kelvin.lib.find({name:?}, {{kind: {:?}}}) searches the libraries; kelvin.lib.libraries() lists them", kind.name()),
+        note if note.is_empty() => format!("falcon.lib.find({name:?}, {{kind: {:?}}}) searches the libraries; falcon.lib.libraries() lists them", kind.name()),
         note => note,
     };
     let own = match &error {
@@ -675,7 +675,7 @@ fn closest_ranked(manager: &LibraryManager, kind: LibraryKind, wanted: &str) -> 
 
 fn miss(manager: &LibraryManager, what: &str, wanted: &str, kind: LibraryKind, text: &str) -> AxError {
     let near = closest(manager, kind, text);
-    let hint = format!("pass a closest name, or search with kelvin.lib.find({text:?}, {{kind: {:?}}})", kind.name());
+    let hint = format!("pass a closest name, or search with falcon.lib.find({text:?}, {{kind: {:?}}})", kind.name());
     AxError::new(Fault::NotFound, Some(what), format!("{wanted} is not in the libraries"), hint).choices(near)
 }
 
@@ -743,7 +743,7 @@ pub fn pick(manager: &LibraryManager, need: &str) -> Result<Pick, AxError> {
                 return Err(AxError::argument(
                     "need",
                     format!("{need:?} names a header with no size"),
-                    "write the size, such as \"header 1x04\"; kelvin.lib.find(\"conn 01x04\", {kind: \"symbol\"}) searches them",
+                    "write the size, such as \"header 1x04\"; falcon.lib.find(\"conn 01x04\", {kind: \"symbol\"}) searches them",
                 ));
             }
         }
@@ -751,7 +751,7 @@ pub fn pick(manager: &LibraryManager, need: &str) -> Result<Pick, AxError> {
         return Err(AxError::argument(
             "need",
             format!("no kind of part in the pick table matches {need:?}"),
-            "use lib.find: kelvin.lib.find(\"0603 capacitor\", {kind: \"footprint\"}) searches the libraries",
+            "use lib.find: falcon.lib.find(\"0603 capacitor\", {kind: \"footprint\"}) searches the libraries",
         ));
     };
     if !symbol_exists(manager, &symbol) {

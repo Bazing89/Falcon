@@ -20,7 +20,7 @@ function run() {
     ratio: 0.1,
     memory_ratio: r.kind === 'process' ? 0.25 : null,
     kicad: side(20, 400),
-    kelvin: side(2, 100),
+    falcon: side(2, 100),
     missing: null,
   }));
   for (const row of rows) if (row.kind === 'derived') row.kicad.runs_s = [row.kicad.median_s];
@@ -34,7 +34,7 @@ function run() {
     quiet_check: true,
     runs: 3,
     timeout_s: 300,
-    compilers_at_start: '0 rustc.exe, 1 cargo.exe (1 of them runs this bench), 0 kelvin*.exe',
+    compilers_at_start: '0 rustc.exe, 1 cargo.exe (1 of them runs this bench), 0 falcon*.exe',
     rows,
   };
 }
@@ -42,8 +42,8 @@ function run() {
 const source = { date: '2027-01-05', commit: 'abc1234', command: 'measured by hand' };
 const inputs = () => ({
   scoreboard: { date: '2027-01-05T10:00:00', head: 'abc1234' },
-  idle_memory: { kicad_mb: 600, kelvin_mb: 200, runs: 5, source },
-  agent_tokens: { tasks: 7, kelvin: 10000, kicad: 26000, source: { date: source.date, report: 'docs/agent-test.md' } },
+  idle_memory: { kicad_mb: 600, falcon_mb: 200, runs: 5, source },
+  agent_tokens: { tasks: 7, falcon: 10000, kicad: 26000, source: { date: source.date, report: 'docs/agent-test.md' } },
   frame_cpu: { ms: 1.9, p95_ms: 12.4, source },
   rust_lines: { count: 912345, source },
 });
@@ -56,11 +56,11 @@ test('contract: every measured figure on the site comes from the new run, and a 
 
   assert.equal(speed.h2, `Faster on all ${n} measured jobs.`);
   assert.match(speed.footnote, /on an Intel Core i7-1 with Windows, median of 3 timed runs per job after a warm-up, on 5 January 2027\. No compiler was running/);
-  assert.deepEqual(speed.rows.map((r) => [r.kicad, r.kelvin, r.times]), [[20, 2, 10], [20, 2, 10], [30, 2, 15], [20, 2, 10], [20, 2, 10], [20, 2, 10]]);
+  assert.deepEqual(speed.rows.map((r) => [r.kicad, r.falcon, r.times]), [[20, 2, 10], [20, 2, 10], [30, 2, 15], [20, 2, 10], [20, 2, 10], [20, 2, 10]]);
   assert.equal(memory.h2, '67% less memory.');
   assert.match(memory.sub, /median of 5 runs\./);
-  assert.deepEqual([memory.pair.kicad_mb, memory.pair.kelvin_mb], [600, 200]);
-  assert.deepEqual(memory.rows.map((r) => [r.kicad_mb, r.kelvin_mb]), [[400, 100], [400, 100], [400, 100]]);
+  assert.deepEqual([memory.pair.kicad_mb, memory.pair.falcon_mb], [600, 200]);
+  assert.deepEqual(memory.rows.map((r) => [r.kicad_mb, r.falcon_mb]), [[400, 100], [400, 100], [400, 100]]);
   assert.deepEqual(agents.stats[0], { value: '61.5', unit: '%', label: 'fewer tokens than KiCad' });
   assert.equal(agents.stats[1].value, '15');
   assert.match(agents.benchmark, /all seven tasks/);
@@ -72,10 +72,10 @@ test('contract: every measured figure on the site comes from the new run, and a 
   assert.match(alts['memory.h2'][1], /^100\s+MiB where KiCad peaks at 400\s+MiB/);
   assert.match(alts['open.h2'][0], /About 912,000 lines/);
   assert.match(faq.items[0].a, /about 912,000 lines/);
-  assert.deepEqual(every.failed.map((t) => t.replaceAll(' ', ' ')), ['STEP export of the video board hit the 300 s timeout in KiCad. Kelvin finished in 2.00 s.']);
+  assert.deepEqual(every.failed.map((t) => t.replaceAll(' ', ' ')), ['STEP export of the video board hit the 300 s timeout in KiCad. Falcon finished in 2.00 s.']);
   assert.match(out.llms, /\| Gerber export \| 30\.0 s \| 2\.00 s \|/);
   assert.match(out.llms, /\| Zone fill \(in-process timer\) \| 20\.0 s \| 2\.00 s \|/);
-  assert.match(out.llms, /10,000 tokens with Kelvin and 26,000 with KiCad/);
+  assert.match(out.llms, /10,000 tokens with Falcon and 26,000 with KiCad/);
   assert.doesNotMatch(out.llms, /lists \d+ tools/);
   assert.equal(out.every.length, scoreboard.rows.length);
   const gerber = out.every.find((r) => r.job === 'pcb export gerbers' && r.board === JETSON);
@@ -90,7 +90,7 @@ test('contract: the site includes every task in the linked token comparison', ()
   const tasks = [...report.matchAll(/^\| \d+ [^|]+\| ([\d,]+) \| ([\d,]+) \|$/gm)];
   const sum = (column) => tasks.reduce((total, row) => total + Number(row[column].replaceAll(',', '')), 0);
   assert.equal(tasks.length, tokens.tasks);
-  assert.equal(sum(1), tokens.kelvin);
+  assert.equal(sum(1), tokens.falcon);
   assert.equal(sum(2), tokens.kicad);
   assert.equal(published.copy.agents.report, tokens.source.report);
 });
@@ -101,11 +101,11 @@ test('contract: a run that disproves a speed, memory or token claim publishes no
   assert.throws(() => derive({ scoreboard: slower, inputs: inputs(), published, ops }), /not faster on/);
 
   const heavier = run();
-  heavier.rows.find((r) => r.job === 'pcb drc' && r.board === JETSON).kelvin.peak_bytes = 500 * MIB;
+  heavier.rows.find((r) => r.job === 'pcb drc' && r.board === JETSON).falcon.peak_bytes = 500 * MIB;
   assert.throws(() => derive({ scoreboard: heavier, inputs: inputs(), published, ops }), /less memory on pcb drc/);
 
   const tied = inputs();
-  tied.agent_tokens.kelvin = tied.agent_tokens.kicad;
+  tied.agent_tokens.falcon = tied.agent_tokens.kicad;
   assert.throws(() => derive({ scoreboard: run(), inputs: tied, published, ops }), /fewer tokens/);
 });
 
@@ -119,17 +119,17 @@ test('contract: only a new, whole, signed-off run with fresh manual values passe
   gate(good());
   refused((a) => (a.scoreboard.quiet_check = false), /quiet-check/);
   refused((a) => a.scoreboard.rows.push(a.scoreboard.rows[0]), /duplicate/);
-  refused((a) => a.scoreboard.rows[0].kelvin.runs_s.pop(), /samples/);
-  refused((a) => (a.scoreboard.rows[0].kelvin.median_s /= 2), /median/);
+  refused((a) => a.scoreboard.rows[0].falcon.runs_s.pop(), /samples/);
+  refused((a) => (a.scoreboard.rows[0].falcon.median_s /= 2), /median/);
   refused((a) => (a.scoreboard.rows[0].ratio = null), /ratio/);
   refused((a) => (a.scoreboard.rows[0].ratio /= 2), /ratio/);
   refused((a) => (a.scoreboard.rows.find((r) => r.memory_ratio).memory_ratio /= 2), /peak memory/);
   refused((a) => (a.scoreboard.rows.find((r) => r.memory_ratio).kicad.peak_bytes = null), /peak memory/);
-  refused((a) => (a.scoreboard.rows[0].kelvin.runs_s[0] = -1), /samples/);
+  refused((a) => (a.scoreboard.rows[0].falcon.runs_s[0] = -1), /samples/);
   refused((a) => (a.scoreboard.first_per_measured_pair = ['kicad', 'kicad', 'kicad']), /order/);
   refused((a) => {
     a.scoreboard.rows[0].kicad.counts = { violations: 41 };
-    a.scoreboard.rows[0].kelvin.counts = { violations: 0 };
+    a.scoreboard.rows[0].falcon.counts = { violations: 0 };
   }, /different violations/);
   refused((a) => (a.scoreboard.date = a.inputs.scoreboard.date = '2026-11-30T15:09:51'), /published run/);
   refused((a) => (a.inputs.scoreboard.head = 'fff0000'), /another run/);
@@ -148,9 +148,9 @@ test('guide pages repeat the measured figures that copy.json and llms-full.txt p
   const drc = copy.speed.rows.find((r) => r.job === 'Design rule check');
   const tokens = copy.agents.stats.find((s) => s.label.includes('tokens')).value;
   const expected = {
-    'speed/index.html': [`all ${jobs} comparable jobs`, `${speedup}× faster`, `${processes} whole`, `${drc.kicad.toFixed(1)} s`, `${drc.kelvin} s`, `${copy.memory.pair.kicad_mb} MB`, `${copy.memory.pair.kelvin_mb} MB`],
-    'kicad/index.html': [`all ${jobs} measured jobs`, `${speedup}× at the median`, `${drc.kicad.toFixed(1)} s to ${drc.kelvin} s`, `${copy.memory.pair.kicad_mb} MB to ${copy.memory.pair.kelvin_mb} MB`],
-    'mcp/index.html': [`${tokens}% fewer`, Number(json('measured.json').agent_tokens.kelvin).toLocaleString('en-US'), Number(json('measured.json').agent_tokens.kicad).toLocaleString('en-US')],
+    'speed/index.html': [`all ${jobs} comparable jobs`, `${speedup}× faster`, `${processes} whole`, `${drc.kicad.toFixed(1)} s`, `${drc.falcon} s`, `${copy.memory.pair.kicad_mb} MB`, `${copy.memory.pair.falcon_mb} MB`],
+    'kicad/index.html': [`all ${jobs} measured jobs`, `${speedup}× at the median`, `${drc.kicad.toFixed(1)} s to ${drc.falcon} s`, `${copy.memory.pair.kicad_mb} MB to ${copy.memory.pair.falcon_mb} MB`],
+    'mcp/index.html': [`${tokens}% fewer`, Number(json('measured.json').agent_tokens.falcon).toLocaleString('en-US'), Number(json('measured.json').agent_tokens.kicad).toLocaleString('en-US')],
   };
   for (const [page, figures] of Object.entries(expected)) {
     const html = read(page);

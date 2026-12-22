@@ -19,7 +19,7 @@ pub(super) fn exact<'d>(docs: &'d [Doc], word: &str) -> Option<&'d Doc> {
     }
     let name = word.strip_suffix("()").unwrap_or(word);
     if word != name
-        && let Some(hit) = docs.iter().find(|doc| doc.name.strip_prefix("kelvin.") == Some(name))
+        && let Some(hit) = docs.iter().find(|doc| doc.name.strip_prefix("falcon.") == Some(name))
     {
         return Some(hit);
     }
@@ -46,9 +46,9 @@ pub(super) fn batch(docs: &[Doc], query: &str, from: usize, limit: usize) -> Opt
         } else if word.ends_with('s')
             && let Some(kind) = collection(word)
         {
-            needs.push(format!("{word}: kelvin.find({{kind: {:?}}})", kind.singular()));
-            docs.iter().find(|doc| doc.name == "kelvin.find")?
-        } else if named && let Some(doc) = docs.iter().find(|doc| doc.name.strip_prefix("kelvin.") == Some(word)) {
+            needs.push(format!("{word}: falcon.find({{kind: {:?}}})", kind.singular()));
+            docs.iter().find(|doc| doc.name == "falcon.find")?
+        } else if named && let Some(doc) = docs.iter().find(|doc| doc.name.strip_prefix("falcon.") == Some(word)) {
             doc
         } else if compound
             && !word.contains(char::is_whitespace)
@@ -71,7 +71,7 @@ pub(super) fn batch(docs: &[Doc], query: &str, from: usize, limit: usize) -> Opt
     }
     let page: Vec<&Doc> = hits.into_iter().skip(from).take(limit).collect();
     let spent = serde_json::to_vec(&needs).expect("search needs serialize").len();
-    let budget = kelvin_plugins::REPLY_RESULT_BYTES.saturating_sub(spent + ENVELOPE_BYTES).max(MIN_BUDGET_BYTES);
+    let budget = falcon_plugins::REPLY_RESULT_BYTES.saturating_sub(spent + ENVELOPE_BYTES).max(MIN_BUDGET_BYTES);
     let (results, squeezed) = within_budget(&page, budget);
     let next_from = next_from_of(matches, from, results.len());
     let paged = next_from.map(|next| format!("{matches} names. Repeat the query with from: {next} for the remaining contracts."));

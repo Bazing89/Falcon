@@ -22,7 +22,7 @@ MISSING_ERRORS = ("AttributeError", "NotImplementedError")
 STEP_BOX_EXACT = 1e-6
 STEP_BOX_PER_SIDE = 0.2
 STEP_BOX_PREFIX = "step.box."
-RUN_LIMIT = int(os.environ.get("KELVIN_PCBNEW_LIMIT", "1500"))
+RUN_LIMIT = int(os.environ.get("FALCON_PCBNEW_LIMIT", "1500"))
 SCRIPT_BYTES = open(CALLS, "rb").read()
 if os.path.basename(CALLS) in ("calls.py", "extra_only.py"):
     for lane_calls in sorted(glob.glob(os.path.join(HERE, "pyapi*_calls.py"))):
@@ -139,55 +139,55 @@ def step_reference(oracle_calls, name, value):
     return [min(first[axis], second[axis]) for axis in range(3)] + [max(first[axis], second[axis]) for axis in range(3)]
 
 
-def step_equal(oracle_value, kelvin_value, reference):
-    if set(oracle_value) != set(kelvin_value):
+def step_equal(oracle_value, falcon_value, reference):
+    if set(oracle_value) != set(falcon_value):
         return False
-    if any(oracle_value[key] != kelvin_value[key] for key in oracle_value if key != "box"):
+    if any(oracle_value[key] != falcon_value[key] for key in oracle_value if key != "box"):
         return False
-    if reference is None or kelvin_value["box"] is None or oracle_value["box"] is None:
-        return oracle_value["box"] == kelvin_value["box"]
+    if reference is None or falcon_value["box"] is None or oracle_value["box"] is None:
+        return oracle_value["box"] == falcon_value["box"]
     side = max(reference[axis + 3] - reference[axis] for axis in range(3))
-    kelvin_box = kelvin_value["box"]
-    slack = STEP_BOX_EXACT * max(1.0, abs(kelvin_value["scale"]))
-    return all(-slack <= kelvin_box[axis] - reference[axis] <= STEP_BOX_PER_SIDE * side and -slack <= reference[axis + 3] - kelvin_box[axis + 3] <= STEP_BOX_PER_SIDE * side for axis in range(3))
+    falcon_box = falcon_value["box"]
+    slack = STEP_BOX_EXACT * max(1.0, abs(falcon_value["scale"]))
+    return all(-slack <= falcon_box[axis] - reference[axis] <= STEP_BOX_PER_SIDE * side and -slack <= reference[axis + 3] - falcon_box[axis + 3] <= STEP_BOX_PER_SIDE * side for axis in range(3))
 
 
-def classify(oracle, kelvin, reference=None):
-    if kelvin is None:
+def classify(oracle, falcon, reference=None):
+    if falcon is None:
         return "missing", "the call did not run"
-    if oracle["ok"] and kelvin["ok"]:
+    if oracle["ok"] and falcon["ok"]:
         if isinstance(oracle["value"], dict) and "scale" in oracle["value"] and "box" in oracle["value"]:
-            if step_equal(oracle["value"], kelvin["value"], reference):
+            if step_equal(oracle["value"], falcon["value"], reference):
                 return "equal", ""
-            return "different", f"oracle {json.dumps(oracle['value'])[:300]} | reference {reference} | kelvin {json.dumps(kelvin['value'])[:300]}"
-        if oracle["value"] == kelvin["value"]:
+            return "different", f"oracle {json.dumps(oracle['value'])[:300]} | reference {reference} | falcon {json.dumps(falcon['value'])[:300]}"
+        if oracle["value"] == falcon["value"]:
             return "equal", ""
-        return "different", f"oracle {json.dumps(oracle['value'])[:300]} | kelvin {json.dumps(kelvin['value'])[:300]}"
-    if oracle["ok"] and not kelvin["ok"]:
-        if kelvin["error"] in MISSING_ERRORS:
-            return "missing", kelvin["error"]
-        return "different", f"oracle {json.dumps(oracle['value'])[:300]} | kelvin raised {kelvin['error']} {kelvin.get('message', '')[:300]!r}"
-    if not oracle["ok"] and not kelvin["ok"]:
-        if oracle["error"] == kelvin["error"] and oracle.get("message") == kelvin.get("message"):
+        return "different", f"oracle {json.dumps(oracle['value'])[:300]} | falcon {json.dumps(falcon['value'])[:300]}"
+    if oracle["ok"] and not falcon["ok"]:
+        if falcon["error"] in MISSING_ERRORS:
+            return "missing", falcon["error"]
+        return "different", f"oracle {json.dumps(oracle['value'])[:300]} | falcon raised {falcon['error']} {falcon.get('message', '')[:300]!r}"
+    if not oracle["ok"] and not falcon["ok"]:
+        if oracle["error"] == falcon["error"] and oracle.get("message") == falcon.get("message"):
             return "equal", ""
-        return "different", f"oracle raised {oracle['error']} {oracle.get('message', '')[:200]!r} | kelvin raised {kelvin['error']} {kelvin.get('message', '')[:200]!r}"
-    return "different", f"oracle raised {oracle['error']} {oracle.get('message', '')[:300]!r} | kelvin {json.dumps(kelvin['value'])[:300]}"
+        return "different", f"oracle raised {oracle['error']} {oracle.get('message', '')[:200]!r} | falcon raised {falcon['error']} {falcon.get('message', '')[:200]!r}"
+    return "different", f"oracle raised {oracle['error']} {oracle.get('message', '')[:300]!r} | falcon {json.dumps(falcon['value'])[:300]}"
 
 
-def analyse(stem, oracle_run, kelvin_run):
-    oracle, kelvin = parse(oracle_run["output"]), parse(kelvin_run["output"])
+def analyse(stem, oracle_run, falcon_run):
+    oracle, falcon = parse(oracle_run["output"]), parse(falcon_run["output"])
     decode_step_calls(oracle)
-    decode_step_calls(kelvin)
+    decode_step_calls(falcon)
     totals = {"calls": 0, "equal": 0, "different": 0, "missing": 0}
     lines = []
-    for side, parsed, run in (("oracle", oracle, oracle_run), ("kelvin", kelvin, kelvin_run)):
+    for side, parsed, run in (("oracle", oracle, oracle_run), ("falcon", falcon, falcon_run)):
         problem = side_problem(side, parsed, run)
         if problem:
             lines.append(f"different: {stem}: {problem}")
             totals["calls"] += 1
             totals["different"] += 1
-    if oracle["done"] is not None and kelvin["done"] is not None and oracle["done"] != kelvin["done"]:
-        lines.append(f"different: {stem}: the DONE counts differ: oracle {oracle['done']}, kelvin {kelvin['done']}")
+    if oracle["done"] is not None and falcon["done"] is not None and oracle["done"] != falcon["done"]:
+        lines.append(f"different: {stem}: the DONE counts differ: oracle {oracle['done']}, falcon {falcon['done']}")
         totals["calls"] += 1
         totals["different"] += 1
     growth = []
@@ -198,7 +198,7 @@ def analyse(stem, oracle_run, kelvin_run):
             reference = step_reference(oracle["calls"], name, value)
             if reference is not None and ".saved" not in name:
                 growth.append(max(abs(a - b) for a, b in zip(reference, value["box"])))
-        state, detail = classify(oracle["calls"][name], kelvin["calls"].get(name), reference)
+        state, detail = classify(oracle["calls"][name], falcon["calls"].get(name), reference)
         totals["calls"] += 1
         totals[state] += 1
         if state != "equal":
@@ -206,11 +206,11 @@ def analyse(stem, oracle_run, kelvin_run):
     if growth:
         beyond = [size for size in growth if size > STEP_BOX_EXACT]
         lines.append(f"info: {stem}: the box of KiCad differs from its untouched box moved exactly in {len(beyond)} of {len(growth)} STEP model calls, largest {max(growth):.4f} mm")
-    for name in kelvin["order"]:
+    for name in falcon["order"]:
         if name not in oracle["calls"]:
             totals["calls"] += 1
             totals["different"] += 1
-            lines.append(f"different: {stem}: {name}: only kelvin")
+            lines.append(f"different: {stem}: {name}: only falcon")
     return totals, lines
 
 
@@ -239,7 +239,7 @@ def self_check():
     assert totals["different"] == 1 and "no DONE line" in lines[0], (totals, lines)
     totals, lines = analyse("check", fake_run(both, 2), fake_run(both + [("c", 3)], 3))
     assert totals["different"] == 2, (totals, lines)
-    assert any("only kelvin" in line for line in lines) and any("DONE counts differ" in line for line in lines), lines
+    assert any("only falcon" in line for line in lines) and any("DONE counts differ" in line for line in lines), lines
 
 
 def main():
@@ -248,9 +248,9 @@ def main():
         print("pcbnew-compare self-check: ok")
         return 0
     if len(sys.argv) < 4:
-        print("usage: compare.py <kelvin program> <KiCad python wrapper> <board.kicad_pcb>...")
+        print("usage: compare.py <falcon program> <KiCad python wrapper> <board.kicad_pcb>...")
         return 2
-    kelvin, wrapper, boards = sys.argv[1], sys.argv[2], sys.argv[3:]
+    falcon, wrapper, boards = sys.argv[1], sys.argv[2], sys.argv[3:]
     work = tempfile.mkdtemp(prefix="pcbnew-compare-", dir=os.environ.get("TMP"))
     totals = {"calls": 0, "equal": 0, "different": 0, "missing": 0}
     counts = {"zero": 0, "other": 0, "limit": 0, "cached": 0}
@@ -266,8 +266,8 @@ def main():
     for board in boards:
         stem = os.path.splitext(os.path.basename(board))[0]
         oracle_board = copy_project(board, os.path.join(work, "oracle", stem))
-        kelvin_board = copy_project(board, os.path.join(work, "kelvin", stem))
-        oracle_cache = os.environ.get("KELVIN_PCBNEW_ORACLE_CACHE")
+        falcon_board = copy_project(board, os.path.join(work, "falcon", stem))
+        oracle_cache = os.environ.get("FALCON_PCBNEW_ORACLE_CACHE")
         cache_file = os.path.join(oracle_cache, f"{stem}-{SCRIPT_NAME}-{cache_key(board, wrapper)}.jsonl") if oracle_cache else None
         if cache_file and os.path.isfile(cache_file):
             oracle_run = {"output": open(cache_file, encoding="utf-8").read(), "code": 0, "problem": None}
@@ -278,10 +278,10 @@ def main():
             if cache_file and oracle_run["code"] == 0 and parse(oracle_run["output"])["done"] is not None:
                 os.makedirs(oracle_cache, exist_ok=True)
                 open(cache_file, "w", encoding="utf-8").write(oracle_run["output"])
-        environment = dict(os.environ, KELVIN_BINARY=kelvin, KELVIN_PCBNEW_PATH=PACKAGE_PATH)
-        kelvin_run = run_calls([sys.executable, "-I", CALLS, kelvin_board], environment, os.path.join(work, f"{stem}-kelvin.log"))
-        count_run(kelvin_run)
-        board_totals, lines = analyse(stem, oracle_run, kelvin_run)
+        environment = dict(os.environ, FALCON_BINARY=falcon, FALCON_PCBNEW_PATH=PACKAGE_PATH)
+        falcon_run = run_calls([sys.executable, "-I", CALLS, falcon_board], environment, os.path.join(work, f"{stem}-falcon.log"))
+        count_run(falcon_run)
+        board_totals, lines = analyse(stem, oracle_run, falcon_run)
         for line in lines:
             print(line)
         for key in totals:

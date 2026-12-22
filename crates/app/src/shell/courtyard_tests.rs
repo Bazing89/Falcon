@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
 
 use super::keymap::Action;
 use super::{State, open};
@@ -103,7 +103,7 @@ fn place_another_footprint(s: &mut State, pair: &Pair) {
 }
 
 #[test]
-#[ignore = "release: frame budget on jetson, optimized code only: cargo test --profile perf -p kelvin-app --bin kelvin-app a_move_on_a_cold_courtyard_session_of_jetson -- --ignored --nocapture"]
+#[ignore = "release: frame budget on jetson, optimized code only: cargo test --profile perf -p falcon-app --bin falcon-app a_move_on_a_cold_courtyard_session_of_jetson -- --ignored --nocapture"]
 fn a_move_on_a_cold_courtyard_session_of_jetson_starts_within_a_frame_once_the_board_lookups_are_built() {
     const JETSON: &str = "jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_pro";
     let mut warm = cold(JETSON);

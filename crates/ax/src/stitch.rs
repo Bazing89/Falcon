@@ -1,12 +1,12 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::{Call, DocId, Engine};
+use falcon_engine::core::{Call, DocId, Engine};
 use serde_json::{json, Map, Value};
 
 use crate::cli::{Outcome, gate};
 use crate::fab::failure;
 
-const USAGE: &str = "usage: kelvin pcb stitch BOARD --net NAME [--along edge|zone] [--zone UUID] [--spacing MM] [--offset MM]\n\
+const USAGE: &str = "usage: falcon pcb stitch BOARD --net NAME [--along edge|zone] [--zone UUID] [--spacing MM] [--offset MM]\n\
                                               [--via DIAMETER/DRILL] [-o FILE.kicad_pcb] [--dry-run] [--force]\n\
 \n\
 Places stitching vias for a net along the board edge or along a zone outline, 2 mm apart by default,\n\
@@ -93,7 +93,7 @@ pub(crate) fn save(engine: &mut Engine, output: Option<&Path>) -> Result<Vec<Pat
         return Err(format!("{}: -o writes a board, so it needs the extension .kicad_pcb", path.display()));
     }
     engine.backup_before_first_save().map_err(|failed| failed.to_string())?;
-    kelvin_engine::atomic_file::write_text(path, &engine.design().render(DocId::Board)).map_err(|error| format!("{}: {error}", path.display()))?;
+    falcon_engine::atomic_file::write_text(path, &engine.design().render(DocId::Board)).map_err(|error| format!("{}: {error}", path.display()))?;
     Ok(vec![path.to_path_buf()])
 }
 
@@ -159,7 +159,7 @@ mod tests {
         save(&mut engine, Some(&board)).unwrap();
         assert_ne!(std::fs::read_to_string(&board).unwrap(), before);
         assert_eq!(std::fs::read_to_string(&other).unwrap(), before, "the old bytes were never written over");
-        let history = std::process::Command::new("git").arg("-C").arg(directory.join(".history")).args(["show", "Save_before-kelvin_1:b.kicad_pcb"]).output().unwrap();
+        let history = std::process::Command::new("git").arg("-C").arg(directory.join(".history")).args(["show", "Save_before-falcon_1:b.kicad_pcb"]).output().unwrap();
         let zipped = directory.join("b-backups").is_dir();
         assert!(zipped || String::from_utf8_lossy(&history.stdout) == before, "the board as it was is kept");
         std::fs::remove_dir_all(&directory).unwrap();

@@ -2,23 +2,23 @@
 // pcbnew/pcb_table.cpp, pcbnew/pcb_tablecell.cpp, pcbnew/pcb_barcode.cpp and pcbnew/pcb_reference_image.cpp, with
 // the dispatch of `BOARD_ITEM::Serialize` over a footprint's or a board's drawings.
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::barcode::{Barcode, BarcodeEcc, BarcodeKind};
-use kelvin_engine::pcb::footprint::{Footprint, LibId};
-use kelvin_engine::pcb::group::Group;
-use kelvin_engine::pcb::image::ReferenceImage;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::layer::{PcbLayerId, DWGS_USER};
-use kelvin_engine::pcb::point::Point;
-use kelvin_engine::pcb::shape::{LineStyle, Stroke};
-use kelvin_engine::pcb::table::{Table, TableCell};
-use kelvin_engine::pcb::target::Target;
-use kelvin_engine::pcb::text::Text;
-use kelvin_engine::pcb::textbox::TextBox;
-use kelvin_engine::pcb::trigo::{EdaAngle, ANGLE_0};
-use kelvin_engine::pcb::units::{mils_to_iu, mm_to_iu};
-use kelvin_engine::sch::items::{base64_decode, base64_encode};
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::barcode::{Barcode, BarcodeEcc, BarcodeKind};
+use falcon_engine::pcb::footprint::{Footprint, LibId};
+use falcon_engine::pcb::group::Group;
+use falcon_engine::pcb::image::ReferenceImage;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::layer::{PcbLayerId, DWGS_USER};
+use falcon_engine::pcb::point::Point;
+use falcon_engine::pcb::shape::{LineStyle, Stroke};
+use falcon_engine::pcb::table::{Table, TableCell};
+use falcon_engine::pcb::target::Target;
+use falcon_engine::pcb::text::Text;
+use falcon_engine::pcb::textbox::TextBox;
+use falcon_engine::pcb::trigo::{EdaAngle, ANGLE_0};
+use falcon_engine::pcb::units::{mils_to_iu, mm_to_iu};
+use falcon_engine::sch::items::{base64_decode, base64_encode};
 use prost_types::Any;
 
 use super::dimension::{new_dimension, pack_dimension, unpack_dimension};
@@ -56,8 +56,8 @@ pub fn unpack_point(msg: &bt::ReferencePoint) -> Result<Point, UnpackError> {
     })
 }
 
-pub fn pack_target(target: &Target) -> bc::KelvinTarget {
-    bc::KelvinTarget {
+pub fn pack_target(target: &Target) -> bc::FalconTarget {
+    bc::FalconTarget {
         id: pack_kiid(target.uuid),
         shape: i32::from(target.is_x),
         position: pack_vector2(target.pos),
@@ -68,7 +68,7 @@ pub fn pack_target(target: &Target) -> bc::KelvinTarget {
     }
 }
 
-pub fn unpack_target(msg: &bc::KelvinTarget) -> Result<Target, UnpackError> {
+pub fn unpack_target(msg: &bc::FalconTarget) -> Result<Target, UnpackError> {
     Ok(Target {
         is_x: msg.shape != 0,
         pos: unpack_vector2(msg.position.as_ref(), "position")?,
@@ -304,7 +304,7 @@ pub fn unpack_drawing(any: &Any, frame: Option<(V2, PcbLayerId)>, nets: &mut Net
     if let Some(msg) = unpack_any::<bt::BoardTextBox>(any) {
         return Ok(Some(Drawing::TextBox(Box::new(unpack_board_text_box(&msg, TextBox::default())?))));
     }
-    if let Some(msg) = unpack_any::<bc::KelvinTarget>(any) {
+    if let Some(msg) = unpack_any::<bc::FalconTarget>(any) {
         return Ok(Some(Drawing::Target(unpack_target(&msg)?)));
     }
     if let Some(msg) = unpack_any::<bt::Dimension>(any) {

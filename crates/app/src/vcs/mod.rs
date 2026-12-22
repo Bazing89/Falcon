@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 kicad/project_tree_pane.cpp (the Version Control menu, its handlers and the tree's Git status),
 // common/dialogs/git/dialog_git_commit.cpp, dialog_git_switch.cpp and kicad/local_history_pane.cpp: the state of
-// Kelvin's version control panel and the Git calls behind it.
+// Falcon's version control panel and the Git calls behind it.
 
 pub mod compare;
 mod panel;
@@ -14,8 +14,8 @@ use std::collections::BTreeMap;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, Instant};
 
-use kelvin_engine::core::{REWRITES, VcsProject, vcs_call};
-use kelvin_engine::vcs::{ConnType, GitPreferences, Repository, repositories, repository_problem, save_repositories, address_conn_type, flags, git_enabled, git_preferences, integration_disabled, is_private_key_encrypted, set_git_preferences, set_integration_disabled};
+use falcon_engine::core::{REWRITES, VcsProject, vcs_call};
+use falcon_engine::vcs::{ConnType, GitPreferences, Repository, repositories, repository_problem, save_repositories, address_conn_type, flags, git_enabled, git_preferences, integration_disabled, is_private_key_encrypted, set_git_preferences, set_integration_disabled};
 use rune::TextEdit;
 use serde_json::{Value, json};
 
@@ -259,7 +259,7 @@ impl Vcs {
         let kind = self.remote_connection();
         if address.is_empty() {
             Some("Enter the address of the remote repository")
-        } else if kind == 0 && password && user.is_empty() && kelvin_engine::vcs::remote_user(address).is_empty() {
+        } else if kind == 0 && password && user.is_empty() && falcon_engine::vcs::remote_user(address).is_empty() {
             Some("Enter the user name that the password belongs to")
         } else if kind == 1 && !self.remote_key.text.trim().is_empty() && !self.key.readable {
             Some("The key file cannot be read")
@@ -276,7 +276,7 @@ impl Vcs {
         let address = self.remote_url.text.trim();
         let kind = ["https", "ssh", "local"][self.remote_connection()];
         let user = self.remote_user.text.trim();
-        address != kelvin_engine::vcs::address_without_user(&info.remote_url)
+        address != falcon_engine::vcs::address_without_user(&info.remote_url)
             || (kind == "https" && user != info.remote_user)
             || kind != info.connection
             || !self.remote_password.text.is_empty()
@@ -447,7 +447,7 @@ fn report(name: &str, result: &Value) -> Outcome {
         "vcs.commit" | "vcs.amend" => format!("Committed to {}.", text(result, "branch")),
         "vcs.switch" => format!("Switched to {}.", text(result, "branch")),
         "vcs.branch" => format!("Created {}.", text(result, "branch")),
-        "vcs.remote" => format!("The default remote is {}.", kelvin_engine::vcs::address_without_user(&text(result, "origin"))),
+        "vcs.remote" => format!("The default remote is {}.", falcon_engine::vcs::address_without_user(&text(result, "origin"))),
         "vcs.history_restore" => "Restored the snapshot. A snapshot before the restore keeps the files it replaced.".to_owned(),
         "vcs.history_snapshot" => "Snapshot taken.".to_owned(),
         _ => "Done.".to_owned(),
@@ -486,7 +486,7 @@ impl State {
         }
         let waker = self.waker.clone();
         std::thread::Builder::new()
-            .name("kelvin-vcs".into())
+            .name("falcon-vcs".into())
             .spawn(move || {
                 work();
                 if let Some(waker) = waker {
@@ -608,7 +608,7 @@ impl State {
 
     pub fn vcs_prepare_remote(&mut self) {
         let info = self.vcs.info.clone().unwrap_or_default();
-        self.vcs.remote_url = TextEdit::new(kelvin_engine::vcs::address_without_user(&info.remote_url));
+        self.vcs.remote_url = TextEdit::new(falcon_engine::vcs::address_without_user(&info.remote_url));
         self.vcs.remote_user = TextEdit::new(info.remote_user.clone());
         self.vcs.remote_kind = None;
         self.vcs.remote_password = TextEdit::new("");

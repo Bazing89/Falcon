@@ -1,12 +1,12 @@
 [package]
-name = "kelvin-plugins"
+name = "falcon-plugins"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
-kelvin-engine.workspace = true
-kelvin-render.workspace = true
+falcon-engine.workspace = true
+falcon-render.workspace = true
 png.workspace = true
 rquickjs = { version = "0.15", default-features = false, features = ["std", "allocator"] }
 serde.workspace = true

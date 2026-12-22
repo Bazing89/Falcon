@@ -6,9 +6,9 @@ mod fields;
 pub mod scenes;
 mod view;
 
-use kelvin_engine::core::Call;
-use kelvin_engine::font::strings::{EscapeContext, escape_string};
-use kelvin_engine::sch::lib_symbol::{LibSymbol, PowerKind};
+use falcon_engine::core::Call;
+use falcon_engine::font::strings::{EscapeContext, escape_string};
+use falcon_engine::sch::lib_symbol::{LibSymbol, PowerKind};
 use rune::TextEdit;
 use rune_kit::Kit;
 use serde_json::{Value, json};
@@ -163,14 +163,14 @@ impl LibProperties {
             PowerKind::Local => 2,
         };
         let interchangeable = !symbol.units_locked || symbol.unit_count == 1;
-        let name = kelvin_engine::font::strings::unescape_string(&symbol.name);
+        let name = falcon_engine::font::strings::unescape_string(&symbol.name);
         LibProperties {
             library: library.to_owned(),
             symbol: symbol.name.clone(),
             derived: !symbol.parent_name.is_empty(),
             tab: Tab::General,
             name: TextEdit::new(&name),
-            parent: TextEdit::new(&kelvin_engine::font::strings::unescape_string(&symbol.parent_name)),
+            parent: TextEdit::new(&falcon_engine::font::strings::unescape_string(&symbol.parent_name)),
             keywords: TextEdit::new(&symbol.keywords),
             power,
             exclude: [symbol.excluded_from_sim, symbol.excluded_from_bom, symbol.excluded_from_board, symbol.excluded_from_pos_files],
@@ -323,7 +323,7 @@ impl State {
         if name != p.original.name {
             let used = self.engine.as_ref().and_then(|engine| engine.design().library_view(&p.library).ok()).is_some_and(|library| {
                 let wanted = escape_string(&name, EscapeContext::LibId).to_lowercase();
-                library.symbols.iter().any(|other| other.name != p.symbol && kelvin_engine::font::strings::unescape_string(&other.name).to_lowercase() == kelvin_engine::font::strings::unescape_string(&wanted).to_lowercase())
+                library.symbols.iter().any(|other| other.name != p.symbol && falcon_engine::font::strings::unescape_string(&other.name).to_lowercase() == falcon_engine::font::strings::unescape_string(&wanted).to_lowercase())
             });
             if used {
                 return Err(format!("Symbol name '{name}' already in use in library '{}'.", p.library));

@@ -61,7 +61,7 @@ fn import_netlist_reports_the_file_and_the_match_mode_and_a_dry_run_changes_noth
     let run = |engine: &mut super::Engine, args: Value| engine.apply_batch(&[call("board.import_netlist", args)]);
     let by_reference = run(&mut engine, json!({ "netlist": path, "match": "reference", "dry_run": true })).unwrap().output[0].clone();
     let messages: Vec<&str> = by_reference["report"].as_array().unwrap().iter().filter_map(|row| row["message"].as_str()).collect();
-    assert!(messages[0].starts_with("Reading netlist file '") && messages[0].contains("kelvin-import-netlist-"), "{messages:?}");
+    assert!(messages[0].starts_with("Reading netlist file '") && messages[0].contains("falcon-import-netlist-"), "{messages:?}");
     assert_eq!(messages[1], "Using reference designators to match symbols and footprints.");
     let by_stamp = run(&mut engine, json!({ "netlist": path, "dry_run": true })).unwrap().output[0].clone();
     assert_eq!(by_stamp["report"][1]["message"], "Using tstamps (unique IDs) to match symbols and footprints.");

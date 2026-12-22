@@ -3,9 +3,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use kelvin_engine::core::{Autorouted, Call};
-use kelvin_engine::core::job::{Job, Stop};
-use kelvin_engine::geom::V2;
+use falcon_engine::core::{Autorouted, Call};
+use falcon_engine::core::job::{Job, Stop};
+use falcon_engine::geom::V2;
 use serde_json::{Value, json};
 
 use super::super::{Active, autoroute_card, autoroute_keep, autoroute_panel, autoroute_repair, autoroute_review};
@@ -204,8 +204,8 @@ pub fn hand_over(s: &mut State, queue: VecDeque<V2>) {
 
 #[cfg(test)]
 mod tests {
-    use kelvin_engine::kiid::Kiid;
-    use kelvin_engine::pcb::track::BoardTrack;
+    use falcon_engine::kiid::Kiid;
+    use falcon_engine::pcb::track::BoardTrack;
 
     use super::*;
     use crate::shell::open;
@@ -655,9 +655,9 @@ mod tests {
                 args: json!({"ids":[id]}),
             }])
             .unwrap();
-        let before = kelvin_engine::pcb::write_board(engine.design().pcb());
+        let before = falcon_engine::pcb::write_board(engine.design().pcb());
         review::keep(&mut s);
-        assert_eq!(kelvin_engine::pcb::write_board(s.engine.as_ref().unwrap().design().pcb()), before);
+        assert_eq!(falcon_engine::pcb::write_board(s.engine.as_ref().unwrap().design().pcb()), before);
         assert!(s.ui.toasts.last().unwrap().detail.starts_with("The board changed"));
     }
 

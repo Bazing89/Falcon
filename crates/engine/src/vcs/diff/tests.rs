@@ -372,7 +372,7 @@ fn a_brd_file_that_is_not_a_kicad_board_is_refused_with_the_way_to_convert_it() 
     write(temp.path(), "a.brd", "<?xml version=\"1.0\"?><eagle></eagle>");
     let args = ["a.brd".to_string(), "a.brd".to_string()];
     let error = resolve_pair(DocKind::Board, &args, temp.path()).expect("the files exist").diff().unwrap_err().to_string();
-    assert!(error.contains("not a KiCad legacy board") && error.contains("kelvin pcb import"), "{error}");
+    assert!(error.contains("not a KiCad legacy board") && error.contains("falcon pcb import"), "{error}");
 }
 
 #[test]

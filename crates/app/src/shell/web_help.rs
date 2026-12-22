@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 common/tool/common_control.cpp (ShowHelp, GetInvolved, Donate, ReportBug, URL_DOCUMENTATION, URL_GET_INVOLVED, URL_DONATE, m_bugReportUrl, m_bugReportTemplate): the online help, the getting-started guide, the contribution page and the donation page open their page of go.kicad.org in the browser; Report Bug opens the new-issue page of the tracker of Kelvin with the version text of the About dialog in the body.
+// Port of KiCad 10.0.8 common/tool/common_control.cpp (ShowHelp, GetInvolved, Donate, ReportBug, URL_DOCUMENTATION, URL_GET_INVOLVED, URL_DONATE, m_bugReportUrl, m_bugReportTemplate): the online help, the getting-started guide, the contribution page and the donation page open their page of go.kicad.org in the browser; Report Bug opens the new-issue page of the tracker of Falcon with the version text of the About dialog in the body.
 
 use super::keymap::Action;
 use super::{State, View};
@@ -43,7 +43,7 @@ pub fn bug_report_address(tracker: &str, version: &str) -> Option<String> {
 
 impl State {
     pub fn report_bug(&mut self) {
-        let version = super::palette::about::version_info_data("Kelvin");
+        let version = super::palette::about::version_info_data("Falcon");
         match bug_report_address(TRACKER, &version) {
             Some(url) if !rune::is_headless() && !cfg!(test) => {
                 crate::project_manager::files::open_in_system(url.as_ref());

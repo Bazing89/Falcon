@@ -1,7 +1,7 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::mpsc::{Sender, channel};
 
-use kelvin_engine::core::RouteLoan;
+use falcon_engine::core::RouteLoan;
 use rune::Waker;
 use serde_json::Value;
 
@@ -20,7 +20,7 @@ impl Worker {
     pub fn spawn_with(waker: Waker, run: Run) -> Worker {
         let (jobs, queue) = channel::<Job>();
         std::thread::Builder::new()
-            .name("kelvin-router".into())
+            .name("falcon-router".into())
             .spawn(move || {
                 for (mut loan, steps) in queue {
                     let ran = catch_unwind(AssertUnwindSafe(|| {

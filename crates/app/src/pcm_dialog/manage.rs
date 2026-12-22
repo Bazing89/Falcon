@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 kicad/pcm/dialogs/dialog_manage_repositories.cpp (OnAdd, addRepository, OnAddDefault, remove, move up and down, OnSaveClicked) and pcm/dialogs/dialog_pcm.cpp (OnManageRepositoriesClicked).
 
-use kelvin_engine::project::history::ManagerSettings;
+use falcon_engine::project::history::ManagerSettings;
 use rune::TextEdit;
 use serde_json::json;
 

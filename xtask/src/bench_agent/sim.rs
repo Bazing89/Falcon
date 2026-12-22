@@ -272,7 +272,7 @@ mod tests {
             let mut rng = Rng::new(seed);
             let draft = generate(&mut rng).unwrap();
             let Expect::Sim(wanted) = &draft.expect else { panic!("seed {seed} gave no sim job") };
-            let scratch = std::env::temp_dir().join(format!("kelvin-sim-prop-{}-{seed}", std::process::id()));
+            let scratch = std::env::temp_dir().join(format!("falcon-sim-prop-{}-{seed}", std::process::id()));
             let netlist = reference_netlist(wanted);
             let points = run_ngspice(&scratch, &netlist, wanted).unwrap_or_else(|e| panic!("seed {seed}: {e}"));
             let measured = crossing(&points).unwrap_or_else(|| panic!("seed {seed}: no crossing in {} points", points.len()));

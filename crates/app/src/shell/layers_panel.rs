@@ -6,7 +6,7 @@ pub mod objects;
 pub mod presets;
 pub mod viewports;
 
-use kelvin_render::pcb::HighContrastMode;
+use falcon_render::pcb::HighContrastMode;
 use rune::{Color, Cursor, El, col, el, icon, row, spacer, text};
 use rune_kit::{Checkbox, glyphs};
 
@@ -389,7 +389,7 @@ impl State {
 
     pub(crate) fn hidden_view_layers(&self) -> std::collections::HashSet<i32> {
         let mut hidden = self.appearance.hidden.clone();
-        hidden.remove(&kelvin_engine::settings::layer_ids::LAYER_RATSNEST);
+        hidden.remove(&falcon_engine::settings::layer_ids::LAYER_RATSNEST);
         hidden
     }
 

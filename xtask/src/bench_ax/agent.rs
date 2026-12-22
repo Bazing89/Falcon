@@ -13,22 +13,22 @@ pub(crate) const DEFAULT_BUDGET_USD: f64 = 6.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Arm {
-    Kelvin,
+    Falcon,
     Kicad,
 }
 
 impl Arm {
     pub fn parse(word: &str) -> Result<Arm, String> {
         match word {
-            "kelvin" => Ok(Arm::Kelvin),
+            "falcon" => Ok(Arm::Falcon),
             "kicad" => Ok(Arm::Kicad),
-            other => Err(format!("arm {other:?} is not kelvin or kicad")),
+            other => Err(format!("arm {other:?} is not falcon or kicad")),
         }
     }
 
     pub fn name(self) -> &'static str {
         match self {
-            Arm::Kelvin => "kelvin",
+            Arm::Falcon => "falcon",
             Arm::Kicad => "kicad",
         }
     }
@@ -39,15 +39,15 @@ impl Arm {
 }
 
 pub fn mcp_tools() -> &'static str {
-    if std::env::var("KELVIN_MCP_TOOLS").is_ok_and(|word| word == "legacy") { "legacy" } else { "default" }
+    if std::env::var("FALCON_MCP_TOOLS").is_ok_and(|word| word == "legacy") { "legacy" } else { "default" }
 }
 
-fn install_kelvin(client: &Path, kelvin: &Path) -> Result<Value, String> {
+fn install_falcon(client: &Path, falcon: &Path) -> Result<Value, String> {
     let claude = client.join(".claude");
     fs::create_dir_all(&claude).map_err(|e| e.to_string())?;
-    let done = Command::new(kelvin).args(["ax", "setup", "--install", "claude-code"]).env("CLAUDE_CONFIG_DIR", &claude).output().map_err(|e| format!("run {}: {e}", kelvin.display()))?;
+    let done = Command::new(falcon).args(["ax", "setup", "--install", "claude-code"]).env("CLAUDE_CONFIG_DIR", &claude).output().map_err(|e| format!("run {}: {e}", falcon.display()))?;
     if !done.status.success() {
-        return Err(format!("kelvin ax setup failed: {}{}", String::from_utf8_lossy(&done.stdout), String::from_utf8_lossy(&done.stderr)));
+        return Err(format!("falcon ax setup failed: {}{}", String::from_utf8_lossy(&done.stdout), String::from_utf8_lossy(&done.stderr)));
     }
     let written = claude.join(".claude.json");
     let text = fs::read_to_string(&written).map_err(|e| format!("read {}: {e}", written.display()))?;
@@ -55,13 +55,13 @@ fn install_kelvin(client: &Path, kelvin: &Path) -> Result<Value, String> {
     Ok(json!({"mcpServers": registered["mcpServers"]}))
 }
 
-fn tool_path(spec: &ArmSpec, run_dir: &Path, kelvin: Option<&Path>) -> Result<PathBuf, String> {
+fn tool_path(spec: &ArmSpec, run_dir: &Path, falcon: Option<&Path>) -> Result<PathBuf, String> {
     let bin = run_dir.join("bin");
     fs::create_dir_all(&bin).map_err(|e| e.to_string())?;
     for (name, script) in &spec.path_tools {
-        if name == "kelvin" && script.is_empty() {
-            let kelvin = kelvin.ok_or("this arm needs the kelvin binary (--kelvin BIN)")?;
-            write_script(&bin.join(name), &format!("#!/bin/sh\nexec \"{}\" \"$@\"\n", kelvin.display()))?;
+        if name == "falcon" && script.is_empty() {
+            let falcon = falcon.ok_or("this arm needs the falcon binary (--falcon BIN)")?;
+            write_script(&bin.join(name), &format!("#!/bin/sh\nexec \"{}\" \"$@\"\n", falcon.display()))?;
         } else {
             write_script(&bin.join(name), script)?;
         }
@@ -98,17 +98,17 @@ fn write_script(path: &Path, text: &str) -> Result<(), String> {
     Ok(())
 }
 
-pub fn command(spec: &ArmSpec, run_dir: &Path, kelvin: Option<&Path>, model: &str, budget_usd: f64) -> Result<Command, String> {
+pub fn command(spec: &ArmSpec, run_dir: &Path, falcon: Option<&Path>, model: &str, budget_usd: f64) -> Result<Command, String> {
     let work = run_dir.join("work");
     let config = run_dir.join("mcp.json");
     let client = run_dir.join("client");
     let mut servers = json!({"mcpServers": {}});
     for server in &spec.mcp {
         match server {
-            McpServer::Kelvin | McpServer::KelvinSkill => {
-                let kelvin = kelvin.ok_or("this arm needs the kelvin binary (--kelvin BIN)")?;
-                let installed = install_kelvin(&client, kelvin)?;
-                if matches!(server, McpServer::Kelvin) {
+            McpServer::Falcon | McpServer::FalconSkill => {
+                let falcon = falcon.ok_or("this arm needs the falcon binary (--falcon BIN)")?;
+                let installed = install_falcon(&client, falcon)?;
+                if matches!(server, McpServer::Falcon) {
                     servers = installed;
                 }
             }
@@ -122,22 +122,22 @@ pub fn command(spec: &ArmSpec, run_dir: &Path, kelvin: Option<&Path>, model: &st
             }
         }
     }
-    if spec.mcp.iter().any(|server| matches!(server, McpServer::Kelvin)) && spec.instructions == Instructions::None {
+    if spec.mcp.iter().any(|server| matches!(server, McpServer::Falcon)) && spec.instructions == Instructions::None {
         if let Some(entries) = servers["mcpServers"].as_object_mut() {
             for entry in entries.values_mut() {
-                entry["env"]["KELVIN_MCP_INSTRUCTIONS"] = json!("none");
+                entry["env"]["FALCON_MCP_INSTRUCTIONS"] = json!("none");
             }
         }
-        let installed_skill = client.join(".claude/skills/kelvin");
+        let installed_skill = client.join(".claude/skills/falcon");
         if installed_skill.exists() {
-            fs::remove_dir_all(&installed_skill).map_err(|e| format!("remove the installed kelvin skill for the bare arm: {e}"))?;
+            fs::remove_dir_all(&installed_skill).map_err(|e| format!("remove the installed falcon skill for the bare arm: {e}"))?;
         }
     }
     for skill in &spec.skill {
         copy_skill(skill, &client)?;
     }
     crate::bench_ax::write_json(&config, &servers)?;
-    let bin = tool_path(spec, run_dir, kelvin)?;
+    let bin = tool_path(spec, run_dir, falcon)?;
     let path = std::env::join_paths(std::iter::once(bin).chain(std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())))
         .map_err(|e| e.to_string())?;
     let mut command = Command::new(claude_program());
@@ -166,12 +166,12 @@ fn ipc_launcher(run_dir: &Path) -> Result<(), String> {
     fs::write(run_dir.join("ipc-launch.txt"), text).map_err(|e| format!("write {}: {e}", run_dir.join("ipc-launch.txt").display()))
 }
 
-pub fn run(spec: &ArmSpec, run_dir: &Path, kelvin: Option<&Path>, model: &str, budget_usd: f64, limit: Duration) -> Result<Value, String> {
+pub fn run(spec: &ArmSpec, run_dir: &Path, falcon: Option<&Path>, model: &str, budget_usd: f64, limit: Duration) -> Result<Value, String> {
     if spec.host == Host::Mini {
         ipc_launcher(run_dir)?;
         return Err("kicad-ipc runs manually on the Mac mini: follow ipc-launch.txt in the run folder and run the command that --dry prints".into());
     }
-    let command = command(spec, run_dir, kelvin, model, budget_usd)?;
+    let command = command(spec, run_dir, falcon, model, budget_usd)?;
     finish(spec, run_dir, command, model, limit)
 }
 
@@ -190,7 +190,7 @@ pub(crate) fn finish(spec: &ArmSpec, run_dir: &Path, mut command: Command, model
     record["arm"] = json!(spec.name);
     record["model_requested"] = json!(model);
     record["kicad_version"] = json!(kicad_version());
-    if spec.mcp.iter().any(|server| matches!(server, McpServer::Kelvin)) {
+    if spec.mcp.iter().any(|server| matches!(server, McpServer::Falcon)) {
         record["mcp_tools"] = json!(mcp_tools());
         record["mcp_instructions"] = json!(if spec.instructions == Instructions::Full { "full" } else { "none" });
     }
@@ -346,8 +346,8 @@ mod tests {
     #[test]
     fn a_transcript_gives_tokens_calls_and_tool_output() {
         let transcript = [
-            r#"{"type":"system","subtype":"init","model":"claude-sonnet-5-5","claude_code_version":"2.1.336","tools":["Bash","mcp__kelvin__find"],"mcp_servers":[]}"#,
-            r#"{"type":"assistant","message":{"content":[{"type":"text","text":"x"},{"type":"tool_use","name":"mcp__kelvin__find","input":{}}]}}"#,
+            r#"{"type":"system","subtype":"init","model":"claude-sonnet-5-5","claude_code_version":"2.1.336","tools":["Bash","mcp__falcon__find"],"mcp_servers":[]}"#,
+            r#"{"type":"assistant","message":{"content":[{"type":"text","text":"x"},{"type":"tool_use","name":"mcp__falcon__find","input":{}}]}}"#,
             r#"{"type":"user","message":{"content":[{"type":"tool_result","content":[{"type":"text","text":"12345"},{"type":"image","source":{"data":"QUJD"}}]}]}}"#,
             r#"{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"grep SCL /usr/share/kicad/symbols/Sensor.kicad_sym"}}]}}"#,
             r#"{"type":"user","message":{"content":[{"type":"tool_result","content":"abc","is_error":true}]}}"#,

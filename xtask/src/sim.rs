@@ -7,18 +7,18 @@ use std::process::{Command, ExitCode};
 use std::time::Duration;
 use std::{env, fs};
 
-use kelvin_engine::sch::netlist::spice::{
+use falcon_engine::sch::netlist::spice::{
     OPTION_ADJUST_INCLUDE_PATHS, OPTION_SAVE_ALL_CURRENTS, OPTION_SAVE_ALL_DISSIPATIONS, OPTION_SAVE_ALL_EVENTS,
     OPTION_SAVE_ALL_VOLTAGES, OPTION_SIM_COMMAND, SpiceExporter,
 };
 use crate::oracle_run::run_logged;
-use kelvin_engine::project::json;
-use kelvin_engine::sch::netlist::{Netlist, with_netlist};
-use kelvin_engine::sim::simulator::frame::project_compatibility_mode;
-use kelvin_engine::sim::simulator::ngspice::{Ngspice, Session, SimResults};
-use kelvin_engine::sim::simulator::raw::Data;
-use kelvin_engine::sim::simulator::type_to_name;
-use kelvin_engine::sim::simulator::workbook::{Workbook, init_workbook};
+use falcon_engine::project::json;
+use falcon_engine::sch::netlist::{Netlist, with_netlist};
+use falcon_engine::sim::simulator::frame::project_compatibility_mode;
+use falcon_engine::sim::simulator::ngspice::{Ngspice, Session, SimResults};
+use falcon_engine::sim::simulator::raw::Data;
+use falcon_engine::sim::simulator::type_to_name;
+use falcon_engine::sim::simulator::workbook::{Workbook, init_workbook};
 
 const MAX_DEFAULT_REL_ERROR: f64 = 2e-2;
 const TIMEOUT: Duration = Duration::from_secs(300);
@@ -222,7 +222,7 @@ fn kicad_ibis_cache(root: &Path) -> Result<PathBuf, String> {
         return Ok(out);
     }
     let io = |e: std::io::Error| e.to_string();
-    let work = env::temp_dir().join(format!("kelvin-ibis-oracle-{}", std::process::id()));
+    let work = env::temp_dir().join(format!("falcon-ibis-oracle-{}", std::process::id()));
     let project = work.join("project");
     fs::create_dir_all(&project).map_err(io)?;
     let dir = root.parent().ok_or("a schematic has a directory")?;
@@ -321,9 +321,9 @@ impl IbisTally {
         };
         for include in includes {
             let file_name = include.file_name().unwrap_or_default();
-            let kelvin = fs::read(&include).unwrap_or_default();
+            let falcon = fs::read(&include).unwrap_or_default();
             let kicad = fs::read(cache.join(file_name)).unwrap_or_default();
-            if kelvin == kicad && !kicad.is_empty() {
+            if falcon == kicad && !kicad.is_empty() {
                 self.equal += 1;
             } else {
                 self.different.push(format!("{name}: {}", file_name.to_string_lossy()));
@@ -646,18 +646,18 @@ fn unrepeatable_vectors(first: &SimResults, second: &SimResults) -> BTreeSet<Str
 const NGSPICE_RELTOL: f64 = 1e-3;
 const NGSPICE_ABSTOL: f64 = 1e-12;
 
-fn compare_results(kicad: &SimResults, kelvin: &SimResults, unrepeatable: &BTreeSet<String>, tally: &mut VectorTally) -> bool {
-    let (Some(expected), Some(actual)) = (kicad.plot(&kicad.current_plot), kelvin.plot(&kelvin.current_plot)) else {
+fn compare_results(kicad: &SimResults, falcon: &SimResults, unrepeatable: &BTreeSet<String>, tally: &mut VectorTally) -> bool {
+    let (Some(expected), Some(actual)) = (kicad.plot(&kicad.current_plot), falcon.plot(&falcon.current_plot)) else {
         tally.different.push("no current plot".to_string());
         return false;
     };
     let mut same = true;
     let mut names: Vec<&str> = expected.raw.vectors.iter().map(|v| v.name.as_str()).collect();
-    let mut kelvin_names: Vec<&str> = actual.raw.vectors.iter().map(|v| v.name.as_str()).collect();
+    let mut falcon_names: Vec<&str> = actual.raw.vectors.iter().map(|v| v.name.as_str()).collect();
     names.sort();
-    kelvin_names.sort();
-    if names != kelvin_names {
-        tally.different.push(format!("vector names differ: {names:?} against {kelvin_names:?}"));
+    falcon_names.sort();
+    if names != falcon_names {
+        tally.different.push(format!("vector names differ: {names:?} against {falcon_names:?}"));
         return false;
     }
     for vector in &expected.raw.vectors {
@@ -757,18 +757,18 @@ pub fn compare(args: &[&str]) -> ExitCode {
             no_oracle.push(name);
             continue;
         };
-        let kelvin = with_netlist(root, |netlist| {
+        let falcon = with_netlist(root, |netlist| {
             let compatibility = project_compatibility_mode(netlist).setting_commands();
             let mut exporter = SpiceExporter::new(netlist, false);
             let text = exporter.write_netlist(OPTION_SIM_COMMAND);
             Ok((text, compatibility, run_workbook(netlist, &ngspice)))
         });
-        let Ok((kelvin_netlist, compatibility, full)) = kelvin else {
+        let Ok((falcon_netlist, compatibility, full)) = falcon else {
             different_runs += 1;
-            println!("DIFF {name}: Kelvin export failed: {}", kelvin.err().unwrap_or_default());
+            println!("DIFF {name}: Falcon export failed: {}", falcon.err().unwrap_or_default());
             continue;
         };
-        ibis.compare(root, &kelvin_netlist);
+        ibis.compare(root, &falcon_netlist);
         let kicad_netlist = match with_kicad_ibis_cache(root, &kicad_netlist) {
             Ok(netlist) => netlist,
             Err(error) => {
@@ -787,7 +787,7 @@ pub fn compare(args: &[&str]) -> ExitCode {
             Err(error) => frame_failed.push(format!("{name}: {}", error.lines().next().unwrap_or_default())),
         }
         let expected = run_project_netlist(&ngspice, root, &kicad_netlist, compatibility.clone());
-        let actual = run_project_netlist(&ngspice, root, &kelvin_netlist, compatibility.clone());
+        let actual = run_project_netlist(&ngspice, root, &falcon_netlist, compatibility.clone());
         match (expected, actual) {
             (Ok(expected), Ok(actual)) if expected.plots.is_empty() && actual.plots.is_empty() => both_failed.push(name),
             (Ok(expected), Ok(actual)) => {

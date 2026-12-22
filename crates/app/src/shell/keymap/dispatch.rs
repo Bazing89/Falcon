@@ -1,5 +1,5 @@
-use kelvin_engine::action::action_manager::promote_user_bound_frame_action;
-use kelvin_engine::action::{ActionScope, BoundAction, find_action};
+use falcon_engine::action::action_manager::promote_user_bound_frame_action;
+use falcon_engine::action::{ActionScope, BoundAction, find_action};
 use rune::{KeyEvent, Keybind, Tx};
 
 use super::{Action, Area, Binding, Keymap, Scope, frame_of, kicad_chord};
@@ -48,7 +48,7 @@ mod tests {
 
     #[test]
     fn the_redo_key_redoes_in_every_view() {
-        for preset in [Preset::Kelvin, Preset::KiCad] {
+        for preset in [Preset::Falcon, Preset::KiCad] {
             let keymap = Keymap::new(preset);
             let chord = if preset == Preset::KiCad && !cfg!(target_os = "macos") { "mod+y" } else { "mod+shift+z" };
             let event = crate::shell::test_keys::event_of(chord);
@@ -61,7 +61,7 @@ mod tests {
 
     #[test]
     fn a_key_that_delete_shares_with_a_later_named_global_action_deletes_first_as_the_name_order_of_kicad_has_it() {
-        for preset in [Preset::Kelvin, Preset::KiCad] {
+        for preset in [Preset::Falcon, Preset::KiCad] {
             let keymap = Keymap::new(preset);
             let event = crate::shell::test_keys::event_of(if cfg!(target_os = "macos") { "backspace" } else { "delete" });
             for (area, later) in [(Area::Board, "pcbnew.InteractiveSelection.unrouteSegment"), (Area::Schematic, "eeschema.InteractiveDrawingLineWireBus.undoLastSegment")] {

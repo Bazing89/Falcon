@@ -47,7 +47,7 @@ fn read(path: &Path) -> Option<Value> {
 
 fn rows(root: &Path) -> Vec<Row> {
     let mut rows = Vec::new();
-    for arm in ["kelvin", "kicad"] {
+    for arm in ["falcon", "kicad"] {
         let Ok(entries) = fs::read_dir(root.join(arm)) else { continue };
         let mut dirs: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| p.join("run.json").exists()).collect();
         dirs.sort();
@@ -104,7 +104,7 @@ fn median(mut values: Vec<f64>) -> f64 {
 
 fn summary(out: &mut String, rows: &[Row]) {
     out.push_str("| Arm | Pass, all | Pass, dev 1-8 | Pass, held-out 9-12 | Tokens, median | Tokens, total | Fresh input | Cache read | Output | Cost-weighted | Tool calls, total | Wall s, total | Cost USD |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
-    for arm in ["kelvin", "kicad"] {
+    for arm in ["falcon", "kicad"] {
         let mine: Vec<&Row> = rows.iter().filter(|r| r.arm == arm).collect();
         if mine.is_empty() {
             continue;

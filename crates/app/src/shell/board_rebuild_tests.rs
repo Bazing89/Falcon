@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use serde_json::json;
 
 use super::{BOARD, State, View, open};
@@ -149,7 +149,7 @@ fn a_selected_footprint_deleted_while_a_rebuild_runs_is_described_from_the_shown
     assert!(s.engine.as_ref().unwrap().design().pcb().footprints.iter().all(|f| f.uuid != id));
     assert!(largest < s.engine.as_ref().unwrap().design().pcb().footprints.len());
     let (lo, hi) = s.pcb.as_ref().unwrap().footprint_box(largest, false).unwrap();
-    let at = kelvin_engine::geom::V2::new((lo.x + hi.x) / 2, (lo.y + hi.y) / 2);
+    let at = falcon_engine::geom::V2::new((lo.x + hi.x) / 2, (lo.y + hi.y) / 2);
     let picked = super::tools::board::point(&s, at, 1000.0, super::tools::Modifiers::default());
     assert!(picked.kept.iter().chain(&picked.more).any(|c| c.id == id), "a click picks from the drawn board");
     s.finish_board_rebuild();
@@ -174,7 +174,7 @@ fn a_connectivity_result_for_an_older_board_is_dropped_and_not_applied_by_index(
     assert_eq!(drawn(&mut s), drawn_before);
 }
 
-fn picks_at(s: &State, points: &[kelvin_engine::geom::V2]) -> Vec<String> {
+fn picks_at(s: &State, points: &[falcon_engine::geom::V2]) -> Vec<String> {
     let listed = |c: &[super::tools::select::Candidate]| c.iter().map(|c| format!("{} {}", c.id, c.label)).collect::<Vec<_>>();
     points
         .iter()
@@ -190,8 +190,8 @@ fn filled(s: &State) {
     pcb.geometry().fill(pcb.board(), || true);
 }
 
-fn probe_points(s: &State, largest: usize, old_box: (kelvin_engine::geom::V2, kelvin_engine::geom::V2)) -> Vec<kelvin_engine::geom::V2> {
-    use kelvin_engine::geom::V2;
+fn probe_points(s: &State, largest: usize, old_box: (falcon_engine::geom::V2, falcon_engine::geom::V2)) -> Vec<falcon_engine::geom::V2> {
+    use falcon_engine::geom::V2;
     let pcb = s.pcb.as_ref().unwrap();
     let grid = |(lo, hi): (V2, V2)| (0..=6).flat_map(move |i| (0..=6).map(move |j| V2::new(lo.x + (hi.x - lo.x) / 6 * i, lo.y + (hi.y - lo.y) / 6 * j)));
     let centers = (0..pcb.board().footprints.len()).filter_map(|f| pcb.footprint_box(f, false)).map(|(lo, hi)| V2::new((lo.x + hi.x) / 2, (lo.y + hi.y) / 2));
@@ -199,7 +199,7 @@ fn probe_points(s: &State, largest: usize, old_box: (kelvin_engine::geom::V2, ke
     centers.chain(grid(old_box)).chain(grid(pcb.footprint_box(largest, false).unwrap())).chain(pads).collect()
 }
 
-fn picks_as_complete_pick_data(s: &mut State, points: &[kelvin_engine::geom::V2], state: &str) {
+fn picks_as_complete_pick_data(s: &mut State, points: &[falcon_engine::geom::V2], state: &str) {
     let shown = picks_at(s, points);
     s.pcb.as_mut().unwrap().complete_pick_data();
     assert_eq!(shown, picks_at(s, points), "{state}");
@@ -286,9 +286,9 @@ fn a_stepped_layer_opacity_stays_through_display_changes_edits_and_undo_in_the_d
     }
 }
 
-fn pick_points(s: &State) -> Vec<kelvin_engine::geom::V2> {
-    use kelvin_engine::geom::V2;
-    use kelvin_engine::pcb::track::BoardTrack;
+fn pick_points(s: &State) -> Vec<falcon_engine::geom::V2> {
+    use falcon_engine::geom::V2;
+    use falcon_engine::pcb::track::BoardTrack;
     let board = s.engine.as_ref().unwrap().design().pcb();
     let mut points: Vec<V2> = Vec::new();
     for fp in board.footprints.iter() {

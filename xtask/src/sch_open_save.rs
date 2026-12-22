@@ -3,8 +3,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use kelvin_engine::core::Engine;
-use kelvin_engine::sch;
+use falcon_engine::core::Engine;
+use falcon_engine::sch;
 use serde_json::Value;
 
 use crate::sch::{file_version, matches_upgraded, upgraded_schematic};
@@ -35,7 +35,7 @@ struct Tally {
 const KNOWN: &str = include_str!("../fixtures/sch-open-save/known.txt");
 
 pub fn run(filter: Option<&str>) -> ExitCode {
-    let work_root = std::env::temp_dir().join(format!("kelvin-open-save-{}", std::process::id()));
+    let work_root = std::env::temp_dir().join(format!("falcon-open-save-{}", std::process::id()));
     let mut tally = Tally::default();
     for path in super::corpus(&["kicad_sch"]) {
         let display = path.strip_prefix(crate::fs_util::kicad_ref()).unwrap_or(&path).to_string_lossy().replace('\\', "/");

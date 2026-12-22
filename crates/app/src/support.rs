@@ -50,7 +50,7 @@ impl State {
         if crate::dialogs::session_only() || self.first_run.is_some() {
             return;
         }
-        if let Some(dir) = kelvin_engine::project::user_settings_dir() {
+        if let Some(dir) = falcon_engine::project::user_settings_dir() {
             self.support = count_start(&dir);
         }
     }
@@ -69,7 +69,7 @@ impl State {
 
     pub fn support_visit(&mut self, page: &'static str) {
         if !crate::remote_symbols::open_in_browser(page) {
-            self.say(Kind::Refusal { near: None }, "Kelvin", format!("The page could not be opened: {page}"));
+            self.say(Kind::Refusal { near: None }, "Falcon", format!("The page could not be opened: {page}"));
         }
         self.support_never();
     }
@@ -125,7 +125,7 @@ pub fn card(s: &State) -> Option<El> {
             .gap(step::S2)
             .role("status")
             .transition(motion::rise(motion::MODERATE, motion::MODERATE_EXIT, size::DOT))
-            .child(row().px(step::S1).gap(step::S2).items_center().child(text("Enjoying Kelvin?").font(ty::BODY_STRONG).color(c.ink)).child(spacer()).child(close))
+            .child(row().px(step::S1).gap(step::S2).items_center().child(text("Enjoying Falcon?").font(ty::BODY_STRONG).color(c.ink)).child(spacer()).child(close))
             .child(col().px(step::S1).child(text("One person builds it. Your support keeps it going.").font(ty::LABEL).color(c.ink_muted).wrap()))
             .child(row().gap(step::S2).pt(step::S1).child(primary).child(sponsor))
             .child(
@@ -138,7 +138,7 @@ pub fn card(s: &State) -> Option<El> {
 
 pub fn scene(s: &mut State) {
     crate::project_manager::welcome::scene(s);
-    s.support = Support { due: Some((FIRST_AT, std::env::temp_dir().join("kelvin-support-scene"))), helper_launch: false, won: true };
+    s.support = Support { due: Some((FIRST_AT, std::env::temp_dir().join("falcon-support-scene"))), helper_launch: false, won: true };
 }
 
 #[cfg(test)]

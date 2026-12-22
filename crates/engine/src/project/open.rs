@@ -125,7 +125,7 @@ pub fn user_settings_dir() -> Option<PathBuf> {
             .map(PathBuf::from)
             .or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".config")))?
     };
-    Some(config_root.join(crate::settings::settings_manager::KELVIN_CONFIG_DIR).join(version))
+    Some(config_root.join(crate::settings::settings_manager::FALCON_CONFIG_DIR).join(version))
 }
 
 fn read_text(path: &Path) -> Result<String, ProjectError> {
@@ -208,7 +208,7 @@ impl Project {
             Some(path) => match read_text(&path).and_then(|text| LocalSettings::parse(&text).map_err(|error| ProjectError::LocalSettings { path: path.clone(), error })) {
                 Ok(local) => Some(local),
                 Err(error) => {
-                    problems.push(format!("{error}. Kelvin uses the default view settings; the file is left as it is."));
+                    problems.push(format!("{error}. Falcon uses the default view settings; the file is left as it is."));
                     None
                 }
             },

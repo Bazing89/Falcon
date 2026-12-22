@@ -3,7 +3,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use kelvin_plugins::{Broken, Plugin, Registry};
+use falcon_plugins::{Broken, Plugin, Registry};
 use rune::Waker;
 
 const HOT_EVERY: Duration = Duration::from_millis(25);
@@ -57,7 +57,7 @@ impl Watch {
         let alarm = Arc::new(Alarm::default());
         let sleeper = alarm.clone();
         std::thread::Builder::new()
-            .name("kelvin-plugin-watch".into())
+            .name("falcon-plugin-watch".into())
             .spawn(move || {
                 let mut heated: Option<Instant> = None;
                 while !stopped.load(Ordering::Relaxed) {

@@ -1,11 +1,11 @@
 use std::path::{Path, PathBuf};
 
-use kelvin_api::kiapi::board::commands as bc;
-use kelvin_api::kiapi::common::ApiStatusCode;
-use kelvin_api::kiapi::common::commands as cmd;
-use kelvin_api::kiapi::common::types as ct;
-use kelvin_api::server::{ApiServer, request_bytes, response_status_code};
-use kelvin_engine::core::{Call, Engine};
+use falcon_api::kiapi::board::commands as bc;
+use falcon_api::kiapi::common::ApiStatusCode;
+use falcon_api::kiapi::common::commands as cmd;
+use falcon_api::kiapi::common::types as ct;
+use falcon_api::server::{ApiServer, request_bytes, response_status_code};
+use falcon_engine::core::{Call, Engine};
 use serde_json::json;
 
 const BOARD: &str = "pic_programmer.kicad_pcb";
@@ -25,11 +25,11 @@ fn copy_tree(from: &Path, to: &Path) {
 
 fn open_copy(name: &str) -> (ApiServer, PathBuf) {
     let source = PathBuf::from(std::env::var_os("KELVIN_REF").expect("KELVIN_REF is set")).join("kicad/demos/pic_programmer");
-    let directory = std::env::temp_dir().join(format!("kelvin-{name}-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("falcon-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&directory);
     copy_tree(&source, &directory);
     let mut server = ApiServer::new(Engine::open(&directory.join(BOARD)).expect("the board opens"));
-    server.set_save_gate(kelvin_ax::cli::gate::ipc);
+    server.set_save_gate(falcon_ax::cli::gate::ipc);
     (server, directory)
 }
 
@@ -68,7 +68,7 @@ fn send(server: &mut ApiServer, request: impl FnOnce(&str) -> Vec<u8>) -> (Optio
 }
 
 fn checked_save(server: &mut ApiServer) -> (Option<i32>, String) {
-    let message = bc::KelvinCheckedSave { document: Some(board_document()), ..Default::default() };
+    let message = bc::FalconCheckedSave { document: Some(board_document()), ..Default::default() };
     send(server, |token| request_bytes(token, "ipc_checked", &message))
 }
 
@@ -131,7 +131,7 @@ fn checked_ipc_save_rejects_malformed_or_stale_rule_approval_even_on_a_clean_boa
         ("[]", "expected_rules"),
         (r#"[{"path":"board.rules.width","before":0.1,"after":0.2}]"#, "rule_mismatch"),
     ] {
-        let message = bc::KelvinCheckedSave { document: Some(board_document()), expected_rules: expected.into(), ..Default::default() };
+        let message = bc::FalconCheckedSave { document: Some(board_document()), expected_rules: expected.into(), ..Default::default() };
         let (status, reply) = send(&mut server, |token| request_bytes(token, "ipc_checked", &message));
         assert_eq!(status, Some(ApiStatusCode::AsBadRequest as i32), "{expected}: {reply}");
         assert!(reply.contains(reason), "{expected}: {reply}");

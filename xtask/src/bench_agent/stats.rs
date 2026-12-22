@@ -349,12 +349,12 @@ mod tests {
             records.push(record("kicad-skill", seed, true, 1.0));
         }
         for seed in 1..=3 {
-            records.push(record("kelvin", seed, true, 1.0));
+            records.push(record("falcon", seed, true, 1.0));
         }
         for seed in 4..=6 {
-            records.push(record("kelvin", seed, false, 4.0));
+            records.push(record("falcon", seed, false, 4.0));
         }
-        let stats = pair(&records, "kicad-skill", "kelvin");
+        let stats = pair(&records, "kicad-skill", "falcon");
         assert_eq!(stats.pairs, 6);
         assert_eq!((stats.cand_clean, stats.base_clean), (3, 6));
         let tokens = stats.ratios.iter().find(|ratio| ratio.metric == "cost-weighted tokens").expect("tokens ratio");

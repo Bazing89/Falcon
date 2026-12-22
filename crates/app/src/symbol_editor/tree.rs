@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 common/lib_tree_model_adapter.cpp (UpdateSearchString: the rows of the tree under its filter).
 
-use kelvin_engine::library::search::search;
-use kelvin_engine::library::{LibraryKind, LibraryManager};
-use kelvin_engine::sch::lib_symbol::str_num_cmp_ignore_case;
+use falcon_engine::library::search::search;
+use falcon_engine::library::{LibraryKind, LibraryManager};
+use falcon_engine::sch::lib_symbol::str_num_cmp_ignore_case;
 use rune::{Color, Cursor, El, GrowthSpec, Key, col, edit_access, el, icon, row, spacer, text, text_input};
 use rune_kit::glyphs;
 

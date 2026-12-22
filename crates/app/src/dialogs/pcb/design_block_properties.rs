@@ -1,6 +1,6 @@
 // Port of KiCad 10.0.8 common/dialogs/dialog_design_block_properties.cpp (the name, the keywords, the description and the grid of the default fields of a design block, with Add Field, Delete Field, Move Up and Move Down on the chosen row).
 
-use kelvin_engine::core::{ArgDef, ArgKind};
+use falcon_engine::core::{ArgDef, ArgKind};
 use serde_json::{Value, json};
 
 use crate::dialogs::{Button, Control, Dialog, Values, no_close, title_key};

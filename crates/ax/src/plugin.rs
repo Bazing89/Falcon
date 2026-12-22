@@ -2,14 +2,14 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use kelvin_engine::core::{DocId, Engine};
-use kelvin_engine::kiid::Kiid;
-use kelvin_plugins::{FILE_NAME, Failure, Invocation, Level, Mode, Plugin, Registry, Runner, Runtime, Scope, Test, listing, outcome, scope_of};
+use falcon_engine::core::{DocId, Engine};
+use falcon_engine::kiid::Kiid;
+use falcon_plugins::{FILE_NAME, Failure, Invocation, Level, Mode, Plugin, Registry, Runner, Runtime, Scope, Test, listing, outcome, scope_of};
 use serde_json::{Map, Value, json};
 
 use crate::strip::Camera;
 
-const USAGE: &str = "usage: kelvin plugin <command>
+const USAGE: &str = "usage: falcon plugin <command>
   list [--project DIR]                      the installed plugins
   scaffold ID [--project DIR|--dir DIR]     a new plugin (default: the user's plugin folder)
       [--name NAME] [--description TEXT] [--python]
@@ -24,7 +24,7 @@ const USAGE: &str = "usage: kelvin plugin <command>
   trust DIR                                 let a plugin of a project run
   untrust DIR                               take that trust back
   api [--operations]                        script API types or generated operation declarations
-      --manifest                            every field of kelvin-plugin.toml
+      --manifest                            every field of falcon-plugin.toml
       --params PLUGIN                       the params.d.ts of a plugin, from its manifest
       --python [NAME]                       the pcbnew Python package: all of it, a function, class or Class.method
 PLUGIN is a plugin folder or the id of an installed or built-in plugin.";
@@ -44,7 +44,7 @@ pub struct Tested {
 pub fn test(runner: &mut Runner, plugin: &Plugin, board: &Path, params: &Map<String, Value>, selection: &[String], level: Level) -> Result<Tested, Failure> {
     let mut before = None;
     let mut previewed = None;
-    let run = kelvin_plugins::test(runner, plugin, board, params, selection, level, |engine| {
+    let run = falcon_plugins::test(runner, plugin, board, params, selection, level, |engine| {
         before = Camera::of(engine).and_then(|camera| camera.picture(engine).map(|picture| (camera, picture, crate::strip::boxes(engine))));
     })?;
     if plugin.preview.is_some() {
@@ -73,14 +73,14 @@ pub fn test(runner: &mut Runner, plugin: &Plugin, board: &Path, params: &Map<Str
     let mut report = outcome(ran);
     report["plugin"] = json!(format!("{} {}", plugin.manifest.id, plugin.manifest.version));
     if plugin.manifest.runtime == Runtime::Python
-        && let Some(line) = kelvin_plugins::footprint_wizard(&plugin.dir)
+        && let Some(line) = falcon_plugins::footprint_wizard(&plugin.dir)
     {
         report["footprint_wizard"] = json!(line);
     }
     if plugin.manifest.runtime == Runtime::Python {
         match raising_calls(&plugin.dir) {
             Ok(calls) if calls.is_empty() => {}
-            Ok(calls) => report["pcbnew_warnings"] = json!({ "note": "these calls raise when reached: replace or guard them; kelvin plugin api --python NAME describes one", "calls": calls }),
+            Ok(calls) => report["pcbnew_warnings"] = json!({ "note": "these calls raise when reached: replace or guard them; falcon plugin api --python NAME describes one", "calls": calls }),
             Err(why) => report["pcbnew_unchecked"] = json!(why),
         }
     }
@@ -101,15 +101,15 @@ pub fn test(runner: &mut Runner, plugin: &Plugin, board: &Path, params: &Map<Str
             report[name] = value;
         }
     }
-    if let Some(stale) = kelvin_plugins::stale_params_types(&plugin.dir, &plugin.manifest) {
-        report["params_types"] = json!(format!("{0} is older than the manifest and test does not write it: kelvin plugin api --params {1} > {0}", stale.display(), plugin.dir.display()));
+    if let Some(stale) = falcon_plugins::stale_params_types(&plugin.dir, &plugin.manifest) {
+        report["params_types"] = json!(format!("{0} is older than the manifest and test does not write it: falcon plugin api --params {1} > {0}", stale.display(), plugin.dir.display()));
     }
     Ok(Tested { report, png, passed, new_errors })
 }
 
 fn python_scan(argument: &[&std::ffi::OsStr], input: &[&str]) -> Result<Vec<u8>, String> {
-    let mut command = Command::new(kelvin_plugins::python_program());
-    kelvin_engine::offline::tell_child(&mut command);
+    let mut command = Command::new(falcon_plugins::python_program());
+    falcon_engine::offline::tell_child(&mut command);
     let mut child = command
         .args(["-I", "-B", "-c", SCAN])
         .args(argument)
@@ -214,10 +214,10 @@ fn ok(stdout: String) -> Result<Ran, String> {
 fn command(args: &[String]) -> Result<Ran, String> {
     let Some((name, rest)) = args.split_first() else { return Err(USAGE.to_string()) };
     if name == "api" && rest == ["--operations"] {
-        return ok(kelvin_plugins::operation_types::declarations());
+        return ok(falcon_plugins::operation_types::declarations());
     }
     if name == "api" && rest == ["--manifest"] {
-        return ok(kelvin_plugins::MANIFEST_REFERENCE.to_string());
+        return ok(falcon_plugins::MANIFEST_REFERENCE.to_string());
     }
     if name == "api"
         && let [flag, argument] = rest
@@ -225,9 +225,9 @@ fn command(args: &[String]) -> Result<Ran, String> {
     {
         let plugin = find(argument, std::env::current_dir().ok().as_deref()).map_err(|failure| failure.to_string())?;
         if plugin.manifest.runtime != Runtime::Js {
-            return Err(format!("{argument} is a Python plugin: {} types a JavaScript plugin", kelvin_plugins::PARAMS_FILE));
+            return Err(format!("{argument} is a Python plugin: {} types a JavaScript plugin", falcon_plugins::PARAMS_FILE));
         }
-        return ok(kelvin_plugins::params_types(&plugin.manifest));
+        return ok(falcon_plugins::params_types(&plugin.manifest));
     }
     if name == "api"
         && let [flag, wanted @ ..] = rest
@@ -245,23 +245,23 @@ fn command(args: &[String]) -> Result<Ran, String> {
             let project = options.project.clone().or_else(|| std::env::current_dir().ok());
             ok(text(&listing(&Registry::new(project.as_deref()))))
         }
-        "api" => ok(kelvin_plugins::reference::TYPES.to_string()),
+        "api" => ok(falcon_plugins::reference::TYPES.to_string()),
         "scaffold" => {
-            let root = options.dir.clone().unwrap_or_else(|| options.project.as_deref().map_or_else(kelvin_plugins::user_plugins, kelvin_plugins::project_plugins));
+            let root = options.dir.clone().unwrap_or_else(|| options.project.as_deref().map_or_else(falcon_plugins::user_plugins, falcon_plugins::project_plugins));
             let runtime = if options.python { Runtime::Python } else { Runtime::Js };
-            let made = kelvin_plugins::scaffold(&root, &argument()?, options.name.as_deref(), &options.description, runtime).map_err(said)?;
-            ok(format!("created {}\nfiles: {}\nnext: kelvin plugin test {} --board <board.kicad_pcb> --param refs=R*\n", made.dir.display(), made.files.join(", "), made.dir.display()))
+            let made = falcon_plugins::scaffold(&root, &argument()?, options.name.as_deref(), &options.description, runtime).map_err(said)?;
+            ok(format!("created {}\nfiles: {}\nnext: falcon plugin test {} --board <board.kicad_pcb> --param refs=R*\n", made.dir.display(), made.files.join(", "), made.dir.display()))
         }
         "trust" => {
             let dir = PathBuf::from(argument()?);
             let plugin = Plugin::load(&dir, Scope::Project).map_err(said)?;
             allowed_here(&plugin)?;
-            kelvin_plugins::trust(&dir).map_err(said)?;
+            falcon_plugins::trust(&dir).map_err(said)?;
             ok(format!("trusted {} at {}\n", plugin.manifest.id, dir.display()))
         }
         "untrust" => {
             let dir = PathBuf::from(argument()?);
-            let known = kelvin_plugins::untrust(&dir).map_err(said)?;
+            let known = falcon_plugins::untrust(&dir).map_err(said)?;
             ok(format!("{} {}\n", if known { "no longer trusted:" } else { "was not trusted:" }, dir.display()))
         }
         "test" => {
@@ -271,7 +271,7 @@ fn command(args: &[String]) -> Result<Ran, String> {
             let mut tested = test(&mut Runner::default(), &plugin, &board, &options.params, &options.select, Level::All).map_err(said)?;
             if let Some(png) = &tested.png {
                 let id = tested.report["plugin"].as_str().unwrap_or("plugin").split(' ').next().unwrap_or("plugin").to_string();
-                let path = options.png.clone().unwrap_or_else(|| std::env::temp_dir().join(format!("kelvin-plugin-{id}.png")));
+                let path = options.png.clone().unwrap_or_else(|| std::env::temp_dir().join(format!("falcon-plugin-{id}.png")));
                 std::fs::write(&path, png).map_err(|error| format!("{}: {error}", path.display()))?;
                 tested.report["strip"] = json!(path.display().to_string());
             }
@@ -315,7 +315,7 @@ fn command(args: &[String]) -> Result<Ran, String> {
             let shown = Runner::default().preview(&mut engine, &plugin, &options.params, &options.select).map_err(said)?;
             let mut report = json!({ "shapes": shown.shapes.len(), "facts": shown.facts, "problems": shown.problems });
             if let Some(png) = crate::strip::preview(&engine, &shown) {
-                let path = options.png.clone().unwrap_or_else(|| std::env::temp_dir().join(format!("kelvin-plugin-{}-preview.png", plugin.manifest.id)));
+                let path = options.png.clone().unwrap_or_else(|| std::env::temp_dir().join(format!("falcon-plugin-{}-preview.png", plugin.manifest.id)));
                 std::fs::write(&path, png).map_err(|error| format!("{}: {error}", path.display()))?;
                 report["picture"] = json!(path.display().to_string());
             }
@@ -345,7 +345,7 @@ mod tests {
 
     #[test]
     fn contract_plugin_test_warns_of_a_raising_call_only_on_a_known_pcbnew_receiver() {
-        let dir = std::env::temp_dir().join(format!("kelvin-plugin-scan-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("falcon-plugin-scan-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(
             dir.join("p.py"),

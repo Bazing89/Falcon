@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use bytemuck::{Pod, Zeroable};
 
-use kelvin_engine::geom::V2;
+use falcon_engine::geom::V2;
 
 use crate::camera::{Camera, View};
 use crate::encode::{GpuPrim, GpuTri, KIND_EDGE, KIND_SEGMENT};
@@ -308,11 +308,11 @@ impl Renderer {
         let discrete = device.adapter_info().device_type == wgpu::DeviceType::DiscreteGpu;
         let storage = |binding| layout_entry(binding, buffer_type(wgpu::BufferBindingType::Storage { read_only: true }, false));
         let shared_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("kelvin shared"),
+            label: Some("falcon shared"),
             entries: &[layout_entry(0, buffer_type(wgpu::BufferBindingType::Uniform, true)), storage(1), storage(2), storage(3), layout_entry(4, buffer_type(wgpu::BufferBindingType::Uniform, false)), layout_entry(5, buffer_type(wgpu::BufferBindingType::Uniform, false))],
         });
         let layer_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("kelvin layer"),
+            label: Some("falcon layer"),
             entries: &[
                 storage(0),
                 storage(1),
@@ -321,7 +321,7 @@ impl Renderer {
             ],
         });
         let composite_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("kelvin composite"),
+            label: Some("falcon composite"),
             entries: &[
                 layout_entry(0, buffer_type(wgpu::BufferBindingType::Uniform, true)),
                 storage(1),
@@ -332,11 +332,11 @@ impl Renderer {
             ],
         });
         let image_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("kelvin image"),
+            label: Some("falcon image"),
             entries: &[layout_entry(0, buffer_type(wgpu::BufferBindingType::Uniform, false)), layout_entry(1, texture_type(wgpu::TextureViewDimension::D2))],
         });
         let board_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("kelvin board"),
+            label: Some("falcon board"),
             entries: &[
                 layout_entry(0, buffer_type(wgpu::BufferBindingType::Uniform, true)),
                 layout_entry(1, texture_type(wgpu::TextureViewDimension::D2)),
@@ -344,20 +344,20 @@ impl Renderer {
             ],
         });
         let board_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("kelvin board"),
+            label: Some("falcon board"),
             source: wgpu::ShaderSource::Wgsl(include_str!("../shaders/board.wgsl").into()),
         });
         let image_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("kelvin image"),
+            label: Some("falcon image"),
             source: wgpu::ShaderSource::Wgsl(include_str!("../shaders/image.wgsl").into()),
         });
         let image_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("kelvin image"),
+            label: Some("falcon image"),
             bind_group_layouts: &[Some(&image_layout)],
             immediate_size: 0,
         });
         let make_image = || device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("kelvin image"),
+            label: Some("falcon image"),
             layout: Some(&image_pipeline_layout),
             vertex: wgpu::VertexState { module: &image_shader, entry_point: Some("image_vertex"), compilation_options: Default::default(), buffers: &[] },
             primitive: wgpu::PrimitiveState { topology: wgpu::PrimitiveTopology::TriangleStrip, ..Default::default() },
@@ -377,29 +377,29 @@ impl Renderer {
             cache: None,
         });
         let coverage_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("kelvin coverage"),
+            label: Some("falcon coverage"),
             source: wgpu::ShaderSource::Wgsl(include_str!("../shaders/coverage.wgsl").into()),
         });
         let composite_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("kelvin composite"),
+            label: Some("falcon composite"),
             source: wgpu::ShaderSource::Wgsl(include_str!("../shaders/composite.wgsl").into()),
         });
         let coverage_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("kelvin coverage"),
+            label: Some("falcon coverage"),
             bind_group_layouts: &[Some(&shared_layout), Some(&layer_layout)],
             immediate_size: 0,
         });
-        let list_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("kelvin list"), entries: &[storage(0)] });
+        let list_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("falcon list"), entries: &[storage(0)] });
         let writable = |binding| wgpu::BindGroupLayoutEntry { binding, visibility: wgpu::ShaderStages::COMPUTE, ty: buffer_type(wgpu::BufferBindingType::Storage { read_only: false }, false), count: None };
         let near = wgpu::BindGroupLayoutEntry { binding: 3, visibility: wgpu::ShaderStages::COMPUTE, ty: buffer_type(wgpu::BufferBindingType::Storage { read_only: true }, true), count: None };
-        let cull_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("kelvin cull"), entries: &[writable(1), writable(2), near] });
+        let cull_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: Some("falcon cull"), entries: &[writable(1), writable(2), near] });
         let listed_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("kelvin listed"),
+            label: Some("falcon listed"),
             bind_group_layouts: &[Some(&shared_layout), Some(&layer_layout), Some(&list_layout)],
             immediate_size: 0,
         });
         let cull_pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("kelvin cull"),
+            label: Some("falcon cull"),
             bind_group_layouts: &[Some(&shared_layout), Some(&layer_layout), Some(&cull_layout)],
             immediate_size: 0,
         });
@@ -450,7 +450,7 @@ impl Renderer {
         let make_lean = || single.map(|m| {
             let max = wgpu::BlendComponent { src_factor: wgpu::BlendFactor::One, dst_factor: wgpu::BlendFactor::One, operation: wgpu::BlendOperation::Max };
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("kelvin lean"),
+                label: Some("falcon lean"),
                 layout: Some(&listed_pipeline_layout),
                 vertex: wgpu::VertexState { module: &coverage_shader, entry_point: Some("lean_vertex"), compilation_options: Default::default(), buffers: &[] },
                 primitive: wgpu::PrimitiveState { topology: list, ..Default::default() },
@@ -466,9 +466,9 @@ impl Renderer {
                 cache: None,
             })
         });
-        let clear_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("kelvin clear"), bind_group_layouts: &[], immediate_size: 0 });
+        let clear_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: Some("falcon clear"), bind_group_layouts: &[], immediate_size: 0 });
         let make_clear = || device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("kelvin clear"),
+            label: Some("falcon clear"),
             layout: Some(&clear_layout),
             vertex: wgpu::VertexState { module: &coverage_shader, entry_point: Some("clear_vertex"), compilation_options: Default::default(), buffers: &[] },
             primitive: wgpu::PrimitiveState::default(),
@@ -512,19 +512,19 @@ impl Renderer {
             (joined(image), joined(listed), joined(tri), joined(listed_tri), lit.map(joined), joined(lean), joined(clear), joined(cull), joined(cull_tri), tint.map(joined))
         });
         let view = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("kelvin view"),
+            label: Some("falcon view"),
             size: VIEW_STRIDE * VIEW_SLOTS,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
         let moved = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("kelvin moved"),
+            label: Some("falcon moved"),
             size: 16,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
         });
         let placements = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("kelvin placements"),
+            label: Some("falcon placements"),
             size: PLACEMENT_STRIDE * u64::from(PLACEMENTS),
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
@@ -532,14 +532,14 @@ impl Renderer {
         Renderer {
             serial: staged::next_serial(),
             max_binding,
-            empty: storage_buffer(device, "kelvin empty", 64),
+            empty: storage_buffer(device, "falcon empty", 64),
             overflow: None,
             moved,
             moved_by: [0; 2],
-            emphasis: Grown::new(device, "kelvin emphasis", 4096, max_binding),
-            looks: Grown::new(device, "kelvin looks", 4096, max_binding),
-            look_of: Grown::new(device, "kelvin look ids", 4096, max_binding),
-            tones: Grown::new(device, "kelvin tones", 64 * std::mem::size_of::<Tone>() as u64, max_binding),
+            emphasis: Grown::new(device, "falcon emphasis", 4096, max_binding),
+            looks: Grown::new(device, "falcon looks", 4096, max_binding),
+            look_of: Grown::new(device, "falcon look ids", 4096, max_binding),
+            tones: Grown::new(device, "falcon tones", 64 * std::mem::size_of::<Tone>() as u64, max_binding),
             shared_layout,
             layer_layout,
             composite_layout,
@@ -571,7 +571,7 @@ impl Renderer {
             placements,
             placement_cursor: 0,
             cull_allocations: 0,
-            vis_preds: device.create_buffer(&wgpu::BufferDescriptor { label: Some("kelvin visibility predicates"), size: (VIS_PRED_LIMIT * std::mem::size_of::<VisPred>()) as u64, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false }),
+            vis_preds: device.create_buffer(&wgpu::BufferDescriptor { label: Some("falcon visibility predicates"), size: (VIS_PRED_LIMIT * std::mem::size_of::<VisPred>()) as u64, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false }),
             visible_layers: [u32::MAX; 4],
             visible_elements: u32::MAX,
             coverage: None,
@@ -723,7 +723,7 @@ impl Renderer {
         let overview = self.overview.as_ref().filter(|o| o.fresh && o.format == board.format && o.linear == board.linear);
         let under = overview.map(|o| (warp(o, &now, self.used, self.mirror), o.used));
         let bind = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("kelvin board preview"),
+            label: Some("falcon board preview"),
             layout: &self.board_layout,
             entries: &[
                 wgpu::BindGroupEntry {
@@ -776,7 +776,7 @@ impl Renderer {
         let (Some(coverage), Some(paint), Some(lit)) = (&self.coverage, &self.paint, &self.lit) else { return };
         if self.composite_bind.is_none() {
             self.composite_bind = Some(device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("kelvin composite"),
+                label: Some("falcon composite"),
                 layout: &self.composite_layout,
                 entries: &[
                     wgpu::BindGroupEntry {
@@ -804,7 +804,7 @@ impl Renderer {
 
     fn board_pipeline(&self, device: &wgpu::Device, format: wgpu::TextureFormat) -> wgpu::RenderPipeline {
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("kelvin board"),
+            label: Some("falcon board"),
             bind_group_layouts: &[Some(&self.board_layout)],
             immediate_size: 0,
         });
@@ -813,7 +813,7 @@ impl Renderer {
 
     fn composite_pipeline(&self, device: &wgpu::Device, format: wgpu::TextureFormat, two_arrays: bool) -> wgpu::RenderPipeline {
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("kelvin composite"),
+            label: Some("falcon composite"),
             bind_group_layouts: &[Some(&self.composite_layout)],
             immediate_size: 0,
         });
@@ -888,7 +888,7 @@ mod tests {
     #[test]
     fn a_layer_over_the_binding_limit_draws_what_fits_and_reports_the_rest() {
         use crate::scene::{LayerStyle, Shape};
-        use kelvin_engine::geom::V2;
+        use falcon_engine::geom::V2;
         let (device, queue) = crate::headless::headless_device();
         let mut scene = Scene::new([0.0; 3]);
         let layer = scene.add_layer(LayerStyle { color: [1.0; 3], opacity: 1.0, visible: true });

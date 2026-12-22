@@ -31,14 +31,14 @@ const USAGE: &str = "usage: cargo xtask bench-agent list
        cargo xtask bench-agent list-arms
        cargo xtask bench-agent tool-paths
        cargo xtask bench-agent make <family> [--seed N] [--variant generated|frozen|sealed] [--arm ARM] [--from RUN] [--sealed DIR] <dir>
-       cargo xtask bench-agent run <family> --arm ARM --root DIR [--seed N] [--variant ...] [--from RUN] [--sealed DIR] [--kelvin BIN] [--model MODEL] [--timeout SECONDS] [--dry]
+       cargo xtask bench-agent run <family> --arm ARM --root DIR [--seed N] [--variant ...] [--from RUN] [--sealed DIR] [--falcon BIN] [--model MODEL] [--timeout SECONDS] [--dry]
        cargo xtask bench-agent grade <run dir>
        cargo xtask bench-agent report --out FILE <label>=<root>...
        cargo xtask bench-agent suite --plan FILE [--root DIR] [--dry]
-       cargo xtask bench-agent nightly [--kelvin BIN] [--model MODEL] [--root DIR] [--runs DIR] [--date DATE] [--budget USD] [--dry]
+       cargo xtask bench-agent nightly [--falcon BIN] [--model MODEL] [--root DIR] [--runs DIR] [--date DATE] [--budget USD] [--dry]
        cargo xtask bench-agent scoreboard [--check] [--runs DIR] [--out FILE]
        cargo xtask bench-agent claim --baseline ARM --candidate ARM <results>...
-  <family> is design, route, review, change, setup, library, sim, fabcheck or app; ARM is kelvin, kelvin-bare, kelvin-cli, kicad-bare (alias kicad), kicad-skill, kicad-mcp or kicad-ipc.";
+  <family> is design, route, review, change, setup, library, sim, fabcheck or app; ARM is falcon, falcon-bare, falcon-cli, kicad-bare (alias kicad), kicad-skill, kicad-mcp or kicad-ipc.";
 
 struct Flags<'a> {
     seed: Option<u64>,
@@ -47,7 +47,7 @@ struct Flags<'a> {
     model: Option<String>,
     source: Option<PathBuf>,
     root: Option<PathBuf>,
-    kelvin: Option<PathBuf>,
+    falcon: Option<PathBuf>,
     timeout: u64,
     dry: bool,
     rest: Vec<&'a str>,
@@ -66,7 +66,7 @@ fn absolute(path: &str) -> Result<PathBuf, String> {
 }
 
 fn flags<'a>(args: &[&'a str]) -> Result<Flags<'a>, String> {
-    let mut flags = Flags { seed: None, variant: Variant::Generated, arm: "kelvin".to_string(), model: None, source: None, root: None, kelvin: None, timeout: 1800, dry: false, rest: Vec::new() };
+    let mut flags = Flags { seed: None, variant: Variant::Generated, arm: "falcon".to_string(), model: None, source: None, root: None, falcon: None, timeout: 1800, dry: false, rest: Vec::new() };
     let mut words = args.iter();
     while let Some(word) = words.next() {
         let mut value = || words.next().copied().ok_or_else(|| format!("{word} needs a value"));
@@ -88,7 +88,7 @@ fn flags<'a>(args: &[&'a str]) -> Result<Flags<'a>, String> {
                 flags.variant = Variant::Sealed;
             }
             "--root" => flags.root = Some(absolute(value()?)?),
-            "--kelvin" => flags.kelvin = Some(absolute(value()?)?),
+            "--falcon" => flags.falcon = Some(absolute(value()?)?),
             "--timeout" => flags.timeout = value()?.parse().map_err(|_| "--timeout takes seconds".to_string())?,
             "--dry" => flags.dry = true,
             other if other.starts_with("--") => return Err(format!("unknown flag {other}\n{USAGE}")),
@@ -109,7 +109,7 @@ fn list_arms() {
         println!("  note ({} bytes): {}", spec.note.len(), spec.note);
         println!("  tools: {}", spec.tool_list());
         if spec.skill.is_empty() {
-            println!("  skill: {}", if spec.has_skill_tool() { "installed by kelvin ax setup" } else { "none" });
+            println!("  skill: {}", if spec.has_skill_tool() { "installed by falcon ax setup" } else { "none" });
         } else {
             for dir in &spec.skill {
                 let bytes = fs::metadata(dir.join("SKILL.md")).map(|meta| meta.len()).unwrap_or(0);
@@ -174,7 +174,7 @@ fn execute(args: &[&str]) -> Result<ExitCode, String> {
             let flags = flags(rest)?;
             let root = flags.root.clone().ok_or("--root is required")?;
             let model = flags.model.as_deref().unwrap_or(MODEL);
-            run::run(&order(family, &flags)?, &root, flags.kelvin.as_deref(), model, DEFAULT_BUDGET_USD, Duration::from_secs(flags.timeout), flags.dry)?;
+            run::run(&order(family, &flags)?, &root, flags.falcon.as_deref(), model, DEFAULT_BUDGET_USD, Duration::from_secs(flags.timeout), flags.dry)?;
             Ok(ExitCode::SUCCESS)
         }
         ["grade", dir] => {

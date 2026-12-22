@@ -126,7 +126,7 @@ fn a_background_write_leaves_a_stamp_so_the_next_save_is_checked() {
     retitle(&mut engine, "one");
     engine.save_board_later(super::Editor::Board).unwrap().1.unwrap().write().unwrap();
     retitle(&mut engine, "two");
-    engine.save_board_later(super::Editor::Board).expect("Kelvin's own background write is not an outside change").1.unwrap().write().unwrap();
+    engine.save_board_later(super::Editor::Board).expect("Falcon's own background write is not an outside change").1.unwrap().write().unwrap();
     touched_outside(&board);
     retitle(&mut engine, "three");
     assert_eq!(engine.save().unwrap_err().changed_on_disk(), Some([board].as_slice()));
@@ -156,6 +156,6 @@ fn a_save_that_stops_at_one_sheet_does_not_refuse_the_next_save_for_the_files_it
     fs::set_permissions(&sub, locked).unwrap();
     assert!(engine.save().unwrap_err().changed_on_disk().is_none(), "a read-only sheet stops the save");
     fs::set_permissions(&sub, writable).unwrap();
-    engine.save().expect("the sheet that was written is Kelvin's own");
+    engine.save().expect("the sheet that was written is Falcon's own");
     let _ = fs::remove_dir_all(&dir);
 }

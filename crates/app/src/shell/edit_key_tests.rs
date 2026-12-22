@@ -23,8 +23,8 @@ fn board() -> State {
 fn autoplace_gated_replace_cases() {
     let cases: &[(&str, fn())] = &[
         ("rotate_and_field_edit_place_the_fields_again_only_while_the_option_automatically_place_symbol_fields_is_on", || {
-    use kelvin_engine::core::Call;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::core::Call;
+    use falcon_engine::sch::screen::SchItem;
     let mut s = board();
     s.set_view(View::Schematic);
     let document = super::palette::form::sheet_of(&s).0.expect("the sheet has a document");
@@ -49,8 +49,8 @@ fn autoplace_gated_replace_cases() {
     assert_ne!(fields(&s).unwrap(), placed_again, "with the option off the fields turn with the symbol and are not placed again");
 }),
         ("a_unit_change_places_the_fields_again_only_while_the_option_automatically_place_symbol_fields_is_on", || {
-    use kelvin_engine::core::Call;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::core::Call;
+    use falcon_engine::sch::screen::SchItem;
     let mut s = board();
     s.set_view(View::Schematic);
     let document = super::palette::form::sheet_of(&s).0.expect("the sheet has a document");

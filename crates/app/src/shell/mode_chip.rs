@@ -1,4 +1,4 @@
-use kelvin_render::pcb::ZoneDisplayMode;
+use falcon_render::pcb::ZoneDisplayMode;
 use rune::{El, row, text};
 
 use super::keymap::Action;

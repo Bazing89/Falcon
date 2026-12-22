@@ -16,8 +16,8 @@ fn no_args(_: &crate::dialogs::Values, _: &crate::shell::palette::form::Form) ->
 }
 
 static PICK_CONTROLS: [crate::dialogs::Control; 2] = [
-    crate::dialogs::Control::new(kelvin_engine::core::ArgDef::new("footprint", kelvin_engine::core::ArgKind::Text, ""), "Footprint", ""),
-    crate::dialogs::Control::new(kelvin_engine::core::ArgDef::new("companion", kelvin_engine::core::ArgKind::Text, ""), "Companion", ""),
+    crate::dialogs::Control::new(falcon_engine::core::ArgDef::new("footprint", falcon_engine::core::ArgKind::Text, ""), "Footprint", ""),
+    crate::dialogs::Control::new(falcon_engine::core::ArgDef::new("companion", falcon_engine::core::ArgKind::Text, ""), "Companion", ""),
 ];
 
 static PICK_DIALOG: crate::dialogs::Dialog = crate::dialogs::Dialog {
@@ -49,7 +49,7 @@ fn picking_in_the_chooser_runs_the_dialogs_changed() {
     assert!(s.palette.form.is_some(), "the dialog is open");
     crate::shell::chooser::open_for_field(&mut s, "footprint");
     let chooser = s.chooser.as_mut().expect("the chooser is open for the field");
-    chooser.hits = vec![kelvin_engine::library::search::SearchHit { lib_id: "Device:R".into(), library: "Device".into(), name: "R".into(), description: String::new(), keywords: String::new(), score: 0, exact: false, unit: 0, pins: 0 }];
+    chooser.hits = vec![falcon_engine::library::search::SearchHit { lib_id: "Device:R".into(), library: "Device".into(), name: "R".into(), description: String::new(), keywords: String::new(), score: 0, exact: false, unit: 0, pins: 0 }];
     chooser.cursor = 0;
     crate::shell::chooser::pick(&mut s, None);
     let companion = s.palette.form.as_ref().unwrap().values().get("companion").cloned();

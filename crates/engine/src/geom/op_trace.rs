@@ -6,7 +6,7 @@ use std::time::Instant;
 static ENABLED: OnceLock<bool> = OnceLock::new();
 
 pub fn enabled() -> bool {
-    *ENABLED.get_or_init(|| std::env::var_os("KELVIN_FILL_TRACE").is_some())
+    *ENABLED.get_or_init(|| std::env::var_os("FALCON_FILL_TRACE").is_some())
 }
 
 #[derive(Default)]

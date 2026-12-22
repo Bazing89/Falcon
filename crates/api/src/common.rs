@@ -3,12 +3,12 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::core::{Call, Engine};
-use kelvin_engine::drawing_sheet::{Clock, ProjectVars};
-use kelvin_engine::font::strings::{expand_text_vars, ExpandFlags};
-use kelvin_engine::jobs::expand_env_substitutions;
-use kelvin_engine::project::{user_settings_dir, Project};
-use kelvin_engine::text_eval::vcs;
+use falcon_engine::core::{Call, Engine};
+use falcon_engine::drawing_sheet::{Clock, ProjectVars};
+use falcon_engine::font::strings::{expand_text_vars, ExpandFlags};
+use falcon_engine::jobs::expand_env_substitutions;
+use falcon_engine::project::{user_settings_dir, Project};
+use falcon_engine::text_eval::vcs;
 
 use crate::editor::apply_as;
 use crate::kiapi::common::commands as cmd;
@@ -53,7 +53,7 @@ pub(crate) fn beside_program(running: &Path, short_name: &str) -> Option<PathBuf
     let own = |name: &str| running.with_file_name(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     let mut candidates = vec![running.with_file_name(short_name)];
     if own("kicad-cli") == running.with_file_name(short_name) {
-        candidates.push(own("kelvin"));
+        candidates.push(own("falcon"));
     }
     candidates.into_iter().find(|path| path.is_file())
 }

@@ -20,14 +20,14 @@ try {
     $env:TEMP = $TempDirectory
     $env:TMP = $TempDirectory
     $env:KICAD_CLI = "D:/KiCad/bin/kicad-cli.exe"
-    & cargo build -p kelvin-cli -p kelvin-app --bin kelvin --bin kelvin-app
+    & cargo build -p falcon-cli -p falcon-app --bin falcon --bin falcon-app
     if ($LASTEXITCODE -ne 0) {
-        throw "Kelvin build failed with exit code $LASTEXITCODE."
+        throw "Falcon build failed with exit code $LASTEXITCODE."
     }
-    $app = Join-Path $TargetDirectory "debug/kelvin-app.exe"
-    $cli = Join-Path $TargetDirectory "debug/kelvin.exe"
+    $app = Join-Path $TargetDirectory "debug/falcon-app.exe"
+    $cli = Join-Path $TargetDirectory "debug/falcon.exe"
     if (!(Test-Path -LiteralPath $app -PathType Leaf) -or !(Test-Path -LiteralPath $cli -PathType Leaf)) {
-        throw "The build did not produce both Kelvin executables."
+        throw "The build did not produce both Falcon executables."
     }
     & $app
 } finally {

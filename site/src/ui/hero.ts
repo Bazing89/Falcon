@@ -17,7 +17,7 @@ export function buildHero(): HTMLElement {
   const win = place(el('div', 'window tile reveal'), { x: 240, y: 416, w: 1120, fs: T.body });
   const img = el('img');
   setShot(img, 'board', HERO_SIZES);
-  img.alt = 'The PIC programmer board in Kelvin with red and blue traces and the Layers panel open';
+  img.alt = 'The PIC programmer board in Falcon with red and blue traces and the Layers panel open';
   img.width = 2560;
   img.height = 1600;
   img.decoding = 'async';

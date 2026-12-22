@@ -2,7 +2,7 @@ use std::io::Read;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::ax::{AxError, Fault};
+use falcon_engine::ax::{AxError, Fault};
 use serde_json::{Value, json};
 
 use super::clients::{self, Client, Link, Machine};
@@ -41,7 +41,7 @@ fn connect_in(machine: &Machine, client: Client, exe: &str, skill: &str, replace
         return Err(AxError::new(
             Fault::Refused,
             Some(&config.to_string_lossy()),
-            format!("a different kelvin server is already there ({command}); nothing was installed"),
+            format!("a different falcon server is already there ({command}); nothing was installed"),
             "keep it, or run again with --force to replace it (the old file is kept beside it as a .bak file)",
         ));
     }
@@ -55,12 +55,12 @@ fn connect_in(machine: &Machine, client: Client, exe: &str, skill: &str, replace
                     backed_up(&config, &text)?;
                 }
                 let program = program.to_string_lossy().into_owned();
-                let line: &[&str] = if client == Client::ClaudeCode { &["mcp", "add", "--scope", "user", "kelvin", "--", exe, "mcp"] } else { &["mcp", "add", "kelvin", "--", exe, "mcp"] };
+                let line: &[&str] = if client == Client::ClaudeCode { &["mcp", "add", "--scope", "user", "falcon", "--", exe, "mcp"] } else { &["mcp", "add", "falcon", "--", exe, "mcp"] };
                 let command: Vec<&str> = std::iter::once(program.as_str()).chain(line.iter().copied()).collect();
                 register(&command, &machine.programs)
             }
             (None, _) if client == Client::ClaudeCode => mcp_file(&config, exe, client.shape()),
-            (None, _) => Err(AxError::new(Fault::Refused, Some("codex"), "could not find the codex program; nothing was installed", format!("install Codex, or run `codex mcp add kelvin -- {exe} mcp` where it is"))),
+            (None, _) => Err(AxError::new(Fault::Refused, Some("codex"), "could not find the codex program; nothing was installed", format!("install Codex, or run `codex mcp add falcon -- {exe} mcp` where it is"))),
         },
         _ => write_change(preview(machine, client, exe, skill)?),
     };
@@ -94,7 +94,7 @@ fn with_skill(path: &Path, skill: &str, force: bool, register: impl FnOnce() -> 
         ));
     }
     let registered = register()?;
-    let wrote = write_skill(path, skill, held).map_err(|error| AxError::new(Fault::Refused, Some(&path.to_string_lossy()), format!("kelvin is registered ({registered}), but the skill was not written: {}", error.cause), error.hint))?;
+    let wrote = write_skill(path, skill, held).map_err(|error| AxError::new(Fault::Refused, Some(&path.to_string_lossy()), format!("falcon is registered ({registered}), but the skill was not written: {}", error.cause), error.hint))?;
     Ok(vec![registered, wrote])
 }
 
@@ -115,20 +115,20 @@ fn write_skill(path: &Path, skill: &str, held: Skill) -> Result<String, AxError>
     let folder = path.parent().expect("a skill path has a folder");
     std::fs::create_dir_all(folder).map_err(|error| io_error(path, &error, "nothing was written"))?;
     let workflows = super::shell::workflows();
-    let combined = folder.join("kelvin-workflows.md");
-    if upgrade && generated(&combined, b"# Kelvin workflows") {
+    let combined = folder.join("falcon-workflows.md");
+    if upgrade && generated(&combined, b"# Falcon workflows") {
         write_beside(&combined, &workflows, "the workflows were not updated")?;
     }
     for (name, text) in super::shell::topics(&workflows) {
-        write_beside(&folder.join(format!("kelvin-{name}.md")), &text, "the workflow example was not installed")?;
+        write_beside(&folder.join(format!("falcon-{name}.md")), &text, "the workflow example was not installed")?;
     }
-    let api = folder.join("kelvin.d.ts");
-    let operations = folder.join(kelvin_plugins::operation_types::FILE_NAME);
-    if upgrade && (generated(&api, b"/**\n * The Kelvin script API")
-        || generated(&operations, b"// Argument types of every Kelvin command and query"))
+    let api = folder.join("falcon.d.ts");
+    let operations = folder.join(falcon_plugins::operation_types::FILE_NAME);
+    if upgrade && (generated(&api, b"/**\n * The Falcon script API")
+        || generated(&operations, b"// Argument types of every Falcon command and query"))
     {
-        write_beside(&api, kelvin_plugins::reference::TYPES, "the API types were not updated")?;
-        write_beside(&operations, &kelvin_plugins::operation_types::declarations(), "the operation types were not updated")?;
+        write_beside(&api, falcon_plugins::reference::TYPES, "the API types were not updated")?;
+        write_beside(&operations, &falcon_plugins::operation_types::declarations(), "the operation types were not updated")?;
     }
     if current {
         return Ok(format!("kept {}, already current", path.display()));
@@ -174,7 +174,7 @@ fn replace(path: &Path, text: &str) -> Result<(), AxError> {
     let target = target_of(path).map_err(failed)?;
     let original = std::fs::metadata(&target).ok();
     let name = target.file_name().map_or_else(|| "file".into(), |name| name.to_string_lossy().into_owned());
-    let temporary = target.with_file_name(format!(".{name}.kelvin-tmp"));
+    let temporary = target.with_file_name(format!(".{name}.falcon-tmp"));
     let written = write_like(&temporary, text, original.as_ref()).and_then(|()| std::fs::rename(&temporary, &target));
     written.map_err(|error| {
         let _ = std::fs::remove_file(&temporary);
@@ -325,7 +325,7 @@ pub fn preview(machine: &Machine, client: Client, exe: &str, _skill: &str) -> Re
     let mut entry = toml_edit::Table::new();
     entry["command"] = toml_edit::value(exe);
     entry["args"] = toml_edit::value(["mcp"].into_iter().collect::<toml_edit::Array>());
-    servers.insert("kelvin", toml_edit::Item::Table(entry));
+    servers.insert("falcon", toml_edit::Item::Table(entry));
     let after = doc.to_string();
     if clients::codex_entry(&after) != Some((exe.to_owned(), vec!["mcp".to_owned()])) {
         return Err(AxError::new(Fault::Refused, Some("codex"), "could not verify the edit", "check config.toml"));
@@ -346,21 +346,21 @@ fn file_change(path: &Path, exe: &str, shape: Shape) -> Result<Preview, AxError>
     let before = current(path)?;
     let text = before.as_str();
     if text.trim().is_empty() {
-        let after = format!("{{\n  {}: {{\n    \"kelvin\": {}\n  }}\n}}\n", json!(shape.servers), entry_text(exe, "    ", shape));
+        let after = format!("{{\n  {}: {{\n    \"falcon\": {}\n  }}\n}}\n", json!(shape.servers), entry_text(exe, "    ", shape));
         return Ok(Preview { file: path.to_owned(), before, after });
     }
     let config = parsed(text, shape).map_err(|error| failed(format!("the file is not JSON: {error}")))?;
     let mut wanted = config.clone();
     let servers = wanted.as_object_mut().ok_or_else(|| failed("the file is not a JSON object".to_owned()))?.entry(shape.servers).or_insert_with(|| json!({}));
     let servers = servers.as_object_mut().ok_or_else(|| failed(format!("{} is not an object", shape.servers)))?;
-    let kelvin = servers.entry("kelvin").or_insert_with(|| json!({}));
-    let reset = incompatible(kelvin);
+    let falcon = servers.entry("falcon").or_insert_with(|| json!({}));
+    let reset = incompatible(falcon);
     if reset {
-        *kelvin = json!({});
+        *falcon = json!({});
     }
-    let kelvin = kelvin.as_object_mut().ok_or_else(|| failed(format!("{}.kelvin is not an object", shape.servers)))?;
+    let falcon = falcon.as_object_mut().ok_or_else(|| failed(format!("{}.falcon is not an object", shape.servers)))?;
     for (key, value) in wanted_fields(exe, shape) {
-        kelvin.insert(key.to_owned(), value);
+        falcon.insert(key.to_owned(), value);
     }
     if wanted == config {
         return Ok(Preview { file: path.to_owned(), after: before.clone(), before });
@@ -402,22 +402,22 @@ fn entry_text(exe: &str, indent: &str, shape: Shape) -> String {
 pub fn disconnect(machine: &Machine, client: Client, exe: &str) -> Result<(), AxError> {
     let path = client.config(machine);
     let before = current(&path)?;
-    let refused = || AxError::new(Fault::Refused, Some(&path.to_string_lossy()), "the Kelvin entry changed or could not be verified", "check the file before removing the entry");
+    let refused = || AxError::new(Fault::Refused, Some(&path.to_string_lossy()), "the Falcon entry changed or could not be verified", "check the file before removing the entry");
     if client.entry_link(machine, exe) != Link::Connected {
         return Err(refused());
     }
     let after = if client == Client::Codex {
         let mut doc = before.parse::<toml_edit::Document>().map_err(|_| refused())?;
-        doc.get_mut("mcp_servers").and_then(toml_edit::Item::as_table_like_mut).and_then(|servers| servers.remove("kelvin")).ok_or_else(refused)?;
+        doc.get_mut("mcp_servers").and_then(toml_edit::Item::as_table_like_mut).and_then(|servers| servers.remove("falcon")).ok_or_else(refused)?;
         doc.to_string()
     } else {
         let shape = client.shape();
         let mut wanted = parsed(&before, shape).map_err(|_| refused())?;
-        wanted.get_mut(shape.servers).and_then(Value::as_object_mut).and_then(|servers| servers.remove("kelvin")).ok_or_else(refused)?;
+        wanted.get_mut(shape.servers).and_then(Value::as_object_mut).and_then(|servers| servers.remove("falcon")).ok_or_else(refused)?;
         let root = object_at(&before, skip_space(&before, 0, shape), shape).ok_or_else(refused)?;
         let field = root.members.iter().find(|member| member.key == shape.servers).ok_or_else(refused)?;
         let servers = object_at(&before, field.value.start, shape).ok_or_else(refused)?;
-        let index = servers.members.iter().position(|member| member.key == "kelvin").ok_or_else(refused)?;
+        let index = servers.members.iter().position(|member| member.key == "falcon").ok_or_else(refused)?;
         let entry = &servers.members[index];
         let next = skip_space(&before, entry.value.end, shape);
         let mut output = before.clone();
@@ -454,22 +454,22 @@ struct Object {
 fn merged(text: &str, exe: &str, shape: Shape, reset: bool) -> Option<String> {
     let root = object_at(text, skip_space(text, 0, shape), shape)?;
     let Some(servers) = root.members.iter().find(|member| member.key == shape.servers) else {
-        return Some(insert(text, &root, shape.servers, |indent| format!("{{\n{indent}  \"kelvin\": {}\n{indent}}}", entry_text(exe, &format!("{indent}  "), shape))));
+        return Some(insert(text, &root, shape.servers, |indent| format!("{{\n{indent}  \"falcon\": {}\n{indent}}}", entry_text(exe, &format!("{indent}  "), shape))));
     };
     let servers = object_at(text, servers.value.start, shape)?;
-    let Some(kelvin) = servers.members.iter().find(|member| member.key == "kelvin") else {
-        return Some(insert(text, &servers, "kelvin", |indent| entry_text(exe, indent, shape)));
+    let Some(falcon) = servers.members.iter().find(|member| member.key == "falcon") else {
+        return Some(insert(text, &servers, "falcon", |indent| entry_text(exe, indent, shape)));
     };
     if reset {
         let mut out = text.to_owned();
-        out.replace_range(kelvin.value.clone(), &entry_text(exe, &line_indent(text, kelvin.value.start), shape));
+        out.replace_range(falcon.value.clone(), &entry_text(exe, &line_indent(text, falcon.value.start), shape));
         return Some(out);
     }
-    let kelvin = object_at(text, kelvin.value.start, shape)?;
+    let falcon = object_at(text, falcon.value.start, shape)?;
     let mut edits: Vec<(Range<usize>, String)> = Vec::new();
     let mut missing: Vec<(&str, Value)> = Vec::new();
     for (key, value) in wanted_fields(exe, shape) {
-        match kelvin.members.iter().find(|member| member.key == key) {
+        match falcon.members.iter().find(|member| member.key == key) {
             Some(member) => edits.push((member.value.clone(), value.to_string())),
             None => missing.push((key, value)),
         }
@@ -477,9 +477,9 @@ fn merged(text: &str, exe: &str, shape: Shape, reset: bool) -> Option<String> {
     let mut out = text.to_owned();
     if !missing.is_empty() {
         let added: Vec<String> = missing.iter().map(|(key, value)| format!("{}: {value}", json!(key))).collect();
-        match kelvin.members.last() {
+        match falcon.members.last() {
             Some(last) => edits.push((last.value.end..last.value.end, format!(", {}", added.join(", ")))),
-            None => edits.push((kelvin.close..kelvin.close, added.join(", "))),
+            None => edits.push((falcon.close..falcon.close, added.join(", "))),
         }
     }
     edits.sort_by_key(|(range, _)| std::cmp::Reverse(range.start));
@@ -608,25 +608,25 @@ mod tests {
     #[test]
     fn cursor_keeps_the_users_keys_their_order_and_the_entrys_env() {
         let path = crate::ax::tests::scratch("cursor").join("mcp.json");
-        let before = "{\n  \"zzTop\": 1,\n  \"mcpServers\": {\n    \"zeta\": { \"env\": { \"B\": \"1\", \"A\": \"2\" } },\n    \"kelvin\": { \"command\": \"/old/kelvin\", \"args\": [\"serve\"], \"env\": { \"KICAD_CLI\": \"/x/kicad-cli\" } }\n  },\n  \"big\": 12345678901234567890,\n  \"aFirst\": true\n}\n";
+        let before = "{\n  \"zzTop\": 1,\n  \"mcpServers\": {\n    \"zeta\": { \"env\": { \"B\": \"1\", \"A\": \"2\" } },\n    \"falcon\": { \"command\": \"/old/falcon\", \"args\": [\"serve\"], \"env\": { \"KICAD_CLI\": \"/x/kicad-cli\" } }\n  },\n  \"big\": 12345678901234567890,\n  \"aFirst\": true\n}\n";
         std::fs::write(&path, before).unwrap();
-        assert_eq!(mcp_json(&path, "/new/kelvin").unwrap(), format!("updated {}, the old one is {}", path.display(), path.with_extension("json.bak").display()));
+        assert_eq!(mcp_json(&path, "/new/falcon").unwrap(), format!("updated {}, the old one is {}", path.display(), path.with_extension("json.bak").display()));
         assert_eq!(std::fs::read_to_string(path.with_extension("json.bak")).unwrap(), before);
         let after = std::fs::read_to_string(&path).unwrap();
-        assert_eq!(after, before.replace("\"/old/kelvin\"", "\"/new/kelvin\"").replace("[\"serve\"]", "[\"mcp\"]"));
-        assert_eq!(mcp_json(&path, "/new/kelvin").unwrap(), format!("kept {}, already current", path.display()));
+        assert_eq!(after, before.replace("\"/old/falcon\"", "\"/new/falcon\"").replace("[\"serve\"]", "[\"mcp\"]"));
+        assert_eq!(mcp_json(&path, "/new/falcon").unwrap(), format!("kept {}, already current", path.display()));
         let other = "{\n    \"mcpServers\": {\n        \"zeta\": {}\n    },\n    \"aFirst\": 1\n}";
         std::fs::write(&path, other).unwrap();
         mcp_json(&path, "/k").unwrap();
         let after = std::fs::read_to_string(&path).unwrap();
-        assert_eq!(after, "{\n    \"mcpServers\": {\n        \"zeta\": {},\n        \"kelvin\": {\n          \"command\": \"/k\",\n          \"args\": [\"mcp\"]\n        }\n    },\n    \"aFirst\": 1\n}");
+        assert_eq!(after, "{\n    \"mcpServers\": {\n        \"zeta\": {},\n        \"falcon\": {\n          \"command\": \"/k\",\n          \"args\": [\"mcp\"]\n        }\n    },\n    \"aFirst\": 1\n}");
         let fresh = path.with_file_name("fresh.json");
         mcp_json(&fresh, "/k").unwrap();
-        assert_eq!(std::fs::read_to_string(&fresh).unwrap(), "{\n  \"mcpServers\": {\n    \"kelvin\": {\n      \"command\": \"/k\",\n      \"args\": [\"mcp\"]\n    }\n  }\n}\n");
+        assert_eq!(std::fs::read_to_string(&fresh).unwrap(), "{\n  \"mcpServers\": {\n    \"falcon\": {\n      \"command\": \"/k\",\n      \"args\": [\"mcp\"]\n    }\n  }\n}\n");
         std::fs::write(&path, "{\"theme\": \"dark\"}").unwrap();
         mcp_json(&path, "/k").unwrap();
         let after: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        assert_eq!(after, json!({ "theme": "dark", "mcpServers": { "kelvin": { "command": "/k", "args": ["mcp"] } } }));
+        assert_eq!(after, json!({ "theme": "dark", "mcpServers": { "falcon": { "command": "/k", "args": ["mcp"] } } }));
         std::fs::write(&path, "// comment\n{}").unwrap();
         assert!(mcp_json(&path, "/k").unwrap_err().cause.contains("nothing was written"));
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "// comment\n{}");
@@ -635,14 +635,14 @@ mod tests {
     #[test]
     fn a_users_skill_is_kept_unless_forced_and_then_backed_up() {
         let dir = crate::ax::tests::scratch("skill");
-        let path = dir.join("kelvin/SKILL.md");
+        let path = dir.join("falcon/SKILL.md");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, "my own notes").unwrap();
-        let refused = with_skill(&path, "generated", false, || register(&["kelvin-no-such-client"], &[])).unwrap_err();
+        let refused = with_skill(&path, "generated", false, || register(&["falcon-no-such-client"], &[])).unwrap_err();
         assert!(refused.cause.contains("nothing was installed"), "{}", refused.cause);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "my own notes");
-        let unregistered = with_skill(&path, "generated", true, || register(&["kelvin-no-such-client"], &[])).unwrap_err();
-        assert!(unregistered.cause.contains("could not run kelvin-no-such-client") && unregistered.cause.contains("nothing was installed"), "{}", unregistered.cause);
+        let unregistered = with_skill(&path, "generated", true, || register(&["falcon-no-such-client"], &[])).unwrap_err();
+        assert!(unregistered.cause.contains("could not run falcon-no-such-client") && unregistered.cause.contains("nothing was installed"), "{}", unregistered.cause);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "my own notes");
         assert!(!path.with_extension("md.bak").exists());
         let wrote = write_skill(&path, "generated", Skill::Theirs("my own notes".to_owned())).unwrap();
@@ -657,18 +657,18 @@ mod tests {
     }
 
     #[test]
-    fn an_earlier_kelvin_skill_is_replaced_without_force_and_kept_as_a_backup() {
+    fn an_earlier_falcon_skill_is_replaced_without_force_and_kept_as_a_backup() {
         let dir = crate::ax::tests::scratch("skill-earlier");
-        let path = dir.join("kelvin/SKILL.md");
+        let path = dir.join("falcon/SKILL.md");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         let skill = super::super::shell::skill();
         let shipped = [
-            "Read, check, picture, compare and edit KiCad designs with the kelvin CLI. Use for any task on a .kicad_pro file.",
+            "Read, check, picture, compare and edit KiCad designs with the falcon CLI. Use for any task on a .kicad_pro file.",
             "Use for any task on a KiCad design (.kicad_pro, .kicad_pcb, .kicad_sch, .kicad_sym, .kicad_mod): reading or editing a board.",
-            "KiCad designs through the kelvin shell commands, for when the kelvin MCP tools (open, do, render, search) are not connected.",
+            "KiCad designs through the falcon shell commands, for when the falcon MCP tools (open, do, render, search) are not connected.",
         ];
         for (at, description) in shipped.iter().enumerate() {
-            let earlier = format!("---\nname: kelvin\ndescription: {description}\n---\n\n# Kelvin\nold tools and a line its user added\n");
+            let earlier = format!("---\nname: falcon\ndescription: {description}\n---\n\n# Falcon\nold tools and a line its user added\n");
             std::fs::write(&path, &earlier).unwrap();
             let done = with_skill(&path, &skill, false, || Ok("registered".to_owned())).unwrap();
             let backup = path.with_extension(if at == 0 { "md.bak".to_owned() } else { format!("md.bak{}", at + 1) });
@@ -676,32 +676,32 @@ mod tests {
             assert_eq!(std::fs::read_to_string(&path).unwrap(), skill);
             assert_eq!(std::fs::read_to_string(&backup).unwrap(), earlier);
         }
-        let api = path.with_file_name("kelvin.d.ts");
+        let api = path.with_file_name("falcon.d.ts");
         assert!(!api.exists());
         for (name, heading) in [("design", "New design"), ("settings", "Project setup"), ("routing", "Routing and repair"), ("delivery", "Deliver")] {
-            let file = format!("kelvin-{name}.md");
+            let file = format!("falcon-{name}.md");
             assert!(skill.contains(&file));
             let text = std::fs::read_to_string(path.with_file_name(file)).unwrap();
             assert!(text.contains(&format!("## {heading}\n")));
             assert!(!text.contains("## Simulation\n"));
         }
-        std::fs::write(&api, "/**\n * The Kelvin script API\n */\n// outdated").unwrap();
+        std::fs::write(&api, "/**\n * The Falcon script API\n */\n// outdated").unwrap();
         with_skill(&path, &skill, false, || Ok("registered".to_owned())).unwrap();
-        assert_eq!(std::fs::read_to_string(&api).unwrap(), kelvin_plugins::reference::TYPES);
+        assert_eq!(std::fs::read_to_string(&api).unwrap(), falcon_plugins::reference::TYPES);
         std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
     fn a_users_edit_to_an_installed_type_file_is_kept_as_a_backup() {
         let dir = crate::ax::tests::scratch("skill-types");
-        let path = dir.join("kelvin/SKILL.md");
+        let path = dir.join("falcon/SKILL.md");
         write_skill(&path, "generated", Skill::Absent).unwrap();
-        let combined = path.with_file_name("kelvin-workflows.md");
-        std::fs::write(&combined, "# Kelvin workflows\nold workflows").unwrap();
-        std::fs::write(path.with_file_name("kelvin.d.ts"), kelvin_plugins::reference::TYPES).unwrap();
+        let combined = path.with_file_name("falcon-workflows.md");
+        std::fs::write(&combined, "# Falcon workflows\nold workflows").unwrap();
+        std::fs::write(path.with_file_name("falcon.d.ts"), falcon_plugins::reference::TYPES).unwrap();
         write_skill(&path, "generated", Skill::Current).unwrap();
         assert_eq!(std::fs::read_to_string(combined).unwrap(), super::super::shell::workflows());
-        for name in ["kelvin.d.ts", kelvin_plugins::operation_types::FILE_NAME] {
+        for name in ["falcon.d.ts", falcon_plugins::operation_types::FILE_NAME] {
             let installed = path.with_file_name(name);
             let shipped = std::fs::read_to_string(&installed).unwrap();
             std::fs::write(&installed, "my own types").unwrap();
@@ -728,9 +728,9 @@ mod tests {
             }
             assert!(total < 64 * 1024, "{total} bytes");
         }
-        let api = dir.join("kelvin.d.ts");
-        let combined = dir.join("kelvin-workflows.md");
-        let operations = dir.join(kelvin_plugins::operation_types::FILE_NAME);
+        let api = dir.join("falcon.d.ts");
+        let combined = dir.join("falcon-workflows.md");
+        let operations = dir.join(falcon_plugins::operation_types::FILE_NAME);
         std::fs::write(&api, "private").unwrap();
         std::fs::write(&combined, "private guide").unwrap();
         for installed in [Skill::Absent, Skill::Current] {
@@ -758,7 +758,7 @@ mod tests {
         let told = mcp_json(&link, "/k").unwrap();
         assert!(std::fs::symlink_metadata(&link).unwrap().file_type().is_symlink(), "{told}");
         let after: Value = serde_json::from_str(&std::fs::read_to_string(&dotfiles).unwrap()).unwrap();
-        assert_eq!(after["mcpServers"]["kelvin"], json!({ "command": "/k", "args": ["mcp"] }));
+        assert_eq!(after["mcpServers"]["falcon"], json!({ "command": "/k", "args": ["mcp"] }));
         assert_eq!(after["mcpServers"]["other"]["env"]["API_KEY"], "secret");
         let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
         assert_eq!(mode(&dotfiles), 0o600);
@@ -767,7 +767,7 @@ mod tests {
         assert_eq!((std::fs::read_to_string(&backup).unwrap().as_str(), mode(&backup)), (before, 0o600));
         let left: Vec<_> = std::fs::read_dir(dotfiles.parent().unwrap()).unwrap().flatten().map(|entry| entry.file_name()).collect();
         assert_eq!(left, [std::ffi::OsString::from("mcp.json")]);
-        let skill = dir.join("skills/kelvin/SKILL.md");
+        let skill = dir.join("skills/falcon/SKILL.md");
         std::fs::create_dir_all(skill.parent().unwrap()).unwrap();
         std::fs::write(dir.join("dotfiles/SKILL.md"), "mine").unwrap();
         std::os::unix::fs::symlink("../../dotfiles/SKILL.md", &skill).unwrap();
@@ -786,13 +786,13 @@ mod tests {
     #[test]
     fn droid_gets_its_config_file_and_its_skill_and_a_path_with_spaces_stays_one_command() {
         let home = crate::ax::tests::scratch("droid");
-        let exe = "C:\\Program Files\\Kelvin\\kelvin.exe";
+        let exe = "C:\\Program Files\\Falcon\\falcon.exe";
         let machine = Machine::at(&home);
         let done = install_in(&machine, "droid", exe, "generated", false).unwrap();
-        let (config, skill) = (home.join(".factory/mcp.json"), home.join(".factory/skills/kelvin/SKILL.md"));
+        let (config, skill) = (home.join(".factory/mcp.json"), home.join(".factory/skills/falcon/SKILL.md"));
         assert_eq!(done, [format!("wrote {}", config.display()), format!("wrote {}", skill.display())]);
         let written: Value = serde_json::from_str(&std::fs::read_to_string(&config).unwrap()).unwrap();
-        assert_eq!(written, json!({ "mcpServers": { "kelvin": { "command": exe, "args": ["mcp"] } } }));
+        assert_eq!(written, json!({ "mcpServers": { "falcon": { "command": exe, "args": ["mcp"] } } }));
         assert_eq!(std::fs::read_to_string(&skill).unwrap(), "generated");
         std::fs::write(&skill, "my own notes").unwrap();
         std::fs::remove_file(&config).unwrap();
@@ -805,7 +805,7 @@ mod tests {
 
     #[test]
     fn a_client_that_refuses_reports_its_own_words() {
-        let failed = register(&["sh", "-c", "echo 'MCP server kelvin already exists' >&2; exit 1"], &[PathBuf::from("/bin"), PathBuf::from("/usr/bin")]).unwrap_err();
-        assert!(failed.cause.contains("MCP server kelvin already exists") && failed.cause.contains("nothing was installed"), "{}", failed.cause);
+        let failed = register(&["sh", "-c", "echo 'MCP server falcon already exists' >&2; exit 1"], &[PathBuf::from("/bin"), PathBuf::from("/usr/bin")]).unwrap_err();
+        assert!(failed.cause.contains("MCP server falcon already exists") && failed.cause.contains("nothing was installed"), "{}", failed.cause);
     }
 }

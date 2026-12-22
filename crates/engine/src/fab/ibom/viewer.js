@@ -26,7 +26,7 @@
   unpack($("#data").textContent.trim()).then(run).catch((error) => fail(error.message));
 
   function run(data) {
-    const storageKey = "kelvin-ibom:" + data.file;
+    const storageKey = "falcon-ibom:" + data.file;
     const store = {
       read() {
         try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { return {}; }

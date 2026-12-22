@@ -1,5 +1,5 @@
-use kelvin_engine::ax::{Doc, merged, needs, operation_guide};
-use kelvin_engine::core::Engine;
+use falcon_engine::ax::{Doc, merged, needs, operation_guide};
+use falcon_engine::core::Engine;
 use serde_json::{Value, json};
 
 use super::tests::{copied, scratch};
@@ -43,9 +43,9 @@ fn looked_up(name: &str) -> Value {
 
 #[test]
 fn an_exact_name_gives_the_whole_text_of_the_build_example_and_of_every_argument() {
-    let types = include_str!("../../../plugins/kelvin.d.ts");
-    let example = types.lines().find_map(|line| line.trim().strip_prefix("* kelvin.build(")).expect("kelvin.d.ts has a build example");
-    let build = looked_up("kelvin.build");
+    let types = include_str!("../../../plugins/falcon.d.ts");
+    let example = types.lines().find_map(|line| line.trim().strip_prefix("* falcon.build(")).expect("falcon.d.ts has a build example");
+    let build = looked_up("falcon.build");
     let about = build["about"].as_str().unwrap();
     assert!(about.contains(example) && about.ends_with("fix: string }[] };"), "{build}");
 
@@ -56,7 +56,7 @@ fn an_exact_name_gives_the_whole_text_of_the_build_example_and_of_every_argument
     assert_eq!(args.len(), 9, "{route}");
     assert_eq!(args[2], "waypoints?: anchor[]. Points the pair passes on the way, in order: each [x, y] in nanometres or REF:PIN. Omit to go straight from `from` to `to`; an empty list is refused.");
     assert_eq!(args[8], r#"mode?: walkaround|shove|mark_obstacles. How obstacles are handled: walkaround goes around them, shove may move other tracks and vias, mark_obstacles keeps the path and marks collisions. Default "walkaround"."#);
-    assert_eq!(looked_up("constraints.set")["read"], json!(r#"kelvin.query("setup", {page: "constraints"})"#));
+    assert_eq!(looked_up("constraints.set")["read"], json!(r#"falcon.query("setup", {page: "constraints"})"#));
 }
 
 #[test]
@@ -69,7 +69,7 @@ fn the_read_and_edit_example_of_footprint_fields_changes_the_value_when_a_script
         footprint.fields[1].text.base.text.clone()
     };
     assert_ne!(value(&engine), "22k");
-    crate::codemode::execute(&mut Default::default(), Some(&mut engine), json!({ "code": code }), kelvin_plugins::Level::All).unwrap();
+    crate::codemode::execute(&mut Default::default(), Some(&mut engine), json!({ "code": code }), falcon_plugins::Level::All).unwrap();
     assert_eq!(value(&engine), "22k");
 }
 
@@ -103,7 +103,7 @@ fn a_described_task_finds_an_acceptable_operation_and_a_read_is_never_answered_w
         if top.first().is_some_and(|name| forbid.split(' ').any(|no| no == name)) {
             wrong.push(format!("{need}: first is {}", top[0]));
         }
-        if effect == "read" && format!("{} {}", reply["needs"], reply["recipe"]).contains("kelvin.apply") {
+        if effect == "read" && format!("{} {}", reply["needs"], reply["recipe"]).contains("falcon.apply") {
             wrong.push(format!("{need}: a read got a write: {reply}"));
         }
     }
@@ -175,14 +175,14 @@ fn hiding_a_label_leads_with_the_patch_and_showing_it_leads_with_the_read() {
     let docs = crate::codemode::docs();
     let hide = replied(&docs, "hide R1's reference, leave the value", 5);
     let patch = hide["needs"][0].as_str().unwrap();
-    for part in ["board.patch_fields [edit]", r#"changes: [{footprint: "pcb:R1", field: "Reference", shown: false}]"#, r#"read: kelvin.query("board.footprint_field_table""#, "preview: true"] {
+    for part in ["board.patch_fields [edit]", r#"changes: [{footprint: "pcb:R1", field: "Reference", shown: false}]"#, r#"read: falcon.query("board.footprint_field_table""#, "preview: true"] {
         assert!(patch.contains(part), "{part:?} is not in {patch:?}");
     }
     assert!(hide["needs"][1].as_str().unwrap().contains("leave the value: a limit"), "{hide}");
 
     let show = replied(&docs, "show R1's reference", 5);
     assert_eq!(ranked_names(&show)[0], "board.footprint_field_table", "{show}");
-    assert!(show["needs"][0].as_str().unwrap().contains(r#"kelvin.query("board.footprint_field_table", {footprint: "R1"})"#), "{show}");
+    assert!(show["needs"][0].as_str().unwrap().contains(r#"falcon.query("board.footprint_field_table", {footprint: "R1"})"#), "{show}");
     assert!(!format!("{} {}", show["needs"], show["recipe"]).contains("patch_fields"), "{show}");
 }
 
@@ -194,16 +194,16 @@ fn lookup_by_reference_returns_one_runnable_read_for_every_requested_part() {
     let revision = engine.revision();
     for (query, kind, count) in [("Find R1", "part", 1), ("Find pads of R1, R2", "pad", 4), ("Find pins on R1 and R2", "pin", 4)] {
         let reply = replied(&docs, query, 3);
-        assert_eq!(ranked_names(&reply)[0], "kelvin.find", "{reply}");
+        assert_eq!(ranked_names(&reply)[0], "falcon.find", "{reply}");
         let (_, code) = reply["needs"][0].as_str().unwrap().split_once(" -> ").unwrap();
-        let output = crate::codemode::execute(&mut Default::default(), Some(&mut engine), json!({"code":code,"format":"json"}), kelvin_plugins::Level::Read).unwrap();
+        let output = crate::codemode::execute(&mut Default::default(), Some(&mut engine), json!({"code":code,"format":"json"}), falcon_plugins::Level::Read).unwrap();
         let data: Value = serde_json::from_str(&output.text).unwrap();
         assert_eq!(data["result"]["kind"], kind, "{output:?}");
         assert_eq!(data["result"]["matches"], count, "{output:?}");
         assert_eq!(engine.revision(), revision);
     }
     let library = replied(&docs, "Find the library footprint for R1", 3);
-    assert_eq!(ranked_names(&library)[0], "kelvin.lib.find", "{library}");
+    assert_eq!(ranked_names(&library)[0], "falcon.lib.find", "{library}");
 }
 
 #[test]
@@ -235,12 +235,12 @@ fn search_distinguishes_import_export_and_removal_even_for_the_same_object() {
 fn a_forbidden_step_is_never_promoted_to_the_recipe_or_the_first_result() {
     let docs = crate::codemode::docs();
     for (query, action) in [
-        ("Check the board, don't export STEP", "kelvin.inspect"),
-        ("check design without a STEP export", "kelvin.inspect"),
+        ("Check the board, don't export STEP", "falcon.inspect"),
+        ("check design without a STEP export", "falcon.inspect"),
         ("route board but do not save project files", "board.autoroute"),
         ("rename net, preview only", "net.rename"),
         ("rename net and don't save", "net.rename"),
-        ("show changes but don’t compare Git commits", "kelvin.changes"),
+        ("show changes but don’t compare Git commits", "falcon.changes"),
     ] {
         let reply = replied(&docs, query, 3);
         assert_eq!(ranked_names(&reply)[0], action, "{query}: {reply}");
@@ -251,7 +251,7 @@ fn a_forbidden_step_is_never_promoted_to_the_recipe_or_the_first_result() {
     assert_eq!(ranked_names(&export)[0], "job.run");
     assert!(export["recipe"].as_str().unwrap().contains("--board-only"), "{export}");
     let editable = replied(&docs, "rename net", 3);
-    assert!(editable["recipe"].as_str().unwrap().contains("kelvin.apply('net.rename'"), "{editable}");
+    assert!(editable["recipe"].as_str().unwrap().contains("falcon.apply('net.rename'"), "{editable}");
 }
 
 #[test]
@@ -259,9 +259,9 @@ fn asking_for_opens_instead_of_a_route_yields_a_read_and_no_route_recipe() {
     let docs = crate::codemode::docs();
     for query in ["Find unconnected pad ends instead of routing", "show unrouted pads rather than adding copper"] {
         let reply = replied(&docs, query, 3);
-        assert_eq!(ranked_names(&reply)[0], "kelvin.board.opens", "{reply}");
+        assert_eq!(ranked_names(&reply)[0], "falcon.board.opens", "{reply}");
         assert!(reply["needs"][1].as_str().unwrap().ends_with("a limit on the other calls, not a call"), "{reply}");
-        assert!(!reply["recipe"].to_string().contains("kelvin.apply"), "{reply}");
+        assert!(!reply["recipe"].to_string().contains("falcon.apply"), "{reply}");
     }
 }
 
@@ -271,7 +271,7 @@ fn every_search_example_runs_and_does_what_its_effect_says() {
     let mut engine = Engine::open(&project).unwrap();
     let run = |engine: &mut Engine, op: &str| {
         let code = operation_guide(op).and_then(|guide| guide.example).unwrap_or_else(|| panic!("{op} has no example"));
-        crate::codemode::execute(&mut Default::default(), Some(engine), json!({ "code": code }), kelvin_plugins::Level::All).unwrap_or_else(|error| panic!("{op}: {error}"));
+        crate::codemode::execute(&mut Default::default(), Some(engine), json!({ "code": code }), falcon_plugins::Level::All).unwrap_or_else(|error| panic!("{op}: {error}"));
     };
     let r1 = |engine: &Engine| engine.design().pcb().footprints.iter().find(|footprint| footprint.reference() == "R1").unwrap().clone();
     let shown = |engine: &Engine| r1(engine).fields.iter().map(|field| (field.name(), field.text.base.text.clone(), field.text.base.visible)).collect::<Vec<_>>();
@@ -289,7 +289,7 @@ fn every_search_example_runs_and_does_what_its_effect_says() {
 
     run(&mut engine, "text_variables.set");
     assert_eq!(setup(&engine, "text_variables")["variables"], json!({ "REVISION": "B" }));
-    run(&mut engine, "kelvin.setup");
+    run(&mut engine, "falcon.setup");
     assert_eq!(setup(&engine, "title_block")["title"], json!("Node"));
 
     run(&mut engine, "constraints.set");
@@ -326,31 +326,31 @@ fn a_write_across_setup_areas_leads_with_the_combined_call_and_a_read_does_not()
     let mut docs = crate::codemode::docs();
     for query in ["set project variables and net classes", "edit net classes and layer stack", "set title block and text variables", "change the title block and text variables"] {
         let write = replied(&docs, query, 5);
-        assert_eq!(ranked_names(&write)[0], "kelvin.setup", "{write}");
-        assert!(write["needs"][0].as_str().unwrap().contains("kelvin.setup({text_variables:"), "{write}");
+        assert_eq!(ranked_names(&write)[0], "falcon.setup", "{write}");
+        assert!(write["needs"][0].as_str().unwrap().contains("falcon.setup({text_variables:"), "{write}");
     }
     for query in ["show title block and text variables", "show title block; edit net classes", "set net classes but leave the title block"] {
         let read = replied(&docs, query, 5);
-        assert_ne!(ranked_names(&read)[0], "kelvin.setup", "{query}: {read}");
-        assert!(!read["needs"].to_string().contains("kelvin.setup("), "{query}: {read}");
+        assert_ne!(ranked_names(&read)[0], "falcon.setup", "{query}: {read}");
+        assert!(!read["needs"].to_string().contains("falcon.setup("), "{query}: {read}");
     }
-    docs.retain(|doc| doc.name != "kelvin.setup");
+    docs.retain(|doc| doc.name != "falcon.setup");
     let absent = replied(&docs, "set title block and text variables", 5);
-    assert!(!absent.to_string().contains("kelvin.setup"), "{absent}");
+    assert!(!absent.to_string().contains("falcon.setup"), "{absent}");
 }
 
 #[test]
 fn a_netlist_simulation_is_told_that_the_simulator_runs_the_open_schematic() {
-    let exact = looked_up("kelvin sim netlist");
+    let exact = looked_up("falcon sim netlist");
     assert_eq!(exact["via"], "shell", "{exact}");
     assert!(exact["about"].as_str().unwrap().contains("--signal"), "{exact}");
     for query in ["simulate a spice netlist", "measure a circuit frequency response"] {
         let found = replied(&crate::codemode::docs(), query, 3);
-        assert_eq!(ranked_names(&found)[0], "kelvin.sim.run", "{found}");
+        assert_eq!(ranked_names(&found)[0], "falcon.sim.run", "{found}");
         let hint = found["needs"][0].as_str().unwrap();
-        assert!(hint.contains("takes no netlist file") && hint.contains("kelvin sim netlist FILE"), "{found}");
+        assert!(hint.contains("takes no netlist file") && hint.contains("falcon sim netlist FILE"), "{found}");
         if query.contains("netlist") {
-            assert!(hint.starts_with(&format!("{query}: run kelvin sim netlist FILE")), "{hint}");
+            assert!(hint.starts_with(&format!("{query}: run falcon sim netlist FILE")), "{hint}");
         }
     }
 }
@@ -361,7 +361,7 @@ fn searching_for_a_follow_up_does_not_send_the_agent_back_to_the_original_edit()
     for query in ["resume a stopped route", "how to continue routing"] {
         let reply = replied(&docs, query, 3);
         assert_eq!(ranked_names(&reply)[0], "board.autoroute", "{reply}");
-        assert!(reply["recipe"].as_str().unwrap().contains("kelvin.apply('board.autoroute', {continue_id:"), "{reply}");
+        assert!(reply["recipe"].as_str().unwrap().contains("falcon.apply('board.autoroute', {continue_id:"), "{reply}");
     }
     let reply = replied(&docs, "approve rule changes", 3);
     let approval = reply["recipe"].as_str().unwrap();
@@ -373,19 +373,19 @@ fn searching_for_a_follow_up_does_not_send_the_agent_back_to_the_original_edit()
 #[test]
 fn compound_names_keep_the_exact_contract_including_types_across_pages() {
     let docs = crate::codemode::docs();
-    let query = "kelvin.footprints(); type:Footprint; constraints.set; kelvin.footprints";
-    let mixed = replied(&docs, "kelvin.drc(); erc(); board.no_such_op; kelvin.inspect", 4);
-    assert_eq!(ranked_names(&mixed), ["kelvin.drc", "kelvin.erc", "kelvin.inspect"]);
+    let query = "falcon.footprints(); type:Footprint; constraints.set; falcon.footprints";
+    let mixed = replied(&docs, "falcon.drc(); erc(); board.no_such_op; falcon.inspect", 4);
+    assert_eq!(ranked_names(&mixed), ["falcon.drc", "falcon.erc", "falcon.inspect"]);
     assert_eq!(mixed["needs"], json!(["board.no_such_op: no exact match"]));
-    let short = replied(&docs, "items; properties; propeties; kelvin.drc", 5);
-    assert_eq!(ranked_names(&short), ["items", "kelvin.properties", "kelvin.drc"]);
+    let short = replied(&docs, "items; properties; propeties; falcon.drc", 5);
+    assert_eq!(ranked_names(&short), ["items", "falcon.properties", "falcon.drc"]);
     assert_eq!(short["needs"], json!(["propeties: no exact match"]));
     let nouns = replied(&docs,"tracks; parts", 2);
-    assert_eq!(ranked_names(&nouns), ["kelvin.find"]);
-    assert_eq!(nouns["needs"],json!([r#"tracks: kelvin.find({kind: "track"})"#, r#"parts: kelvin.find({kind: "part"})"#]));
+    assert_eq!(ranked_names(&nouns), ["falcon.find"]);
+    assert_eq!(nouns["needs"],json!([r#"tracks: falcon.find({kind: "track"})"#, r#"parts: falcon.find({kind: "part"})"#]));
     let first = replied(&docs, query, 2);
     assert_eq!(first["matches"], 3);
-    assert_eq!(ranked_names(&first), ["kelvin.footprints","Footprint"]);
+    assert_eq!(ranked_names(&first), ["falcon.footprints","Footprint"]);
     let args = json!({"query":query, "from":first["next_from"], "format":"json"});
     let last = call(None, &mut Views::default(), &docs, "search", args, Syntax::Do).unwrap();
     let last: Value = serde_json::from_str(&last.text).unwrap();
@@ -420,7 +420,7 @@ fn a_guide_lookup_reads_only_the_requested_workflow_without_an_open_design() {
     for (name, needs, excludes) in [
         ("guide:settings", "replace: true", "## New design"),
         ("guide:setup track width", "replace: true", "## New design"),
-        ("kelvin-design.md", "kelvin.build(", "## Project setup"),
+        ("falcon-design.md", "falcon.build(", "## Project setup"),
     ] {
         let reply = call(None, &mut views, &[], "search", json!({"query":name, "format":"json"}), Syntax::Do).unwrap();
         let content: Value = serde_json::from_str(&reply.text).unwrap();
@@ -443,7 +443,7 @@ fn a_batch_of_exact_names_lists_every_contract_in_one_bounded_reply_even_when_on
     assert_eq!(ranked_names(&reply), names, "{reply}");
     assert!(reply.get("next_from").is_none(), "{reply}");
     assert_eq!(reply["needs"], json!(["board.no_such_op: no exact match"]));
-    assert!(reply_bytes(&reply) <= kelvin_plugins::REPLY_RESULT_BYTES, "{} bytes", reply_bytes(&reply));
+    assert!(reply_bytes(&reply) <= falcon_plugins::REPLY_RESULT_BYTES, "{} bytes", reply_bytes(&reply));
     assert!(reply["showing"].as_str().unwrap().contains("search one name alone for its full contract"), "{reply}");
     let huge = &reply["results"][0];
     assert!(huge["args"].as_array().is_some_and(|args| !args.is_empty()), "{huge}");
@@ -465,7 +465,7 @@ fn a_shortened_contract_keeps_its_call_line_return_and_effect() {
     let names: Vec<String> = biggest.into_iter().take(5).map(|(_, name)| name).collect();
     let reply = replied(&docs, &names.join("; "), 5);
     assert_eq!(ranked_names(&reply), names, "{reply}");
-    assert!(reply_bytes(&reply) <= kelvin_plugins::REPLY_RESULT_BYTES, "{} bytes", reply_bytes(&reply));
+    assert!(reply_bytes(&reply) <= falcon_plugins::REPLY_RESULT_BYTES, "{} bytes", reply_bytes(&reply));
     for shown in reply["results"].as_array().unwrap() {
         let guide = operation_guide(shown["name"].as_str().unwrap()).unwrap();
         assert_eq!(shown["call"], json!(guide.call), "{shown}");
@@ -495,7 +495,7 @@ fn paging_a_batch_of_exact_names_reaches_each_name_once_in_order() {
         let page = call(None, &mut Views::default(), &docs, "search", args, Syntax::Mcp).unwrap();
         let page: Value = serde_json::from_str(&page.text).unwrap();
         assert_eq!(page["matches"], names.len(), "{page}");
-        assert!(reply_bytes(&page) <= kelvin_plugins::REPLY_RESULT_BYTES);
+        assert!(reply_bytes(&page) <= falcon_plugins::REPLY_RESULT_BYTES);
         seen.extend(ranked_names(&page));
         pages += 1;
         from = page.get("next_from").and_then(Value::as_u64);

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use kelvin_engine::core::Call;
+use falcon_engine::core::Call;
 use serde_json::json;
 
 use super::{State, View, open};
@@ -24,7 +24,7 @@ fn loaded() -> (State, String) {
 
 fn first_pad_width(s: &State, id: &str) -> i32 {
     let footprint = s.engine.as_ref().unwrap().design().pcb().footprints.iter().find(|footprint| footprint.uuid.to_string() == id).unwrap();
-    footprint.pads[0].size(kelvin_engine::pcb::layer::F_CU).x
+    footprint.pads[0].size(falcon_engine::pcb::layer::F_CU).x
 }
 
 #[test]

@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
-use kelvin_engine::ax::{Doc, Hint, ReviewArgs, engine_docs, mm};
-use kelvin_engine::core::Engine;
+use falcon_engine::ax::{Doc, Hint, ReviewArgs, engine_docs, mm};
+use falcon_engine::core::Engine;
 use serde_json::{Map, Value, json};
 
 use super::shell::{COMMANDS, parse_flags};
@@ -11,12 +11,12 @@ use super::{Format, Out, Syntax, Views, briefly, call};
 #[cfg(unix)]
 #[test]
 fn a_bad_flag_prints_on_stderr_and_exits_two() {
-    if std::env::var_os("KELVIN_AX18_CHILD").is_some() {
+    if std::env::var_os("FALCON_AX18_CHILD").is_some() {
         std::process::exit(super::shell::run(&["check".to_owned(), "--nope".to_owned()]));
     }
     let output = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["a_bad_flag_prints_on_stderr_and_exits_two", "--nocapture", "--test-threads=1"])
-        .env("KELVIN_AX18_CHILD", "1")
+        .env("FALCON_AX18_CHILD", "1")
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(2));
@@ -64,7 +64,7 @@ fn undo_of_a_hundred_item_change_says_ninety_two_more() {
 
 pub(crate) fn scratch(name: &str) -> PathBuf {
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    let folder = std::env::temp_dir().join(format!("kelvin-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    let folder = std::env::temp_dir().join(format!("falcon-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     folder
@@ -165,8 +165,8 @@ fn internal(tool: &str, args: &Value) -> Result<(String, Value), String> {
         return Ok((tool.to_owned(), args.clone()));
     }
     let code = args["code"].as_str().ok_or("an execute hint holds code")?;
-    let (name, rest) = code.strip_prefix("return kelvin.").and_then(|rest| rest.split_once('(')).ok_or_else(|| format!("{code:?} is not one kelvin call"))?;
-    let inner = rest.strip_suffix(')').ok_or_else(|| format!("{code:?} is not one kelvin call"))?;
+    let (name, rest) = code.strip_prefix("return falcon.").and_then(|rest| rest.split_once('(')).ok_or_else(|| format!("{code:?} is not one falcon call"))?;
+    let inner = rest.strip_suffix(')').ok_or_else(|| format!("{code:?} is not one falcon call"))?;
     let mut flow = Flow { text: inner, at: 0 };
     let first = flow.value()?;
     let second = if flow.eat(',') { Some(flow.value()?) } else { None };
@@ -176,7 +176,7 @@ fn internal(tool: &str, args: &Value) -> Result<(String, Value), String> {
     match name {
         "find" => Ok(("find".to_owned(), first)),
         "query" => Ok(("query".to_owned(), json!({ "name": first, "args": second.unwrap_or_else(|| json!({})) }))),
-        other => Err(format!("kelvin.{other} is not a call that a hint makes")),
+        other => Err(format!("falcon.{other} is not a call that a hint makes")),
     }
 }
 
@@ -330,9 +330,9 @@ fn shell_words(line: &str) -> Vec<String> {
 
 fn shell_call(text: &str) -> Result<(String, Value), String> {
     let words = shell_words(text);
-    let [kelvin, ax, verb, rest @ ..] = words.as_slice() else { return Err(format!("{text:?} is not a kelvin ax line")) };
-    if (kelvin.as_str(), ax.as_str()) != ("kelvin", "ax") {
-        return Err(format!("{text:?} is not a kelvin ax line"));
+    let [falcon, ax, verb, rest @ ..] = words.as_slice() else { return Err(format!("{text:?} is not a falcon ax line")) };
+    if (falcon.as_str(), ax.as_str()) != ("falcon", "ax") {
+        return Err(format!("{text:?} is not a falcon ax line"));
     }
     let command = COMMANDS.iter().find(|command| command.name == verb).ok_or_else(|| format!("{text:?}: the shell has no command {verb}"))?;
     let parsed = parse_flags(Some(command), rest).map_err(|error| format!("{text:?}: {error}"))?;
@@ -431,11 +431,11 @@ fn every_hint_of_the_default_surface_names_a_tool_of_the_default_surface() {
     let strays: Vec<&(String, Value)> = hints.iter().filter(|(tool, _)| !["open", "do", "render", "search"].contains(&tool.as_str())).collect();
     assert!(strays.is_empty(), "{strays:?}");
     let codes: std::collections::BTreeSet<&str> = hints.iter().filter(|(tool, _)| tool == "do").filter_map(|(_, args)| args["code"].as_str()).collect();
-    for start in ["return kelvin.find(", "return kelvin.drc.local(", "return kelvin.summary("] {
+    for start in ["return falcon.find(", "return falcon.drc.local(", "return falcon.summary("] {
         assert!(codes.iter().any(|code| code.starts_with(start)), "no hint starts with {start}: {codes:?}");
     }
     for code in codes {
-        let ran = kelvin_plugins::run(&mut engine, kelvin_plugins::Script::agent(code, kelvin_plugins::Permissions::all()), kelvin_plugins::Mode::Preview);
+        let ran = falcon_plugins::run(&mut engine, falcon_plugins::Script::agent(code, falcon_plugins::Permissions::all()), falcon_plugins::Mode::Preview);
         assert!(ran.result.is_ok(), "{code}: {:?}", ran.result.err().map(|failure| failure.to_string()));
     }
 }
@@ -779,7 +779,7 @@ fn the_queries_of_the_recorded_runs_find_the_one_call_job_in_the_first_hits() {
         ("change footprint of placed part from library; update footprint; move footprint on board; edit footprint field position; silkscreen text move", &["board.exchange_footprints"]),
         ("route differential pair; add track; add via; track length; net class diff pair gap; remove tracks", &["board.route_diff_pair"]),
         ("add GND stitching vias around the board edge", &["board.stitch_vias"]),
-        ("export gerber excellon drill; BOM csv; component placement position file; render png", &["kelvin.export.fab"]),
+        ("export gerber excellon drill; BOM csv; component placement position file; render png", &["falcon.export.fab"]),
         ("annotate; set symbol reference; update board from schematic; symbols with positions and instances", &["schematic.annotate", "board.update_from_schematic"]),
         ("refill zones", &["zone.fill"]),
         ("copy channel layout to another sheet", &["board.repeat_layout"]),
@@ -796,26 +796,26 @@ fn the_queries_of_the_recorded_runs_find_the_one_call_job_in_the_first_hits() {
 }
 
 #[test]
-fn search_by_a_kelvin_name_returns_its_typed_block() {
+fn search_by_a_falcon_name_returns_its_typed_block() {
     let docs = crate::codemode::docs();
     let mut views = Views::default();
     let mut ask = |query: &str| -> Value {
         let reply = call(None, &mut views, &docs, "search", json!({ "query": query, "format": "json" }), Syntax::Mcp).unwrap();
         serde_json::from_str(&reply.text).unwrap()
     };
-    let block = ask("kelvin.find");
+    let block = ask("falcon.find");
     let about = block["results"][0]["about"].as_str().unwrap_or_default();
     assert!(about.contains("function find(") && about.contains("\"pin\""), "{block}");
     assert!(about.ends_with("fields?: Row[] };"), "{block}");
-    let members = ask("kelvin.lib.");
+    let members = ask("falcon.lib.");
     let names: Vec<&str> = members["results"].as_array().unwrap().iter().filter_map(|row| row["name"].as_str()).collect();
-    assert!(names.contains(&"kelvin.lib.find") && names.contains(&"kelvin.lib.pick"), "{members}");
+    assert!(names.contains(&"falcon.lib.find") && names.contains(&"falcon.lib.pick"), "{members}");
     let types = ask("types");
     assert!(types["types"].as_array().is_some_and(|names| names.iter().any(|name| name == "Footprint")), "{types}");
     let footprint = ask("type:Footprint");
     assert!(footprint["results"][0]["about"].as_str().unwrap_or_default().contains("reference: string"), "{footprint}");
     let recipe = ask("create a new project");
-    assert!(recipe["recipe"].as_str().is_some_and(|recipe| recipe.contains("kelvin.lib.pick")), "{recipe}");
+    assert!(recipe["recipe"].as_str().is_some_and(|recipe| recipe.contains("falcon.lib.pick")), "{recipe}");
     let capped = ask("move footprint");
     assert!(capped["results"].as_array().is_some_and(|lines| lines.len() <= 5), "{capped}");
 }
@@ -839,7 +839,7 @@ fn an_agent_save_names_the_half_loaded_sheet_and_leaves_its_file() {
     let dir = half_loaded_project("save");
     let before = std::fs::read(dir.join("sub.kicad_sch")).unwrap();
     let mut state = (Engine::open(&dir.join("t.kicad_sch")).unwrap(), Views::default());
-    state.0.mark_unsaved(kelvin_engine::core::DocId::Screen(0));
+    state.0.mark_unsaved(falcon_engine::core::DocId::Screen(0));
 
     let saved = half_loaded_call(&mut state, "save", json!({ "format": "json" })).unwrap();
     let saved: Value = serde_json::from_str(&saved.text).unwrap();
@@ -847,7 +847,7 @@ fn an_agent_save_names_the_half_loaded_sheet_and_leaves_its_file() {
     assert!(saved["not_written"][0].as_str().is_some_and(|why| why.contains("sub.kicad_sch") && why.contains("Expecting")), "{saved}");
     assert_eq!(std::fs::read(dir.join("sub.kicad_sch")).unwrap(), before);
 
-    state.0.mark_unsaved(kelvin_engine::core::DocId::Screen(0));
+    state.0.mark_unsaved(falcon_engine::core::DocId::Screen(0));
     let done = crate::do_tool::run(&mut state, &mut crate::do_keys::Keys::default(), half_loaded_call, json!({ "save": true, "verify": "none" })).unwrap();
     assert!(done.text.contains("not_written") && done.text.contains("sub.kicad_sch"), "{}", done.text);
     assert_eq!(std::fs::read(dir.join("sub.kicad_sch")).unwrap(), before);
@@ -880,7 +880,7 @@ fn an_agent_save_titles_the_local_history_and_writes_the_same_bytes_as_an_untitl
     assert!(plain.get("history").is_none(), "{plain}");
     let title = titled["history"].as_str().expect("the save says what it recorded");
     assert!(title.starts_with("Agent Claude: ") && title.ends_with(" (1 step)"), "{titled}");
-    let history = kelvin_engine::vcs::LocalHistory::with_config(&titled_dir, kelvin_engine::vcs::HistoryConfig::load());
+    let history = falcon_engine::vcs::LocalHistory::with_config(&titled_dir, falcon_engine::vcs::HistoryConfig::load());
     let latest = history.snapshots().first().map(|snapshot| snapshot.message.clone()).unwrap_or_default();
     assert!(latest.starts_with(title), "the local history holds {latest:?}, not {title:?}");
     let _ = std::fs::remove_dir_all(&plain_dir);
@@ -916,7 +916,7 @@ fn a_second_page_of_search_continues_the_ranked_list_without_the_recipe() {
 
 #[test]
 fn replies_stay_within_their_budget_on_the_corpus_calls() {
-    use kelvin_engine::ax::budget::within;
+    use falcon_engine::ax::budget::within;
     let calls: [(&str, &str, Value); 12] = [
         ("pic_programmer", "summary", json!({})),
         ("pic_programmer", "find", json!({ "kind": "part" })),

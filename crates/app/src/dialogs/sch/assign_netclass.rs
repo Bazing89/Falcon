@@ -4,11 +4,11 @@
 
 use std::collections::HashSet;
 
-use kelvin_engine::core::{ArgDef, ArgKind, Call, DocId};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::sch::connectivity::netclass::Matcher;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::core::{ArgDef, ArgKind, Call, DocId};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::sch::connectivity::netclass::Matcher;
+use falcon_engine::sch::screen::SchItem;
 use serde_json::{Value, json};
 
 use super::text;
@@ -100,7 +100,7 @@ fn load(s: &State, form: &mut Form) {
     let classes = names("netclasses");
     if let Some(field) = form.fields.iter_mut().find(|field| field.def.name == "netclass") {
         let project = s.engine.as_ref().and_then(|engine| engine.project.as_ref()).map(|project| &project.file);
-        let settings = kelvin_engine::pcb::net_settings::NetSettings::load(project, &Default::default());
+        let settings = falcon_engine::pcb::net_settings::NetSettings::load(project, &Default::default());
         let mut assigned = names("patterns").into_iter().map(|net| {
             let class = settings.effective_net_class(&net);
             class.constituent_names().first().cloned().unwrap_or_else(|| class.name())

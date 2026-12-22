@@ -18,25 +18,25 @@ use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use kelvin_engine::oauth::token_store::{MemorySecretBackend, OauthTokenSet, SecureTokenStore};
-use kelvin_engine::project::library_table::LibraryTableType;
-use kelvin_engine::project::start_wizard::table_file_name;
-use kelvin_engine::remote_provider::client::RemoteProviderClient;
-use kelvin_engine::remote_provider::metadata::RemoteProviderMetadata;
-use kelvin_engine::remote_provider::rpc::{Handled, LoginRequest, Session, Source};
-use kelvin_engine::remote_provider::settings::RemoteProviderSettings;
-use kelvin_engine::remote_provider::signin::{ACCOUNT, fresh_access_token, load_access_token, revoke_stored_tokens, start_interactive_login, store_signed_in};
-use kelvin_engine::remote_provider::symbol_import::{ImportJob, ImportedSymbol, LibraryRegistrar, SymbolDownloadManager, ensure_remote_library_entry, sanitize_remote_file_component};
+use falcon_engine::oauth::token_store::{MemorySecretBackend, OauthTokenSet, SecureTokenStore};
+use falcon_engine::project::library_table::LibraryTableType;
+use falcon_engine::project::start_wizard::table_file_name;
+use falcon_engine::remote_provider::client::RemoteProviderClient;
+use falcon_engine::remote_provider::metadata::RemoteProviderMetadata;
+use falcon_engine::remote_provider::rpc::{Handled, LoginRequest, Session, Source};
+use falcon_engine::remote_provider::settings::RemoteProviderSettings;
+use falcon_engine::remote_provider::signin::{ACCOUNT, fresh_access_token, load_access_token, revoke_stored_tokens, start_interactive_login, store_signed_in};
+use falcon_engine::remote_provider::symbol_import::{ImportJob, ImportedSymbol, LibraryRegistrar, SymbolDownloadManager, ensure_remote_library_entry, sanitize_remote_file_component};
 use rune_kit::Kit;
 use serde_json::{Value, json};
 
 use crate::dialogs::{save_app_settings, session_only};
-use kelvin_engine::project::user_settings_dir;
+use falcon_engine::project::user_settings_dir;
 use crate::remote_symbols::{open_in_browser, settings_of, store, work};
 use crate::shell::{State, View, tools};
 use crate::theme::{Colors, kit};
-use kelvin_engine::oauth::loopback::TIMEOUT;
-use kelvin_engine::settings::eeschema_settings::new_eeschema_settings;
+use falcon_engine::oauth::loopback::TIMEOUT;
+use falcon_engine::settings::eeschema_settings::new_eeschema_settings;
 
 pub use view::view;
 
@@ -152,7 +152,7 @@ fn table_path(settings: &RemoteProviderSettings, project_dir: Option<&PathBuf>, 
 }
 
 impl RemotePanel {
-    pub fn selected_entry(&self) -> Option<&kelvin_engine::remote_provider::settings::RemoteProviderEntry> {
+    pub fn selected_entry(&self) -> Option<&falcon_engine::remote_provider::settings::RemoteProviderEntry> {
         self.selected.and_then(|at| self.settings.providers.get(at))
     }
 

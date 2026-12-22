@@ -1,11 +1,11 @@
 [package]
-name = "kelvin-render"
+name = "falcon-render"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
-kelvin-engine.workspace = true
+falcon-engine.workspace = true
 wgpu.workspace = true
 bytemuck.workspace = true
 earcut = "0.4"

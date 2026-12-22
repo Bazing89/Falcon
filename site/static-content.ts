@@ -38,8 +38,8 @@ export function render(c: any, version: string): string {
         tag('h2', c.speed.h2),
         table(
           c.speed.race_caption,
-          ['Job', 'KiCad 10 (s)', 'Kelvin (s)'],
-          c.speed.rows.map((r: any) => [r.job, r.kicad, r.kelvin]),
+          ['Job', 'KiCad 10 (s)', 'Falcon (s)'],
+          c.speed.rows.map((r: any) => [r.job, r.kicad, r.falcon]),
         ),
         tag('p', c.speed.footnote),
         `<p>${a(`${REPO}/blob/main/docs/speed/scoreboard.md`, c.speed.link)}</p>`,
@@ -51,8 +51,8 @@ export function render(c: any, version: string): string {
         tag('p', c.memory.sub),
         table(
           '',
-          ['Job', 'KiCad 10 (MiB)', 'Kelvin (MiB)'],
-          [c.memory.pair, ...c.memory.rows].map((r: any) => [r.job, r.kicad_mb, r.kelvin_mb]),
+          ['Job', 'KiCad 10 (MiB)', 'Falcon (MiB)'],
+          [c.memory.pair, ...c.memory.rows].map((r: any) => [r.job, r.kicad_mb, r.falcon_mb]),
         ),
       ),
     c.agents &&
@@ -72,7 +72,7 @@ export function render(c: any, version: string): string {
         tag('p', c.views.sub),
         list((c.views.tabs ?? []).map((t: any) => `${esc(t.name)}: ${esc(t.caption)}`)),
         tag('p', c.views.stat),
-        `<p><img src="/shots/board.webp?v=${esc(version)}" srcset="${[800, 1280, 1920].map((w) => `/shots/board-${w}.webp?v=${esc(version)} ${w}w`).join(', ')}, /shots/board.webp?v=${esc(version)} 2560w" sizes="(max-width: 899px) or (orientation: portrait) calc(100vw - 40px), 70vw" width="2560" height="1600" loading="lazy" alt="The PIC programmer board in Kelvin with red and blue traces and the Layers panel open"></p>`,
+        `<p><img src="/shots/board.webp?v=${esc(version)}" srcset="${[800, 1280, 1920].map((w) => `/shots/board-${w}.webp?v=${esc(version)} ${w}w`).join(', ')}, /shots/board.webp?v=${esc(version)} 2560w" sizes="(max-width: 899px) or (orientation: portrait) calc(100vw - 40px), 70vw" width="2560" height="1600" loading="lazy" alt="The PIC programmer board in Falcon with red and blue traces and the Layers panel open"></p>`,
       ),
     c.palette && section('palette', tag('h2', c.palette.h2), tag('p', c.palette.sub)),
     c.everything &&
@@ -100,7 +100,7 @@ export function render(c: any, version: string): string {
     `<footer><nav aria-label="Guides">${[
       a('/manual/', 'Manual'),
       a('/mcp/', 'MCP server'),
-      a('/kicad/', 'Kelvin vs KiCad'),
+      a('/kicad/', 'Falcon vs KiCad'),
       a('/speed/', 'Speed benchmarks'),
       a('/ci/', 'GitHub Actions'),
       a('/llms.txt', 'llms.txt'),
@@ -113,10 +113,10 @@ export function render(c: any, version: string): string {
 export function staticContent(copyPath = 'src/content/copy.json'): Plugin {
   let version = '';
   return {
-    name: 'kelvin-static-content',
+    name: 'falcon-static-content',
     configResolved(config) {
-      version = loadEnv(config.mode, config.root, 'VITE_').VITE_KELVIN_VERSION;
-      if (!version) throw new Error('static content: VITE_KELVIN_VERSION is not set');
+      version = loadEnv(config.mode, config.root, 'VITE_').VITE_FALCON_VERSION;
+      if (!version) throw new Error('static content: VITE_FALCON_VERSION is not set');
     },
     transformIndexHtml(html, ctx) {
       if (ctx.path !== '/index.html') return html;

@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const k = globalThis.kelvin;
+  const k = globalThis.falcon;
   const example = ({n, text, at, items}) => {
     const item = items?.[0];
     const where = at ?? item?.at ?? item?.from;
@@ -108,16 +108,16 @@
         || !Number.isSafeInteger(from) || from < 0
         || (markers !== undefined && (!Number.isSafeInteger(markers) || markers < 1))
         || typeof layout !== "boolean" || typeof refill !== "boolean" || !Number.isSafeInteger(requested) || requested < 0) {
-      throw new KelvinError({error: "bad arguments", target: "kelvin.inspect", cause: "expected samples and from (nonnegative integers), per_rule (positive integer), refill and layout (booleans) and optional checks", hint: "Return kelvin.inspect({samples:4,refill:true}) directly."});
+      throw new FalconError({error: "bad arguments", target: "falcon.inspect", cause: "expected samples and from (nonnegative integers), per_rule (positive integer), refill and layout (booleans) and optional checks", hint: "Return falcon.inspect({samples:4,refill:true}) directly."});
     }
     if (!Array.isArray(checks) || !checks.length || checks.length > available.length
         || new Set(checks).size !== checks.length || ![...checks].every(name => available.includes(name))
         || (refill && !checks.includes("drc")) || (from && !checks.includes("review"))) {
-      throw new KelvinError({error: "bad arguments", target: "kelvin.inspect", cause: "checks must list drc, erc, review or routing without duplicates. Refill requires drc. The from offset requires review.", hint: 'Use kelvin.inspect({checks:["drc"],refill:true}) or omit checks for all three.'});
+      throw new FalconError({error: "bad arguments", target: "falcon.inspect", cause: "checks must list drc, erc, review or routing without duplicates. Refill requires drc. The from offset requires review.", hint: 'Use falcon.inspect({checks:["drc"],refill:true}) or omit checks for all three.'});
     }
     if (rules !== undefined && (!Array.isArray(rules) || !rules.length || !rules.every(name => typeof name === "string" && name.trim())
         || !checks.some(key => key === "drc" || key === "erc"))) {
-      throw new KelvinError({error:"bad arguments", target:"kelvin.inspect", cause:"rules needs a list of DRC or ERC rule names and the corresponding check", hint:'Use kelvin.inspect({rules:["clearance","track_width"],refill:true}) to focus the summary. Totals still cover all rules.'});
+      throw new FalconError({error:"bad arguments", target:"falcon.inspect", cause:"rules needs a list of DRC or ERC rule names and the corresponding check", hint:'Use falcon.inspect({rules:["clearance","track_width"],refill:true}) to focus the summary. Totals still cover all rules.'});
     }
     const wanted = rules && new Set(rules.map(name => name.trim().toLowerCase()));
     const samples = Math.min(requested, 20);
@@ -159,7 +159,7 @@
           footprint_zones_as_filled: fill.footprint_zones_as_filled, settings: "live project"};
         if (!fill.complete) brief.drc.zone_fill.warning = "Incomplete refill. Check /zone_fill before drawing conclusions.";
       } else if (board.zones) {
-        brief.drc.fill_note = "Existing fills may be stale. Confirm zone violations with kelvin.drc({refill:true}).";
+        brief.drc.fill_note = "Existing fills may be stale. Confirm zone violations with falcon.drc({refill:true}).";
       }
     } else if (checks.includes("drc")) {
       brief.drc = "no readable board";
@@ -178,7 +178,7 @@
       brief.review = {unchecked, partial, findings, total: review.total};
       if (from + findings.length < review.total) {
         brief.review.next_from = from + findings.length;
-        if (!findings.length) brief.review.read = "Select /review/findings from the snapshot. For a fresh page use kelvin.review({from:" + from + "}).";
+        if (!findings.length) brief.review.read = "Select /review/findings from the snapshot. For a fresh page use falcon.review({from:" + from + "}).";
       }
       details.review = {unchecked, partial, ...review};
     } else if (checks.includes("review")) {

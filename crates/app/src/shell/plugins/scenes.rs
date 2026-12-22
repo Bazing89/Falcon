@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use kelvin_plugins::{Mode, Registry, Script, Session};
+use falcon_plugins::{Mode, Registry, Script, Session};
 
 use super::super::{State, View};
 use super::run::Origin;
@@ -11,7 +11,7 @@ fn examples() -> PathBuf {
 }
 
 fn installed(s: &mut State) {
-    let registry = Registry::at(Some(examples()), std::env::temp_dir().join("kelvin-no-user-plugins"));
+    let registry = Registry::at(Some(examples()), std::env::temp_dir().join("falcon-no-user-plugins"));
     s.native.adopt(watch::Found::of(&registry, Vec::new(), Vec::new()));
     s.native.watch = None;
     s.set_view(View::Board);
@@ -36,15 +36,15 @@ fn ran(s: &mut State) {
 }
 
 fn from_the_project(s: &mut State, id: &str, manifest: &str, entry: &str, trusted: bool) {
-    let root = std::env::temp_dir().join(format!("kelvin-scene-plugins-{id}"));
+    let root = std::env::temp_dir().join(format!("falcon-scene-plugins-{id}"));
     let dir = root.join(id);
-    if std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(dir.join("kelvin-plugin.toml"), manifest)).and_then(|()| std::fs::write(dir.join(entry), "")).is_err() {
+    if std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(dir.join("falcon-plugin.toml"), manifest)).and_then(|()| std::fs::write(dir.join(entry), "")).is_err() {
         return;
     }
-    if trusted && kelvin_plugins::trust(&dir).is_err() {
+    if trusted && falcon_plugins::trust(&dir).is_err() {
         return;
     }
-    let registry = Registry::at(Some(root), std::env::temp_dir().join("kelvin-no-user-plugins"));
+    let registry = Registry::at(Some(root), std::env::temp_dir().join("falcon-no-user-plugins"));
     s.native.adopt(watch::Found::of(&registry, Vec::new(), Vec::new()));
     s.native.watch = None;
     s.native.panel = Some(Panel::of(&s.native, id, None));
@@ -111,7 +111,7 @@ pub fn sheet(s: &mut State) {
     s.set_view(View::Schematic);
     s.agents.sessions.push((1, "Agent".into(), 0.0));
     let (reply, _) = std::sync::mpsc::channel();
-    let code = "const parts = kelvin.symbols('R*').slice(0, 3); kelvin.apply(parts.map((p) => ({command: 'item.move', args: {ids: [p.id], dx: 508000}}))); return {moved: parts.map((p) => p.reference)}";
+    let code = "const parts = falcon.symbols('R*').slice(0, 3); falcon.apply(parts.map((p) => ({command: 'item.move', args: {ids: [p.id], dx: 508000}}))); return {moved: parts.map((p) => p.reference)}";
     s.plugin_agent_call(1, "execute", &serde_json::json!({ "code": code }), reply);
     while s.native.running() {
         s.step_plugin();
@@ -122,11 +122,11 @@ pub fn sheet(s: &mut State) {
 pub fn running(s: &mut State) {
     opened(s, "via-stitch", &[]);
     let Some(engine) = s.engine.as_mut() else {
-        eprintln!("kelvin: scene set-up plugin-running: no engine is open");
+        eprintln!("falcon: scene set-up plugin-running: no engine is open");
         return;
     };
-    let Ok(session) = Session::start(engine, Script::agent("for (;;) {}", kelvin_plugins::Permissions::all()), Mode::Park) else {
-        eprintln!("kelvin: scene set-up plugin-running: the plugin session did not start");
+    let Ok(session) = Session::start(engine, Script::agent("for (;;) {}", falcon_plugins::Permissions::all()), Mode::Park) else {
+        eprintln!("falcon: scene set-up plugin-running: the plugin session did not start");
         return;
     };
     s.run_session(session, Origin::User { id: "via-stitch".into() }, "Via stitching".into(), "Via stitching".into());
@@ -181,12 +181,12 @@ pub fn part_form(s: &mut State) {
 pub fn assembly(s: &mut State) {
     s.show_assembly();
     let Some(first) = s.native.assembly.as_ref().and_then(|assembly| assembly.visible().first().copied()) else {
-        eprintln!("kelvin: scene set-up assembly: no assembly lines are visible");
+        eprintln!("falcon: scene set-up assembly: no assembly lines are visible");
         return;
     };
     s.mark_line(first);
     let Some(second) = s.native.assembly.as_ref().and_then(|assembly| assembly.visible().get(1).copied()) else {
-        eprintln!("kelvin: scene set-up assembly: fewer than two assembly lines are visible");
+        eprintln!("falcon: scene set-up assembly: fewer than two assembly lines are visible");
         return;
     };
     s.choose_line(second, None);

@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::{env, fs};
 
-use kelvin_engine::jobs::{RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
-use kelvin_engine::sch::erc::describe::Units;
+use falcon_engine::jobs::{RPT_SEVERITY_ERROR, RPT_SEVERITY_EXCLUSION, RPT_SEVERITY_WARNING};
+use falcon_engine::sch::erc::describe::Units;
 use serde_json::Value;
 
 type Key = (String, String, String, bool, Vec<(String, String, String, String)>);
@@ -31,7 +31,7 @@ struct SheetDifference {
     path: String,
     one_side_only: bool,
     kicad: Vec<Key>,
-    kelvin: Vec<Key>,
+    falcon: Vec<Key>,
 }
 
 impl SheetDifference {
@@ -41,7 +41,7 @@ impl SheetDifference {
             out.push(format!("sheet {} is on one side only", self.path));
         }
         out.extend(self.kicad.iter().map(|v| format!("only kicad  {}: {}", self.path, show(v))));
-        out.extend(self.kelvin.iter().map(|v| format!("only kelvin {}: {}", self.path, show(v))));
+        out.extend(self.falcon.iter().map(|v| format!("only falcon {}: {}", self.path, show(v))));
         out
     }
 }
@@ -52,7 +52,7 @@ fn is_pointer_order(differences: &[SheetDifference]) -> bool {
         keys.sort();
         Some(keys)
     };
-    differences.iter().all(|d| !d.one_side_only) && keys(|d| &d.kicad).is_some_and(|kicad| keys(|d| &d.kelvin) == Some(kicad))
+    differences.iter().all(|d| !d.one_side_only) && keys(|d| &d.kicad).is_some_and(|kicad| keys(|d| &d.falcon) == Some(kicad))
 }
 
 #[derive(Default)]
@@ -62,7 +62,7 @@ struct Tally {
     different: Vec<(String, Vec<String>)>,
     known_different: Vec<(String, Vec<String>)>,
     oracle_unreadable: Vec<String>,
-    kelvin_failed: Vec<(String, String)>,
+    falcon_failed: Vec<(String, String)>,
     expected_types: BTreeMap<String, usize>,
     written_types: BTreeMap<String, usize>,
 }
@@ -108,10 +108,10 @@ pub fn compare(args: &[&str]) -> ExitCode {
         copy_project(&design, &work);
         let severities = RPT_SEVERITY_ERROR | RPT_SEVERITY_WARNING | RPT_SEVERITY_EXCLUSION;
         let file = work.join(design.file_name().expect("a design file has a name"));
-        let written = match kelvin_engine::sch::erc::json_report_file(&file, severities, Units::Mm) {
-            Ok(text) => serde_json::from_str::<Value>(&text).expect("Kelvin writes valid JSON"),
+        let written = match falcon_engine::sch::erc::json_report_file(&file, severities, Units::Mm) {
+            Ok(text) => serde_json::from_str::<Value>(&text).expect("Falcon writes valid JSON"),
             Err(error) => {
-                tally.kelvin_failed.push((name, error));
+                tally.falcon_failed.push((name, error));
                 continue;
             }
         };
@@ -137,17 +137,17 @@ pub fn compare(args: &[&str]) -> ExitCode {
     }
     let _ = fs::remove_dir_all(&work);
     println!(
-        "erc: equal {}, equal apart from KiCad's pointer order {}, different {}, known different {}, kelvin failed {}, oracle unreadable {}, no oracle {}, refused by KiCad as expected {}",
+        "erc: equal {}, equal apart from KiCad's pointer order {}, different {}, known different {}, falcon failed {}, oracle unreadable {}, no oracle {}, refused by KiCad as expected {}",
         tally.equal,
         tally.pointer_order.len(),
         tally.different.len(),
         tally.known_different.len(),
-        tally.kelvin_failed.len(),
+        tally.falcon_failed.len(),
         tally.oracle_unreadable.len(),
         without_oracle.len(),
         refused.len()
     );
-    println!("violations per type (kicad / kelvin):");
+    println!("violations per type (kicad / falcon):");
     let mut types: Vec<&String> = tally.expected_types.keys().chain(tally.written_types.keys()).collect();
     types.sort();
     types.dedup();
@@ -181,8 +181,8 @@ pub fn compare(args: &[&str]) -> ExitCode {
     let pointer_path = oracle_root.join("erc-work").join(super::run_name("pointer-order") + ".txt");
     fs::write(&pointer_path, pointer_order).expect("write the pointer-order list");
     println!("pointer-order differences: {}", pointer_path.display());
-    for (name, error) in &tally.kelvin_failed {
-        println!("KELVIN {name}: {error}");
+    for (name, error) in &tally.falcon_failed {
+        println!("FALCON {name}: {error}");
     }
     for name in &tally.oracle_unreadable {
         println!("ORACLE UNREADABLE {name}");
@@ -194,7 +194,7 @@ pub fn compare(args: &[&str]) -> ExitCode {
         println!("REFUSED BY KICAD (exit code 3, as expected) {name}");
     }
     let oracle_failed = !without_oracle.is_empty() || !tally.oracle_unreadable.is_empty();
-    if tally.different.is_empty() && tally.kelvin_failed.is_empty() && !oracle_failed { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+    if tally.different.is_empty() && tally.falcon_failed.is_empty() && !oracle_failed { ExitCode::SUCCESS } else { ExitCode::FAILURE }
 }
 
 fn equals_a_proof_run(oracle_root: &Path, name: &str, written: &BTreeMap<String, Vec<Key>>, stored: &HashSet<String>) -> bool {
@@ -324,21 +324,21 @@ pub fn oracle(args: &[&str]) -> ExitCode {
 }
 
 struct Masks {
-    kelvin_work: Vec<String>,
+    falcon_work: Vec<String>,
 }
 
 const ORACLE_WORK: [&str; 2] = [r"D:\kelvin\oracle\work-erc-", "D:/kelvin/oracle/work-erc-"];
 
 impl Masks {
     fn new(oracle_root: &Path) -> Masks {
-        let kelvin_work = ["gate-", "proof-", "oracle-", "gate", "proof", "oracle"]
+        let falcon_work = ["gate-", "proof-", "oracle-", "gate", "proof", "oracle"]
             .iter()
             .flat_map(|dir| {
                 let display = oracle_root.join("erc-work").join(dir).display().to_string();
                 [display.replace('/', "\\"), display.replace('\\', "/")]
             })
             .collect();
-        Masks { kelvin_work }
+        Masks { falcon_work }
     }
 
     fn apply(&self, text: &str) -> String {
@@ -349,7 +349,7 @@ impl Masks {
                 text.replace_range(start..start + prefix.len() + digits, "<WORK>");
             }
         }
-        for work in &self.kelvin_work {
+        for work in &self.falcon_work {
             if work.ends_with('-') {
                 while let Some(start) = text.find(work.as_str()) {
                     let digits = text[start + work.len()..].chars().take_while(char::is_ascii_digit).count();
@@ -426,17 +426,17 @@ fn differences(expected: &BTreeMap<String, Vec<Key>>, written: &BTreeMap<String,
     paths.sort();
     paths.dedup();
     for path in paths {
-        let (mut kicad, mut kelvin) = (expected.get(path).unwrap_or(&empty).clone(), written.get(path).unwrap_or(&empty).clone());
+        let (mut kicad, mut falcon) = (expected.get(path).unwrap_or(&empty).clone(), written.get(path).unwrap_or(&empty).clone());
         let one_side_only = !expected.contains_key(path) || !written.contains_key(path);
-        kicad.retain(|v| match kelvin.iter().position(|w| w == v) {
+        kicad.retain(|v| match falcon.iter().position(|w| w == v) {
             Some(i) => {
-                kelvin.remove(i);
+                falcon.remove(i);
                 false
             }
             None => true,
         });
-        if one_side_only || !kicad.is_empty() || !kelvin.is_empty() {
-            out.push(SheetDifference { path: path.clone(), one_side_only, kicad, kelvin });
+        if one_side_only || !kicad.is_empty() || !falcon.is_empty() {
+            out.push(SheetDifference { path: path.clone(), one_side_only, kicad, falcon });
         }
     }
     out
@@ -485,7 +485,7 @@ pub fn proof(args: &[&str]) -> ExitCode {
     let mut types = BTreeMap::<String, usize>::new();
     for other in &reports[1..] {
         for difference in differences(&reports[0], other) {
-            for v in difference.kicad.iter().chain(&difference.kelvin) {
+            for v in difference.kicad.iter().chain(&difference.falcon) {
                 *types.entry(v.0.clone()).or_default() += 1;
             }
         }

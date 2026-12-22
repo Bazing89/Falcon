@@ -425,13 +425,13 @@ fn the_pin_table_imports_a_table_to_replace_or_to_append_and_asks_about_the_mess
     let _ = std::fs::remove_dir_all(&directory);
 }
 
-fn lib_symbol(s: &State, name: &str) -> kelvin_engine::sch::lib_symbol::LibSymbol {
+fn lib_symbol(s: &State, name: &str) -> falcon_engine::sch::lib_symbol::LibSymbol {
     s.symbol_view("Amplifier_Operational", name).unwrap()
 }
 
 #[test]
 fn the_symbol_properties_dialog_writes_name_keywords_fields_and_pin_text_options_as_one_undo_step() {
-    use kelvin_engine::sch::common::HAlign;
+    use falcon_engine::sch::common::HAlign;
     let mut s = editor();
     s.open_library_symbol("Amplifier_Operational:LM2904".into(), true);
     s.open_lib_properties();
@@ -468,7 +468,7 @@ fn the_symbol_properties_dialog_writes_name_keywords_fields_and_pin_text_options
 #[test]
 fn the_symbol_properties_dialog_sets_power_units_body_styles_filters_and_jumpers_and_refuses_bad_input() {
     use crate::lib_properties::Tab;
-    use kelvin_engine::sch::lib_symbol::PowerKind;
+    use falcon_engine::sch::lib_symbol::PowerKind;
     let mut s = editor();
     s.open_library_symbol("Amplifier_Operational:LM2904".into(), true);
     s.open_lib_properties();
@@ -638,8 +638,8 @@ fn save_all_writes_every_changed_library_and_says_so_when_none_changed() {
 fn the_shape_properties_dialog_sets_the_line_the_fill_and_private_of_a_selected_shape_and_one_undo_takes_them_back() {
     use crate::shell::keymap::Action;
     use crate::shell::palette::form;
-    use kelvin_engine::sch::common::FillType;
-    use kelvin_engine::sch::lib_symbol::LibItem;
+    use falcon_engine::sch::common::FillType;
+    use falcon_engine::sch::lib_symbol::LibItem;
     let mut s = editor();
     s.open_library_symbol("Device:R".into(), true);
     let shape = |s: &State| {
@@ -669,7 +669,7 @@ fn the_shape_properties_dialog_sets_the_line_the_fill_and_private_of_a_selected_
 
 #[test]
 fn a_new_symbol_library_asks_for_the_table_when_the_user_table_exists() {
-    if std::env::var_os("KELVIN_NEW_SYMBOL_LIBRARY_WITH_TABLE").is_some() {
+    if std::env::var_os("FALCON_NEW_SYMBOL_LIBRARY_WITH_TABLE").is_some() {
         let mut s = editor();
         let dir = s.engine.as_ref().unwrap().design().dir.clone();
         s.library_file_chosen(true, dir.join("AskedGlobal"), &mut rune::Tx::default());
@@ -688,7 +688,7 @@ fn a_new_symbol_library_asks_for_the_table_when_the_user_table_exists() {
     std::fs::write(settings.join("sym-lib-table"), "(sym_lib_table\n)\n").unwrap();
     let output = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "shell::symbol_editor::tests::a_new_symbol_library_asks_for_the_table_when_the_user_table_exists"])
-        .env("KELVIN_NEW_SYMBOL_LIBRARY_WITH_TABLE", "1")
+        .env("FALCON_NEW_SYMBOL_LIBRARY_WITH_TABLE", "1")
         .env("KICAD_CONFIG_HOME", &config)
         .output()
         .expect("the child test run starts");
@@ -744,7 +744,7 @@ fn repeat_last_item_in_the_symbol_editor_copies_the_last_pin_by_the_pitch_and_th
         items["items"].as_array().unwrap().iter().filter(|item| item["kind"] == "pin").cloned().collect::<Vec<_>>()
     };
     let first = pins(&s)[0].clone();
-    s.symbol_editor.last_pin = kelvin_engine::kiid::Kiid::parse(first["id"].as_str().unwrap());
+    s.symbol_editor.last_pin = falcon_engine::kiid::Kiid::parse(first["id"].as_str().unwrap());
     s.ui.symbol_editor.repeat_pin_step = 200;
     s.ui.symbol_editor.repeat_label_delta = 2;
     s.run(Action::RepeatItem);
@@ -755,7 +755,7 @@ fn repeat_last_item_in_the_symbol_editor_copies_the_last_pin_by_the_pitch_and_th
     let (a, b) = (first["at"].as_array().unwrap(), copy["at"].as_array().unwrap());
     let moved = (b[0].as_i64().unwrap() - a[0].as_i64().unwrap()).abs() + (b[1].as_i64().unwrap() - a[1].as_i64().unwrap()).abs();
     assert_eq!(moved, 200 * 25_400, "the pin moves by the pitch of the settings");
-    assert_eq!(s.symbol_editor.last_pin, kelvin_engine::kiid::Kiid::parse(copy["id"].as_str().unwrap()), "the copy is the next source");
+    assert_eq!(s.symbol_editor.last_pin, falcon_engine::kiid::Kiid::parse(copy["id"].as_str().unwrap()), "the copy is the next source");
 }
 
 #[test]
@@ -779,7 +779,7 @@ fn new_symbol_opens_kicads_dialog_for_the_library_of_the_tree_and_ok_creates_and
 fn the_pin_properties_dialog_edits_the_selected_pin_and_one_undo_takes_it_back() {
     use crate::shell::keymap::Action;
     use crate::shell::palette::form;
-    use kelvin_engine::sch::lib_symbol::{LibItem, Pin, PinShape};
+    use falcon_engine::sch::lib_symbol::{LibItem, Pin, PinShape};
     let mut s = editor();
     s.open_library_symbol("Device:R".into(), true);
     let pin = |s: &State, number: &str| -> Pin {
@@ -809,7 +809,7 @@ fn the_pin_properties_dialog_edits_the_selected_pin_and_one_undo_takes_it_back()
 #[test]
 fn edit_symbol_opens_the_schematic_copy_and_save_writes_the_edit_back_into_the_schematic_symbol() {
     use crate::shell::keymap::Action;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     use serde_json::json;
     let mut s = editor();
     s.set_view(View::Schematic);
@@ -820,7 +820,7 @@ fn edit_symbol_opens_the_schematic_copy_and_save_writes_the_edit_back_into_the_s
             .iter()
             .flat_map(|loaded| &loaded.screen.items)
             .find_map(|item| match item {
-                SchItem::Symbol(symbol) if symbol.lib_id.is_valid() && !symbol.lib_id.lib_nickname.is_empty() => Some((symbol.uuid, symbol.fields.iter().find(|field| field.id == kelvin_engine::sch::field::FieldId::Value).unwrap().text.text.clone())),
+                SchItem::Symbol(symbol) if symbol.lib_id.is_valid() && !symbol.lib_id.lib_nickname.is_empty() => Some((symbol.uuid, symbol.fields.iter().find(|field| field.id == falcon_engine::sch::field::FieldId::Value).unwrap().text.text.clone())),
                 _ => None,
             })
             .unwrap()
@@ -832,7 +832,7 @@ fn edit_symbol_opens_the_schematic_copy_and_save_writes_the_edit_back_into_the_s
             .iter()
             .flat_map(|loaded| &loaded.screen.items)
             .find_map(|item| match item {
-                SchItem::Symbol(symbol) if symbol.uuid == id => symbol.fields.iter().find(|field| field.id == kelvin_engine::sch::field::FieldId::Value).map(|field| field.text.text.clone()),
+                SchItem::Symbol(symbol) if symbol.uuid == id => symbol.fields.iter().find(|field| field.id == falcon_engine::sch::field::FieldId::Value).map(|field| field.text.text.clone()),
                 _ => None,
             })
             .unwrap()
@@ -853,7 +853,7 @@ fn edit_symbol_opens_the_schematic_copy_and_save_writes_the_edit_back_into_the_s
 #[test]
 fn save_all_leaves_the_schematic_copy_alone_because_only_save_to_schematic_writes_it() {
     use crate::shell::keymap::Action;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     let mut s = editor();
     s.set_view(View::Schematic);
     let id = s
@@ -884,8 +884,8 @@ fn save_all_leaves_the_schematic_copy_alone_because_only_save_to_schematic_write
 fn a_changed_schematic_copy_is_titled_from_schematic_and_closing_the_editor_asks_to_save_it_first() {
     use crate::shell::confirm::{self, Reply};
     use crate::shell::keymap::Action;
-    use kelvin_engine::sch::field::FieldId;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::field::FieldId;
+    use falcon_engine::sch::screen::SchItem;
     use serde_json::json;
     let mut s = editor();
     s.set_view(View::Schematic);
@@ -951,13 +951,13 @@ fn a_symbol_save_to_the_schematic_that_fails_says_so_and_not_saved() {
     std::fs::write(directory.join("pic_programmer-backups"), "no folder for the backups").unwrap();
     let engine = s.engine.as_mut().unwrap();
     let id = engine.design().schematic().screens.iter().flat_map(|loaded| &loaded.screen.items).find_map(|item| match item {
-        kelvin_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.uuid),
+        falcon_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.uuid),
         _ => None,
     });
     let id = id.expect("the sheet has a symbol");
     let name = engine.open_schematic_symbol(id).unwrap();
     let args = serde_json::json!({ "library": "Schematic Copy", "symbol": name, "field": "Value", "text": "edited" });
-    engine.apply_batch(&[kelvin_engine::core::Call { command: "lib_field.set".into(), args }]).unwrap();
+    engine.apply_batch(&[falcon_engine::core::Call { command: "lib_field.set".into(), args }]).unwrap();
     s.save_symbol_to_schematic(id);
     let said: Vec<(&str, &str)> = s.ui.toasts.iter().map(|toast| (toast.title.as_str(), toast.detail.as_str())).collect();
     assert!(said.iter().any(|(title, detail)| *title == "Not saved" && detail.contains("backup")) && !said.iter().any(|(title, _)| *title == "Saved"), "{said:?}");
@@ -974,13 +974,13 @@ fn a_symbol_saved_without_its_library_copy_is_not_reported_saved() {
     s.open_for_test(&directory.join("pic_programmer.kicad_pro"));
     let engine = s.engine.as_mut().unwrap();
     let id = engine.design().schematic().screens.iter().flat_map(|loaded| &loaded.screen.items).find_map(|item| match item {
-        kelvin_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.uuid),
+        falcon_engine::sch::screen::SchItem::Symbol(symbol) => Some(symbol.uuid),
         _ => None,
     });
     let id = id.expect("the sheet has a symbol");
     let name = engine.open_schematic_symbol(id).unwrap();
     let args = serde_json::json!({ "library": "Schematic Copy", "symbol": name, "field": "Value", "text": "edited" });
-    engine.apply_batch(&[kelvin_engine::core::Call { command: "lib_field.set".into(), args }]).unwrap();
+    engine.apply_batch(&[falcon_engine::core::Call { command: "lib_field.set".into(), args }]).unwrap();
     s.symbol_editor.edited = true;
     drop(s.engine.take());
     s.save_symbol_to_schematic(id);

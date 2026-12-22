@@ -8,7 +8,7 @@ import gestures
 import measure
 
 names = sys.argv[1:] or list(gestures.ALL)
-out = os.environ.get("OUT", os.path.expanduser("~/kelvin-build/tmp-smooth/m"))
+out = os.environ.get("OUT", os.path.expanduser("~/falcon-build/tmp-smooth/m"))
 results = []
 for name in names:
     make, scene = gestures.ALL[name]

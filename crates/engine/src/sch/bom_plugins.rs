@@ -196,7 +196,7 @@ mod tests {
         let dir = crate::test_ref::scratch("no-shell");
         let script = dir.join("record.py");
         std::fs::write(&script, "import sys\nopen(sys.argv[0] + '.args', 'w', encoding='utf-8').write('\\n'.join(sys.argv[1:]))\n").unwrap();
-        let marker = format!("kelvin-bom-ran-{}", std::process::id());
+        let marker = format!("falcon-bom-ran-{}", std::process::id());
         let project = dir.join(format!("p $(touch {marker}); touch {marker} & touch {marker} `touch {marker}`"));
         std::fs::create_dir_all(&project).unwrap();
         let (netlist, chosen) = (project.join("s.xml"), project.join("s"));

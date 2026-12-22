@@ -378,17 +378,17 @@ pub(crate) mod viewer3d;
 
 use std::{collections::HashSet, path::PathBuf, sync::{OnceLock, mpsc::{Receiver, TryRecvError}}, time::Instant};
 
-use kelvin_app::canvas::Canvas;
-use kelvin_engine::{core::{Call, Diff, DocId, Engine}, geom::V2, kiid::Kiid, threads::drop_later};
-use kelvin_engine::settings::{app_settings::default_grid_size_list, color4d::Color4d};
-use kelvin_engine::settings::common_settings::{CommonSettings, new_common_settings};
-use kelvin_engine::settings::eeschema_settings::{EeschemaSettings, new_eeschema_settings};
-use kelvin_engine::settings::footprint_editor_settings::{FootprintEditorSettings, new_footprint_editor_settings};
-use kelvin_engine::settings::pl_editor_settings::{PlEditorSettings, new_pl_editor_settings};
-use kelvin_engine::settings::gerbview_settings::new_gerbview_settings;
-use kelvin_engine::settings::pcbnew_settings::{PcbnewSettings, new_pcbnew_settings};
-use kelvin_engine::settings::symbol_editor_settings::{SymbolEditorSettings, new_symbol_editor_settings};
-use kelvin_render::{Scene, pcb::{ViewOptions, Visibility}};
+use falcon_app::canvas::Canvas;
+use falcon_engine::{core::{Call, Diff, DocId, Engine}, geom::V2, kiid::Kiid, threads::drop_later};
+use falcon_engine::settings::{app_settings::default_grid_size_list, color4d::Color4d};
+use falcon_engine::settings::common_settings::{CommonSettings, new_common_settings};
+use falcon_engine::settings::eeschema_settings::{EeschemaSettings, new_eeschema_settings};
+use falcon_engine::settings::footprint_editor_settings::{FootprintEditorSettings, new_footprint_editor_settings};
+use falcon_engine::settings::pl_editor_settings::{PlEditorSettings, new_pl_editor_settings};
+use falcon_engine::settings::gerbview_settings::new_gerbview_settings;
+use falcon_engine::settings::pcbnew_settings::{PcbnewSettings, new_pcbnew_settings};
+use falcon_engine::settings::symbol_editor_settings::{SymbolEditorSettings, new_symbol_editor_settings};
+use falcon_render::{Scene, pcb::{ViewOptions, Visibility}};
 use rune::{Color, Cursor, Cx, El, Icon, KeyEvent, LiveText, TextEdit, Tx, Waker, col, color, el, icon, row, text};
 use serde_json::json;
 
@@ -532,7 +532,7 @@ pub struct Ui {
     Window pub pointer_held: Option<[f32; 2]>,
     Window pub pointer_window: Option<[f32; 2]>,
     Window pub bounding_boxes: bool,
-    Window pub advanced: kelvin_engine::project::advanced_config::AdvancedConfig,
+    Window pub advanced: falcon_engine::project::advanced_config::AdvancedConfig,
     Window pub grids: [Vec<i64>; 5],
     Window pub grid: [usize; 5],
     Tab pub inspect: Box<inspector::Draft>,
@@ -557,7 +557,7 @@ pub struct State {
     Handed pub ui: Ui,
     Window pub keymap: Keymap,
     Tab pub doc: Document,
-    Tab doc_board: Option<std::sync::Arc<kelvin_engine::pcb::board::Board>>,
+    Tab doc_board: Option<std::sync::Arc<falcon_engine::pcb::board::Board>>,
     Tab net_classes: Option<model::NetClassCache>,
     Tab pub engine: Option<Engine>,
     Tab pub engine_nonce: u64,
@@ -611,7 +611,7 @@ pub struct State {
     Window window_memory: frame::WindowMemory,
     Window adapter: u64,
     Window presses_seen: u64,
-    Window pub background_jobs: kelvin_engine::background_jobs::BackgroundJobsMonitor,
+    Window pub background_jobs: falcon_engine::background_jobs::BackgroundJobsMonitor,
     Tab pub background_list: bool,
     Tab pending: Option<PathBuf>,
     Tab clipboard: Option<clipboard::Clip>,
@@ -627,7 +627,7 @@ pub struct State {
     Tab cover_picture: Option<(first_picture::Shown, f64)>,
     Tab timed: bool,
     Carried pub palette: palette::Session,
-    Window pub translations: kelvin_engine::i18n::Translations,
+    Window pub translations: falcon_engine::i18n::Translations,
     Tab pub plugins: plugin_runner::Plugins,
     Tab native: plugins::Native,
     Tab pub appearance: layers_panel::Appearance,
@@ -660,7 +660,7 @@ pub struct State {
     Tab pub assign: Option<Box<crate::footprint_assignment::Assign>>,
     Tab pub footprint_viewer: Option<Box<crate::footprint_viewer::Viewer>>,
     Tab pub symbol_viewer: Option<Box<crate::symbol_viewer::Viewer>>,
-    Tab pub footprint_cache: Option<Box<(i64, kelvin_engine::sch::cvpcb::footprints::FootprintList)>>,
+    Tab pub footprint_cache: Option<Box<(i64, falcon_engine::sch::cvpcb::footprints::FootprintList)>>,
     Tab pub board_statistics: Option<Box<crate::board_statistics::BoardStatistics>>,
     Tab pub embedded_files: Option<Box<crate::embedded_files::EmbeddedFilesDialog>>,
     Tab pub generators_dialog: Option<Box<crate::generators_dialog::GeneratorsDialog>>,
@@ -694,8 +694,8 @@ pub struct State {
     Tab pub statistics_options: crate::board_statistics::Options,
     Tab pub find: crate::dialogs::sch::find::Tool,
     Tab pub last_output: serde_json::Value,
-    Tab pub last_added: Vec<kelvin_engine::kiid::Kiid>,
-    Tab pub updated_footprints: Vec<kelvin_engine::kiid::Kiid>,
+    Tab pub last_added: Vec<falcon_engine::kiid::Kiid>,
+    Tab pub updated_footprints: Vec<falcon_engine::kiid::Kiid>,
     Tab pub last_changed: usize,
     Tab pub vcs: Box<crate::vcs::Vcs>,
     Tab pub autosave: crate::autosave::Autosave,
@@ -729,7 +729,7 @@ fn empty_canvas() -> Canvas {
 
 fn protect_user_settings() {
     if rune::is_headless() || cfg!(test) {
-        kelvin_engine::project::protect_user_settings();
+        falcon_engine::project::protect_user_settings();
     }
 }
 
@@ -746,12 +746,12 @@ pub fn init() -> State {
     }
     s.loads_wait &= !std::env::args().any(|argument| argument == "--realtime");
     s.timed = args.trace.is_some();
-    if let Some(dir) = kelvin_engine::project::user_settings_dir().filter(|_| !crate::dialogs::session_only()) {
+    if let Some(dir) = falcon_engine::project::user_settings_dir().filter(|_| !crate::dialogs::session_only()) {
         crate::dialogs::warn_of_unreadable_settings(&mut s, &dir);
         dock::load(&mut s, &dir);
     }
     s.calculator = calculator.map(Box::new);
-    s.ui.advanced = kelvin_engine::project::advanced_config::AdvancedConfig::from_user_settings();
+    s.ui.advanced = falcon_engine::project::advanced_config::AdvancedConfig::from_user_settings();
     s.load_app_settings();
     s.check_first_run();
     if let (true, Some((width, height))) = (args.headless(), args.size) {
@@ -809,8 +809,8 @@ impl State {
         protect_user_settings();
         let theme = Theme::of(crate::preferences::appearance::at_start());
         let mut gerbview = Box::<gerbview::Gerbview>::default();
-        gerbview.theme = gerbview::shown_theme(false, LayerPalette::Kelvin, theme.c.appearance, None);
-        gerbview.board_colors = gerbview::board_colors(false, LayerPalette::Kelvin, theme.c.appearance);
+        gerbview.theme = gerbview::shown_theme(false, LayerPalette::Falcon, theme.c.appearance, None);
+        gerbview.board_colors = gerbview::board_colors(false, LayerPalette::Falcon, theme.c.appearance);
         State {
             theme,
             keymap: Keymap::at_start(keymap::session_settings_dir().as_deref()),
@@ -839,10 +839,10 @@ impl State {
                 query: TextEdit::new(""),
                 palette_index: 0,
                 hover: None,
-                layer_colors: LayerPalette::Kelvin,
+                layer_colors: LayerPalette::Falcon,
                 user_theme: layers_panel::colors::load_user_theme(),
                 user_theme_file: layers_panel::colors::USER.to_owned(),
-                theme_files: layers_panel::colors::theme_files(kelvin_engine::project::user_settings_dir()),
+                theme_files: layers_panel::colors::theme_files(falcon_engine::project::user_settings_dir()),
                 footprint_theme: layers_panel::colors::load_footprint_theme(),
                 layer_picker: None,
                 selected_violation: None,
@@ -1067,7 +1067,7 @@ impl State {
     }
 
     pub(crate) fn install(&mut self, mut opened: Opened) {
-        kelvin_engine::trace::mark("install: start");
+        falcon_engine::trace::mark("install: start");
         self.agents_forget_project();
         self.finish_saving();
         self.forget_work_beside_the_frame();
@@ -1081,16 +1081,16 @@ impl State {
             opened.sheet_ready = None;
             let colors = self.look();
             if let Some(sheets) = opened.sheets.as_mut() {
-                sheets.set_drawing_sheet(kelvin_engine::project::drawing_sheet::DrawingSheet::empty_sheet());
+                sheets.set_drawing_sheet(falcon_engine::project::drawing_sheet::DrawingSheet::empty_sheet());
                 opened.sheet_scene = Some(sheets.build(opened.engine.design(), colors.sheet_colors, &colors.eeschema));
             }
         }
         eprintln!(
-            "kelvin: {} opened: engine {:.0} ms, first sheet scene {:.0} ms, board scene {:.0} ms",
+            "falcon: {} opened: engine {:.0} ms, first sheet scene {:.0} ms, board scene {:.0} ms",
             opened.doc.project, opened.parse_ms, opened.scene_ms, opened.board_ms
         );
         for message in opened.engine.load_errors() {
-            eprintln!("kelvin: {message}");
+            eprintln!("falcon: {message}");
         }
         let incomplete: Vec<&str> = opened.engine.design().schematic.iter().flat_map(|schematic| &schematic.screens).filter_map(|loaded| Some(loaded.screen.load_error.as_ref()?.error.as_str())).collect();
         if !incomplete.is_empty() {
@@ -1139,7 +1139,7 @@ impl State {
         workspace::sync::baseline(self);
         workspace::split_memory::restore(self);
         self.clear_checks_for_a_new_document();
-        kelvin_engine::trace::mark("install: done");
+        falcon_engine::trace::mark("install: done");
     }
 
     pub(crate) fn look(&self) -> Look {
@@ -1354,7 +1354,7 @@ impl State {
             (true, true) => {
                 let started = std::time::Instant::now();
                 let received = done.recv().map_err(|_| TryRecvError::Disconnected);
-                eprintln!("kelvin: headless rebuild wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
+                eprintln!("falcon: headless rebuild wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, self.ui.now * 1000.0);
                 received
             }
             (false, _) => done.try_recv(),
@@ -1500,7 +1500,7 @@ impl State {
         true
     }
 
-    fn adopt_document(&mut self, (mut doc, board_now): (Document, Option<std::sync::Arc<kelvin_engine::pcb::board::Board>>)) {
+    fn adopt_document(&mut self, (mut doc, board_now): (Document, Option<std::sync::Arc<falcon_engine::pcb::board::Board>>)) {
         self.doc_board = board_now;
         for layer in &mut doc.layers {
             if let Some(old) = self.doc.layer(layer.id) {
@@ -1542,7 +1542,7 @@ impl State {
         let board = &self.ghost_board().or_else(|| self.engine.as_ref().and_then(|e| e.design().board.as_ref()).map(|(_, board)| board.clone()))?;
         let (drawing_sheet, file_name) = self.engine.as_ref().map(pcb::board_page_source).unwrap_or_default();
         let a = &self.appearance;
-        let visibility = Visibility { layers: visible_layers(&self.doc.layers), hidden_elements: a.hidden.iter().copied().filter(|&layer| layer != kelvin_engine::settings::layer_ids::LAYER_RATSNEST).collect() };
+        let visibility = Visibility { layers: visible_layers(&self.doc.layers), hidden_elements: a.hidden.iter().copied().filter(|&layer| layer != falcon_engine::settings::layer_ids::LAYER_RATSNEST).collect() };
         let active_layer = i32::from(self.doc.active_layer.0);
         let view = ViewOptions { visibility, active_layer, palette: self.ui.layer_colors.board(self.theme.c.appearance), high_contrast: a.high_contrast, flipped: a.flipped, display: self.board_display_options(), opacity: a.opacities(), hi_contrast_factor: 1.0 - self.ui.common.appearance_hicontrast_dimming_factor, theme: self.board_theme(), drawing_sheet, file_name, stepped_alphas: self.pcb.as_ref().map(|pcb| pcb.stepped_alphas()).unwrap_or_default(), ..ViewOptions::default() };
         let rules = self.ratsnest_rules();
@@ -1782,7 +1782,7 @@ impl State {
         let Some(engine) = self.engine.as_mut() else { return Ok(None) };
         let started = std::time::Instant::now();
         let applied = command.run(engine);
-        eprintln!("kelvin: engine command {:.1} ms on the frame ({})", started.elapsed().as_secs_f64() * 1000.0, calls.first().map_or("", |call| call.command.as_str()));
+        eprintln!("falcon: engine command {:.1} ms on the frame ({})", started.elapsed().as_secs_f64() * 1000.0, calls.first().map_or("", |call| call.command.as_str()));
         self.engine_applied(calls, applied)
     }
 
@@ -1817,7 +1817,7 @@ impl State {
         })
     }
 
-    fn engine_applied(&mut self, calls: &[Call], applied: Result<kelvin_engine::core::Applied, kelvin_engine::core::BatchError>) -> Result<Option<(String, usize)>, String> {
+    fn engine_applied(&mut self, calls: &[Call], applied: Result<falcon_engine::core::Applied, falcon_engine::core::BatchError>) -> Result<Option<(String, usize)>, String> {
         match applied {
             Ok(applied) if applied.diff.is_empty() => {
                 self.last_changed = 0;
@@ -1831,7 +1831,7 @@ impl State {
             }
             Ok(applied) => {
                 self.last_output = applied.output.first().cloned().unwrap_or_default();
-                self.last_added = applied.diff.added.iter().filter_map(|change| kelvin_engine::kiid::Kiid::parse(&change.id)).collect();
+                self.last_added = applied.diff.added.iter().filter_map(|change| falcon_engine::kiid::Kiid::parse(&change.id)).collect();
                 repeat::remember(self, calls, &applied.diff);
                 if calls.iter().any(|call| call.command == "board.update_from_schematic") {
                     self.updated_footprints = self.last_added.clone();
@@ -1921,7 +1921,7 @@ impl State {
         Ok(())
     }
 
-    fn history_applied(&mut self, applied: Option<kelvin_engine::core::Applied>) -> Result<String, &'static str> {
+    fn history_applied(&mut self, applied: Option<falcon_engine::core::Applied>) -> Result<String, &'static str> {
         let Some(applied) = applied else { return Err("The history has no step in that direction.") };
         self.refresh_later(applied.diff);
         Ok(applied.description)
@@ -2265,7 +2265,7 @@ impl State {
             Action::GridSetOrigin => tools::start_grid_origin(self),
             Action::ZoomTool => tools::start_zoom_area(self),
             Action::GridResetOrigin => tools::reset_grid_origin(self),
-            Action::DrillResetOrigin => tools::set_drill_origin(self, kelvin_engine::geom::V2::ZERO),
+            Action::DrillResetOrigin => tools::set_drill_origin(self, falcon_engine::geom::V2::ZERO),
             Action::MagneticSnapActiveLayer | Action::MagneticSnapAllLayers | Action::MagneticSnapToggle => self.change_snap_mode(a),
             Action::CycleArcEditMode => tools::cycle_arc_edit_mode(self),
             Action::ArcKeepCenter => tools::set_arc_edit_mode(self, 0),
@@ -2599,7 +2599,7 @@ impl State {
             Action::VersionControl | Action::LocalHistory | Action::RestoreLocalHistory => self.vcs_toggle(crate::vcs::Section::Changes),
             Action::RestoreDiscarded => self.restore_discarded(),
             Action::WorkLikeKicad => self.work_like(true, false),
-            Action::WorkLikeKelvin => self.work_like(false, false),
+            Action::WorkLikeFalcon => self.work_like(false, false),
             Action::SwitchKeymap => self.switch_keymap(),
             Action::RunDrc => self.run_drc(),
             Action::InspectClearance => self.inspect_clearance(),
@@ -2617,8 +2617,8 @@ impl State {
             Action::OpenPreferences => self.open_preferences(),
             Action::EditGrids => self.edit_grids(),
             Action::SelectLibTreeColumns => chooser_columns::open(self),
-            Action::ManageSymbolLibraries => self.open_library_tables(kelvin_engine::library::LibraryKind::Symbol),
-            Action::ManageFootprintLibraries => self.open_library_tables(kelvin_engine::library::LibraryKind::Footprint),
+            Action::ManageSymbolLibraries => self.open_library_tables(falcon_engine::library::LibraryKind::Symbol),
+            Action::ManageFootprintLibraries => self.open_library_tables(falcon_engine::library::LibraryKind::Footprint),
             Action::ManageDesignBlockLibraries => self.open_library_tables(crate::library_tables::TableKind::DesignBlock),
             Action::ConfigurePaths => self.open_configure_paths(),
             Action::EditAdvancedConfig => self.open_edit_advanced_config(),
@@ -2793,7 +2793,7 @@ pub fn after_frame(rt: &mut rune::Runtime<State>, adapter: u64) {
         if let Opening::Loading { picture, .. } = &mut rt.state.opening {
             picture.drawn = true;
         }
-        kelvin_engine::trace::mark("first picture: shown");
+        falcon_engine::trace::mark("first picture: shown");
     }
     if adapter_before != adapter || (covered && rt.state.cover_picture.is_none()) {
         rt.invalidate();
@@ -2829,12 +2829,12 @@ pub fn frame_drawn(s: &mut State, presses: u64) {
         return;
     }
     s.first_frame = true;
-    kelvin_engine::cache::release_writes();
+    falcon_engine::cache::release_writes();
     #[cfg(feature = "mem-probe")]
     crate::kprobe::first_full_frame();
     if let Some(started) = STARTED.get() {
-        eprintln!("kelvin: first full frame {:.0} ms after start, board upload {:.1} ms", started.elapsed().as_secs_f64() * 1000.0, s.canvases[BOARD].timing.upload_cpu_ms);
-        kelvin_engine::trace::mark("first full frame");
+        eprintln!("falcon: first full frame {:.0} ms after start, board upload {:.1} ms", started.elapsed().as_secs_f64() * 1000.0, s.canvases[BOARD].timing.upload_cpu_ms);
+        falcon_engine::trace::mark("first full frame");
     }
 }
 
@@ -2973,7 +2973,7 @@ fn board_change(engine: &Engine, diff: &Diff) -> BoardChange {
     ids.map_or(BoardChange::Whole, BoardChange::Items)
 }
 
-fn built_document(engine: &Engine, paths: &[String], shown: Option<&kelvin_engine::pcb::board::Board>, components: Vec<model::ComponentEntry>, nets: Vec<model::NetEntry>, classes: &mut Option<model::NetClassCache>) -> (Document, Option<std::sync::Arc<kelvin_engine::pcb::board::Board>>) {
+fn built_document(engine: &Engine, paths: &[String], shown: Option<&falcon_engine::pcb::board::Board>, components: Vec<model::ComponentEntry>, nets: Vec<model::NetEntry>, classes: &mut Option<model::NetClassCache>) -> (Document, Option<std::sync::Arc<falcon_engine::pcb::board::Board>>) {
     let board_now = engine.design().board_snapshot();
     let (kept, kept_nets) = match (shown, &board_now) {
         (Some(old), Some(new)) => (model::kept_components(old, new, components), model::kept_nets(old, new, nets)),
@@ -2982,7 +2982,7 @@ fn built_document(engine: &Engine, paths: &[String], shown: Option<&kelvin_engin
     (Document::from_engine_keeping(engine, paths, kept, kept_nets, classes), board_now)
 }
 
-fn fresh_sheets(old: &mut Sheets, schematic: &kelvin_engine::sch::hierarchy::Schematic, project: Option<&kelvin_engine::project::Project>) -> Sheets {
+fn fresh_sheets(old: &mut Sheets, schematic: &falcon_engine::sch::hierarchy::Schematic, project: Option<&falcon_engine::project::Project>) -> Sheets {
     let mut fresh = Sheets::new(schematic, project);
     let path = &old.entries[old.current].path;
     let kept = fresh.entries.iter().position(|e| e.path == *path);
@@ -3002,7 +3002,7 @@ fn fresh_sheets(old: &mut Sheets, schematic: &kelvin_engine::sch::hierarchy::Sch
     fresh
 }
 
-fn sheet_scene(sheets: &mut Sheets, design: &kelvin_engine::core::Design, project: Option<&kelvin_engine::project::Project>, zoom: f64, colors: Vec<(i32, Color4d)>, eeschema: &EeschemaSettings) -> Scene {
+fn sheet_scene(sheets: &mut Sheets, design: &falcon_engine::core::Design, project: Option<&falcon_engine::project::Project>, zoom: f64, colors: Vec<(i32, Color4d)>, eeschema: &EeschemaSettings) -> Scene {
     sheets.zoom = zoom;
     let file = project.and_then(|project| project.schematic_drawing_sheet_file.clone());
     if file != sheets.drawing_sheet_file {
@@ -3012,7 +3012,7 @@ fn sheet_scene(sheets: &mut Sheets, design: &kelvin_engine::core::Design, projec
     sheets.build(design, colors, eeschema)
 }
 
-fn carry_over(mut pcb: Option<Box<Pcb>>, scene: &mut Scene, board: &std::sync::Arc<kelvin_engine::pcb::board::Board>, change: &BoardChange, carried: impl FnOnce(&mut Pcb, &mut Scene)) -> (Option<Box<Pcb>>, Option<pcb::Carry>) {
+fn carry_over(mut pcb: Option<Box<Pcb>>, scene: &mut Scene, board: &std::sync::Arc<falcon_engine::pcb::board::Board>, change: &BoardChange, carried: impl FnOnce(&mut Pcb, &mut Scene)) -> (Option<Box<Pcb>>, Option<pcb::Carry>) {
     if let Some(old) = &pcb {
         old.stop_fill();
     }
@@ -3048,7 +3048,7 @@ pub fn poll(s: &mut State, now: f64, tx: &mut Tx) -> bool {
     poll_shell(s, now, tx) || compared
 }
 
-pub(crate) fn scroll_settings(s: &State) -> kelvin_app::canvas::Scroll {
+pub(crate) fn scroll_settings(s: &State) -> falcon_app::canvas::Scroll {
     stage::scroll(s)
 }
 
@@ -3304,7 +3304,7 @@ fn generate_rule_areas_scene(s: &mut State) {
 
 fn multichannel_scene(s: &mut State, action: &'static str, select_reference: bool) {
     let source = std::path::Path::new(crate::test_ref::corpus("kicad/qa/data/pcbnew/issue21184"));
-    let dir = std::env::temp_dir().join(format!("kelvin-scene-repeat-layout-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("falcon-scene-repeat-layout-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     if std::fs::create_dir_all(&dir).is_err() {
         return;
@@ -3340,7 +3340,7 @@ fn sheet_tools_flyout_scene(s: &mut State) {
 fn filter_selection_scene(s: &mut State) {
     let ids: std::collections::HashSet<_> = s.engine.as_ref().and_then(|e| e.design().board.as_ref()).map(|(_, board)| {
         let track = board.tracks.iter().find_map(|item| match item {
-            kelvin_engine::pcb::track::BoardTrack::Track(track) => Some(track.uuid),
+            falcon_engine::pcb::track::BoardTrack::Track(track) => Some(track.uuid),
             _ => None,
         });
         board.footprints.first().map(|f| f.uuid).into_iter().chain(track).chain(board.zones.first().map(|z| z.uuid)).collect()

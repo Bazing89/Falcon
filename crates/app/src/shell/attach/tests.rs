@@ -2,7 +2,7 @@
     use std::path::PathBuf;
     use std::sync::mpsc::channel;
 
-    use kelvin_engine::core::Transaction;
+    use falcon_engine::core::Transaction;
 
     use super::*;
     use crate::shell::open;
@@ -85,7 +85,7 @@
         let mut s = State::blank();
         s.install(open::open(&project, s.look(), None).unwrap());
         s.agents.sessions.push((1, "Probe".into(), 0.0));
-        let history = kelvin_engine::vcs::HistoryConfig::load();
+        let history = falcon_engine::vcs::HistoryConfig::load();
         let retitle = |s: &mut State, title: &str| {
             s.engine.as_mut().unwrap().apply_batch(&[Call { command: "schematic.set_page_settings".into(), args: json!({ "title": title }) }]).unwrap();
         };
@@ -372,13 +372,13 @@
         let mut s = State::blank();
         s.install(open::open(&project, s.look(), None).unwrap());
         s.agents.sessions.push((1, "Probe".into(), 0.0));
-        s.agents.levels.insert(1, super::level::SessionLevel::asked(Some(kelvin_ax::access::Level::Read)));
+        s.agents.levels.insert(1, super::level::SessionLevel::asked(Some(falcon_ax::access::Level::Read)));
         apply_mode(&mut s);
         let revision = s.engine.as_ref().unwrap().revision();
         let answer = ask(&mut s, "edit", json!({ "calls": [{ "command": "item.move", "args": { "ids": ["pcb:U1"], "dx": "1mm" } }] }));
         let refused = answer.try_recv().unwrap().expect_err("level read refuses the move");
         assert!(refused.contains("needs level design"), "{refused}");
-        let code = "const u = kelvin.footprint('U1'); kelvin.apply('item.move', {ids:[u.id], dx:mm(1)})";
+        let code = "const u = falcon.footprint('U1'); falcon.apply('item.move', {ids:[u.id], dx:mm(1)})";
         let answer = ask(&mut s, "execute", json!({ "code": code }));
         wait_for_script(&mut s);
         let refused = answer.try_recv().unwrap().expect_err("read also refuses an edit in a script");
@@ -398,7 +398,7 @@
         let start = u1_x(&s);
         move_step(&mut s);
         s.keep_agent_run();
-        let code = "const u = kelvin.footprint('U1'); kelvin.apply('item.move', {ids:[u.id], dx:mm(1)}); return u.reference";
+        let code = "const u = falcon.footprint('U1'); falcon.apply('item.move', {ids:[u.id], dx:mm(1)}); return u.reference";
         let answer = ask(&mut s, "execute", json!({ "code": code, "why": "Move U1" }));
         wait_for_script(&mut s);
         assert!(s.agents.pending.is_none());
@@ -431,7 +431,7 @@
         apply_mode(&mut s);
         let start = u1_x(&s);
         let file = project.with_file_name("review.html");
-        let code = "kelvin.export.ibom({file:'review.html'}); kelvin.apply('item.move', {ids: ['U1'], dx: mm(1)}); return 1;";
+        let code = "falcon.export.ibom({file:'review.html'}); falcon.apply('item.move', {ids: ['U1'], dx: mm(1)}); return 1;";
         let answer = ask(&mut s, "execute", json!({ "code": code }));
         wait_for_script(&mut s);
         assert!(s.agents.pending.is_some(), "{:?}", answer.try_recv());

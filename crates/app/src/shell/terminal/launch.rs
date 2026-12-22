@@ -6,9 +6,9 @@ use std::fmt;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use kelvin_ax::access::Level;
-use kelvin_ax::attach::TOKEN_VAR;
-use kelvin_ax::ax::{find_program, search_dirs};
+use falcon_ax::access::Level;
+use falcon_ax::attach::TOKEN_VAR;
+use falcon_ax::ax::{find_program, search_dirs};
 use serde::Deserialize;
 use serde_json::json;
 
@@ -230,44 +230,44 @@ pub fn configured(
 pub struct Home {
     pub config: PathBuf,
     pub dirs: Vec<PathBuf>,
-    pub kelvin: Option<PathBuf>,
+    pub falcon: Option<PathBuf>,
 }
 
 impl Home {
     pub fn of_this_computer() -> Home {
-        let base = kelvin_plugins::config_dir().join("agent");
+        let base = falcon_plugins::config_dir().join("agent");
         let dirs = search_dirs(
             std::env::var_os("PATH").as_deref(),
             std::env::var_os("HOME").map(PathBuf::from).as_deref(),
         );
         Home {
             config: base.join("agents.json"),
-            kelvin: kelvin_cli(&dirs),
+            falcon: falcon_cli(&dirs),
             dirs,
         }
     }
 
     #[cfg(test)]
-    pub fn in_folder(base: &Path, dirs: Vec<PathBuf>, kelvin: Option<PathBuf>) -> Home {
+    pub fn in_folder(base: &Path, dirs: Vec<PathBuf>, falcon: Option<PathBuf>) -> Home {
         Home {
             config: base.join("agents.json"),
             dirs,
-            kelvin,
+            falcon,
         }
     }
 }
 
-const MISSING_KELVIN_CLI: &str = concat!(
-    "Kelvin CLI was not found. For development, build kelvin and kelvin-app together ",
-    "(on Windows, run scripts/start-dev.ps1). For an installed build, reinstall Kelvin ",
-    "or put the kelvin executable on PATH."
+const MISSING_FALCON_CLI: &str = concat!(
+    "Falcon CLI was not found. For development, build falcon and falcon-app together ",
+    "(on Windows, run scripts/start-dev.ps1). For an installed build, reinstall Falcon ",
+    "or put the falcon executable on PATH."
 );
 
-fn kelvin_cli(dirs: &[PathBuf]) -> Option<PathBuf> {
+fn falcon_cli(dirs: &[PathBuf]) -> Option<PathBuf> {
     let name = if cfg!(windows) {
-        "kelvin.exe"
+        "falcon.exe"
     } else {
-        "kelvin"
+        "falcon"
     };
     let beside = std::env::current_exe().ok().and_then(|exe| {
         exe.ancestors()
@@ -276,7 +276,7 @@ fn kelvin_cli(dirs: &[PathBuf]) -> Option<PathBuf> {
             .map(|dir| dir.join(name))
             .find(|path| path.is_file())
     });
-    beside.or_else(|| find_program("kelvin", dirs))
+    beside.or_else(|| find_program("falcon", dirs))
 }
 
 pub struct TempMcpConfig {
@@ -311,7 +311,7 @@ fn env_for(
     cwd: &Path,
     run: &str,
     attach: Option<(u16, &str)>,
-    kelvin: Option<&Path>,
+    falcon: Option<&Path>,
 ) -> Vec<(OsString, OsString)> {
     let mut env = agent.map_or_else(Vec::new, |agent| {
         agent
@@ -322,21 +322,21 @@ fn env_for(
     });
     env.retain(|(key, _)| {
         !key.to_str().is_some_and(|key| {
-            key.eq_ignore_ascii_case("KELVIN_ATTACH_PORT") || key.eq_ignore_ascii_case(TOKEN_VAR)
+            key.eq_ignore_ascii_case("FALCON_ATTACH_PORT") || key.eq_ignore_ascii_case(TOKEN_VAR)
         })
     });
-    env.push((OsString::from("KELVIN_AGENT_NAME"), OsString::from(name)));
-    env.push((OsString::from("KELVIN_AGENT_RUN"), OsString::from(run)));
+    env.push((OsString::from("FALCON_AGENT_NAME"), OsString::from(name)));
+    env.push((OsString::from("FALCON_AGENT_RUN"), OsString::from(run)));
     env.push((OsString::from("TERM"), OsString::from("xterm-256color")));
     env.push((OsString::from("COLORTERM"), OsString::from("truecolor")));
     if let Some((port, token)) = attach {
         env.push((
-            OsString::from("KELVIN_ATTACH_PORT"),
+            OsString::from("FALCON_ATTACH_PORT"),
             OsString::from(port.to_string()),
         ));
         env.push((OsString::from(TOKEN_VAR), OsString::from(token)));
     }
-    if let Some(kelvin) = kelvin.and_then(Path::parent) {
+    if let Some(falcon) = falcon.and_then(Path::parent) {
         let current = env
             .iter()
             .rev()
@@ -347,7 +347,7 @@ fn env_for(
             .map(|(_, path)| path.clone())
             .or_else(|| std::env::var_os("PATH"))
             .unwrap_or_default();
-        let mut path = kelvin.as_os_str().to_os_string();
+        let mut path = falcon.as_os_str().to_os_string();
         path.push(if cfg!(windows) { ";" } else { ":" });
         path.push(current);
         env.push(("PATH".into(), path));
@@ -356,16 +356,16 @@ fn env_for(
     env
 }
 
-fn mcp_file(kelvin: &Path, port: u16, name: &str, run: &str) -> Result<TempMcpConfig, String> {
-    let kelvin = kelvin
+fn mcp_file(falcon: &Path, port: u16, name: &str, run: &str) -> Result<TempMcpConfig, String> {
+    let falcon = falcon
         .to_str()
-        .ok_or_else(|| "the kelvin executable path is not valid UTF-8".to_owned())?;
-    let path = std::env::temp_dir().join(format!("kelvin-mcp-{}.json", uuid::Uuid::new_v4()));
+        .ok_or_else(|| "the falcon executable path is not valid UTF-8".to_owned())?;
+    let path = std::env::temp_dir().join(format!("falcon-mcp-{}.json", uuid::Uuid::new_v4()));
     let mut env = serde_json::Map::new();
-    env.insert("KELVIN_AGENT_NAME".to_owned(), json!(name));
-    env.insert("KELVIN_AGENT_RUN".to_owned(), json!(run));
+    env.insert("FALCON_AGENT_NAME".to_owned(), json!(name));
+    env.insert("FALCON_AGENT_RUN".to_owned(), json!(run));
     env.insert(TOKEN_VAR.to_owned(), json!(format!("${{{TOKEN_VAR}}}")));
-    let value = json!({"mcpServers":{"kelvin":{"type":"stdio","command":kelvin,"args":["mcp","--attach",port.to_string()],"env":env}}});
+    let value = json!({"mcpServers":{"falcon":{"type":"stdio","command":falcon,"args":["mcp","--attach",port.to_string()],"env":env}}});
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
@@ -394,7 +394,7 @@ pub fn build(
         ));
     }
     if kind != Kind::Shell && attach.is_none() {
-        return Err("Kelvin's attach listener is unavailable".to_owned());
+        return Err("Falcon's attach listener is unavailable".to_owned());
     }
     let agent = match kind {
         Kind::Claude | Kind::Codex => {
@@ -445,11 +445,11 @@ pub fn build(
     if let Some((port, _)) = attach {
         match kind {
             Kind::Claude => {
-                let kelvin = home
-                    .kelvin
+                let falcon = home
+                    .falcon
                     .as_deref()
-                    .ok_or(MISSING_KELVIN_CLI)?;
-                let config = mcp_file(kelvin, port, &name, run)?;
+                    .ok_or(MISSING_FALCON_CLI)?;
+                let config = mcp_file(falcon, port, &name, run)?;
                 args.extend([
                     OsString::from("--mcp-config"),
                     config.path.clone().into_os_string(),
@@ -457,24 +457,24 @@ pub fn build(
                 mcp_config = Some(config);
             }
             Kind::Codex => {
-                let kelvin = home
-                    .kelvin
+                let falcon = home
+                    .falcon
                     .as_deref()
-                    .ok_or(MISSING_KELVIN_CLI)?;
-                let kelvin = kelvin
+                    .ok_or(MISSING_FALCON_CLI)?;
+                let falcon = falcon
                     .to_str()
-                    .ok_or_else(|| "the kelvin executable path is not valid UTF-8".to_owned())?;
+                    .ok_or_else(|| "the falcon executable path is not valid UTF-8".to_owned())?;
                 args.extend([
                     OsString::from("-c"),
                     OsString::from(format!(
-                        "mcp_servers.kelvin.command={}",
-                        serde_json::to_string(kelvin).unwrap()
+                        "mcp_servers.falcon.command={}",
+                        serde_json::to_string(falcon).unwrap()
                     )),
                 ]);
                 args.extend([
                     OsString::from("-c"),
                     OsString::from(
-                        "mcp_servers.kelvin.args=[\"mcp\",\"--attach\",\"".to_owned()
+                        "mcp_servers.falcon.args=[\"mcp\",\"--attach\",\"".to_owned()
                             + &port.to_string()
                             + "\"]",
                     ),
@@ -482,27 +482,27 @@ pub fn build(
                 args.extend([
                     OsString::from("-c"),
                     OsString::from(format!(
-                        "mcp_servers.kelvin.env_vars=[{}]",
+                        "mcp_servers.falcon.env_vars=[{}]",
                         serde_json::to_string(TOKEN_VAR).unwrap()
                     )),
                 ]);
                 args.extend([
                     OsString::from("-c"),
                     OsString::from(format!(
-                        "mcp_servers.kelvin.env.KELVIN_AGENT_NAME={}",
+                        "mcp_servers.falcon.env.FALCON_AGENT_NAME={}",
                         serde_json::to_string(&name).unwrap()
                     )),
                 ]);
                 args.extend([
                     OsString::from("-c"),
                     OsString::from(format!(
-                        "mcp_servers.kelvin.env.KELVIN_AGENT_RUN={}",
+                        "mcp_servers.falcon.env.FALCON_AGENT_RUN={}",
                         serde_json::to_string(run).unwrap()
                     )),
                 ]);
                 args.extend([
                     OsString::from("-c"),
-                    OsString::from("mcp_servers.kelvin.tool_timeout_sec=86400"),
+                    OsString::from("mcp_servers.falcon.tool_timeout_sec=86400"),
                 ]);
             }
             Kind::Shell => {}
@@ -547,7 +547,7 @@ pub fn build(
             cwd,
             run,
             attach,
-            home.kelvin.as_deref(),
+            home.falcon.as_deref(),
         ),
         cwd: cwd.to_path_buf(),
         mcp_config,

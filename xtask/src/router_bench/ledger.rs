@@ -15,9 +15,9 @@ const METRICS: [(&str, &str); 37] = [
     ("cancel_bytes", "/contract/cancel_bytes"),
     ("cancel_ms", "/contract/cancel_ms"),
     ("failed_pages_cover_all", "/contract/failed_pages_cover_all"),
-    ("ms", "/kelvin/repair/ms"),
-    ("untouched", "/kelvin/repair/untouched"),
-    ("unconnected_after", "/kelvin/repair/open_nets"),
+    ("ms", "/falcon/repair/ms"),
+    ("untouched", "/falcon/repair/untouched"),
+    ("unconnected_after", "/falcon/repair/open_nets"),
     ("complete", "/diag/complete"),
     ("fix_true", "/diag/fix_true"),
     ("completion", "/completion"),
@@ -191,7 +191,7 @@ impl Ledger {
             let unlocked = repair || args["shove"] == true || ["unlock_nets", "unlock_regions_mm"].iter().any(|key| args[*key].as_array().is_some_and(|items| !items.is_empty()));
             let positive = |count: &Value| count.as_u64().is_some_and(|n| n > 0);
             let changed = |name: &str| positive(&run["existing"][name]);
-            let copper = (repair && run["kelvin"]["repair"]["protected_changed"] != 0) || (!unlocked && changed("existing_changed")) || changed("existing_copper_changed") || changed("rerun_changes_kept") || run["existing"]["partial_equals_manual"] == false;
+            let copper = (repair && run["falcon"]["repair"]["protected_changed"] != 0) || (!unlocked && changed("existing_changed")) || changed("existing_copper_changed") || changed("rerun_changes_kept") || run["existing"]["partial_equals_manual"] == false;
             for (failed, reason) in [
                 (!run["error"].is_null(), "run failed"),
                 (positive(&run["overclaim"]), "overclaim"),
@@ -341,7 +341,7 @@ fn median(runs: &[Value], row: &str, metric: &str) -> Option<f64> {
         let mut complete = 0;
         for run in runs {
             for key in ["failed", "skipped", "not_tried"] {
-                for entry in run["kelvin"][key].as_array().into_iter().flatten() {
+                for entry in run["falcon"][key].as_array().into_iter().flatten() {
                     count += 1;
                     let named = |key: &str| entry[key].as_str().is_some_and(|s| !s.is_empty());
                     if named("kind") && (named("blocker") || named("blocker_reason"))

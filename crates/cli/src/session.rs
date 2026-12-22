@@ -3,16 +3,16 @@ use std::net::TcpStream;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use kelvin_ax::access::{Access, Level};
-use kelvin_ax::attach::{DEFAULT_PORT, TOKEN_VAR, token_file, tool_name};
-use kelvin_ax::ax::{self, SCRIPTED, Syntax, TOOLS, Views};
-use kelvin_ax::claim::{self, Claim};
-use kelvin_ax::codemode;
-use kelvin_ax::do_tool;
-use kelvin_engine::ax::Doc;
-use kelvin_engine::core::project::find_project_op;
-use kelvin_engine::core::{COMMANDS, Call, Engine, PROJECT_OPS, QUERIES, REWRITES, ROUTE_STEPS, VCS_COMMANDS, VCS_QUERIES, args, find_vcs_command, project_op, vcs_command as run_vcs_command};
-use kelvin_engine::core::job::Job;
+use falcon_ax::access::{Access, Level};
+use falcon_ax::attach::{DEFAULT_PORT, TOKEN_VAR, token_file, tool_name};
+use falcon_ax::ax::{self, SCRIPTED, Syntax, TOOLS, Views};
+use falcon_ax::claim::{self, Claim};
+use falcon_ax::codemode;
+use falcon_ax::do_tool;
+use falcon_engine::ax::Doc;
+use falcon_engine::core::project::find_project_op;
+use falcon_engine::core::{COMMANDS, Call, Engine, PROJECT_OPS, QUERIES, REWRITES, ROUTE_STEPS, VCS_COMMANDS, VCS_QUERIES, args, find_vcs_command, project_op, vcs_command as run_vcs_command};
+use falcon_engine::core::job::Job;
 use serde_json::{Value, json};
 
 use crate::plugin_tools;
@@ -31,8 +31,8 @@ pub struct Session {
     pub(crate) views: Views,
     docs: std::cell::OnceCell<Vec<Doc>>,
     pub(crate) local_tools: std::cell::OnceCell<Vec<Tool<Session>>>,
-    pub(crate) plugins: kelvin_ax::codemode::Plugins,
-    pub(crate) keys: kelvin_ax::do_keys::Keys,
+    pub(crate) plugins: falcon_ax::codemode::Plugins,
+    pub(crate) keys: falcon_ax::do_keys::Keys,
     pub(crate) access: Access,
     pub(crate) opened: Option<PathBuf>,
     pub(crate) claim: Option<Claim>,
@@ -54,7 +54,7 @@ impl Session {
         if let Some(engine) = &mut engine {
             engine.set_agent_run(Some(RUN));
         }
-        Session { engine, views: Views::default(), docs: Default::default(), local_tools: Default::default(), plugins: Default::default(), keys: kelvin_ax::do_keys::Keys::local(), access: Default::default(), opened: None, claim: None, syntax: Syntax::Mcp, late_note: None, run_job: Default::default(), recovery: Default::default(), checked: None }
+        Session { engine, views: Views::default(), docs: Default::default(), local_tools: Default::default(), plugins: Default::default(), keys: falcon_ax::do_keys::Keys::local(), access: Default::default(), opened: None, claim: None, syntax: Syntax::Mcp, late_note: None, run_job: Default::default(), recovery: Default::default(), checked: None }
     }
 
     pub(crate) fn for_project(engine: Option<Engine>, project: Option<&str>) -> Session {
@@ -227,7 +227,7 @@ impl mcp::Recover for Session {
         self.claim = None;
         self.views = Views::default();
         self.plugins = Default::default();
-        self.keys = kelvin_ax::do_keys::Keys::local();
+        self.keys = falcon_ax::do_keys::Keys::local();
         self.late_note = None;
     }
 
@@ -273,7 +273,7 @@ fn announce(mut instructions: String, level: Level, source: &str, attached: bool
 }
 
 pub fn attach(port: Option<&str>, level: Option<Level>, source: &str) -> i32 {
-    let port = match port.map(str::to_string).or_else(|| std::env::var("KELVIN_ATTACH_PORT").ok()) {
+    let port = match port.map(str::to_string).or_else(|| std::env::var("FALCON_ATTACH_PORT").ok()) {
         None => DEFAULT_PORT,
         Some(word) => match word.parse::<u16>() {
             Ok(port @ 1..) => port,
@@ -286,12 +286,12 @@ pub fn attach(port: Option<&str>, level: Option<Level>, source: &str) -> i32 {
     let stream = match TcpStream::connect(("127.0.0.1", port)) {
         Ok(stream) => stream,
         Err(error) => {
-            eprintln!("no Kelvin app accepts agents on port {port} ({error}); start kelvin-app with a project first");
+            eprintln!("no Falcon app accepts agents on port {port} ({error}); start falcon-app with a project first");
             return 1;
         }
     };
-    let name = std::env::var("KELVIN_AGENT_NAME").unwrap_or_else(|_| "Agent".to_string());
-    let run = std::env::var("KELVIN_AGENT_RUN").ok();
+    let name = std::env::var("FALCON_AGENT_NAME").unwrap_or_else(|_| "Agent".to_string());
+    let run = std::env::var("FALCON_AGENT_RUN").ok();
     let token = match attach_token(port) {
         Ok(token) => token,
         Err(message) => {
@@ -321,11 +321,11 @@ pub fn attach(port: Option<&str>, level: Option<Level>, source: &str) -> i32 {
 }
 
 fn bare_instructions() -> bool {
-    std::env::var("KELVIN_MCP_INSTRUCTIONS").is_ok_and(|word| word == "none")
+    std::env::var("FALCON_MCP_INSTRUCTIONS").is_ok_and(|word| word == "none")
 }
 
 fn legacy_surface() -> bool {
-    std::env::var("KELVIN_MCP_TOOLS").is_ok_and(|word| word == "legacy")
+    std::env::var("FALCON_MCP_TOOLS").is_ok_and(|word| word == "legacy")
 }
 
 fn attached_tools() -> Vec<Tool<Remote>> {
@@ -344,11 +344,11 @@ fn attach_token(port: u16) -> Result<String, String> {
     if let Some(token) = std::env::var(TOKEN_VAR).ok().filter(|token| !token.is_empty()) {
         return Ok(token);
     }
-    let Some(folder) = kelvin_engine::project::user_settings_dir() else {
-        return Err(format!("the settings folder of the user is not known; set {TOKEN_VAR} to the token of the Kelvin app on port {port}"));
+    let Some(folder) = falcon_engine::project::user_settings_dir() else {
+        return Err(format!("the settings folder of the user is not known; set {TOKEN_VAR} to the token of the Falcon app on port {port}"));
     };
     let file = token_file(&folder, port);
-    std::fs::read_to_string(&file).map_err(|error| format!("cannot read the attach token of the Kelvin app on port {port}, {}: {error}; run kelvin-app and this command as the same user with the same KICAD_CONFIG_HOME, or set {TOKEN_VAR}", file.display()))
+    std::fs::read_to_string(&file).map_err(|error| format!("cannot read the attach token of the Falcon app on port {port}, {}: {error}; run falcon-app and this command as the same user with the same KICAD_CONFIG_HOME, or set {TOKEN_VAR}", file.display()))
 }
 
 pub fn tools() -> Vec<Tool<Session>> {
@@ -494,7 +494,7 @@ fn query(session: &mut Session, tool: &str, args: Value) -> Result<ToolOutput, S
 
 pub(crate) fn agent_query(session: &mut Session, args: Value) -> Result<ToolOutput, String> {
     let name = args["name"].as_str().ok_or("query: name is the name of a query")?.to_owned();
-    if name == kelvin_ax::cli::bounded::NAME { return output(kelvin_ax::cli::bounded::run(session.engine.as_ref(), session.access.level(), &args)?); }
+    if name == falcon_ax::cli::bounded::NAME { return output(falcon_ax::cli::bounded::run(session.engine.as_ref(), session.access.level(), &args)?); }
     let mut asked = json!({ "name": name, "args": if args["args"].is_null() { json!({}) } else { args["args"].clone() } });
     session.admit("query", &mut asked)?;
     let name = asked["name"].as_str().unwrap_or_default().to_owned();
@@ -548,7 +548,7 @@ pub(crate) fn agent_project(session: &mut Session, args: Value) -> Result<ToolOu
     let def = find_project_op(&name).ok_or_else(|| format!("no project operation has this name: {name}"))?;
     let vargs = if args["args"].is_null() { json!({}) } else { args["args"].clone() };
     let folder = session.engine.as_ref().map(|engine| engine.design().dir.clone()).unwrap_or_default();
-    let needs = kelvin_ax::access::project_needs(def.name, &vargs, &folder);
+    let needs = falcon_ax::access::project_needs(def.name, &vargs, &folder);
     session.access.level().require(needs, def.name).map_err(|failure| failure.to_string())?;
     let rereads = crate::surface::guard_reread(session, def.name, &vargs)?;
     let mut reply = project_op(def.name, &vargs).map_err(|error| error.to_string())?;
@@ -574,7 +574,7 @@ fn route_step(session: &mut Session, tool: &str, args: Value) -> Result<ToolOutp
 
 #[cfg(test)]
 mod tests {
-    use kelvin_ax::access::Level;
+    use falcon_ax::access::Level;
     use serde_json::{Value, json};
 
     #[test]
@@ -585,7 +585,7 @@ mod tests {
         let listed: Vec<Value> = tools.iter().map(crate::mcp::list_entry).collect();
         let bytes = serde_json::to_vec(&json!({ "tools": listed })).unwrap().len();
         assert!(bytes <= 6_000, "tools/list is {bytes} B");
-        let instructions = kelvin_ax::codemode::INSTRUCTIONS.len();
+        let instructions = falcon_ax::codemode::INSTRUCTIONS.len();
         assert!(bytes + instructions <= 6_900, "tools/list {bytes} B + instructions {instructions} B");
     }
 
@@ -733,7 +733,7 @@ mod tests {
         let mut run = |mut args: Value| {
             args["verify"] = json!("none");
             (change.call)(&mut session, "do", args).unwrap_or_else(|error| panic!("{error}"));
-            session.engine.as_ref().unwrap().design().render(kelvin_engine::core::DocId::Board)
+            session.engine.as_ref().unwrap().design().render(falcon_engine::core::DocId::Board)
         };
         let titled = |title: &str| json!([{ "command": "board.set_page_settings", "args": { "title": title } }]);
         let start = run(json!({ "code": "return 1;" }));
@@ -777,7 +777,7 @@ mod tests {
         session.engine.as_mut().unwrap().apply_batch(&unsaved).unwrap();
         let (revision, bytes) = (session.engine.as_ref().unwrap().revision(), std::fs::read(&board).unwrap());
         for args in [
-            json!({ "code": "kelvin.apply('board.set_page_settings', {title: 'agent'}); return 1;" }),
+            json!({ "code": "falcon.apply('board.set_page_settings', {title: 'agent'}); return 1;" }),
             json!({ "plan": title("agent") }),
             json!({ "save": true, "verify": "none" }),
             json!({ "undo": "undo" }),
@@ -788,7 +788,7 @@ mod tests {
         }
         let said = surface(&mut session, "open", json!({ "path": board, "discard": true })).map_or_else(|error| error, |text| text);
         assert_eq!(std::fs::read(&board).unwrap(), bytes, "{said}");
-        assert!(!dir.join(".kelvin").exists());
+        assert!(!dir.join(".falcon").exists());
         let mut kept = at_level(Level::Read, &board);
         kept.engine.as_mut().unwrap().apply_batch(&unsaved).unwrap();
         for tool in ["save", "undo"] {
@@ -820,11 +820,11 @@ mod tests {
         let board = board_in(&dir);
         std::fs::write(dir.join("t.kicad_pro"), "{}").unwrap();
         let mut session = at_level(Level::Project, &board);
-        let export = json!({ "calls": [{ "command": "board.export_table_csv", "args": { "path": ".kelvin/agent-level" } }] });
+        let export = json!({ "calls": [{ "command": "board.export_table_csv", "args": { "path": ".falcon/agent-level" } }] });
         let refused = super::agent_call(&mut session, "edit", export).map(|out| out.text).unwrap_err();
-        assert!(refused.contains(".kelvin"), "{refused}");
-        std::fs::create_dir_all(dir.join(".kelvin")).unwrap();
-        std::fs::write(dir.join(".kelvin/agent-level"), "read\n").unwrap();
+        assert!(refused.contains(".falcon"), "{refused}");
+        std::fs::create_dir_all(dir.join(".falcon")).unwrap();
+        std::fs::write(dir.join(".falcon/agent-level"), "read\n").unwrap();
         surface(&mut session, "do", json!({ "plan": [{ "command": "board.set_page_settings", "args": { "title": "still allowed" } }], "verify": "none" })).unwrap();
         drop(session);
         std::fs::remove_dir_all(dir).unwrap();
@@ -840,7 +840,7 @@ mod tests {
         assert!(digest.text.contains("created[3]") && dir.join("plain.kicad_sch").is_file(), "create with no code returns the digest: {}", digest.text);
         let mut session = super::Session::new(None);
         let change = crate::surface::tools().into_iter().find(|tool| tool.name == "do").unwrap();
-        let made = (change.call)(&mut session, "do", json!({ "path": project, "create": true, "code": "return kelvin.find({kind: 'part'}).length" })).unwrap();
+        let made = (change.call)(&mut session, "do", json!({ "path": project, "create": true, "code": "return falcon.find({kind: 'part'}).length" })).unwrap();
         assert!(made.text.contains("created[3]") && made.text.contains("sensor-node.kicad_sch"), "{}", made.text);
         assert!(dir.join("sensor-node.kicad_sch").is_file() && dir.join("sensor-node.kicad_pcb").is_file(), "the three project files are made");
         let refused = match (change.call)(&mut session, "do", json!({ "path": project, "create": true, "code": "return 1;" })) {
@@ -862,8 +862,8 @@ mod tests {
         surface(&mut session, "do", json!({"path":path,"create":true})).unwrap();
         drop(session);
         let mut session = super::Session::new(None);
-        surface(&mut session, "do", json!({"path":stem,"code":"return kelvin.setup({title_block:{title:'Source'}})"})).unwrap();
-        let read = surface(&mut session, "do", json!({"path":path,"code":"return kelvin.setup().title_block.title"})).unwrap();
+        surface(&mut session, "do", json!({"path":stem,"code":"return falcon.setup({title_block:{title:'Source'}})"})).unwrap();
+        let read = surface(&mut session, "do", json!({"path":path,"code":"return falcon.setup().title_block.title"})).unwrap();
         assert!(read.contains("Source"), "{read}");
         let unrelated = stem.with_extension("txt");
         std::fs::write(&unrelated, "another file").unwrap();
@@ -891,10 +891,10 @@ mod tests {
     #[test]
     fn an_attached_server_does_not_tell_the_agent_to_pass_path() {
         let description = crate::surface::attached().into_iter().find(|tool| tool.name == "do").unwrap().description;
-        for said in [description, kelvin_ax::do_tool::instructions(true)] {
+        for said in [description, falcon_ax::do_tool::instructions(true)] {
             assert!(!said.contains("path"), "{said}");
         }
-        let refused = kelvin_ax::do_tool::run(&mut (), &mut kelvin_ax::do_keys::Keys::default(), |(), _, _| unreachable!("a refused call reaches no tool"), json!({ "path": "board", "code": "return 1;" })).unwrap_err();
+        let refused = falcon_ax::do_tool::run(&mut (), &mut falcon_ax::do_keys::Keys::default(), |(), _, _| unreachable!("a refused call reaches no tool"), json!({ "path": "board", "code": "return 1;" })).unwrap_err();
         assert!(refused.contains("attached"), "{refused}");
     }
 
@@ -903,7 +903,7 @@ mod tests {
         let path = std::path::PathBuf::from(std::env::var("KELVIN_REF").expect("KELVIN_REF is set")).join("kicad/demos/pic_programmer/pic_programmer.kicad_pro");
         let mut session = super::Session::new(None);
         let job = crate::mcp::Recover::begin_call(&mut session);
-        session.adopt(kelvin_engine::core::Engine::open(&path).unwrap(), Some(path));
+        session.adopt(falcon_engine::core::Engine::open(&path).unwrap(), Some(path));
         job.discard();
         assert!(session.engine.as_ref().is_some_and(|engine| engine.run_job().discarded()));
     }
@@ -918,7 +918,7 @@ mod tests {
             assert_eq!(tools.iter().map(|tool| tool.0).collect::<Vec<_>>(), ["open", "do", "render", "search"]);
             let bytes = serde_json::to_vec(&json!({ "tools": tools.iter().map(|tool| &tool.1).collect::<Vec<_>>() })).unwrap().len();
             assert!(bytes <= 3_800, "tools/list is {bytes} B");
-            let instructions = kelvin_ax::do_tool::instructions(is_attached).len();
+            let instructions = falcon_ax::do_tool::instructions(is_attached).len();
             assert!(bytes + instructions <= 4_700, "surface tools/list {bytes} B + instructions {instructions} B");
         }
     }

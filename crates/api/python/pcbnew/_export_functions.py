@@ -122,7 +122,7 @@ def FocusOnItem(aItem, aLayer=UNDEFINED_LAYER):
         raise TypeError("in method 'FocusOnItem', argument 1 of type 'BOARD_ITEM *'")
     if isinstance(aLayer, bool) or not isinstance(aLayer, int):
         raise TypeError("in method 'FocusOnItem', argument 2 of type 'PCB_LAYER_ID'")
-    _host.warn_once("FocusOnItem", "Kelvin cannot move the editor view from pcbnew; nothing was focused")
+    _host.warn_once("FocusOnItem", "Falcon cannot move the editor view from pcbnew; nothing was focused")
     return None
 
 
@@ -229,7 +229,7 @@ def WriteDRCReport(aBoard, aFileName, aUnits, aReportAllTrackErrors):
             command.append("--all-track-errors")
         result = _host.run(command + [source])
         if result.returncode != 0:
-            _host.warn(f"WriteDRCReport: kelvin pcb drc exited with {result.returncode}: {result.stderr.strip() or result.stdout.strip()}")
+            _host.warn(f"WriteDRCReport: falcon pcb drc exited with {result.returncode}: {result.stderr.strip() or result.stdout.strip()}")
             return False
         try:
             with open(report, encoding="utf-8", newline="") as handle:

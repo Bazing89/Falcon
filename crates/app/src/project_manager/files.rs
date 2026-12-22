@@ -4,7 +4,7 @@ use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 
-use kelvin_engine::project::tree::{FileKind, TreeItem, in_git_repository, list_dir, project_tree};
+use falcon_engine::project::tree::{FileKind, TreeItem, in_git_repository, list_dir, project_tree};
 use rune::Mods;
 
 use super::tree_ops;
@@ -179,7 +179,7 @@ pub fn drawing_sheet_to_edit(s: &State) -> Option<PathBuf> {
     let chosen = s.manager.files.as_ref().and_then(|files| files.selected.iter().rev().find(|path| path.extension().is_some_and(|extension| extension == "kicad_wks")));
     let of_project = || {
         let project = s.engine.as_ref().and_then(|engine| engine.project.as_ref())?;
-        let on_disk = |link: String, path: &Option<PathBuf>| path.clone().filter(|_| !link.starts_with(kelvin_engine::project::EMBED_PREFIX));
+        let on_disk = |link: String, path: &Option<PathBuf>| path.clone().filter(|_| !link.starts_with(falcon_engine::project::EMBED_PREFIX));
         on_disk(project.file.schematic_drawing_sheet_file(), &project.schematic_drawing_sheet_file).or_else(|| on_disk(project.file.board_drawing_sheet_file(), &project.board_drawing_sheet_file))
     };
     chosen.cloned().or_else(of_project).filter(|path| path.is_file())

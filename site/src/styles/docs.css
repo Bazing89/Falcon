@@ -800,13 +800,13 @@
 }
 
 .race-key span + span::before {
-  background: var(--bar-kelvin);
+  background: var(--bar-falcon);
   box-shadow: none;
 }
 
 .race {
   --bar-kicad: #d9d6d1;
-  --bar-kelvin: linear-gradient(180deg, rgba(255, 240, 228, 0.75) 0%, rgba(255, 240, 228, 0) 42%, rgba(96, 40, 14, 0.28) 100%),
+  --bar-falcon: linear-gradient(180deg, rgba(255, 240, 228, 0.75) 0%, rgba(255, 240, 228, 0) 42%, rgba(96, 40, 14, 0.28) 100%),
     linear-gradient(90deg, #c46a3a 0%, #e09a70 28%, #c8703f 55%, #dc9066 82%, #bf6535 100%);
   --race-ms: 1100ms;
 }
@@ -879,8 +879,8 @@
   transform-origin: left;
 }
 
-.race-lane.is-kelvin .race-bar {
-  background: var(--bar-kelvin);
+.race-lane.is-falcon .race-bar {
+  background: var(--bar-falcon);
   box-shadow: 0 1px 0 rgba(96, 40, 14, 0.12);
 }
 
@@ -896,7 +896,7 @@
   white-space: nowrap;
 }
 
-.race-lane.is-kelvin .race-val {
+.race-lane.is-falcon .race-val {
   color: var(--ink);
 }
 

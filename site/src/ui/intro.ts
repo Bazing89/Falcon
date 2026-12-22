@@ -70,7 +70,7 @@ export function initIntro(): void {
     return;
   }
   const done = () => endIntro();
-  window.addEventListener('kelvin:intro-done', done);
+  window.addEventListener('falcon:intro-done', done);
   for (const type of ['keydown', 'click', 'wheel', 'touchstart'] as const) {
     window.addEventListener(type, () => endIntro(true), { passive: true, once: true });
   }

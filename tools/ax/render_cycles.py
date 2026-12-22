@@ -4,9 +4,9 @@ import subprocess
 import sys
 import time
 
-kelvin, project = sys.argv[1], sys.argv[2]
+falcon, project = sys.argv[1], sys.argv[2]
 cycles = int(sys.argv[3]) if len(sys.argv) > 3 else 20
-server = subprocess.Popen([kelvin, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+server = subprocess.Popen([falcon, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
 sent = [0]
 
 

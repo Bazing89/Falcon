@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::pcb::board::Board;
-use kelvin_engine::pcb::item::Drawing;
-use kelvin_engine::pcb::track::BoardTrack;
-use kelvin_engine::sch::hierarchy::Schematic;
-use kelvin_engine::sch::screen::{SchItem, Screen};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::pcb::board::Board;
+use falcon_engine::pcb::item::Drawing;
+use falcon_engine::pcb::track::BoardTrack;
+use falcon_engine::sch::hierarchy::Schematic;
+use falcon_engine::sch::screen::{SchItem, Screen};
 use rune::Tx;
 
 use super::super::{State, View};
@@ -83,7 +83,7 @@ pub fn scene(s: &mut State, kind: &str, edit: bool) {
     let schematic = matches!(kind, "symbol" | "symbol-field" | "label" | "sheet" | "note");
     s.set_view(if schematic { View::Schematic } else { View::Board });
     if kind == "dimension" {
-        s.engine_call(kelvin_engine::core::Call { command: "board.add_dimension_aligned".into(), args: serde_json::json!({ "layer": "F.Silkscreen", "start": [100_000_000, 60_000_000], "end": [112_000_000, 60_000_000], "height": 2_800_000 }) });
+        s.engine_call(falcon_engine::core::Call { command: "board.add_dimension_aligned".into(), args: serde_json::json!({ "layer": "F.Silkscreen", "start": [100_000_000, 60_000_000], "end": [112_000_000, 60_000_000], "height": 2_800_000 }) });
     }
     let ids = match (&s.engine, &s.sheets) {
         (Some(engine), Some(sheets)) if schematic => engine.design().schematic.as_ref().map(|sch| on_screen(sheets.screen(sch), kind)),

@@ -6,14 +6,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::sync::Arc;
 
-use kelvin_engine::project::archiver::Report;
-use kelvin_engine::project::backup::sha256_hex;
-use kelvin_engine::project::env_vars::{Environment, versioned_env_var_name};
-use kelvin_engine::project::history::ManagerSettings;
-use kelvin_engine::project::pcm::{ContentManager, PackageState, download, third_party_path, user_cache_path};
-use kelvin_engine::project::pcm_data::PackageType;
-use kelvin_engine::project::pcm_libraries::load_global_tables;
-use kelvin_engine::project::user_settings_dir;
+use falcon_engine::project::archiver::Report;
+use falcon_engine::project::backup::sha256_hex;
+use falcon_engine::project::env_vars::{Environment, versioned_env_var_name};
+use falcon_engine::project::history::ManagerSettings;
+use falcon_engine::project::pcm::{ContentManager, PackageState, download, third_party_path, user_cache_path};
+use falcon_engine::project::pcm_data::PackageType;
+use falcon_engine::project::pcm_libraries::load_global_tables;
+use falcon_engine::project::user_settings_dir;
 
 use super::{Kind, Pcm, Pending, Row, Step};
 use crate::shell::State;
@@ -32,9 +32,9 @@ pub struct Setup {
 
 impl Setup {
     pub fn from_environment() -> Result<Setup, String> {
-        let third_party = third_party_path(&Environment::from_process()).ok_or("Kelvin's documents folder is unknown.")?;
-        let settings_dir = user_settings_dir().ok_or("Kelvin's settings folder is unknown.")?;
-        let cache_dir = user_cache_path().ok_or("Kelvin's cache folder is unknown.")?;
+        let third_party = third_party_path(&Environment::from_process()).ok_or("Falcon's documents folder is unknown.")?;
+        let settings_dir = user_settings_dir().ok_or("Falcon's settings folder is unknown.")?;
+        let cache_dir = user_cache_path().ok_or("Falcon's cache folder is unknown.")?;
         Ok(Setup { third_party, settings_dir, cache_dir, repositories: repository_list() })
     }
 
@@ -139,7 +139,7 @@ fn apply(setup: &Setup, queue: &[Pending], cancel: &AtomicBool, tx: &Sender<Mess
                                 let _ = tx.send(Message::Bytes { downloaded: done, total: latest.1 });
                             }
                         });
-                    if matches!(outcome, Err(kelvin_engine::project::pcm::PcmError::Cancelled)) {
+                    if matches!(outcome, Err(falcon_engine::project::pcm::PcmError::Cancelled)) {
                         let _ = tx.send(Message::Step { index, step: Step::Cancelled, reports: Vec::new() });
                         continue;
                     }
@@ -209,7 +209,7 @@ pub fn spawn(pcm: &mut Pcm, job: Job) {
     if rune::is_headless() || cfg!(test) {
         run();
     } else {
-        kelvin_engine::threads::run_on_thread_or_here("kelvin-pcm", run);
+        falcon_engine::threads::run_on_thread_or_here("falcon-pcm", run);
     }
 }
 

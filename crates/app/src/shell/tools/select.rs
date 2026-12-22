@@ -6,11 +6,11 @@ use std::collections::HashSet;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError};
 
-use kelvin_engine::core::PickGeometry;
+use falcon_engine::core::PickGeometry;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_render::Handle;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_render::Handle;
 use rune::{Drag, El, Key, KeyEvent, LineCap, Mods, Phase, Shape, Tx, canvas};
 
 use super::super::keymap::Action;
@@ -424,20 +424,20 @@ fn double_click(s: &mut State, point: [f32; 2], mods: Modifiers) {
 }
 
 pub fn lone_field(s: &State, id: Kiid) -> Option<(Kiid, String)> {
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::screen::SchItem;
     let design = s.engine.as_ref()?.design();
     let screen = s.sheets.as_ref()?.screen(design.schematic.as_ref()?);
     screen.items.iter().find_map(|item| match item {
-        SchItem::Symbol(symbol) => symbol.fields.iter().enumerate().find(|&(index, _)| kelvin_engine::sch::field::symbol_field_item_id(symbol.uuid, index) == id).map(|(_, field)| (symbol.uuid, field.display_name())),
+        SchItem::Symbol(symbol) => symbol.fields.iter().enumerate().find(|&(index, _)| falcon_engine::sch::field::symbol_field_item_id(symbol.uuid, index) == id).map(|(_, field)| (symbol.uuid, field.display_name())),
         _ => None,
     })
 }
 
 fn field_at(s: &State, id: Kiid, at: V2) -> Option<String> {
-    use kelvin_engine::sch::bounding_box::{field_shown_text, label_field_bbox, sheet_field_bbox, symbol_field_bbox};
-    use kelvin_engine::sch::field::FieldParent;
-    use kelvin_engine::sch::label::LabelKind;
-    use kelvin_engine::sch::screen::SchItem;
+    use falcon_engine::sch::bounding_box::{field_shown_text, label_field_bbox, sheet_field_bbox, symbol_field_bbox};
+    use falcon_engine::sch::field::FieldParent;
+    use falcon_engine::sch::label::LabelKind;
+    use falcon_engine::sch::screen::SchItem;
     if s.ui.view != View::Schematic {
         return None;
     }
@@ -496,7 +496,7 @@ fn wait<T>(done: &Receiver<T>, since: f64, now: f64) -> Result<T, TryRecvError> 
         (true, true) => {
             let started = std::time::Instant::now();
             let found = done.recv().map_err(|_| TryRecvError::Disconnected);
-            eprintln!("kelvin: headless pick wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, now * 1000.0);
+            eprintln!("falcon: headless pick wait {:.3} ms at {:.3} ms", started.elapsed().as_secs_f64() * 1000.0, now * 1000.0);
             found
         }
         (false, _) => done.try_recv(),
@@ -786,44 +786,44 @@ pub fn table_cells_scene(s: &mut State) {
 pub fn table_cell_point_editor_scene(s: &mut State) {
     table_scene(s, |columns| vec![columns + 1]);
     if s.selected.is_empty() {
-        eprintln!("kelvin: scene set-up table-cell-point-editor: no table cell is selected");
+        eprintln!("falcon: scene set-up table-cell-point-editor: no table cell is selected");
         return;
     }
     let scale = f64::from(s.canvases[super::super::BOARD].viewport()[0].max(1440.0)) / 180_000_000.0;
     s.canvases[super::super::BOARD].jump_to(([105_000_000.0, 130_000_000.0], scale));
     let Some(host) = board::host(s) else {
-        eprintln!("kelvin: scene set-up table-cell-point-editor: no board is open");
+        eprintln!("falcon: scene set-up table-cell-point-editor: no board is open");
         return;
     };
     let Some((table, cell)) = s.selected.iter().next().and_then(|id| board::cell_of(host.board, *id)) else {
-        eprintln!("kelvin: scene set-up table-cell-point-editor: the selection is not a table cell");
+        eprintln!("falcon: scene set-up table-cell-point-editor: the selection is not a table cell");
         return;
     };
     if board::cell_box(host.board, table, cell).is_none() {
-        eprintln!("kelvin: scene set-up table-cell-point-editor: the cell has no box");
+        eprintln!("falcon: scene set-up table-cell-point-editor: the cell has no box");
         return;
     }
     let handles = super::point_edit::handles(s);
     let Some(&(_, corner)) = handles.first() else {
-        eprintln!("kelvin: scene set-up table-cell-point-editor: the selected cell has no handles");
+        eprintln!("falcon: scene set-up table-cell-point-editor: the selected cell has no handles");
         return;
     };
     let press = screen(s, corner);
     s.ui.pointer = Some(press);
     if !super::point_edit::begin(s, press) {
-        eprintln!("kelvin: scene set-up table-cell-point-editor: the point editor did not start on the cell");
+        eprintln!("falcon: scene set-up table-cell-point-editor: the point editor did not start on the cell");
     }
 }
 
 fn table_scene(s: &mut State, picks: impl FnOnce(usize) -> Vec<usize>) {
     s.set_view(View::Board);
     let Some(layer) = s.doc.layer(s.doc.active_layer).map(|row| row.name.clone()) else { return };
-    s.engine_call(kelvin_engine::core::Call { command: "board.add_table".into(), args: serde_json::json!({ "layer": layer, "start": [60_000_000, 120_000_000], "end": [150_000_000, 140_000_000] }) });
+    s.engine_call(falcon_engine::core::Call { command: "board.add_table".into(), args: serde_json::json!({ "layer": layer, "start": [60_000_000, 120_000_000], "end": [150_000_000, 140_000_000] }) });
     let Some(host) = board::host(s) else { return };
-    let Some(table) = host.board.drawings.iter().rposition(|drawing| matches!(drawing, kelvin_engine::pcb::item::Drawing::Table(_))) else { return };
+    let Some(table) = host.board.drawings.iter().rposition(|drawing| matches!(drawing, falcon_engine::pcb::item::Drawing::Table(_))) else { return };
     let cells = board::table_cell_ids(host.board, table);
     let columns = match &host.board.drawings[table] {
-        kelvin_engine::pcb::item::Drawing::Table(found) => usize::try_from(found.col_count).unwrap_or(1).max(1),
+        falcon_engine::pcb::item::Drawing::Table(found) => usize::try_from(found.col_count).unwrap_or(1).max(1),
         _ => 1,
     };
     let picked: HashSet<Kiid> = picks(columns).into_iter().filter_map(|k| cells.get(k).copied()).collect();
@@ -833,7 +833,7 @@ fn table_scene(s: &mut State, picks: impl FnOnce(usize) -> Vec<usize>) {
 fn cells_overlay(s: &State) -> Vec<El> {
     let Some(host) = board::host(s).filter(|host| !host.footprint_editor && s.ui.view == View::Board) else { return Vec::new() };
     let c = &s.theme.c;
-    let corners_of = |b: &kelvin_engine::geom::box2::Box2I| {
+    let corners_of = |b: &falcon_engine::geom::box2::Box2I| {
         let (lo, hi) = (b.origin(), b.end());
         [lo, V2::new(hi.x, lo.y), hi, V2::new(lo.x, hi.y)].into_iter().map(|p| screen(s, p)).collect::<Vec<_>>()
     };
@@ -850,7 +850,7 @@ fn cells_overlay(s: &State) -> Vec<El> {
     let mut shape = Shape::new();
     let mut active: Option<(Vec<[f32; 2]>, String)> = None;
     for &table in &tables {
-        let kelvin_engine::pcb::item::Drawing::Table(found) = &host.board.drawings[table] else { continue };
+        let falcon_engine::pcb::item::Drawing::Table(found) = &host.board.drawings[table] else { continue };
         let columns = usize::try_from(found.col_count).unwrap_or(1).max(1);
         for (index, cell) in found.cells.iter().enumerate() {
             let Some(b) = board::cell_box(host.board, table, index) else { continue };

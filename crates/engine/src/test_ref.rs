@@ -10,7 +10,7 @@ pub fn reference(relative: &str) -> PathBuf {
 
 pub fn scratch(name: &str) -> PathBuf {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
-    let folder = std::env::temp_dir().join(format!("kelvin-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+    let folder = std::env::temp_dir().join(format!("falcon-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(&folder).unwrap();
     folder
@@ -36,7 +36,7 @@ pub fn copy_dir(from: &Path, to: &Path) {
 pub fn route_evidence(name: &str, rows: &[serde_json::Value]) {
     use std::io::Write;
 
-    if let Some(dir) = std::env::var_os("KELVIN_ROUTE_EVIDENCE") {
+    if let Some(dir) = std::env::var_os("FALCON_ROUTE_EVIDENCE") {
         let path = PathBuf::from(dir).join(format!("{name}.jsonl"));
         let mut file = std::fs::File::create_new(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         for row in rows {

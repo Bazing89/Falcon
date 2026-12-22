@@ -1,11 +1,11 @@
 use std::sync::mpsc::Sender;
 
-use kelvin_ax::attach::tool_name;
-use kelvin_ax::ax::{Out, Syntax};
-use kelvin_ax::codemode;
-use kelvin_engine::ax::{self as facade, Edited};
-use kelvin_engine::core::{Applied, Author, Call, Diff, Engine, QUERIES, Transaction, describe};
-use kelvin_plugins::Failure;
+use falcon_ax::attach::tool_name;
+use falcon_ax::ax::{Out, Syntax};
+use falcon_ax::codemode;
+use falcon_engine::ax::{self as facade, Edited};
+use falcon_engine::core::{Applied, Author, Call, Diff, Engine, QUERIES, Transaction, describe};
+use falcon_plugins::Failure;
 use serde_json::Value;
 
 use super::{BoardChange, State, to_value};
@@ -27,13 +27,13 @@ fn shown(value: &Value) -> String {
 }
 
 fn title(call: &Call) -> &'static str {
-    kelvin_engine::core::find_command(&call.command).map_or("Change the design", |def| def.title)
+    falcon_engine::core::find_command(&call.command).map_or("Change the design", |def| def.title)
 }
 
 fn shown_call(s: &State, call: &Call) -> String {
     let args = &call.args;
     let ids = args["ids"].as_array().into_iter().flatten().chain(args.get("id"));
-    let refs = ids.filter_map(Value::as_str).filter_map(kelvin_engine::kiid::Kiid::parse).map(|id| {
+    let refs = ids.filter_map(Value::as_str).filter_map(falcon_engine::kiid::Kiid::parse).map(|id| {
         s.names().reference(id).or_else(|| crate::shell::tools::board::description(s, id).map(|(kind, _)| kind)).unwrap_or_else(|| "the item".to_owned())
     }).collect::<Vec<_>>();
     let subject = refs.join(", ");
@@ -58,7 +58,7 @@ fn shown_call(s: &State, call: &Call) -> String {
 }
 
 fn file_line(call: &Call) -> Option<String> {
-    let named = kelvin_plugins::file_arguments(&call.command, &call.args);
+    let named = falcon_plugins::file_arguments(&call.command, &call.args);
     if named.is_empty() {
         return None;
     }
@@ -69,7 +69,7 @@ fn file_line(call: &Call) -> Option<String> {
 pub(super) fn card_lines(s: &State, calls: &[Call], asked: &[Call], summary: usize) -> (Vec<String>, usize) {
     let mut lines: Vec<String> = asked.iter().filter_map(file_line).collect();
     let files = lines.len();
-    lines.extend(calls.iter().filter(|call| kelvin_plugins::file_arguments(&call.command, &call.args).is_empty()).take(summary.saturating_sub(files)).map(|call| shown_call(s, call)));
+    lines.extend(calls.iter().filter(|call| falcon_plugins::file_arguments(&call.command, &call.args).is_empty()).take(summary.saturating_sub(files)).map(|call| shown_call(s, call)));
     if calls.len() > lines.len() {
         lines.push(format!("and {} more", calls.len() - lines.len()));
     }
@@ -79,15 +79,15 @@ pub(super) fn card_lines(s: &State, calls: &[Call], asked: &[Call], summary: usi
 pub(super) fn barred(tool: &str, args: &Value) -> Option<String> {
     let mcp = Some(Out { format: Default::default(), syntax: Syntax::Mcp });
     let queried = match tool {
-        "query" => args["name"].as_str().and_then(|name| kelvin_plugins::barred_query(name, &args["args"])),
-        _ => QUERIES.iter().find(|def| tool_name(def.name) == tool).and_then(|def| kelvin_plugins::barred_query(def.name, args)),
+        "query" => args["name"].as_str().and_then(|name| falcon_plugins::barred_query(name, &args["args"])),
+        _ => QUERIES.iter().find(|def| tool_name(def.name) == tool).and_then(|def| falcon_plugins::barred_query(def.name, args)),
     };
     if let Some(failure) = queried {
         return Some(said(&failure, mcp));
     }
     let previews = tool == "preview_batch" || (tool == "edit" && args["preview"].as_bool() == Some(true));
     let calls = previews.then(|| serde_json::from_value::<Vec<Call>>(args["calls"].clone()).ok()).flatten()?;
-    kelvin_plugins::refused_in_preview(&calls).err().map(|failure| said(&failure, mcp.filter(|_| tool == "edit")))
+    falcon_plugins::refused_in_preview(&calls).err().map(|failure| said(&failure, mcp.filter(|_| tool == "edit")))
 }
 
 pub(super) fn apply_for_agent(engine: &mut Engine, calls: Vec<Call>, agent: Author, named: Option<Out>) -> Result<(Value, Applied), (String, String)> {
@@ -99,7 +99,7 @@ pub(super) fn apply_for_agent(engine: &mut Engine, calls: Vec<Call>, agent: Auth
 
 impl State {
     pub(super) fn nothing_to_review(&mut self, session: u64, calls: Vec<Call>, named: Option<Out>, reply: Sender<Result<Value, String>>, diff: Diff) {
-        if kelvin_plugins::runs_alone(&calls) {
+        if falcon_plugins::runs_alone(&calls) {
             let author = self.agent_name(session);
             return self.run_alone(calls, author, named, reply);
         }

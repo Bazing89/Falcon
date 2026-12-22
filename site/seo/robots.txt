@@ -1,4 +1,4 @@
-# Kelvin: every search engine and AI crawler may read the whole site.
+# Falcon: every search engine and AI crawler may read the whole site.
 # A named group replaces the "*" group for that crawler, so each group repeats Allow.
 # Brave's crawler has no name of its own and follows what Googlebot may crawl.
 

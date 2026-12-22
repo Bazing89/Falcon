@@ -1,7 +1,7 @@
-use kelvin_engine::ax::{Detail, Effects, Reason};
-use kelvin_engine::core::{Applied, COMMANDS, Call, CommandError, Draft, DraftMark, Engine, Problem, ProblemKind, args::schema, autoroute_digest, call_problems, problem_sentences};
-use kelvin_engine::geom::V2;
-use kelvin_engine::pcb::board_outline::board_polygon_outlines;
+use falcon_engine::ax::{Detail, Effects, Reason};
+use falcon_engine::core::{Applied, COMMANDS, Call, CommandError, Draft, DraftMark, Engine, Problem, ProblemKind, args::schema, autoroute_digest, call_problems, problem_sentences};
+use falcon_engine::geom::V2;
+use falcon_engine::pcb::board_outline::board_polygon_outlines;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -10,9 +10,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use kelvin_engine::parts::datasheet::text::Page;
+use falcon_engine::parts::datasheet::text::Page;
 
-use kelvin_engine::progress_reporter::ProgressReporter;
+use falcon_engine::progress_reporter::ProgressReporter;
 
 use crate::clock::{Clock, Limits};
 use crate::datasheet;
@@ -48,7 +48,7 @@ pub(crate) struct HostState {
     pub(crate) selection: Vec<String>,
     pub(crate) marks: Vec<Savepoint>,
     pub(crate) auto_refill: bool,
-    pub(crate) refilled: Vec<(kelvin_engine::kiid::Kiid, String)>,
+    pub(crate) refilled: Vec<(falcon_engine::kiid::Kiid, String)>,
     pub(crate) reports: Vec<crate::run::Report>,
     pub(crate) callable: Vec<Plugin>,
     pub(crate) logs: LogSink,
@@ -66,9 +66,9 @@ pub(crate) struct HostState {
     pub(crate) attached: bool,
     pub(crate) doubtful: bool,
     clean: DraftMark,
-    sdk: std::cell::OnceCell<Vec<kelvin_engine::ax::Doc>>,
-    external_help: std::cell::OnceCell<Vec<kelvin_engine::ax::Doc>>,
-    shell_docs: Option<fn() -> Vec<kelvin_engine::ax::Doc>>,
+    sdk: std::cell::OnceCell<Vec<falcon_engine::ax::Doc>>,
+    external_help: std::cell::OnceCell<Vec<falcon_engine::ax::Doc>>,
+    shell_docs: Option<fn() -> Vec<falcon_engine::ax::Doc>>,
 }
 
 impl HostState {
@@ -80,7 +80,7 @@ impl HostState {
             permissions: script.permissions.clone(),
             selection: script.selection.clone(),
             marks: Vec::new(),
-            auto_refill: script.refill && matches!(script.author, kelvin_engine::core::Author::Agent { .. }),
+            auto_refill: script.refill && matches!(script.author, falcon_engine::core::Author::Agent { .. }),
             refilled: Vec::new(),
             reports: Vec::new(),
             callable: script.callable.clone(),
@@ -174,8 +174,8 @@ struct Query {
 }
 
 pub(crate) fn bad_arguments(op: &str, error: &serde_json::Error) -> Failure {
-    let name = reference::kelvin_name(op);
-    let target = if name.is_empty() { format!("kelvin.{op}") } else { name.to_string() };
+    let name = reference::falcon_name(op);
+    let target = if name.is_empty() { format!("falcon.{op}") } else { name.to_string() };
     unreadable(&target, reference::signature_of(name), error)
 }
 
@@ -198,8 +198,8 @@ pub(crate) fn unreadable(target: &str, signature: Option<String>, error: &serde_
         },
     };
     let hint = match signature {
-        Some(signature) => format!("{signature}; kelvin.help({target:?}) describes each argument"),
-        None => "kelvin.commands(\"words\") lists the calls and kelvin.help(name) describes each argument".to_string(),
+        Some(signature) => format!("{signature}; falcon.help({target:?}) describes each argument"),
+        None => "falcon.commands(\"words\") lists the calls and falcon.help(name) describes each argument".to_string(),
     };
     let detail = Detail::new(Reason::BadArgument, target, Effects::UNTOUCHED).problems(problem.into_iter().collect());
     Failure::new("bad arguments", target, cause, hint).with(detail)
@@ -237,16 +237,16 @@ fn parse<T: serde::de::DeserializeOwned>(op: &str, args: Value) -> Result<T, Fai
 
 fn writes_or_starts(op: &str) -> Option<&'static str> {
     Some(match op {
-        "export_fab" => "kelvin.export.fab",
-        "fab_check" => "kelvin.fab.check",
-        "export_ibom" => "kelvin.export.ibom",
-        "export_model" => "kelvin.export.model",
-        "export_render3d" => "kelvin.export.render3d",
-        "export_layers" => "kelvin.export.layers",
-        "panel_write" => "kelvin.panel.write",
-        "part_import" => "kelvin.parts.import",
-        "part_create" => "kelvin.parts.create",
-        "blender_open" => "kelvin.blender.open",
+        "export_fab" => "falcon.export.fab",
+        "fab_check" => "falcon.fab.check",
+        "export_ibom" => "falcon.export.ibom",
+        "export_model" => "falcon.export.model",
+        "export_render3d" => "falcon.export.render3d",
+        "export_layers" => "falcon.export.layers",
+        "panel_write" => "falcon.panel.write",
+        "part_import" => "falcon.parts.import",
+        "part_create" => "falcon.parts.create",
+        "blender_open" => "falcon.blender.open",
         _ => return None,
     })
 }
@@ -306,8 +306,8 @@ fn no_file_read(op: &policy::Operation, args: &Value, target: &str) -> Result<()
 }
 
 fn unknown(name: &str, kind: &str) -> Failure {
-    if let Some(doc) = kelvin_engine::ax::external_operation(name) {
-        let hint = if doc.via == "plan" { plan_hint(name) } else { format!("Use {} in a standalone kelvin mcp --full-tools session.", name.replace('.', "_")) };
+    if let Some(doc) = falcon_engine::ax::external_operation(name) {
+        let hint = if doc.via == "plan" { plan_hint(name) } else { format!("Use {} in a standalone falcon mcp --full-tools session.", name.replace('.', "_")) };
         return Failure::new("not allowed in a script", name, "this operation runs outside JavaScript", hint);
     }
     let command = match kind {
@@ -327,30 +327,30 @@ fn unknown(name: &str, kind: &str) -> Failure {
                 if let Some(op) = policy::operation(&candidate)
                     && op.command && op.refusal().is_none()
                 {
-                    let hint = format!("To create one, use kelvin.apply({:?}, args). {}", op.name, reference::usage_hint(op.name));
+                    let hint = format!("To create one, use falcon.apply({:?}, args). {}", op.name, reference::usage_hint(op.name));
                     return Failure::new("unknown command", name, "no command has this name", hint);
                 }
             }
         }
     }
-    let redirect = kelvin_engine::core::instead_of(name);
+    let redirect = falcon_engine::core::instead_of(name);
     if !redirect.is_empty() {
         return Failure::new(&format!("unknown {kind}"), name, format!("no {kind} has this name"), redirect.trim().to_owned());
     }
     if command.is_some() && let Some(doc) = reference::sdk(name.strip_suffix("()").unwrap_or(name))
-        && doc.name.starts_with("kelvin.")
+        && doc.name.starts_with("falcon.")
     {
         let hint = format!("{} is a script API. {}", doc.name, doc.about);
-        let mut failure = Failure::new(&format!("unknown {kind}"), name, format!("no {kind} has this name"), hint).detailed(if command == Some(true) { "kelvin.apply" } else { "kelvin.query" }, Effects::UNTOUCHED);
+        let mut failure = Failure::new(&format!("unknown {kind}"), name, format!("no {kind} has this name"), hint).detailed(if command == Some(true) { "falcon.apply" } else { "falcon.query" }, Effects::UNTOUCHED);
         if let Some(detail) = &mut failure.detail {
-            detail.next = Some(format!("kelvin.help({:?})", doc.name));
+            detail.next = Some(format!("falcon.help({:?})", doc.name));
         }
         return failure;
     }
     let near = policy::similar(name, 5, command);
     let hint = match near.is_empty() {
-        true => "kelvin.commands(\"words\") searches the names".to_string(),
-        false => format!("did you mean {}? kelvin.commands(\"words\") searches the names", near.join(", ")),
+        true => "falcon.commands(\"words\") searches the names".to_string(),
+        false => format!("did you mean {}? falcon.commands(\"words\") searches the names", near.join(", ")),
     };
     Failure::new(&format!("unknown {kind}"), name, format!("no {kind} has this name"), hint)
 }
@@ -373,7 +373,7 @@ impl Host<'_> {
     }
 
     pub fn call(&mut self, op: &str, args: Value) -> Result<Value, Failure> {
-        let name = reference::kelvin_name(op);
+        let name = reference::falcon_name(op);
         let operation = if name.is_empty() { op } else { name };
         self.gate(op).map_err(|failure| failure.detailed(operation, Effects::UNTOUCHED))?;
         let effects = if writes_or_starts(op).is_some() { Effects::UNKNOWN_OUTPUT } else { Effects::UNTOUCHED };
@@ -395,209 +395,209 @@ impl Host<'_> {
             "items" => {
                 let filter = parse(op, args)?;
                 for (_, kind) in reads::item_documents(self.engine, &filter)? {
-                    permissions.require(if kind == "schematic" { Permission::SchematicRead } else { Permission::BoardRead }, "kelvin.items")?;
+                    permissions.require(if kind == "schematic" { Permission::SchematicRead } else { Permission::BoardRead }, "falcon.items")?;
                 }
                 reads::items(self.engine, filter).map(Value::Array)
             }
             "parts" => {
                 let PartsOf { kind, refs } = parse(op, args)?;
                 match kind {
-                    PartKind::Footprint => permissions.require(Permission::BoardRead, "kelvin.footprints")?,
-                    PartKind::Symbol => permissions.require(Permission::SchematicRead, "kelvin.symbols")?,
+                    PartKind::Footprint => permissions.require(Permission::BoardRead, "falcon.footprints")?,
+                    PartKind::Symbol => permissions.require(Permission::SchematicRead, "falcon.symbols")?,
                 }
                 let refs = refs.as_ref().map(reads::wanted).transpose()?;
                 reads::parts(self.engine, kind, refs.as_deref()).map(Value::Array)
             }
             "pads" => {
-                permissions.require(Permission::BoardRead, "kelvin.pads")?;
+                permissions.require(Permission::BoardRead, "falcon.pads")?;
                 let refs = args.get("refs").filter(|refs| !refs.is_null()).map(reads::wanted).transpose()?;
                 reads::pads(self.engine, refs.as_deref()).map(Value::Array)
             }
             "properties" => {
-                permissions.require_any_read("kelvin.properties")?;
-                let resolved = self.engine.ax().resolve_query("item.properties", &args).map_err(|error| script_failure(error, "kelvin.properties"))?;
+                permissions.require_any_read("falcon.properties")?;
+                let resolved = self.engine.ax().resolve_query("item.properties", &args).map_err(|error| script_failure(error, "falcon.properties"))?;
                 let id = resolved["id"].as_str().unwrap_or_default();
-                permissions.require(reads::document_of(self.engine, id), "kelvin.properties")?;
+                permissions.require(reads::document_of(self.engine, id), "falcon.properties")?;
                 reads::properties(self.engine, id)
             }
             "report" => {
                 let ReportOf { check, options } = parse(op, args)?;
                 match check {
-                    Check::Drc => permissions.require(Permission::BoardRead, "kelvin.drc")?,
-                    Check::Erc => permissions.require(Permission::SchematicRead, "kelvin.erc")?,
+                    Check::Drc => permissions.require(Permission::BoardRead, "falcon.drc")?,
+                    Check::Erc => permissions.require(Permission::SchematicRead, "falcon.erc")?,
                 }
                 self.state.checked_report(self.engine, check, options)
             }
             "routing" => {
-                permissions.require(Permission::BoardRead, "kelvin.inspect")?;
+                permissions.require(Permission::BoardRead, "falcon.inspect")?;
                 reads::routing(self.engine, parse::<usize>(op, args)?.min(20))
             }
             "summary" => {
-                permissions.require_any_read("kelvin.summary")?;
+                permissions.require_any_read("falcon.summary")?;
                 facade::summary(self.engine, permissions, parse(op, args)?)
             }
             "connections" => facade::trace(self.engine, permissions, args),
             "find" => {
                 if args["kind"] == "field" && self.engine.design().schematic.is_some() {
-                    permissions.require(Permission::SchematicRead, "kelvin.find")?;
+                    permissions.require(Permission::SchematicRead, "falcon.find")?;
                 }
                 if args["kind"] != "field" || self.engine.design().board.is_some() {
-                    permissions.require(facade::find_needs(&args), "kelvin.find")?;
+                    permissions.require(facade::find_needs(&args), "falcon.find")?;
                 }
-                facade::find(self.engine, facade::lengths("kelvin.find", args)?)
+                facade::find(self.engine, facade::lengths("falcon.find", args)?)
             }
             "item" => {
-                permissions.require_any_read("kelvin.item")?;
+                permissions.require_any_read("falcon.item")?;
                 facade::item(self.engine, permissions, parse(op, args)?)
             }
             "near" => {
-                permissions.require(Permission::BoardRead, "kelvin.near")?;
-                facade::near(self.engine, parse(op, facade::lengths("kelvin.near", args)?)?)
+                permissions.require(Permission::BoardRead, "falcon.near")?;
+                facade::near(self.engine, parse(op, facade::lengths("falcon.near", args)?)?)
             }
             "measure" => {
-                permissions.require(Permission::BoardRead, "kelvin.measure")?;
-                facade::measure(self.engine, parse(op, facade::lengths("kelvin.measure", args)?)?)
+                permissions.require(Permission::BoardRead, "falcon.measure")?;
+                facade::measure(self.engine, parse(op, facade::lengths("falcon.measure", args)?)?)
             }
             "measure_neck" => {
-                permissions.require(Permission::BoardRead, "kelvin.measure.neck")?;
+                permissions.require(Permission::BoardRead, "falcon.measure.neck")?;
                 facade::neck(self.engine, parse(op, args)?)
             }
             "measure_coverage" => {
-                permissions.require(Permission::BoardRead, "kelvin.measure.coverage")?;
-                facade::coverage(self.engine, parse(op, facade::lengths("kelvin.measure.coverage", args)?)?)
+                permissions.require(Permission::BoardRead, "falcon.measure.coverage")?;
+                facade::coverage(self.engine, parse(op, facade::lengths("falcon.measure.coverage", args)?)?)
             }
             "lib_find" => {
-                permissions.require_any_read("kelvin.lib.find")?;
+                permissions.require_any_read("falcon.lib.find")?;
                 facade::lib_find(self.engine, parse(op, args)?)
             }
             "lib_symbol" => {
-                permissions.require_any_read("kelvin.lib.symbol")?;
+                permissions.require_any_read("falcon.lib.symbol")?;
                 facade::lib_symbol(self.engine, parse(op, args)?)
             }
             "lib_footprint" => {
-                permissions.require_any_read("kelvin.lib.footprint")?;
+                permissions.require_any_read("falcon.lib.footprint")?;
                 facade::lib_footprint(self.engine, parse(op, args)?)
             }
             "lib_pick" => {
-                permissions.require_any_read("kelvin.lib.pick")?;
+                permissions.require_any_read("falcon.lib.pick")?;
                 facade::lib_pick(self.engine, parse(op, args)?)
             }
             "lib_libraries" => {
-                permissions.require_any_read("kelvin.lib.libraries")?;
+                permissions.require_any_read("falcon.lib.libraries")?;
                 facade::lib_libraries(self.engine, parse(op, args)?)
             }
             "rules" => {
-                permissions.require(Permission::BoardRead, "kelvin.rules")?;
+                permissions.require(Permission::BoardRead, "falcon.rules")?;
                 facade::rules(self.engine, parse(op, args)?)
             }
             "drc_local" => {
-                permissions.require(Permission::BoardRead, "kelvin.drc.local")?;
-                facade::drc_local(self.engine, parse(op, facade::lengths("kelvin.drc.local", args)?)?)
+                permissions.require(Permission::BoardRead, "falcon.drc.local")?;
+                facade::drc_local(self.engine, parse(op, facade::lengths("falcon.drc.local", args)?)?)
             }
             "review" => {
-                permissions.require(Permission::BoardRead, "kelvin.review")?;
-                facade::review(self.engine, parse(op, facade::lengths("kelvin.review", args)?)?)
+                permissions.require(Permission::BoardRead, "falcon.review")?;
+                facade::review(self.engine, parse(op, facade::lengths("falcon.review", args)?)?)
             }
             "stitch_plan" => {
-                permissions.require(Permission::BoardRead, "kelvin.board.stitchPlan")?;
+                permissions.require(Permission::BoardRead, "falcon.board.stitchPlan")?;
                 stitch::stitch_plan(self.engine, parse(op, args)?)
             }
             "pours" => {
-                permissions.require(Permission::BoardRead, "kelvin.board.pours")?;
+                permissions.require(Permission::BoardRead, "falcon.board.pours")?;
                 let net = args["net"].as_str().unwrap_or_default().to_string();
                 stitch::pours(self.engine, &net)
             }
             "export_fab" => {
-                permissions.require(Permission::BoardRead, "kelvin.export.fab")?;
-                permissions.require(Permission::FilesWrite, "kelvin.export.fab")?;
+                permissions.require(Permission::BoardRead, "falcon.export.fab")?;
+                permissions.require(Permission::FilesWrite, "falcon.export.fab")?;
                 let args = parse(op, args)?;
                 export::fab(self.engine, &self.state.reach, &mut self.state.outputs, args)
             }
             "fab_check" => {
                 let args: export::FabCheckArgs = parse(op, args)?;
-                permissions.require(Permission::BoardRead, "kelvin.fab.check")?;
-                permissions.require(Permission::FilesRead, "kelvin.fab.check")?;
+                permissions.require(Permission::BoardRead, "falcon.fab.check")?;
+                permissions.require(Permission::FilesRead, "falcon.fab.check")?;
                 if args.picture {
-                    permissions.require(Permission::FilesWrite, "kelvin.fab.check")?;
+                    permissions.require(Permission::FilesWrite, "falcon.fab.check")?;
                 }
                 export::fab_check(self.engine, &self.state.reach, &mut self.state.outputs, args)
             }
             "export_ibom" => {
-                permissions.require(Permission::BoardRead, "kelvin.export.ibom")?;
-                permissions.require(Permission::FilesWrite, "kelvin.export.ibom")?;
+                permissions.require(Permission::BoardRead, "falcon.export.ibom")?;
+                permissions.require(Permission::FilesWrite, "falcon.export.ibom")?;
                 let args = parse(op, args)?;
                 export::ibom(self.engine, &self.state.reach, &mut self.state.outputs, args)
             }
             "export_model" => {
-                permissions.require(Permission::BoardRead, "kelvin.export.model")?;
-                permissions.require(Permission::FilesWrite, "kelvin.export.model")?;
+                permissions.require(Permission::BoardRead, "falcon.export.model")?;
+                permissions.require(Permission::FilesWrite, "falcon.export.model")?;
                 let args = parse(op, args)?;
                 export::model(self.engine, &self.state.reach, &mut self.state.outputs, args)
             }
             "export_layers" => {
-                permissions.require(Permission::BoardRead, "kelvin.export.layers")?;
-                permissions.require(Permission::FilesWrite, "kelvin.export.layers")?;
+                permissions.require(Permission::BoardRead, "falcon.export.layers")?;
+                permissions.require(Permission::FilesWrite, "falcon.export.layers")?;
                 let args = parse(op, args)?;
                 export::layers(self.engine, &self.state.reach, &mut self.state.outputs, args)
             }
             "export_render3d" => {
-                permissions.require(Permission::BoardRead, "kelvin.export.render3d")?;
-                permissions.require(Permission::FilesWrite, "kelvin.export.render3d")?;
+                permissions.require(Permission::BoardRead, "falcon.export.render3d")?;
+                permissions.require(Permission::FilesWrite, "falcon.export.render3d")?;
                 let args = parse(op, args)?;
                 export::render3d(self.engine, &self.state.reach, &mut self.state.outputs, args)
             }
             "panel_plan" => {
-                permissions.require(Permission::BoardRead, "kelvin.panel.plan")?;
+                permissions.require(Permission::BoardRead, "falcon.panel.plan")?;
                 if args["also"].as_str().is_some_and(|also| !also.is_empty()) {
-                    permissions.require(Permission::FilesRead, "kelvin.panel.plan")?;
+                    permissions.require(Permission::FilesRead, "falcon.panel.plan")?;
                 }
                 panel::planned(self.engine, &self.state.reach, parse(op, args)?)
             }
             "panel_write" => {
-                permissions.require(Permission::BoardRead, "kelvin.panel.write")?;
-                permissions.require(Permission::FilesWrite, "kelvin.panel.write")?;
+                permissions.require(Permission::BoardRead, "falcon.panel.write")?;
+                permissions.require(Permission::FilesWrite, "falcon.panel.write")?;
                 if args["also"].as_str().is_some_and(|also| !also.is_empty()) {
-                    permissions.require(Permission::FilesRead, "kelvin.panel.write")?;
+                    permissions.require(Permission::FilesRead, "falcon.panel.write")?;
                 }
                 let args = parse(op, args)?;
                 panel::write(self.engine, &self.state.reach, &mut self.state.outputs, args)
             }
             "datasheet" => {
-                permissions.require(Permission::FilesRead, "kelvin.parts.specFromDatasheet")?;
+                permissions.require(Permission::FilesRead, "falcon.parts.specFromDatasheet")?;
                 let args = parse(op, args)?;
                 parts::datasheet(self.engine, &self.state.reach, &mut self.state.datasheets, permissions, args)
             }
             "datasheet_read" => {
-                permissions.require(Permission::FilesRead, "kelvin.datasheet")?;
+                permissions.require(Permission::FilesRead, "falcon.datasheet")?;
                 let args = parse(op, args)?;
                 datasheet::datasheet(self.engine, &self.state.reach, &mut self.state.datasheets, permissions, args)
             }
             "part_import" => {
-                permissions.require(Permission::Network, "kelvin.parts.import")?;
-                permissions.require(Permission::FilesWrite, "kelvin.parts.import")?;
+                permissions.require(Permission::Network, "falcon.parts.import")?;
+                permissions.require(Permission::FilesWrite, "falcon.parts.import")?;
                 let args = parse(op, args)?;
                 parts::import(self.engine, &mut self.state.outputs, args)
             }
             "editor_sheet" => {
-                permissions.require(Permission::BoardRead, "kelvin.lib.create")?;
-                permissions.require(Permission::SchematicRead, "kelvin.lib.create")?;
+                permissions.require(Permission::BoardRead, "falcon.lib.create")?;
+                permissions.require(Permission::SchematicRead, "falcon.lib.create")?;
                 Ok(parts::editor_sheet(self.engine, &mut self.state.outputs, parse(op, args)?))
             }
             "part_create" => {
-                permissions.require(Permission::FilesWrite, "kelvin.parts.create")?;
+                permissions.require(Permission::FilesWrite, "falcon.parts.create")?;
                 let args = parse(op, args)?;
                 parts::create(self.engine, &self.state.reach, &mut self.state.outputs, args)
             }
             "sim_run" => {
-                permissions.require(Permission::SchematicRead, "kelvin.sim.run")?;
-                permissions.require(Permission::ProgramsOpen, "kelvin.sim.run")?;
+                permissions.require(Permission::SchematicRead, "falcon.sim.run")?;
+                permissions.require(Permission::ProgramsOpen, "falcon.sim.run")?;
                 let args: crate::sim::SimRun = parse(op, args)?;
                 let (clock, interrupt, job) = (self.state.clock.clone(), self.state.interrupt.clone(), self.engine.run_job());
                 crate::sim::run(self.engine, args, move || job.cancelled() || interrupt.as_ref().is_some_and(|reporter| reporter.is_cancelled()) || clock.must_interrupt())
             }
             "blender_open" => {
-                permissions.require(Permission::ProgramsOpen, "kelvin.blender.open")?;
-                permissions.require(Permission::FilesWrite, "kelvin.blender.open")?;
+                permissions.require(Permission::ProgramsOpen, "falcon.blender.open")?;
+                permissions.require(Permission::FilesWrite, "falcon.blender.open")?;
                 let args = parse(op, args)?;
                 let may_start = !self.state.for_agent();
                 export::blender(self.engine, &self.state.reach, may_start, &mut self.state.outputs, args)
@@ -608,7 +608,7 @@ impl Host<'_> {
             "selection" => Ok(json!(self.state.selection)),
             "plugins" => Ok(json!(self.state.callable.iter().map(|plugin| json!({ "id": plugin.manifest.id, "name": plugin.manifest.name, "description": plugin.manifest.description, "params": plugin.manifest.params })).collect::<Vec<_>>())),
             "zones_at" => {
-                permissions.require(Permission::BoardRead, "kelvin.board.zonesAt")?;
+                permissions.require(Permission::BoardRead, "falcon.board.zonesAt")?;
                 let ZonesAt { points } = parse(op, args)?;
                 reads::zones_at(self.engine, &points)
             }
@@ -626,7 +626,7 @@ impl Host<'_> {
                 Ok(Value::Null)
             }
             "checkpoint" => {
-                permissions.require_any_read("kelvin.checkpoint")?;
+                permissions.require_any_read("falcon.checkpoint")?;
                 let Named { name } = parse(op, args)?;
                 self.engine.checkpoint_draft(&mut self.state.draft, &name);
                 Ok(Value::Null)
@@ -634,11 +634,11 @@ impl Host<'_> {
             "changes" => {
                 for (needed, held) in [(Permission::BoardRead, self.engine.design().board.is_some()), (Permission::SchematicRead, self.engine.design().schematic.is_some())] {
                     if held {
-                        permissions.require(needed, "kelvin.changes")?;
+                        permissions.require(needed, "falcon.changes")?;
                     }
                 }
                 let Since { since } = parse(op, args)?;
-                kelvin_engine::ax::changes::since(self.engine, since.as_deref(), Some(&self.state.draft)).map_err(|error| script_failure(error, "kelvin.changes"))
+                falcon_engine::ax::changes::since(self.engine, since.as_deref(), Some(&self.state.draft)).map_err(|error| script_failure(error, "falcon.changes"))
             }
             "rewind" => {
                 let index = self.mark_index(parse(op, args)?)?;
@@ -646,13 +646,13 @@ impl Host<'_> {
                 self.state.rewind(self.engine, mark);
                 Ok(Value::Null)
             }
-            other => Err(Failure::choices("unknown operation", other, "the kelvin object has no such operation", "call an operation of the kelvin object; kelvin.commands(\"words\") searches them by words", &policy::similar(other, 8, None))),
+            other => Err(Failure::choices("unknown operation", other, "the falcon object has no such operation", "call an operation of the falcon object; falcon.commands(\"words\") searches them by words", &policy::similar(other, 8, None))),
         }
     }
 
     fn mark_index(&self, Mark { mark }: Mark) -> Result<usize, Failure> {
         if mark.checked_add(1) != Some(self.state.marks.len()) {
-            return Err(Failure::example("bad savepoint", "kelvin.attempt", "attempts must end in the reverse order of their start", "end the newest attempt first", "kelvin.attempt(() => { /* the work */ })"));
+            return Err(Failure::example("bad savepoint", "falcon.attempt", "attempts must end in the reverse order of their start", "end the newest attempt first", "falcon.attempt(() => { /* the work */ })"));
         }
         Ok(mark)
     }
@@ -660,7 +660,7 @@ impl Host<'_> {
     fn query(&mut self, query: Query) -> Result<Value, Failure> {
         let Some(op) = policy::operation(&query.name) else { return Err(unknown(&query.name, "query")) };
         if op.command {
-            return Err(Failure::new("not a query", op.name, "it is a command that changes the design", format!("use kelvin.apply({{command: {:?}, args: {{...}}}})", op.name)));
+            return Err(Failure::new("not a query", op.name, "it is a command that changes the design", format!("use falcon.apply({{command: {:?}, args: {{...}}}})", op.name)));
         }
         match op.reads() {
             Some(permission) => self.state.permissions.require(permission, op.name)?,
@@ -673,7 +673,7 @@ impl Host<'_> {
             return Err(Failure::new("not allowed in a script", op.name, reason, &plan_hint(op.name)));
         }
         let given = if query.args.is_null() { json!({}) } else { query.args };
-        let args = self.engine.ax().resolve_query(op.name, &given).map_err(|error| script_failure(error, "kelvin.query"))?;
+        let args = self.engine.ax().resolve_query(op.name, &given).map_err(|error| script_failure(error, "falcon.query"))?;
         no_file_read(&op, &args, op.name)?;
         for permission in reads::query_needs(self.engine, op.name, &args)? {
             self.state.permissions.require(permission, op.name)?;
@@ -683,7 +683,7 @@ impl Host<'_> {
             let hint = argument_hint(&cause, &args).unwrap_or_else(|| reference::usage_hint(op.name));
             Failure::new("query failed", op.name, cause, hint).with(Detail::command(&error, op.name))
         })?;
-        Ok(kelvin_engine::ax::answer(op.name, &args, reads::within(&self.state.permissions, op.name, value)))
+        Ok(falcon_engine::ax::answer(op.name, &args, reads::within(&self.state.permissions, op.name, value)))
     }
 
     fn prepare(&mut self, mut apply: Apply) -> Result<Prepared, Failure> {
@@ -691,7 +691,7 @@ impl Host<'_> {
             let target = format!("calls[{index}] {}", call.command);
             let Some(def) = COMMANDS.iter().find(|def| def.name == call.command) else {
                 return Err(match policy::operation(&call.command) {
-                    Some(op) if !op.command => Failure::new("not a command", target, "it is a query", format!("use kelvin.query({:?}, {{...}})", op.name)),
+                    Some(op) if !op.command => Failure::new("not a command", target, "it is a query", format!("use falcon.query({:?}, {{...}})", op.name)),
                     Some(op) => Failure::new("not allowed in a script", target, op.refusal().unwrap_or("it works outside the design"), &plan_hint(op.name)),
                     None => Failure { target, ..unknown(&call.command, "command") },
                 });
@@ -703,7 +703,7 @@ impl Host<'_> {
         let mut asked_nets = crate::sugar::rewrite(&mut apply.calls);
         crate::anchors::named_pads(self.engine, &mut apply.calls)?;
         crate::sugar::expand_routes(&mut apply.calls, &mut asked_nets)?;
-        let calls = self.engine.ax().resolve(&apply.calls).map_err(|error| script_failure(error, "kelvin.apply"))?;
+        let calls = self.engine.ax().resolve(&apply.calls).map_err(|error| script_failure(error, "falcon.apply"))?;
         for (index, call) in calls.iter().enumerate() {
             if let Some(op) = policy::operation(&call.command) {
                 let target = format!("calls[{index}] {}", call.command);
@@ -736,7 +736,7 @@ impl Host<'_> {
             let given = given.get(error.index).map_or(&Value::Null, |call| &call.args);
             let hint = argument_hint(&cause, given).unwrap_or_else(|| match &error.error {
                 _ if cause.contains("the pair does not fit") => "the pair router starts straight or at 45 degrees from a pad: give waypoints that lie on those lines, or route each net with board.route {from, to, net}".to_string(),
-                CommandError::UnknownItem(_) => "ids come from kelvin.footprints(), kelvin.items() or the diff of an earlier apply".to_string(),
+                CommandError::UnknownItem(_) => "ids come from falcon.footprints(), falcon.items() or the diff of an earlier apply".to_string(),
                 _ => reference::usage_hint(&error.command),
             });
             let mut detail = Detail::command(&error.error, &error.command);
@@ -744,9 +744,9 @@ impl Host<'_> {
             Failure::new("command failed", format!("calls[{}] {}", error.index, error.command), cause, hint).with(detail)
         })?;
         let allowed = if preview {
-            self.state.permissions.require_reads(self.engine, "kelvin.apply", &applied.diff)
+            self.state.permissions.require_reads(self.engine, "falcon.apply", &applied.diff)
         } else {
-            self.state.permissions.require_writes(self.engine, "kelvin.apply", &applied.diff)
+            self.state.permissions.require_writes(self.engine, "falcon.apply", &applied.diff)
         };
         if let Err(denied) = allowed {
             self.engine.rewind_draft(&mut self.state.draft, mark);
@@ -760,14 +760,14 @@ impl Host<'_> {
         if self.state.changes + apply.calls.len() > limit {
             return Err(Failure::new(
                 "too many changes",
-                "kelvin.apply",
+                "falcon.apply",
                 format!("this apply would bring the run to {} commands; a run applies at most {limit}", self.state.changes + apply.calls.len()),
                 "split the work into several runs",
             ));
         }
         self.state.changes += apply.calls.len();
         if apply.calls.is_empty() {
-            return Err(Failure::example("nothing to apply", "kelvin.apply", "the list of calls is empty", "pass at least one call in the list", "kelvin.apply([{command: \"item.move\", args: {ids: [\"R1\"], dx: mm(1)}}])"));
+            return Err(Failure::example("nothing to apply", "falcon.apply", "the list of calls is empty", "pass at least one call in the list", "falcon.apply([{command: \"item.move\", args: {ids: [\"R1\"], dx: mm(1)}}])"));
         }
         let preview = apply.preview;
         let Prepared { given, calls, nets } = self.prepare(apply)?;
@@ -778,8 +778,8 @@ impl Host<'_> {
             self.engine.rewind_draft(&mut self.state.draft, mark);
             return Err(wrong);
         }
-        let warnings = old.as_ref().map_or_else(Vec::new, |old| kelvin_engine::ax::net_warnings(old, self.engine, &applied.diff, &calls));
-        let touched = old.as_ref().and_then(|old| kelvin_engine::ax::touched_box(old, self.engine, &applied.diff));
+        let warnings = old.as_ref().map_or_else(Vec::new, |old| falcon_engine::ax::net_warnings(old, self.engine, &applied.diff, &calls));
+        let touched = old.as_ref().and_then(|old| falcon_engine::ax::touched_box(old, self.engine, &applied.diff));
         if preview {
             self.engine.rewind_draft(&mut self.state.draft, mark);
         }
@@ -817,7 +817,7 @@ impl Host<'_> {
             value["warnings"] = json!(warnings);
         }
         if let Some(area) = touched {
-            let mm = |nm: i32| kelvin_engine::ax::mm(nm.into());
+            let mm = |nm: i32| falcon_engine::ax::mm(nm.into());
             value["touched"] = json!([mm(area.left()), mm(area.top()), mm(area.right()), mm(area.bottom())]);
         }
         Ok(value)
@@ -831,12 +831,12 @@ impl Host<'_> {
     }
 
     fn outline(&mut self) -> Result<Value, Failure> {
-        self.state.permissions.require(Permission::BoardRead, "kelvin.board.outline")?;
+        self.state.permissions.require(Permission::BoardRead, "falcon.board.outline")?;
         let Some((_, board)) = self.engine.design().board.as_ref() else {
-            return Err(Failure::example("no board", "kelvin.board.outline", "the open design has no board", "open a design with a board first; kelvin.summary() shows what is open", "kelvin.summary()"));
+            return Err(Failure::example("no board", "falcon.board.outline", "the open design has no board", "open a design with a board first; falcon.summary() shows what is open", "falcon.summary()"));
         };
         let (closed, set) = board_polygon_outlines(board, false);
-        let points = |chain: &kelvin_engine::geom::shape_line_chain::ShapeLineChain| -> Vec<[i32; 2]> { chain.cpoints().iter().map(|&V2 { x, y }| [x, y]).collect() };
+        let points = |chain: &falcon_engine::geom::shape_line_chain::ShapeLineChain| -> Vec<[i32; 2]> { chain.cpoints().iter().map(|&V2 { x, y }| [x, y]).collect() };
         let polygons: Vec<Value> = set
             .cpolygons()
             .iter()
@@ -852,7 +852,7 @@ impl Host<'_> {
     }
 }
 
-fn script_failure(error: kelvin_engine::ax::AxError, call: &str) -> Failure {
+fn script_failure(error: falcon_engine::ax::AxError, call: &str) -> Failure {
     let fault = serde_json::to_value(error.error).ok().and_then(|fault| fault.as_str().map(str::to_owned)).unwrap_or_else(|| "bad argument".to_owned());
     let detail = detail_of(&error, call);
     Failure::new(&fault, error.target.unwrap_or_else(|| call.to_owned()), error.cause, error.hint).with(detail)
@@ -881,29 +881,29 @@ fn invalid_calls(calls: &[Call], given: &[Call]) -> Option<Failure> {
 
 fn argument_hint(cause: &str, args: &Value) -> Option<String> {
     if cause.contains("expected an integer, found") && cause.rsplit("found ").next().is_some_and(|found| found.contains('.')) {
-        return Some("kelvin.query and kelvin.apply take lengths and positions in whole nanometres: write mm(117.5) or \"117.5mm\", not 117.5".to_string());
+        return Some("falcon.query and falcon.apply take lengths and positions in whole nanometres: write mm(117.5) or \"117.5mm\", not 117.5".to_string());
     }
     if cause.contains("is already on the board at (") {
         let reference = args.get("reference").and_then(Value::as_str).map(str::to_owned).unwrap_or_else(|| cause.rsplit("The argument 'reference': ").next().unwrap_or_default().split(" is already").next().unwrap_or_default().to_string());
-        return Some(format!("kelvin.apply([{{command: \"item.move\", args: {{ids: [{reference:?}], dx: mm(1)}}}}]) moves the part that is there; or place this one with another reference"));
+        return Some(format!("falcon.apply([{{command: \"item.move\", args: {{ids: [{reference:?}], dx: mm(1)}}}}]) moves the part that is there; or place this one with another reference"));
     }
     if !(cause.contains("is not an item id") || cause.contains("is no longer in the design")) {
         return None;
     }
     let is_uuid = |text: &str| text.len() == 36 && text.bytes().filter(|&b| b == b'-').count() == 4;
     let named = args.as_object()?.values().flat_map(|value| value.as_array().cloned().unwrap_or_else(|| vec![value.clone()])).find_map(|value| value.as_str().filter(|text| !is_uuid(text)).map(str::to_string))?;
-    Some(format!("a name is not read in this place, which takes a UUID: kelvin.footprint({named:?}).id gives a footprint's id, kelvin.items({{kind, box}}) any item's"))
+    Some(format!("a name is not read in this place, which takes a UUID: falcon.footprint({named:?}).id gives a footprint's id, falcon.items({{kind, box}}) any item's"))
 }
 
 fn help(name: &str, state: &HostState) -> Result<Value, Failure> {
     let name = name.trim();
     let name = name.strip_suffix("()").unwrap_or(name);
     let Some(op) = policy::operation(name) else {
-        if let Some(doc) = kelvin_engine::ax::external_operation(name) {
+        if let Some(doc) = falcon_engine::ax::external_operation(name) {
             let refused = if doc.via == "plan" { "Use a do plan outside the script." } else { "Requires a standalone MCP session started with --full-tools." };
-            return Ok(json!({"name":name, "kind":doc.via, "about":doc.about, "args":doc.args, "refused":refused, "guide":kelvin_engine::ax::operation_guide(name)}));
+            return Ok(json!({"name":name, "kind":doc.via, "about":doc.about, "args":doc.args, "refused":refused, "guide":falcon_engine::ax::operation_guide(name)}));
         }
-        if (name.starts_with("kelvin ") || name == "job.run" || name.starts_with("ipc.") || name.starts_with("pcbnew."))
+        if (name.starts_with("falcon ") || name == "job.run" || name.starts_with("ipc.") || name.starts_with("pcbnew."))
             && let Some(docs) = state.shell_docs
             && let Some(doc) = state.external_help.get_or_init(docs).iter().find(|doc| doc.name == name)
         {
@@ -916,18 +916,18 @@ fn help(name: &str, state: &HostState) -> Result<Value, Failure> {
             return Ok(json!({"name":name, "kind":doc.via, "about":doc.about, "args":doc.args, "refused":refused}));
         }
         if name.starts_with("pcbnew.") {
-            return Err(Failure::new("unknown Python function", name, "Class members use the Python index.", "Search for pcbnew.Class.method or run kelvin plugin api --python NAME."));
+            return Err(Failure::new("unknown Python function", name, "Class members use the Python index.", "Search for pcbnew.Class.method or run falcon plugin api --python NAME."));
         }
-        if matches!(name, "kelvin.parts.datasheet" | "parts.datasheet") {
-            let mut entry = help("kelvin.parts.specFromDatasheet", state)?;
-            entry["deprecated"] = json!("kelvin.parts.datasheet is a deprecated alias; call kelvin.parts.specFromDatasheet. kelvin.datasheet reads the text of a PDF.");
+        if matches!(name, "falcon.parts.datasheet" | "parts.datasheet") {
+            let mut entry = help("falcon.parts.specFromDatasheet", state)?;
+            entry["deprecated"] = json!("falcon.parts.datasheet is a deprecated alias; call falcon.parts.specFromDatasheet. falcon.datasheet reads the text of a PDF.");
             return Ok(entry);
         }
         return match reference::sdk_entry(state.sdk.get_or_init(reference::docs), name) {
             Some(doc) => {
                 let kind = if doc.name.starts_with(char::is_uppercase) { "type" } else { "script api" };
                 let mut entry = json!({"name":doc.name,"kind":kind,"about":doc.about});
-                if let Some(guide) = kelvin_engine::ax::operation_guide(&doc.name) {
+                if let Some(guide) = falcon_engine::ax::operation_guide(&doc.name) {
                     entry["guide"] = json!(guide);
                 }
                 if let Some(fields) = reference::spec_fields(&doc.name) {
@@ -950,15 +950,15 @@ fn help(name: &str, state: &HostState) -> Result<Value, Failure> {
     });
     if let Some(reason) = op.refusal() {
         help["refused"] = json!(format!("scripts cannot call it: {reason}"));
-    } else if let Some(file) = op.args.iter().find(|arg| arg.required && arg.file == Some(kelvin_engine::core::FileArg::Reads)) {
+    } else if let Some(file) = op.args.iter().find(|arg| arg.required && arg.file == Some(falcon_engine::core::FileArg::Reads)) {
         help["refused"] = json!(format!("{} reads a file. {}", file.name, plan_hint(name)));
-    } else if kelvin_engine::ax::stages_files(name, op.effects) {
+    } else if falcon_engine::ax::stages_files(name, op.effects) {
         help["refused"] = json!(format!("Scripts cannot commit file writes. {}", plan_hint(name)));
     }
     if let Some(text) = crate::sugar::text_for(op.name) {
         help["description"] = json!(format!("{} {text}", op.description));
     }
-    if let Some(guide) = kelvin_engine::ax::operation_guide(op.name) {
+    if let Some(guide) = falcon_engine::ax::operation_guide(op.name) {
         help["guide"] = json!(guide);
     }
     Ok(help)
@@ -984,10 +984,10 @@ mod tests {
             argument_hint("The argument 'x': expected an integer, found 117.5.", &json!({})).unwrap(),
             argument_hint("The argument 'id': 'U1' is not an item id.", &json!({ "id": "U1" })).unwrap(),
         ];
-        assert!(hints[0].contains("kelvin.apply") && hints[0].contains("mm(117.5)"), "{}", hints[0]);
-        assert!(hints[1].contains("kelvin.footprint(\"U1\").id"), "{}", hints[1]);
+        assert!(hints[0].contains("falcon.apply") && hints[0].contains("mm(117.5)"), "{}", hints[0]);
+        assert!(hints[1].contains("falcon.footprint(\"U1\").id"), "{}", hints[1]);
         let declared: Vec<String> = reference::docs().into_iter().map(|doc| doc.name).collect();
-        let named: Vec<&str> = hints.iter().flat_map(|hint| hint.match_indices("kelvin.").map(|(at, _)| hint[at..].split(|c: char| !(c.is_alphanumeric() || c == '.')).next().unwrap())).collect();
+        let named: Vec<&str> = hints.iter().flat_map(|hint| hint.match_indices("falcon.").map(|(at, _)| hint[at..].split(|c: char| !(c.is_alphanumeric() || c == '.')).next().unwrap())).collect();
         assert_eq!(named.len(), 4, "{named:?}");
         for name in named {
             assert!(declared.iter().any(|known| known == name), "{name}");

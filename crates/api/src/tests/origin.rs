@@ -1,4 +1,4 @@
-use kelvin_engine::core::Author;
+use falcon_engine::core::Author;
 
 use super::*;
 use crate::common::beside_program;
@@ -67,13 +67,13 @@ fn a_direct_edit_is_recorded_under_the_client_and_outside_the_agent_run_that_is_
 }
 
 #[test]
-fn kicad_cli_is_answered_with_the_kelvin_program_only_when_that_file_exists_and_no_kicad_cli_does() {
+fn kicad_cli_is_answered_with_the_falcon_program_only_when_that_file_exists_and_no_kicad_cli_does() {
     let folder = scratch("binary-path");
     let file = |name: &str| folder.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
-    let asked = |name: &str| beside_program(&file("kelvin-app"), &format!("{name}{}", std::env::consts::EXE_SUFFIX));
+    let asked = |name: &str| beside_program(&file("falcon-app"), &format!("{name}{}", std::env::consts::EXE_SUFFIX));
     assert_eq!(asked("kicad-cli"), None);
-    fs::write(file("kelvin"), b"").expect("the program is written");
-    assert_eq!(asked("kicad-cli"), Some(file("kelvin")));
+    fs::write(file("falcon"), b"").expect("the program is written");
+    assert_eq!(asked("kicad-cli"), Some(file("falcon")));
     assert_eq!(asked("pcbnew"), None);
     fs::write(file("kicad-cli"), b"").expect("the program is written");
     assert_eq!(asked("kicad-cli"), Some(file("kicad-cli")));

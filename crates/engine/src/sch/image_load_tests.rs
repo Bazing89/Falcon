@@ -44,7 +44,7 @@ fn a_picture_that_wximage_cannot_read_refuses_the_schematic_with_the_text_of_kic
 }
 
 #[test]
-fn a_picture_that_kicad_reads_and_kelvin_cannot_decode_still_loads() {
+fn a_picture_that_kicad_reads_and_falcon_cannot_decode_still_loads() {
     let bmp = picture("rgb24.bmp");
     let mut targa = vec![0u8; 18 + 12];
     (targa[2], targa[12], targa[14], targa[16]) = (2, 2, 2, 24);

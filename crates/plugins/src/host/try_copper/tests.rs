@@ -1,5 +1,5 @@
-use kelvin_engine::core::Engine;
-use kelvin_engine::pcb::track::BoardTrack;
+use falcon_engine::core::Engine;
+use falcon_engine::pcb::track::BoardTrack;
 use serde_json::{Value, json};
 
 use crate::policy::Permission;
@@ -57,7 +57,7 @@ fn value(outcome: &Outcome) -> Value {
 fn a_crossing_candidate_is_rejected_with_the_obstruction_and_the_alternate_is_one_undo_step() {
     let mut engine = engine("try-alternate", &[part(1, "J1", (110, 115), "SIG"), part(2, "J2", (130, 115), "SIG"), part(3, "J3", (120, 115), "BLK")]);
     let original = tracks(&engine);
-    let outcome = go(&mut engine, &format!("return kelvin.tryCopper({{candidates: [{DIRECT}, {AROUND}]}})"));
+    let outcome = go(&mut engine, &format!("return falcon.tryCopper({{candidates: [{DIRECT}, {AROUND}]}})"));
     let result = value(&outcome);
     assert_eq!((&result["accepted"], &result["applied"]), (&json!(1), &json!(true)), "{result}");
     let first = &result["tried"][0];
@@ -73,15 +73,15 @@ fn a_crossing_candidate_is_rejected_with_the_obstruction_and_the_alternate_is_on
 fn rejected_and_previewed_candidates_leave_no_change_and_earlier_edits_stay() {
     let mut engine = blocked("try-rollback");
     let (original, revision) = (tracks(&engine), engine.revision());
-    let outcome = go(&mut engine, &format!("return kelvin.tryCopper({{candidates: [{DIRECT}]}})"));
+    let outcome = go(&mut engine, &format!("return falcon.tryCopper({{candidates: [{DIRECT}]}})"));
     assert_eq!(value(&outcome)["accepted"], Value::Null);
     assert!(outcome.diff.is_empty(), "{:?}", outcome.diff);
-    let preview = go(&mut engine, &format!("return kelvin.tryCopper({{candidates: [{AROUND}], preview: true}})"));
+    let preview = go(&mut engine, &format!("return falcon.tryCopper({{candidates: [{AROUND}], preview: true}})"));
     let result = value(&preview);
     assert_eq!((&result["accepted"], &result["applied"]), (&json!(0), &json!(false)), "{result}");
     assert!(preview.diff.is_empty(), "{:?}", preview.diff);
     assert_eq!((tracks(&engine), engine.revision()), (original, revision));
-    let after = go(&mut engine, &format!("kelvin.apply('board.add_track', {{layer: 'F.Cu', start: [mm(105), mm(105)], end: [mm(106), mm(105)]}}); return kelvin.tryCopper({{candidates: [{DIRECT}]}})"));
+    let after = go(&mut engine, &format!("falcon.apply('board.add_track', {{layer: 'F.Cu', start: [mm(105), mm(105)], end: [mm(106), mm(105)]}}); return falcon.tryCopper({{candidates: [{DIRECT}]}})"));
     assert_eq!(value(&after)["accepted"], Value::Null);
     assert_eq!(tracks(&engine).len(), 2);
 }
@@ -91,7 +91,7 @@ fn a_candidate_that_separates_joined_pads_is_rejected() {
     let mut engine = engine("try-disconnect", &[part(1, "J1", (110, 115), "SIG"), part(2, "J2", (130, 115), "SIG"), segment(OLD, (110, 115), (130, 115), false, "SIG")]);
     let remove = format!("{{command: 'item.delete', args: {{ids: ['{OLD}']}}}}");
     let moved = format!("[{remove}, ...{AROUND}]");
-    let outcome = go(&mut engine, &format!("return kelvin.tryCopper({{candidates: [[{remove}], {moved}]}})"));
+    let outcome = go(&mut engine, &format!("return falcon.tryCopper({{candidates: [[{remove}], {moved}]}})"));
     let result = value(&outcome);
     assert_eq!(result["accepted"], json!(1), "{result}");
     assert_eq!(result["tried"][0]["disconnected"][0]["pads"], json!(["J1.1", "J2.1"]), "{result}");
@@ -102,11 +102,11 @@ fn a_candidate_that_separates_joined_pads_is_rejected() {
 fn a_refused_zone_never_approves_copper_against_a_stale_fill() {
     let zone = r#"(zone (net "GND") (layer "F.Cu") (uuid "99999999-0000-4000-8000-000000000001") (hatch edge 0.5) (connect_pads yes (clearance 0.2)) (min_thickness 0.2) (fill yes (mode hatch) (thermal_gap 0.5) (thermal_bridge_width 0.5) (hatch_thickness 0.3) (hatch_gap -0.3) (hatch_orientation 0)) (polygon (pts (xy 102 102) (xy 110 102) (xy 110 108) (xy 102 108))))"#;
     let mut engine = engine("try-refused", &[part(1,"J1",(110,115),"SIG"), part(2,"J2",(130,115),"SIG"), zone.into()]);
-    let before = kelvin_engine::pcb::write_board(engine.design().pcb());
-    let outcome = go(&mut engine, &format!("return kelvin.tryCopper({{candidates: [{DIRECT}]}})"));
+    let before = falcon_engine::pcb::write_board(engine.design().pcb());
+    let outcome = go(&mut engine, &format!("return falcon.tryCopper({{candidates: [{DIRECT}]}})"));
     let error = outcome.result.expect_err("invalid hatch grid").to_string();
     assert!(error.contains("99999999-0000-4000-8000-000000000001") && error.contains("cannot verify copper"), "{error}");
-    assert_eq!(kelvin_engine::pcb::write_board(engine.design().pcb()), before);
+    assert_eq!(falcon_engine::pcb::write_board(engine.design().pcb()), before);
     assert_eq!(engine.undo_depth(), 0);
 }
 
@@ -118,7 +118,7 @@ fn the_zones_are_refilled_before_the_connections_are_compared() {
     let line = |from: (u32, u32), to: (u32, u32)| format!("{{command: 'board.add_track', args: {{layer: 'F.Cu', start: [mm({}), mm({})], end: [mm({}), mm({})]}}}}", from.0, from.1, to.0, to.1);
     let through = format!("[{}]", line((120, 103), (120, 127)));
     let outside = format!("[{}, {}, {}]", line((120, 103), (137, 103)), line((137, 103), (137, 127)), line((137, 127), (120, 127)));
-    let outcome = go(&mut engine, &format!("return kelvin.tryCopper({{candidates: [{through}, {outside}]}})"));
+    let outcome = go(&mut engine, &format!("return falcon.tryCopper({{candidates: [{through}, {outside}]}})"));
     let result = value(&outcome);
     assert_eq!(result["accepted"], json!(1), "{result}");
     assert_eq!(result["tried"][0]["disconnected"][0]["pads"], json!(["G1.1", "G2.1"]), "{result}");
@@ -130,7 +130,7 @@ fn the_zones_are_refilled_before_the_connections_are_compared() {
 fn splitting_locked_copper_is_rejected() {
     let mut engine = blocked("try-locked-split");
     let original = tracks(&engine);
-    let outcome = go(&mut engine, "return kelvin.tryCopper({candidates: [[{command: 'board.add_track', args: {layer: 'F.Cu', start: [mm(120), mm(115)], end: [mm(124), mm(115)]}}]]})");
+    let outcome = go(&mut engine, "return falcon.tryCopper({candidates: [[{command: 'board.add_track', args: {layer: 'F.Cu', start: [mm(120), mm(115)], end: [mm(124), mm(115)]}}]]})");
     let result = value(&outcome);
     assert_eq!((&result["tried"][0]["reason"], &result["tried"][0]["items"][0]["id"]), (&json!("locked_copper"), &json!(BLOCKER)), "{result}");
     assert_eq!(tracks(&engine), original);
@@ -146,7 +146,7 @@ fn a_bad_later_candidate_stops_the_call_before_the_first_edit() {
         "[{command: 'item.move', args: {ids: ['J1'], dx: mm(1)}}]".to_string(),
     ];
     for (second, said) in bad.iter().zip(["is locked", "board.add_via", "item.move"]) {
-        let outcome = go(&mut engine, &format!("return kelvin.tryCopper({{candidates: [{AROUND}, {second}]}})"));
+        let outcome = go(&mut engine, &format!("return falcon.tryCopper({{candidates: [{AROUND}, {second}]}})"));
         let failure = outcome.result.expect_err("the second candidate is refused").to_string();
         assert!(failure.contains("candidates[1]") && failure.contains(said), "{failure}");
         assert_eq!(tracks(&engine), original);
@@ -158,7 +158,7 @@ fn a_reader_can_preview_candidates_but_not_keep_one() {
     let mut engine = blocked("try-reader");
     let original = tracks(&engine);
     let reader = |engine: &mut Engine, preview: bool| {
-        run(engine, Script::agent(format!("return kelvin.tryCopper({{candidates: [{AROUND}], preview: {preview}}})"), Permissions::of(&[Permission::BoardRead])), Mode::Apply)
+        run(engine, Script::agent(format!("return falcon.tryCopper({{candidates: [{AROUND}], preview: {preview}}})"), Permissions::of(&[Permission::BoardRead])), Mode::Apply)
     };
     assert_eq!(value(&reader(&mut engine, true))["accepted"], json!(0));
     let denied = reader(&mut engine, false).result.expect_err("a reader cannot keep copper").to_string();
@@ -169,25 +169,25 @@ fn a_reader_can_preview_candidates_but_not_keep_one() {
 #[test]
 fn a_rejected_label_layout_leaves_no_text_and_the_winner_is_one_undo() {
     let mut engine = engine("try-labels", &[]);
-    let before = kelvin_engine::pcb::write_board(engine.design().pcb());
+    let before = falcon_engine::pcb::write_board(engine.design().pcb());
     let script = r#"
         const text = x => ({at:[mm(x),mm(112)],layer:"F.SilkS",text:"IN"});
         const candidates = [[text(106),text(106)], [text(115),text(125)]];
-        return kelvin.tryLabels({candidates});
+        return falcon.tryLabels({candidates});
     "#;
     let preview = value(&go(&mut engine, &script.replace("{candidates}", "{candidates,preview:true}")));
     assert_eq!(preview["accepted"], 1, "{preview}");
     assert_eq!(preview["applied"], false);
-    assert_eq!(kelvin_engine::pcb::write_board(engine.design().pcb()), before);
+    assert_eq!(falcon_engine::pcb::write_board(engine.design().pcb()), before);
     let result = value(&go(&mut engine, script));
     assert_eq!(result["accepted"], 1, "{result}");
     assert_eq!(result["tried"][0]["reason"], "checks_failed");
     assert_eq!(result["diff"]["added"].as_array().unwrap().len(), 2);
     assert_eq!(engine.design().pcb().drawings.len(), 3);
     engine.undo().unwrap();
-    assert_eq!(kelvin_engine::pcb::write_board(engine.design().pcb()), before);
+    assert_eq!(falcon_engine::pcb::write_board(engine.design().pcb()), before);
     for invalid in [script.replace("F.SilkS","F.Cu"), script.replace("text:\"IN\"", "document:'lib:R',text:'IN'")] {
         assert!(go(&mut engine, &invalid).result.is_err());
-        assert_eq!(kelvin_engine::pcb::write_board(engine.design().pcb()), before);
+        assert_eq!(falcon_engine::pcb::write_board(engine.design().pcb()), before);
     }
 }

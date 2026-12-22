@@ -1,5 +1,5 @@
-use kelvin_ax::ax::{Reply, Syntax};
-use kelvin_engine::ax::toon;
+use falcon_ax::ax::{Reply, Syntax};
+use falcon_engine::ax::toon;
 use serde_json::{Map, Value, json};
 
 use super::{State, View};
@@ -35,7 +35,7 @@ impl State {
     pub(super) fn digest_seen(&mut self, args: Value) -> Result<Reply, String> {
         let structured = args["format"] == "json";
         let seen = self.seen_by_the_person();
-        kelvin_ax::ax::call(self.engine.as_mut(), &mut self.agents.views, &[], "summary", args, Syntax::Mcp).map(|mut digest| {
+        falcon_ax::ax::call(self.engine.as_mut(), &mut self.agents.views, &[], "summary", args, Syntax::Mcp).map(|mut digest| {
             if structured {
                 let mut body: Map<String, Value> = serde_json::from_str(&digest.text).expect("a json digest is an object");
                 body.extend(seen);

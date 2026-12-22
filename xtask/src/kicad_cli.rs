@@ -34,7 +34,7 @@ pub fn stock() -> PathBuf {
 
 pub fn stock_tables() -> Result<[PathBuf; 2], String> {
     std::iter::once(stock())
-        .chain(kelvin_engine::project::env_vars::stock_data_dir())
+        .chain(falcon_engine::project::env_vars::stock_data_dir())
         .map(|dir| ["sym-lib-table", "fp-lib-table"].map(|name| dir.join("template").join(name)))
         .find(|tables| tables.iter().all(|path| path.is_file()))
         .ok_or_else(|| "missing the stock KiCad symbol or footprint table".to_owned())

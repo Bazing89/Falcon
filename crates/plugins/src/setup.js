@@ -1,15 +1,15 @@
 "use strict";
 (() => {
-  const k = globalThis.kelvin;
+  const k = globalThis.falcon;
   const CLASS_MM = [["clearance", "clearance_mm"], ["track_width", "track_mm"], ["via_diameter", "via_mm"], ["via_drill", "via_drill_mm"], ["diff_pair_width", "diff_width_mm"], ["diff_pair_gap", "diff_gap_mm"]];
   const UNSET = [null, "", "rgba(0, 0, 0, 0.000)", "Not specified"];
   const RULE_NAMES = { min_track_mm: "min_track_width", min_annular_mm: "min_via_annular_width", min_copper_edge_mm: "min_copper_edge_clearance", min_via_drill_mm: "min_through_hole_diameter" };
   const INLINE_REPLY = 512;
   const caseless = (name) => (typeof name === "string" ? name.trim().toLowerCase() : name);
   const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
-  const refuse = (cause, hint) => new KelvinError({ error: "bad arguments", target: "kelvin.setup", cause, hint, reason: "bad_argument", operation: "kelvin.setup", effects: { memory: "unchanged", disk: "unchanged", exports: "none" }, next: 'kelvin.help("kelvin.setup")' });
+  const refuse = (cause, hint) => new FalconError({ error: "bad arguments", target: "falcon.setup", cause, hint, reason: "bad_argument", operation: "falcon.setup", effects: { memory: "unchanged", disk: "unchanged", exports: "none" }, next: 'falcon.help("falcon.setup")' });
   const object = (value, what) => {
-    if (!isObject(value)) throw refuse(`${what} is not an object`, 'kelvin.setup({title_block: {title: "Amplifier"}})');
+    if (!isObject(value)) throw refuse(`${what} is not an object`, 'falcon.setup({title_block: {title: "Amplifier"}})');
     return value;
   };
   const given = (value) => Object.fromEntries(Object.entries(value).filter(([, one]) => one !== undefined));
@@ -51,7 +51,7 @@
 
   const onBoard = () => {
     const block = read("title_block");
-    if (block.board_only) throw refuse("the design has no board", "open a design with a board; kelvin.summary() shows what is open");
+    if (block.board_only) throw refuse("the design has no board", "open a design with a board; falcon.summary() shows what is open");
     return block;
   };
 
@@ -96,7 +96,7 @@
       for (const [name, value] of Object.entries(given(patch))) {
         if (!fields.includes(name)) {
           const near = fields.filter((field) => field.startsWith(name) || name.startsWith(field));
-          throw refuse(`title_block has no field ${name}${near.length === 1 ? ` (did you mean ${near[0]}?)` : ""}; it takes ${fields.join(", ")}`, 'kelvin.setup({title_block: {revision: "B"}})');
+          throw refuse(`title_block has no field ${name}${near.length === 1 ? ` (did you mean ${near[0]}?)` : ""}; it takes ${fields.join(", ")}`, 'falcon.setup({title_block: {revision: "B"}})');
         }
         block[name] = value ?? "";
       }
@@ -117,7 +117,7 @@
       const { classes = [], patterns = [], replace = false, ...other } = patch;
       const keep = replace === true && patterns === "keep";
       if (Object.keys(other).length || !Array.isArray(classes) || (!keep && !Array.isArray(patterns)) || typeof replace !== "boolean") {
-        throw refuse("net_classes takes classes and patterns lists and an optional replace boolean", 'kelvin.setup({net_classes: {classes: [{name: "Power", track_mm: 0.5}]}})');
+        throw refuse("net_classes takes classes and patterns lists and an optional replace boolean", 'falcon.setup({net_classes: {classes: [{name: "Power", track_mm: 0.5}]}})');
       }
       if (replace && (!classes.some((entry) => entry?.name === "Default") || (!keep && !Array.isArray(patch.patterns)))) {
         throw refuse('replacing net classes requires Default and the full pattern list or patterns: "keep"', 'net_classes: {replace: true, classes: [{name: "Default"}], patterns: "keep"}');
@@ -181,7 +181,7 @@
 
   const impedance = (list, changes) => {
     onBoard();
-    const hint = 'kelvin.setup({impedance_targets: [{netclass: "USB", ohms: 90, type: "differential"}]})';
+    const hint = 'falcon.setup({impedance_targets: [{netclass: "USB", ohms: 90, type: "differential"}]})';
     if (!Array.isArray(list)) throw refuse("impedance_targets is not a list", hint);
     const targets = list.map((entry) => given(object(entry, "an impedance target")));
     const profiles = read("tuning_profiles").profiles;
@@ -199,7 +199,7 @@
       const old = profiles.find((one) => one.name === profile);
       if (!old) continue;
       if (old.enable_time_domain_tuning || old.via_prop_delay || old.via_overrides.length) {
-        throw refuse(`profile ${profile} holds via delays or time domain tuning, which need review`, 'check the existing profile with kelvin.query("setup",{page:"tuning_profiles"}) before changing it');
+        throw refuse(`profile ${profile} holds via delays or time domain tuning, which need review`, 'check the existing profile with falcon.query("setup",{page:"tuning_profiles"}) before changing it');
       }
     }
     return { command: "board_stackup.impedance_targets", args: { targets } };
@@ -243,10 +243,10 @@
     if (stray !== undefined) {
       if (k.query("setup", {}).pages.includes(stray)) {
         const op = k.commands(stray).find(row => row.name === stray + ".set" && row.kind === "command");
-        const help = op ? `kelvin.help("${op.name}")` : `kelvin.commands("${stray}")`;
-        throw refuse(`${stray} is read-only in kelvin.setup`, `Read with kelvin.setup("${stray}"). For edits use ${help}.`);
+        const help = op ? `falcon.help("${op.name}")` : `falcon.commands("${stray}")`;
+        throw refuse(`${stray} is read-only in falcon.setup`, `Read with falcon.setup("${stray}"). For edits use ${help}.`);
       }
-      throw refuse(`${stray} is not a page of kelvin.setup`, "Editable pages and options include " + known.join(", "));
+      throw refuse(`${stray} is not a page of falcon.setup`, "Editable pages and options include " + known.join(", "));
     }
     JSON.stringify(patch, (key, value) => {
       if (typeof value === "number" && !Number.isFinite(value)) throw refuse(`${key} is ${value}`, "pass a finite number, or leave the key out");

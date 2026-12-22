@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use crate::error::Failure;
 use crate::policy::Permission;
 
-pub const FILE_NAME: &str = "kelvin-plugin.toml";
+pub const FILE_NAME: &str = "falcon-plugin.toml";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -153,7 +153,7 @@ pub struct Manifest {
     pub params: Vec<Param>,
 }
 
-pub const MANIFEST_REFERENCE: &str = r#"kelvin-plugin.toml: the manifest of a plugin, in TOML. An unknown key is an error.
+pub const MANIFEST_REFERENCE: &str = r#"falcon-plugin.toml: the manifest of a plugin, in TOML. An unknown key is an error.
 
 Top level
   key          type       default      meaning
@@ -187,7 +187,7 @@ int as a whole number, bool as true or false, ref as a list of references, and t
 "#;
 
 fn key_hint(message: &str) -> String {
-    let fields = "`kelvin plugin api --manifest` lists every field";
+    let fields = "`falcon plugin api --manifest` lists every field";
     let near = message.strip_prefix("unknown field ").and_then(|rest| {
         let mut names = rest.split('`').skip(1).step_by(2);
         let wrong = names.next()?;
@@ -199,7 +199,7 @@ fn key_hint(message: &str) -> String {
     });
     match near {
         Some((_, known)) => format!("did you mean `{known}`? {fields}"),
-        None => format!("{fields}; `kelvin plugin scaffold` writes a valid manifest to start from"),
+        None => format!("{fields}; `falcon plugin scaffold` writes a valid manifest to start from"),
     }
 }
 

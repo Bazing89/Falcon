@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use kelvin_engine::core::Engine;
+use falcon_engine::core::Engine;
 use serde_json::{Value, json};
 
 use super::{Mode, go, netlist, nets_of, project, value};
@@ -29,7 +29,7 @@ fn slash_project(name: &str) -> (PathBuf, Engine) {
 }
 
 fn spec(parts: &str, nets: &str) -> String {
-    format!("return kelvin.build({{parts: [{parts}], rails: [\"X\", \"Y\"], unused: \"leave\", nets: {nets}}})")
+    format!("return falcon.build({{parts: [{parts}], rails: [\"X\", \"Y\"], unused: \"leave\", nets: {nets}}})")
 }
 
 const SLASH: &str = r#"{ref: "U1", symbol: "Slash:Slash"}"#;
@@ -87,7 +87,7 @@ fn a_slash_part_shared_by_two_pins_or_two_units_is_refused_with_every_pin_named(
     assert!(shared[0].1.contains("U1.4") && !shared[0].1.contains("[*]"), "{shared:?}");
     let units = refused(&mut engine, DUAL, r#"{X: ["U2.A"]}"#);
     assert!(units[0].0.contains("U2.A matches pins 1 (IN1/A), 3 (IN2/A) of Slash:Dual"), "{units:?}");
-    let script = format!(r#"return kelvin.build({{parts: [{SLASH}], rails: ["X"], unused: "leave", nets: {{X: ["U1.1", "U1.2"]}}, ignore: ["U1.ADC", "U1.XO"]}})"#);
+    let script = format!(r#"return falcon.build({{parts: [{SLASH}], rails: ["X"], unused: "leave", nets: {{X: ["U1.1", "U1.2"]}}, ignore: ["U1.ADC", "U1.XO"]}})"#);
     let ignored = problems(&value(go(&mut engine, &script, Mode::Apply)));
     assert!(ignored.iter().any(|(why, _)| why.contains("U1.ADC in ignore matches pins 4 (ADC/PA0), 5 (ADC/PA1)")), "{ignored:?}");
     assert!(ignored.iter().all(|(why, _)| !why.contains("XO")), "XO is one pin and is ignored by its slash part: {ignored:?}");
@@ -110,7 +110,7 @@ fn a_missed_pin_names_the_closest_pins_with_numbers_and_never_picks_one() {
 fn a_spec_written_with_functional_pin_names_builds_the_nets_it_names() {
     let (_dir, mut engine) = project("pin-names-build");
     let script = format!(
-        r#"return kelvin.build({{
+        r#"return falcon.build({{
   parts: [{ATMEGA}, {{ref: "R1", pick: "res 10k 0603"}}, {{ref: "R2", pick: "res 10k 0603"}}, {{ref: "R3", pick: "res 10k 0603"}}, {{ref: "C1", pick: "cap 100nF 0603"}}],
   nets: {{
     "+3V3": ["U2.VCC[*]", "U2.AVCC", "C1.1"],
@@ -135,7 +135,7 @@ fn a_spec_written_with_functional_pin_names_builds_the_nets_it_names() {
 #[test]
 fn a_missing_symbol_in_a_spec_names_the_closest_ids_and_a_failed_pick_keeps_its_text() {
     let (_dir, mut engine) = project("pin-names-symbol");
-    let reply = value(go(&mut engine, r#"return kelvin.build({parts: [{ref: "U2", symbol: "MCU_Microchip_ATmega:ATmega328P-AU"}, {ref: "U3", pick: "mcu atmega328p"}]})"#, Mode::Apply));
+    let reply = value(go(&mut engine, r#"return falcon.build({parts: [{ref: "U2", symbol: "MCU_Microchip_ATmega:ATmega328P-AU"}, {ref: "U3", pick: "mcu atmega328p"}]})"#, Mode::Apply));
     let found = problems(&reply);
     let symbol = found.iter().find(|(why, _)| why.contains("symbol MCU_Microchip_ATmega:ATmega328P-AU is not in the libraries")).unwrap_or_else(|| panic!("{found:?}"));
     assert!(symbol.1.contains("closest in the libraries: MCU_Microchip_ATmega:ATmega328P-A,"), "{symbol:?}");
@@ -146,7 +146,7 @@ fn a_missing_symbol_in_a_spec_names_the_closest_ids_and_a_failed_pick_keeps_its_
 #[test]
 fn resolving_names_lists_the_nearest_ids_the_footprints_that_fit_and_the_closest_pins() {
     let (_dir, mut engine) = project("pin-names-resolve");
-    let reply = value(go(&mut engine, r#"return kelvin.lib.resolve([
+    let reply = value(go(&mut engine, r#"return falcon.lib.resolve([
       "MCU_Microchip_ATmega:ATmega328P-AU",
       {symbol: "Connector:USB_C_Receptacle_PowerOnly_6P"},
       {symbol: "MCU_Microchip_ATmega:ATmega328P-A", footprint: "Package_QFP:TQFP-32_7x7mm_P0.8mm_Missing"},

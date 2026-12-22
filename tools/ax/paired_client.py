@@ -12,9 +12,9 @@ SANDBOX = "/usr/bin/sandbox-exec"
 
 
 def servers(folder, original, private=None):
-    if set(original) not in (set(), {"kelvin"}):
+    if set(original) not in (set(), {"falcon"}):
         raise ValueError("Unknown server")
-    engine = original.get("kelvin", {}).get("command", "/dev/null")
+    engine = original.get("falcon", {}).get("command", "/dev/null")
     private = private or Path(os.environ["KICAD_CONFIG_HOME"]).resolve().parent
     if not private.name.startswith("paired-libraries-"):
         raise ValueError("Expected per-trial temporary config")
@@ -40,9 +40,9 @@ def servers(folder, original, private=None):
 
     entries = {"trial": isolated(sys.executable, "-IB", str(SERVER))}
     if original:
-        if original["kelvin"].get("args") != ["mcp"]:
-            raise ValueError("Unexpected Kelvin launch")
-        entries["kelvin"] = isolated(engine, "mcp")
+        if original["falcon"].get("args") != ["mcp"]:
+            raise ValueError("Unexpected Falcon launch")
+        entries["falcon"] = isolated(engine, "mcp")
     return entries
 
 

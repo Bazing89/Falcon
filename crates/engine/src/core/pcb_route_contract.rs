@@ -169,7 +169,7 @@ fn failed(engine: &Engine, args: &Args) -> Result<Value, CommandError> {
         .rows
         .iter()
         .find(|(_, key, _)| key == id)
-        .ok_or_else(|| CommandError::argument("run_id", "no report has this run_id; Kelvin keeps the last four".into()))?;
+        .ok_or_else(|| CommandError::argument("run_id", "no report has this run_id; Falcon keeps the last four".into()))?;
     let start = match args.opt_text("cursor") {
         None => 0,
         Some(cursor) => cursor

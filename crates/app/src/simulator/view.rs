@@ -1,4 +1,4 @@
-// Port of KiCad 10.0.8 eeschema/sim/simulator_frame_base.cpp: the simulator frame in Kelvin's look.
+// Port of KiCad 10.0.8 eeschema/sim/simulator_frame_base.cpp: the simulator frame in Falcon's look.
 
 use std::borrow::Cow;
 
@@ -9,7 +9,7 @@ use super::{analysis_view, failure, readout};
 use crate::shell::keymap::Action;
 use super::tuner::{ESeries, TunerField};
 use super::plot::{self, plot, trace_color};
-use kelvin_engine::sim::spice_value::{PFX_NONE, SpiceValue, SpiceValueFormat};
+use falcon_engine::sim::spice_value::{PFX_NONE, SpiceValue, SpiceValueFormat};
 
 use super::{Bottom, NOT_FOUND, Panel, Run, Simulator, TITLE, Trace, Tuner, default_cursor_format, format, format_slot, sim};
 use crate::shell::{List, State, chrome, dialog_shell, icons, parts};
@@ -782,7 +782,7 @@ fn missing(s: &State, c: &Colors, problem: &str, w: f32, h: f32) -> El {
             .child(title)
             .child(text("Simulation needs the ngspice shared library. The schematic, its signals and your settings are unchanged.").font(ty::LABEL).color(c.ink_muted).wrap().max_w(wrap))
             .children(reason)
-            .child(text("Install ngspice, then enter the path of its library below. Kelvin remembers the path.").font(ty::LABEL).color(c.ink).wrap().max_w(wrap))
+            .child(text("Install ngspice, then enter the path of its library below. Falcon remembers the path.").font(ty::LABEL).color(c.ink).wrap().max_w(wrap))
             .child(row().gap(8.0).items_center().w(wrap).child(path).child(apply))
             .child(row().pt(4.0).child(again)),
     )

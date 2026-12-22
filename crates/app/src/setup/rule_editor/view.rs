@@ -1,11 +1,11 @@
-// Port of KiCad 10.0.8 pcbnew/drc/rule_editor/panel_drc_rule_editor_base.cpp, panel_drc_group_header.cpp, drc_re_condition_group_panel.cpp, the overlay panels of pcbnew/drc/rule_editor/ and common/dialogs/rule_editor_dialog_base.cpp: the fields, labels and buttons of the dialog in Kelvin's look.
+// Port of KiCad 10.0.8 pcbnew/drc/rule_editor/panel_drc_rule_editor_base.cpp, panel_drc_group_header.cpp, drc_re_condition_group_panel.cpp, the overlay panels of pcbnew/drc/rule_editor/ and common/dialogs/rule_editor_dialog_base.cpp: the fields, labels and buttons of the dialog in Falcon's look.
 
-use kelvin_engine::libeval::dsn::{DsnLexer, Tok};
-use kelvin_engine::libeval::units::EdaUnits;
-use kelvin_engine::pcb::drc::rule_editor::condition::{BoolOperator, ConditionType, ObjectTarget};
-use kelvin_engine::pcb::drc::rule_editor::constraint_data::ViaStyleType;
-use kelvin_engine::pcb::drc::rule_editor::enums::ConstraintName;
-use kelvin_engine::pcb::drc::rule_editor::rule_tree::{Target, TreeNode, is_read_only};
+use falcon_engine::libeval::dsn::{DsnLexer, Tok};
+use falcon_engine::libeval::units::EdaUnits;
+use falcon_engine::pcb::drc::rule_editor::condition::{BoolOperator, ConditionType, ObjectTarget};
+use falcon_engine::pcb::drc::rule_editor::constraint_data::ViaStyleType;
+use falcon_engine::pcb::drc::rule_editor::enums::ConstraintName;
+use falcon_engine::pcb::drc::rule_editor::rule_tree::{Target, TreeNode, is_read_only};
 use rune::{Color, Cursor, El, GrowthSpec, TextEdit, Tx, col, el, row, spacer, text};
 use rune::{Span, text_input};
 use rune_kit::{Button, ButtonVariant, Checkbox, ControlSize, IconButton, IconButtonVariant, Select, SelectAppearance, TextArea, TextInput};
@@ -415,7 +415,7 @@ fn rule_panel(s: &State, e: &RuleEditor, d: &Draft, layer: &mut Vec<El>, problem
         .min_w(0.0);
     let custom = d.panel == ConstraintName::CustomRule || d.read_only;
     let read_only = d.read_only.then(|| {
-        text("KiCad's rule editor has no panel for this rule. Kelvin shows the rule as the file holds it and saves it unchanged.")
+        text("KiCad's rule editor has no panel for this rule. Falcon shows the rule as the file holds it and saves it unchanged.")
             .font(ty::LABEL)
             .color(c.ink_muted)
             .wrap()

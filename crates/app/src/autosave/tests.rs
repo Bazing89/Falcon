@@ -57,7 +57,7 @@ fn an_edit_is_written_as_an_autosave_file_and_the_next_open_offers_it_and_restor
         std::fs::copy(entry.path(), directory.join(entry.file_name())).unwrap();
     }
     let mut s = opened(&directory);
-    let call = kelvin_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": "Edited before the crash" }) };
+    let call = falcon_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": "Edited before the crash" }) };
     s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
     std::thread::sleep(std::time::Duration::from_millis(1100));
     let config = HistoryConfig::from_settings(true, 1, 0, directory.join("settings"));
@@ -110,7 +110,7 @@ fn copied_pic(name: &str) -> PathBuf {
 }
 
 fn retitle(s: &mut State, title: &str) {
-    let call = kelvin_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": title }) };
+    let call = falcon_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": title }) };
     s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
     std::thread::sleep(std::time::Duration::from_millis(1100));
 }
@@ -377,7 +377,7 @@ fn autosave_outside_change_cases() {
 const BOARD: &str = "pic_programmer.kicad_pcb";
 
 fn board_retitled(s: &mut State, title: &str) {
-    let call = kelvin_engine::core::Call { command: "board.set_page_settings".into(), args: serde_json::json!({ "title": title }) };
+    let call = falcon_engine::core::Call { command: "board.set_page_settings".into(), args: serde_json::json!({ "title": title }) };
     s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
 }
 
@@ -414,7 +414,7 @@ fn an_autosave_that_every_file_has_passed_is_not_offered_and_the_next_session_st
     assert!(!second.confirm.is_open());
 
     let mut s = opened(&directory);
-    let call = kelvin_engine::core::Call { command: "board.set_page_settings".into(), args: serde_json::json!({ "title": "Edited in the next session" }) };
+    let call = falcon_engine::core::Call { command: "board.set_page_settings".into(), args: serde_json::json!({ "title": "Edited in the next session" }) };
     s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
     assert!(s.run_autosave(&HistoryConfig::load()));
     std::mem::forget(s);
@@ -642,7 +642,7 @@ fn a_save_of_the_rules_alone_is_a_saved_state_and_not_a_change_from_outside() {
     assert!(s.save_now());
     s.finish_autosave_for_test();
     let rules = "(version 1)\n(rule \"wider\"\n  (constraint clearance (min 0.3mm)))\n";
-    let call = kelvin_engine::core::Call { command: "drc_rules.set".into(), args: serde_json::json!({ "text": rules }) };
+    let call = falcon_engine::core::Call { command: "drc_rules.set".into(), args: serde_json::json!({ "text": rules }) };
     s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
     s.save_now();
     s.finish_autosave_for_test();
@@ -711,7 +711,7 @@ fn a_kill_in_the_same_second_as_the_save_still_offers_the_edit() {
     retitle(&mut s, "Saved by hand");
     assert!(s.save_now());
     s.finish_autosave_for_test();
-    let call = kelvin_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": "Edited at once" }) };
+    let call = falcon_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": "Edited at once" }) };
     s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
     assert!(s.run_autosave(&HistoryConfig::load()));
     std::mem::forget(s);
@@ -778,7 +778,7 @@ fn the_frame_reads_no_settings_file_and_the_refresh_runs_beside_it() {
     s.waker = Some(Arc::new(|| {}));
     let here = std::thread::current().id();
     SETTINGS_READ_ON.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clear();
-    let call = kelvin_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": "Edited" }) };
+    let call = falcon_engine::core::Call { command: "schematic.set_page_settings".into(), args: serde_json::json!({ "title": "Edited" }) };
     s.engine.as_mut().unwrap().apply_batch(&[call]).unwrap();
     s.autosave_tick(0.0);
     s.autosave_tick(1.0);
@@ -879,7 +879,7 @@ fn an_edit_that_autosave_does_not_cover_is_not_reported_as_a_failed_autosave() {
     let directory = copied_pic("autosave-footprint-only");
     let mut s = opened(&directory);
     let footprint = s.engine.as_ref().unwrap().design().pcb().footprints[0].uuid.to_string();
-    s.engine_apply(kelvin_engine::core::Call { command: "footprint.load_from_board".into(), args: serde_json::json!({ "footprint": footprint }) }).unwrap();
+    s.engine_apply(falcon_engine::core::Call { command: "footprint.load_from_board".into(), args: serde_json::json!({ "footprint": footprint }) }).unwrap();
     assert!(!s.engine.as_ref().unwrap().modified().is_empty());
     let before = s.ui.next_toast;
     let started = std::time::Instant::now();

@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use kelvin_engine::geom::V2;
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::screen::SchItem;
+use falcon_engine::geom::V2;
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::screen::SchItem;
 
 use super::select::Modifiers;
 use super::sheet::point;
@@ -79,7 +79,7 @@ fn unconnected_pin(s: &mut State) -> Option<(Kiid, V2)> {
         screen.items.iter().find_map(|item| {
             let SchItem::Symbol(symbol) = item else { return None };
             let lib = screen.lib_symbols.get(&symbol.sch_symbol_library_name())?;
-            kelvin_engine::sch::wires::symbol_pins(symbol, Some(lib)).into_iter().find_map(|pin| {
+            falcon_engine::sch::wires::symbol_pins(symbol, Some(lib)).into_iter().find_map(|pin| {
                 let touched = screen.items.iter().any(|item| match item {
                     SchItem::Line(line) => line.start == pin.position || line.end == pin.position,
                     SchItem::NoConnect(flag) => flag.position == pin.position,
@@ -133,7 +133,7 @@ fn pin_wire(s: &mut State, pin: Kiid) {
     assert_eq!(lines(&s), before, "{label}: cancel removes the wire stub");
     }
 
-fn symbol_field(s: &State, symbol: Kiid, index: usize) -> kelvin_engine::sch::field::Field {
+fn symbol_field(s: &State, symbol: Kiid, index: usize) -> falcon_engine::sch::field::Field {
     let screen = s.sheets.as_ref().unwrap().screen(s.engine.as_ref().unwrap().design().schematic());
     screen.items.iter().find_map(|item| match item {
         SchItem::Symbol(found) if found.uuid == symbol => Some(found.fields[index].clone()),
@@ -157,7 +157,7 @@ fn a_click_on_a_symbol_field_takes_the_field_alone_and_r_and_delete_act_on_it_an
             (picked.kept.len() == 1 && picked.kept[0].id == sub.id).then(|| (sheets.items[sub.owner].uuid, sub.id, at))
         })
         .expect("a symbol field that a click takes alone");
-    let index = (0..16).find(|&k| kelvin_engine::sch::field::symbol_field_item_id(symbol, k) == field).unwrap();
+    let index = (0..16).find(|&k| falcon_engine::sch::field::symbol_field_item_id(symbol, k) == field).unwrap();
     let picked = point(&s, at, 6.0, Modifiers::default());
     assert!(picked.kept[0].label.starts_with("Field "), "{}", picked.kept[0].label);
 

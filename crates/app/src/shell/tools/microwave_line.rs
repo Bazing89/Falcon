@@ -1,8 +1,8 @@
 // Port of KiCad 10.0.8 pcbnew/microwave/microwave_tool.cpp MICROWAVE_TOOL::drawMicrowaveInductor (the first click or the start of a drag sets the origin, the second click or the end of the drag sets the end and asks for the inductor between the two points, the tool starts again) with the preview of common/preview_items/centreline_rect_item.cpp (a rectangle of aspect 0.5 along the centre line).
 
-use kelvin_engine::plot::fmt::fixed;
-use kelvin_engine::geom::V2;
-use kelvin_engine::geom::geometry_utils::get_vector_snapped45;
+use falcon_engine::plot::fmt::fixed;
+use falcon_engine::geom::V2;
+use falcon_engine::geom::geometry_utils::get_vector_snapped45;
 use rune::{Color, Drag, El, LineCap, Mods, Phase, Shape, canvas};
 
 use super::super::State;
@@ -46,8 +46,8 @@ pub fn start(s: &mut State) {
     let Some(engine) = &s.engine else { return };
     let Some((_, board)) = &engine.design().board else { return };
     let project = engine.project.as_ref().map(|p| &p.file);
-    let settings = kelvin_engine::pcb::net_settings::NetSettings::load(project, &board.legacy);
-    let design = kelvin_engine::pcb::design_settings::BoardDesignSettings::load(project, board);
+    let settings = falcon_engine::pcb::net_settings::NetSettings::load(project, &board.legacy);
+    let design = falcon_engine::pcb::design_settings::BoardDesignSettings::load(project, board);
     let gap = settings.default_net_class.clearance.get().max(design.min_clearance);
     s.tools.active = Some(Active::MicrowaveLine(Line { gap, ..Line::default() }));
 }

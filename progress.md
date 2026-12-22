@@ -1,5 +1,9 @@
 # Progress
 
+## 2026-12-21 ? Falcon rebrand in progress
+
+Renamed the workspace crates, application and CLI binaries, MCP server identity, code-mode API, plugin manifests, current manual and website text to Falcon. Existing settings remain in the Kelvin settings directory and file to keep preferences accessible. Workspace `cargo check --workspace --all-targets` passed with warnings before the final settings and artwork adjustments. The old intro film and historical release artwork still need replacement; legacy plugins and MCP client configurations need migration and verification. The renamed CLI built, and an MCP initialize request returned `serverInfo.name` = `falcon` and Falcon code-mode instructions. The site and interactive app have not been verified for this rebrand.
+
 ## 2026-12-21 · Attached agent edits apply automatically
 
 The app now defaults attached AI agents to apply validated PCB and schematic edits directly to the open design and write them through the checked-save path when the agent calls Save. Run undo changes the open design, but does not rewrite files already saved. Explicit Review mode still queues a proposal. Other file writes still ask for approval. The attached CLI description reflects this behavior. Details are in [agent auto-apply](docs/progress/agent-auto-apply-1221.md). The focused app test compiled, but its run is blocked here by the absent `D:/kelvin/ref/kicad/demos/pic_programmer` fixture.

@@ -242,7 +242,7 @@ impl HistoryManager {
         match self.pending.take().map(JoinHandle::join) {
             None | Some(Ok(Ok(_))) => true,
             Some(Ok(Err(error))) => {
-                eprintln!("kelvin: local history: {error}");
+                eprintln!("falcon: local history: {error}");
                 false
             }
             Some(Err(_)) => false,

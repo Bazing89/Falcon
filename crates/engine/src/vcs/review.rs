@@ -7,7 +7,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 
 const FORMAT: u32 = 1;
-const SUFFIX: &str = "kelvin-review.json";
+const SUFFIX: &str = "falcon-review.json";
 const LOCK_WAIT: Duration = Duration::from_secs(20);
 const LOCK_ABANDONED: Duration = Duration::from_secs(30);
 
@@ -46,7 +46,7 @@ impl fmt::Display for ReviewError {
             ReviewError::Io { path, error } => write!(f, "{}: {error}", path.display()),
             ReviewError::Format { path, message } => write!(f, "{} is not a review file of this version: {message}", path.display()),
             ReviewError::NoPin(id) => write!(f, "no review pin has id {id}; vcs.review lists the pins"),
-            ReviewError::Locked(path) => write!(f, "another writer holds {}; try again, or delete that file if no Kelvin process is saving pins", path.display()),
+            ReviewError::Locked(path) => write!(f, "another writer holds {}; try again, or delete that file if no Falcon process is saving pins", path.display()),
             ReviewError::NoFile { file, known } => write!(f, "{file} is not a board or schematic sheet of this project; give `file` as one of: {}", known.join(", ")),
             ReviewError::Empty => f.write_str("a review pin needs a note"),
         }

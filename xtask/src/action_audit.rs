@@ -3,8 +3,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use kelvin_engine::action::ACTIONS;
-use kelvin_engine::core::{COMMANDS, ROUTE_STEPS};
+use falcon_engine::action::ACTIONS;
+use falcon_engine::core::{COMMANDS, ROUTE_STEPS};
 
 const SOURCE_ROOTS: &[&str] = &["crates/app/src", "crates/app/tests", "crates/ax/src", "crates/cli/src", "crates/engine/src", "crates/engine/tests", "crates/render/src", "xtask/src"];
 const KEYMAP: &str = "crates/app/src/shell/keymap.rs";
@@ -16,7 +16,7 @@ const THIS_FILE: &str = "xtask/src/action_audit.rs";
 const TEST_MODULE: &str = "#[cfg(test)]\nmod tests {";
 const VARIANT: &str = "Action::";
 const VERDICTS: [&str; 3] = ["provable now", "present without a test", "absent"];
-const KELVIN_NAMES: &[(&str, &str)] = &[
+const FALCON_NAMES: &[(&str, &str)] = &[
     ("pcbnew.InteractiveSelection.SelectConnection", "board.expand_connection"),
     ("eeschema.SymbolLibraryControl.editSymbol", "open_library_symbol"),
     ("eeschema.SymbolLibraryControl.copySymbol", "lib_symbol.text"),
@@ -56,14 +56,14 @@ struct Evidence {
     literals: HashMap<String, String>,
     arms: HashMap<String, String>,
     variants: HashMap<String, String>,
-    kelvin_names: HashMap<&'static str, String>,
+    falcon_names: HashMap<&'static str, String>,
 }
 
 impl Evidence {
     fn read(&mut self, text: &str, file: &str) {
-        for (_, name) in KELVIN_NAMES {
-            if !self.kelvin_names.contains_key(name) && text.contains(name) {
-                self.kelvin_names.insert(*name, file.to_string());
+        for (_, name) in FALCON_NAMES {
+            if !self.falcon_names.contains_key(name) && text.contains(name) {
+                self.falcon_names.insert(*name, file.to_string());
             }
         }
         for line in text.lines() {
@@ -194,12 +194,12 @@ fn judge(action: &str, surface: &str, keymap: &HashMap<String, Vec<KeymapRow>>, 
             test.push(format!("`Action::{}` in `{file}`", row.variant));
         }
     }
-    for (_, name) in KELVIN_NAMES.iter().filter(|(kicad, _)| *kicad == action) {
-        if let Some(file) = code.kelvin_names.get(name) {
-            registry.push(format!("Kelvin's name `{name}` in `{file}`"));
-            handler.push(format!("Kelvin's name `{name}` in `{file}`"));
+    for (_, name) in FALCON_NAMES.iter().filter(|(kicad, _)| *kicad == action) {
+        if let Some(file) = code.falcon_names.get(name) {
+            registry.push(format!("Falcon's name `{name}` in `{file}`"));
+            handler.push(format!("Falcon's name `{name}` in `{file}`"));
         }
-        if let Some(file) = tests.kelvin_names.get(name).filter(counts) {
+        if let Some(file) = tests.falcon_names.get(name).filter(counts) {
             test.push(format!("`{name}` in `{file}`"));
         }
     }
@@ -256,7 +256,7 @@ pub fn run() -> ExitCode {
             }
         }
     }
-    println!("action-audit: ledger rows that name a KiCad action, read against the code. A handler counts when an engine command lists the action, a match arm names its keymap variant, or the code holds the name that the table KELVIN_NAMES of this check gives for the action; the check does not read the handler. A `done` row is printed when it is not provable. A test counts when a test module or a test file names the action, its keymap variant or its command, or an xtask gate names its command; for a row of the app surface the test must be in the app crate. Scene files and the port of KiCad's action framework are not read.");
+    println!("action-audit: ledger rows that name a KiCad action, read against the code. A handler counts when an engine command lists the action, a match arm names its keymap variant, or the code holds the name that the table FALCON_NAMES of this check gives for the action; the check does not read the handler. A `done` row is printed when it is not provable. A test counts when a test module or a test file names the action, its keymap variant or its command, or an xtask gate names its command; for a row of the app surface the test must be in the app crate. Scene files and the port of KiCad's action framework are not read.");
     for (index, verdict) in VERDICTS.iter().enumerate() {
         println!("\n== {verdict}");
         for finding in findings.iter().filter(|finding| finding.verdict == index) {

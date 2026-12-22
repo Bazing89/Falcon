@@ -66,7 +66,7 @@ fn footer_words(s: &State, form: &Form) -> Option<String> {
         Outcome::Preview(_) | Outcome::Ready(_) if form.dialog.is_some_and(|d| !d.report.is_empty()) => Some(report_line(form)),
         Outcome::Preview(_) | Outcome::Ready(_) if form.dialog.is_some_and(|d| d.apply.is_empty()) => None,
         Outcome::Preview(_) if form.dialog.is_some_and(|d| d.command == "board.import_layers") => Some("Imports the board with these layers.".to_owned()),
-        Outcome::Preview(_) if form.dialog.is_some_and(|d| kelvin_engine::core::find_query(d.command).is_some()) => {
+        Outcome::Preview(_) if form.dialog.is_some_and(|d| falcon_engine::core::find_query(d.command).is_some()) => {
             let count = form.ids.len();
             Some(format!("Keeps the checked kinds of the {count} selected {}.", if count == 1 { "item" } else { "items" }))
         }

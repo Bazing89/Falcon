@@ -191,7 +191,7 @@ fn pcbnew_editorcontrol_exportspecctradsn_opens_its_file_dialog_and_writes_the_d
 
 #[test]
 fn the_bom_fields_of_the_ipc2581_form_list_the_field_names_of_the_board_and_guess_as_kicad_does() {
-    use kelvin_engine::core::Call;
+    use falcon_engine::core::Call;
     use serde_json::{Value, json};
     let (directory, mut s) = board_copy("ipc-fields");
     let id = s.engine.as_ref().unwrap().design().board.as_ref().map(|(_, board)| board.footprints[0].uuid.to_string()).unwrap();

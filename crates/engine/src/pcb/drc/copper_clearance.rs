@@ -958,13 +958,13 @@ pub fn run(run: &mut DrcRun) -> bool {
     let mut test = Clearance { run, board, epsilon };
     let exceeded = |test: &Clearance, code: DrcCode| test.limit_exceeded(code);
     if !exceeded(&test, DrcCode::Clearance) || !exceeded(&test, DrcCode::HoleClearance) {
-        { let t = std::time::Instant::now(); test.test_graphic_clearances(); if std::env::var_os("KELVIN_DRC_TRACE").is_some() { eprintln!("  test_graphic_clearances: {:.2} s", t.elapsed().as_secs_f64()); } }
+        { let t = std::time::Instant::now(); test.test_graphic_clearances(); if std::env::var_os("FALCON_DRC_TRACE").is_some() { eprintln!("  test_graphic_clearances: {:.2} s", t.elapsed().as_secs_f64()); } }
     }
     if !exceeded(&test, DrcCode::Clearance) {
-        { let t = std::time::Instant::now(); test.test_zones_to_zones(); if std::env::var_os("KELVIN_DRC_TRACE").is_some() { eprintln!("  test_zones_to_zones: {:.2} s", t.elapsed().as_secs_f64()); } }
-        { let t = std::time::Instant::now(); test.test_teardrop_clearances(); if std::env::var_os("KELVIN_DRC_TRACE").is_some() { eprintln!("  test_teardrop_clearances: {:.2} s", t.elapsed().as_secs_f64()); } }
+        { let t = std::time::Instant::now(); test.test_zones_to_zones(); if std::env::var_os("FALCON_DRC_TRACE").is_some() { eprintln!("  test_zones_to_zones: {:.2} s", t.elapsed().as_secs_f64()); } }
+        { let t = std::time::Instant::now(); test.test_teardrop_clearances(); if std::env::var_os("FALCON_DRC_TRACE").is_some() { eprintln!("  test_teardrop_clearances: {:.2} s", t.elapsed().as_secs_f64()); } }
     } else if !exceeded(&test, DrcCode::ZonesIntersect) {
-        { let t = std::time::Instant::now(); test.test_zones_to_zones(); if std::env::var_os("KELVIN_DRC_TRACE").is_some() { eprintln!("  test_zones_to_zones: {:.2} s", t.elapsed().as_secs_f64()); } }
+        { let t = std::time::Instant::now(); test.test_zones_to_zones(); if std::env::var_os("FALCON_DRC_TRACE").is_some() { eprintln!("  test_zones_to_zones: {:.2} s", t.elapsed().as_secs_f64()); } }
     }
     true
 }

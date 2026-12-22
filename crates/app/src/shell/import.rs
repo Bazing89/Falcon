@@ -2,9 +2,9 @@
 
 use std::path::Path;
 
-use kelvin_engine::core::{ArgDef, ArgKind, Engine, project_op};
-use kelvin_engine::import::pads::sch_io::can_read_schematic_file as pads_can_read;
-use kelvin_engine::import::schematic_format::{SchematicFileType, guess_schematic_file_type};
+use falcon_engine::core::{ArgDef, ArgKind, Engine, project_op};
+use falcon_engine::import::pads::sch_io::can_read_schematic_file as pads_can_read;
+use falcon_engine::import::schematic_format::{SchematicFileType, guess_schematic_file_type};
 use rune::{Cursor, El, col, el, row, text};
 use serde_json::{Value, json};
 
@@ -204,7 +204,7 @@ pub mod scenes {
             .and_then(|engine| engine.project.as_ref())
             .map(|project| project.path.to_string_lossy().into_owned())
         else {
-            eprintln!("kelvin: scene set-up import-non-kicad-refused: no project is open");
+            eprintln!("falcon: scene set-up import-non-kicad-refused: no project is open");
             return;
         };
         enter_path(s, &path);
@@ -228,7 +228,7 @@ pub mod scenes {
             form.toggle("show_import_issues", false);
         }
         form::check(s);
-        kelvin_engine::kiid::with_scene_ids(|| form::enter(s));
+        falcon_engine::kiid::with_scene_ids(|| form::enter(s));
     }
 }
 

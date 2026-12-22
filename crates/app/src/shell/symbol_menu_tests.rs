@@ -1,4 +1,4 @@
-use kelvin_engine::action::find_action;
+use falcon_engine::action::find_action;
 
 use super::palette::menu::{Row, rows};
 use super::State;
@@ -57,7 +57,7 @@ fn check(state: &State, expected: &[&str]) {
 
 #[test]
 fn a_symbol_polyline_offers_create_corner_and_remove_corner_only_with_the_pointer_on_a_corner_and_the_actions_edit_its_points() {
-    use kelvin_engine::geom::V2;
+    use falcon_engine::geom::V2;
     use serde_json::json;
     let mut s = editor();
     s.open_library_symbol("Device:R".into(), true);

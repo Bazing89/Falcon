@@ -4,10 +4,10 @@ use std::path::PathBuf;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use kelvin_ax::access::Level;
-use kelvin_ax::claim;
-use kelvin_engine::core::{DocId, Engine};
-use kelvin_engine::vcs::{AUTOSAVE_BASELINE, DraftState, HistoryConfig, HistoryManager, LocalHistory, RecoveryOffer, autosave_snapshot, autosave_write, format_commit_date, project_file_names};
+use falcon_ax::access::Level;
+use falcon_ax::claim;
+use falcon_engine::core::{DocId, Engine};
+use falcon_engine::vcs::{AUTOSAVE_BASELINE, DraftState, HistoryConfig, HistoryManager, LocalHistory, RecoveryOffer, autosave_snapshot, autosave_write, format_commit_date, project_file_names};
 use serde_json::{Value, json};
 
 use crate::mcp::{self, Tool};
@@ -146,7 +146,7 @@ impl Recovery {
         } else {
             "an earlier session left unsaved work; do {recover: 'load'} reads it and writes nothing, do {recover: true} also checks and saves it, open with discard: true drops it"
         };
-        Some(kelvin_engine::ax::toon::to_string(&json!({ "recovery": recovery, "next": next })))
+        Some(falcon_engine::ax::toon::to_string(&json!({ "recovery": recovery, "next": next })))
     }
 
     fn draft(&self, engine: &Engine) -> Result<(DraftState, BTreeMap<PathBuf, Vec<u8>>), String> {
@@ -204,7 +204,7 @@ impl Recovery {
         let (history, config) = history(engine);
         HistoryManager::new(history.clone()).remove_autosave_files_of(&documents(engine));
         if config.enabled && !history.mark_the_files_on_disk_as_saved(AUTOSAVE_BASELINE) {
-            eprintln!("kelvin: the local history did not record the saved files");
+            eprintln!("falcon: the local history did not record the saved files");
         }
         self.copied = None;
     }
@@ -221,7 +221,7 @@ impl Recovery {
         if let Some(writing) = self.writing.take()
             && !writing.join().unwrap_or(false)
         {
-            eprintln!("kelvin: the recovery copy was not written");
+            eprintln!("falcon: the recovery copy was not written");
             self.copied = None;
         }
     }
@@ -231,8 +231,8 @@ impl Recovery {
 mod tests {
     use std::path::{Path, PathBuf};
 
-    use kelvin_engine::vcs::sha256::hash256_hex_string;
-    use kelvin_engine::vcs::{HistoryConfig, local_history_dir};
+    use falcon_engine::vcs::sha256::hash256_hex_string;
+    use falcon_engine::vcs::{HistoryConfig, local_history_dir};
     use serde_json::{Value, json};
 
     use super::converse;
@@ -252,7 +252,7 @@ mod tests {
     }
 
     fn title(session: &mut Session, path: &Path, title: &str, save: bool) -> String {
-        let code = format!("kelvin.apply('board.set_page_settings', {{title: '{title}'}}); return 1;");
+        let code = format!("falcon.apply('board.set_page_settings', {{title: '{title}'}}); return 1;");
         call(session, "do", json!({ "path": path.join("t.kicad_pro"), "code": code, "verify": "none", "save": save }))
     }
 
@@ -277,7 +277,7 @@ mod tests {
             let open = tools.iter().find(|tool| tool.name == "open").unwrap();
             for args in [json!({"path":target}), json!({"path":target,"discard":false}), json!({"path":target,"discard":"true"})] {
                 assert!((open.call)(&mut session, "open", args).is_err(), "{name} dropped the edit");
-                let held = call(&mut session, "do", json!({"code":"return kelvin.query('setup',{page:'title_block'}).title"}));
+                let held = call(&mut session, "do", json!({"code":"return falcon.query('setup',{page:'title_block'}).title"}));
                 assert!(held.lines().any(|line| line == "result: pending" || line == "result: \"pending\""), "{name}: {held}");
             }
             (open.call)(&mut session, "open", json!({"path":target,"discard":true})).unwrap();
@@ -362,7 +362,7 @@ mod tests {
 
         let (left, other) = (project("recovery-left"), project("recovery-other"));
         let mut moved = Session::new(None);
-        moved.access = kelvin_ax::access::Access::new(kelvin_ax::access::Level::All);
+        moved.access = falcon_ax::access::Access::new(falcon_ax::access::Level::All);
         title(&mut moved, &left, "first", false);
         call(&mut moved, "open", json!({ "path": other.join("t.kicad_pro"), "discard": true }));
         input_closes(moved);
@@ -408,7 +408,7 @@ mod tests {
         let dir = crate::replay::scratch("recovery-stale");
         let mut session = Session::new(None);
         call(&mut session, "do", json!({ "path": dir.join("t.kicad_pro"), "create": true }));
-        let code = "kelvin.apply('board.set_page_settings', {title: 'draft'}); kelvin.apply('schematic.set_page_settings', {title: 'draft'}); return 1;";
+        let code = "falcon.apply('board.set_page_settings', {title: 'draft'}); falcon.apply('schematic.set_page_settings', {title: 'draft'}); return 1;";
         call(&mut session, "do", json!({ "code": code, "verify": "none" }));
         input_closes(session);
         let theirs = format!("{}\n", board(&dir));

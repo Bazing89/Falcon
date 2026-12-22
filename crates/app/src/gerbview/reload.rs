@@ -78,7 +78,7 @@ impl State {
             }
             Ok(None) => {}
             Err(error) => {
-                eprintln!("kelvin: {error}");
+                eprintln!("falcon: {error}");
                 s.say(feedback::Kind::Info, "Could not open the file picker", "Restore the file at its original path and try Reload again.");
             }
         });
@@ -146,7 +146,7 @@ mod tests {
         assert_eq!(s.gerbview.file_at(0).unwrap().name, moved.to_string_lossy());
         let top = s.gerbview.file_at(1).unwrap();
         assert!(!top.visible);
-        assert!(matches!(top.image.items[0].shape, kelvin_engine::gerber::Shape::Flash { position } if position.x == 200_000));
+        assert!(matches!(top.image.items[0].shape, falcon_engine::gerber::Shape::Flash { position } if position.x == 200_000));
         std::fs::remove_dir_all(dir).unwrap();
     }
 }

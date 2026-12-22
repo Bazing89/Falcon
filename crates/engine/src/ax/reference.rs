@@ -47,7 +47,7 @@ pub fn script_refusal(effects: &[Effect], args: &[ArgDef]) -> Option<&'static st
         return Some("it runs Git on the project folder");
     }
     if effects.contains(&Effect::DownloadsPart) {
-        return Some("it downloads a part from the network; use kelvin.parts.import");
+        return Some("it downloads a part from the network; use falcon.parts.import");
     }
     if args.iter().any(|arg| matches!(arg.file, Some(FileArg::Path | FileArg::TextPath))) {
         return Some("it reads or writes a file, and scripts have no file system");
@@ -392,7 +392,7 @@ enum Access {
 }
 
 const PROJECT_READS: [&str; 4] = ["project.templates", "project.recent", "project.tree", "project.rescue_candidates"];
-const SCRIPT_WRITES: [&str; 15] = ["kelvin.blender.open", "kelvin.tryCopper", "kelvin.tryLabels", "kelvin.board.pour", "kelvin.lib.create", "kelvin.setup", "kelvin.apply", "kelvin.build", "kelvin.attempt", "kelvin.export", "kelvin.panel.write", "kelvin.parts.import", "kelvin.parts.create", "kelvin.board.setOutline", "kelvin.shape"];
+const SCRIPT_WRITES: [&str; 15] = ["falcon.blender.open", "falcon.tryCopper", "falcon.tryLabels", "falcon.board.pour", "falcon.lib.create", "falcon.setup", "falcon.apply", "falcon.build", "falcon.attempt", "falcon.export", "falcon.panel.write", "falcon.parts.import", "falcon.parts.create", "falcon.board.setOutline", "falcon.shape"];
 
 fn access(name: &str) -> Option<Access> {
     let under = |group: &str| name.strip_prefix(group).is_some_and(|rest| rest.is_empty() || rest.starts_with('.'));
@@ -402,8 +402,8 @@ fn access(name: &str) -> Option<Access> {
         Some(Access::Changes)
     } else if PROJECT_OPS.iter().any(|def| def.name == name) {
         Some(if PROJECT_READS.contains(&name) { Access::Reads } else { Access::Changes })
-    } else if name.starts_with("kelvin.") {
-        Some(if name == "kelvin.fab" || SCRIPT_WRITES.iter().any(|group| under(group)) { Access::Changes } else { Access::Reads })
+    } else if name.starts_with("falcon.") {
+        Some(if name == "falcon.fab" || SCRIPT_WRITES.iter().any(|group| under(group)) { Access::Changes } else { Access::Reads })
     } else {
         match name {
             "save" | "undo" | "edit" | "do" | "job.run" => Some(Access::Changes),
@@ -610,45 +610,45 @@ pub fn recipe_for(query: &str) -> Option<(&'static str, &'static str)> {
         return None;
     }
     if !only_reads && has(&["route", "autoroute"]) && has(&["resume", "continue"]) {
-        return Some(("resume the stopped run with its returned continue_id", r#"do {code: "kelvin.apply('board.autoroute', {continue_id: 'c_…'})"}"#));
+        return Some(("resume the stopped run with its returned continue_id", r#"do {code: "falcon.apply('board.autoroute', {continue_id: 'c_…'})"}"#));
     }
     if !only_reads && has(&["rule"]) && has(&["approve", "approval", "expected"]) {
         return Some(("only after reviewing every change in rule_diff, use the returned rule_id without repeating the edit", r#"do {save: true, expected_rules: "rules-…"}"#));
     }
     if !only_reads && (has(&["fanout"]) || has(&["pad"]) && (has(&["plane"]) || has(&["fan"]) && has(&["out"]))) {
-        return Some(("preview local pad connections on the requested nets before exporting", r#"do {code: "return kelvin.apply('board.fanout', {nets:['GND'], max_distance_mm:1, preview:true})"}"#));
+        return Some(("preview local pad connections on the requested nets before exporting", r#"do {code: "return falcon.apply('board.fanout', {nets:['GND'], max_distance_mm:1, preview:true})"}"#));
     }
     let routes = has(&["route", "autoroute"]);
     let impedance = has(&["impedance"]) && has(&["target", "ohm", "change"]);
     let house = has(&["preset"]) && has(&["stackup", "fab", "jlcpcb", "pcbway", "oshpark"]);
     if !only_reads && !routes && impedance && !house {
-        return Some(("solve against the current stackup for an existing class", r#"do {code: "return kelvin.setup({impedance_targets: [{netclass: 'Bus', ohms: 50}]}).impedance_report"}"#));
+        return Some(("solve against the current stackup for an existing class", r#"do {code: "return falcon.setup({impedance_targets: [{netclass: 'Bus', ohms: 50}]}).impedance_report"}"#));
     }
     if !only_reads && !routes && house && !impedance {
         return Some(("apply only a stackup preset to a clean project", r#"do {setup: {board_stackup: {preset: "jlcpcb-4-7628"}}}"#));
     }
     if !only_reads && !routes && house {
-        return Some(("set a board house stackup and target impedance in one call", r#"do {code: "return kelvin.setup({board_stackup: {preset: 'jlcpcb-4-7628'}, net_classes: {classes: [{name: 'Bus'}]}, impedance_targets: [{netclass: 'Bus', ohms: 50}]}).impedance_report"}"#));
+        return Some(("set a board house stackup and target impedance in one call", r#"do {code: "return falcon.setup({board_stackup: {preset: 'jlcpcb-4-7628'}, net_classes: {classes: [{name: 'Bus'}]}, impedance_targets: [{netclass: 'Bus', ohms: 50}]}).impedance_report"}"#));
     }
     let makes = has(&["add", "register", "make"]) && has(&["footprint", "symbol"]) && !has(&["place", "board"]);
     if !only_reads && makes && has(&["package", "qfn", "bga", "soic", "header", "pitch", "automatic", "dip"]) {
         if has(&["dip"]) {
-            return Some(("preview a dual in-line package. Pins count down the left then up the right", r#"do {preview:true, code:"return kelvin.lib.create({register:true,name:'Example',package:{type:'dip',pins:8,pitch:2.54,row_spacing:7.62,body:[6.4,9.8],pad:[1.6,1.6],drill:0.8},pins:['A','B','C','D','E','F','G','H'],pin_type:'passive'})"}"#));
+            return Some(("preview a dual in-line package. Pins count down the left then up the right", r#"do {preview:true, code:"return falcon.lib.create({register:true,name:'Example',package:{type:'dip',pins:8,pitch:2.54,row_spacing:7.62,body:[6.4,9.8],pad:[1.6,1.6],drill:0.8},pins:['A','B','C','D','E','F','G','H'],pin_type:'passive'})"}"#));
         }
         if has(&["qfn"]) {
-            return Some(("preview a QFN example with placeholder pins. Use the datasheet for names and electrical types", r#"do {preview: true, code: "return kelvin.lib.create({register: true, name:'Example', package:{type:'qfn', pins:16, pitch:0.5, span:[2.9,3.1], lead_length:[0.3,0.5], lead_width:[0.18,0.3], exposed_pad:[1.7,1.7]}, pin_type:'passive', pins:Array.from({length:17},(_,i)=>'P'+(i+1))})"}"#));
+            return Some(("preview a QFN example with placeholder pins. Use the datasheet for names and electrical types", r#"do {preview: true, code: "return falcon.lib.create({register: true, name:'Example', package:{type:'qfn', pins:16, pitch:0.5, span:[2.9,3.1], lead_length:[0.3,0.5], lead_width:[0.18,0.3], exposed_pad:[1.7,1.7]}, pin_type:'passive', pins:Array.from({length:17},(_,i)=>'P'+(i+1))})"}"#));
         }
         if has(&["bga"]) {
-            return Some(("preview a BGA example with placeholder pins. Use the datasheet for names and electrical types", r#"do {preview: true, code: "return kelvin.lib.create({register: true, name:'Example', package:{type:'bga', rows:3, columns:4, pitch:0.8, body:[4,3], ball:0.4, depopulated:['B2']}, pin_type:'passive', pins:Array.from({length:11},(_,i)=>'P'+(i+1))})"}"#));
+            return Some(("preview a BGA example with placeholder pins. Use the datasheet for names and electrical types", r#"do {preview: true, code: "return falcon.lib.create({register: true, name:'Example', package:{type:'bga', rows:3, columns:4, pitch:0.8, body:[4,3], ball:0.4, depopulated:['B2']}, pin_type:'passive', pins:Array.from({length:11},(_,i)=>'P'+(i+1))})"}"#));
         }
         if has(&["soic"]) {
-            return Some(("preview a SOIC example with placeholder pins. Use the datasheet for names and electrical types", r#"do {preview: true, code: "return kelvin.lib.create({register: true, name:'Example', package:{type:'soic', pins:10, pitch:1.27, body:[3.91,6.3], span:[5.8,6.2], lead_length:[0.4,1.27], lead_width:[0.31,0.51]}, pin_type:'passive', pins:Array.from({length:10},(_,i)=>'P'+(i+1))})"}"#));
+            return Some(("preview a SOIC example with placeholder pins. Use the datasheet for names and electrical types", r#"do {preview: true, code: "return falcon.lib.create({register: true, name:'Example', package:{type:'soic', pins:10, pitch:1.27, body:[3.91,6.3], span:[5.8,6.2], lead_length:[0.4,1.27], lead_width:[0.31,0.51]}, pin_type:'passive', pins:Array.from({length:10},(_,i)=>'P'+(i+1))})"}"#));
         }
-        return Some(("preview a connector example before writing the project library", r#"do {preview: true, code: "return kelvin.lib.create({register: true, name: 'Header', reference: 'J', package: {type: 'connector', rows: 1, columns: 3, pitch: 2.54, body: [7.62, 2.54], pad: [1.6, 1.6], drill: 0.8}, pins: ['SIG', 'PWR', 'GND'], pin_type: 'passive'})"}"#));
+        return Some(("preview a connector example before writing the project library", r#"do {preview: true, code: "return falcon.lib.create({register: true, name: 'Header', reference: 'J', package: {type: 'connector', rows: 1, columns: 3, pitch: 2.54, body: [7.62, 2.54], pad: [1.6, 1.6], drill: 0.8}, pins: ['SIG', 'PWR', 'GND'], pin_type: 'passive'})"}"#));
     }
     let changes = |calls: &str| {
         ["save:true", "undo:"].iter().any(|mark| calls.contains(mark))
-            || calls.match_indices("kelvin.").any(|(at, _)| {
+            || calls.match_indices("falcon.").any(|(at, _)| {
                 let name = calls[at..].split(|c: char| !(c.is_ascii_alphanumeric() || c == '.' || c == '_')).next().unwrap_or_default();
                 access(name.trim_end_matches('.')) == Some(Access::Changes)
             })
@@ -684,51 +684,51 @@ pub struct OperationGuide {
 
 const EXAMPLES: [(&str, &str, &str); 13] = [
     (
-        "kelvin.lib.create",
-        r#"return kelvin.lib.create({library:"Local", name:"Header", reference:"J", package:{type:"connector", rows:1, columns:3, pitch:2.54, body:[7.62,2.54], pad:[1.6,1.6], drill:0.8}, pins:[{number:1, name:"SIG", type:"passive"}, {number:2, name:"PWR", type:"passive"}, {number:3, name:"GND", type:"passive"}]})"#,
-        r#"Makes the symbol and footprint together. Add picture:true to see both. library names a registered library; in a fresh project pass register: true instead, which writes to the project library kelvin-parts at once (do {preview: true} writes nothing). pins: numbered rows, or ordered names with pin_type: "passive". package type qfn takes pins, pitch, span, lead_length, lead_width; soic pins, pitch, body and span with lead sizes, or land; bga rows, columns, pitch, body, ball. Without package, give pad or pads. Check against the datasheet before fabrication."#,
+        "falcon.lib.create",
+        r#"return falcon.lib.create({library:"Local", name:"Header", reference:"J", package:{type:"connector", rows:1, columns:3, pitch:2.54, body:[7.62,2.54], pad:[1.6,1.6], drill:0.8}, pins:[{number:1, name:"SIG", type:"passive"}, {number:2, name:"PWR", type:"passive"}, {number:3, name:"GND", type:"passive"}]})"#,
+        r#"Makes the symbol and footprint together. Add picture:true to see both. library names a registered library; in a fresh project pass register: true instead, which writes to the project library falcon-parts at once (do {preview: true} writes nothing). pins: numbered rows, or ordered names with pin_type: "passive". package type qfn takes pins, pitch, span, lead_length, lead_width; soic pins, pitch, body and span with lead sizes, or land; bga rows, columns, pitch, body, ball. Without package, give pad or pads. Check against the datasheet before fabrication."#,
     ),
     (
         "text_variables.set",
-        r#"kelvin.apply("text_variables.set", {variables: {REVISION: "B"}})"#,
+        r#"falcon.apply("text_variables.set", {variables: {REVISION: "B"}})"#,
         "Replaces every project text variable: read them first and pass back those to keep.",
     ),
     (
-        "kelvin.setup",
-        r#"kelvin.setup({text_variables: {REVISION: "B"}, title_block: {title: "Node"}})"#,
-        r#"Edits the supplied settings together. Use net_classes: {classes: [{name, track_mm, clearance_mm}]} for widths and board_stackup: {copper_mm: [...], dielectric_mm: [...]} for thicknesses front to back. To replace all classes supply replace: true, classes including Default and the complete patterns list. A board house stackup and target impedance: {board_stackup: {preset: "jlcpcb-4-7628"}, net_classes: {classes: [{name: "Bus"}]}, impedance_targets: [{netclass: "Bus", ohms: 50}]}. search "board_stackup.apply_preset" lists the preset ids; kelvin.query("setup", {page: "board_stackup"}) and {page: "tuning_profiles"} read the result."#,
+        "falcon.setup",
+        r#"falcon.setup({text_variables: {REVISION: "B"}, title_block: {title: "Node"}})"#,
+        r#"Edits the supplied settings together. Use net_classes: {classes: [{name, track_mm, clearance_mm}]} for widths and board_stackup: {copper_mm: [...], dielectric_mm: [...]} for thicknesses front to back. To replace all classes supply replace: true, classes including Default and the complete patterns list. A board house stackup and target impedance: {board_stackup: {preset: "jlcpcb-4-7628"}, net_classes: {classes: [{name: "Bus"}]}, impedance_targets: [{netclass: "Bus", ohms: 50}]}. search "board_stackup.apply_preset" lists the preset ids; falcon.query("setup", {page: "board_stackup"}) and {page: "tuning_profiles"} read the result."#,
     ),
     (
-        "kelvin.sim.run",
-        r#"kelvin.sim.run({command: ".op"})"#,
-        "Simulates the open schematic and takes no netlist file: for a .cir file run kelvin sim netlist FILE --signal 'V(out)' in the shell.",
+        "falcon.sim.run",
+        r#"falcon.sim.run({command: ".op"})"#,
+        "Simulates the open schematic and takes no netlist file: for a .cir file run falcon sim netlist FILE --signal 'V(out)' in the shell.",
     ),
     (
         "board.patch_fields",
-        r#"kelvin.apply("board.patch_fields", {changes: [{footprint: "pcb:R1", field: "Reference", shown: false}]})"#,
+        r#"falcon.apply("board.patch_fields", {changes: [{footprint: "pcb:R1", field: "Reference", shown: false}]})"#,
         "Footprint fields: each change sets only `shown` on the field it names; text, place, other fields and their order stay. {preview: true} as the last argument reports and keeps nothing; the disk changes on save.",
     ),
-    ("board.footprint_field_table", r#"kelvin.query("board.footprint_field_table", {footprint: "R1"})"#, "Reads one placed footprint's fields; changes nothing."),
-    ("constraints.set", r#"kelvin.apply("constraints.set", {min_through_hole_diameter: mm(0.3)})"#, "Board minima, a rule: an argument left out keeps its value; no placed hole, track or via is resized."),
-    ("net_classes.merge", r#"kelvin.apply("net_classes.merge", {classes: [{name: "Power", via_drill: mm(0.4)}]})"#, "Sets only the values given, and makes a class that is missing; placed vias keep their size. net_classes.set replaces every class."),
-    ("board.set_pad_properties", r#"kelvin.apply("board.set_pad_properties", {selection: ["R1.1"], hole_x: mm(0.9)})"#, "The named pads only; an argument left out keeps its value. A round hole takes hole_x for both axes."),
-    ("zone.fill", r#"kelvin.apply("zone.fill", {})"#, "Refills every zone by the project's rules."),
-    ("board_item.lock", r#"kelvin.apply("board_item.lock", {ids: ["R1"], mode: "lock"})"#, "mode is lock, unlock or toggle, and toggle when left out: pass it."),
-    ("board.tidy_silkscreen", r#"kelvin.apply("board.tidy_silkscreen", {refs: ["R1"]})"#, "Without apply: true it reports the places and moves nothing; locked and hidden labels never move."),
+    ("board.footprint_field_table", r#"falcon.query("board.footprint_field_table", {footprint: "R1"})"#, "Reads one placed footprint's fields; changes nothing."),
+    ("constraints.set", r#"falcon.apply("constraints.set", {min_through_hole_diameter: mm(0.3)})"#, "Board minima, a rule: an argument left out keeps its value; no placed hole, track or via is resized."),
+    ("net_classes.merge", r#"falcon.apply("net_classes.merge", {classes: [{name: "Power", via_drill: mm(0.4)}]})"#, "Sets only the values given, and makes a class that is missing; placed vias keep their size. net_classes.set replaces every class."),
+    ("board.set_pad_properties", r#"falcon.apply("board.set_pad_properties", {selection: ["R1.1"], hole_x: mm(0.9)})"#, "The named pads only; an argument left out keeps its value. A round hole takes hole_x for both axes."),
+    ("zone.fill", r#"falcon.apply("zone.fill", {})"#, "Refills every zone by the project's rules."),
+    ("board_item.lock", r#"falcon.apply("board_item.lock", {ids: ["R1"], mode: "lock"})"#, "mode is lock, unlock or toggle, and toggle when left out: pass it."),
+    ("board.tidy_silkscreen", r#"falcon.apply("board.tidy_silkscreen", {refs: ["R1"]})"#, "Without apply: true it reports the places and moves nothing; locked and hidden labels never move."),
     ("net.rename", "", "Renames on every sheet in one undo step; merge: true, default false, joins a net that already has the new name."),
 ];
 
 fn paired_read(command: &str) -> Option<String> {
     let page = match command {
-        "kelvin.setup" => return Some("kelvin.setup()".to_owned()),
-        "board.patch_fields" => return Some(r#"kelvin.query("board.footprint_field_table", {footprint: "R1"})"#.to_owned()),
-        "board.edit_footprint_fields" => return Some(r#"const rows = kelvin.query("board.footprint_field_table", {footprint: "R1"}).fields; rows[1].text = "22k"; kelvin.apply("board.edit_footprint_fields", {footprint: "R1", rows})"#.to_owned()),
-        "footprint.edit_pads" => return Some(r#"kelvin.query("footprint.pad_table", {document:"Nickname:Name"}).pads lists positions in nm. Move by {number,x,y} or edit a row by id."#.to_owned()),
-        "footprint.edit_fields" => return Some(r#"kelvin.query("footprint.field_table", {document: "Nickname:Name"}).fields are the rows to change and pass back"#.to_owned()),
-        "symbol.set_fields" => return Some(r#"kelvin.query("symbol.fields")"#.to_owned()),
-        "field.set" => return Some(r#"kelvin.find({kind: "field", ref: "R1"})"#.to_owned()),
-        "net.rename" => return Some(r#"kelvin.find({kind: "net"})"#.to_owned()),
-        "item.set" | "board.set_pad_properties" | "board.edit_zone" => return Some(r#"kelvin.query("item.properties", {id}), with a name such as "R1" or an id from kelvin.find"#.to_owned()),
+        "falcon.setup" => return Some("falcon.setup()".to_owned()),
+        "board.patch_fields" => return Some(r#"falcon.query("board.footprint_field_table", {footprint: "R1"})"#.to_owned()),
+        "board.edit_footprint_fields" => return Some(r#"const rows = falcon.query("board.footprint_field_table", {footprint: "R1"}).fields; rows[1].text = "22k"; falcon.apply("board.edit_footprint_fields", {footprint: "R1", rows})"#.to_owned()),
+        "footprint.edit_pads" => return Some(r#"falcon.query("footprint.pad_table", {document:"Nickname:Name"}).pads lists positions in nm. Move by {number,x,y} or edit a row by id."#.to_owned()),
+        "footprint.edit_fields" => return Some(r#"falcon.query("footprint.field_table", {document: "Nickname:Name"}).fields are the rows to change and pass back"#.to_owned()),
+        "symbol.set_fields" => return Some(r#"falcon.query("symbol.fields")"#.to_owned()),
+        "field.set" => return Some(r#"falcon.find({kind: "field", ref: "R1"})"#.to_owned()),
+        "net.rename" => return Some(r#"falcon.find({kind: "net"})"#.to_owned()),
+        "item.set" | "board.set_pad_properties" | "board.edit_zone" => return Some(r#"falcon.query("item.properties", {id}), with a name such as "R1" or an id from falcon.find"#.to_owned()),
         "drc_severities.set" => "board_severities",
         "erc_severities.set" => "schematic_severities",
         "viewports_2d.set" | "viewports_3d.set" => "viewports",
@@ -736,7 +736,7 @@ fn paired_read(command: &str) -> Option<String> {
         "net_classes.merge" => "net_classes",
         other => other.strip_suffix(".set").filter(|page| PAGES.contains(page))?,
     };
-    Some(format!("kelvin.query(\"setup\", {{page: {page:?}}})"))
+    Some(format!("falcon.query(\"setup\", {{page: {page:?}}})"))
 }
 
 pub fn operation_guide(name: &str) -> Option<OperationGuide> {
@@ -819,16 +819,16 @@ mod tests {
     #[test]
     fn part_creation_and_house_setup_needs_lead_to_the_script_calls() {
         let mut docs = engine_docs();
-        for name in ["kelvin.lib.create", "kelvin.setup"] {
+        for name in ["falcon.lib.create", "falcon.setup"] {
             docs.push(Doc { name: name.to_owned(), via: "execute", about: String::new(), args: Vec::new() });
         }
         let first = |query: &str| search(&docs, query, 1, 0).1.first().map(|doc| doc.name.clone());
         let recipe = |query: &str| recipe_for(query).map(|(_, calls)| calls);
         for query in ["create a QFN part", "create a part from package dimensions", "create a 3 pin header part", "register a project part"] {
-            assert_eq!(first(query).as_deref(), Some("kelvin.lib.create"), "{query}");
+            assert_eq!(first(query).as_deref(), Some("falcon.lib.create"), "{query}");
         }
         for query in ["setup manufacturing presets and target impedance", "apply the jlcpcb stackup preset", "set 50 ohm target impedance for the Bus net class"] {
-            assert_eq!(first(query).as_deref(), Some("kelvin.setup"), "{query}");
+            assert_eq!(first(query).as_deref(), Some("falcon.setup"), "{query}");
             let calls = recipe(query).expect("setup recipe");
             assert_eq!(calls.contains("impedance_targets"), query.contains("impedance"), "{query}");
             assert_eq!(calls.contains("preset:"), query.contains("preset"), "{query}");
@@ -839,19 +839,19 @@ mod tests {
         }
         assert_eq!(first("place a QFN footprint on the board").as_deref(), Some("board.place_footprint"));
         for query in ["place a QFN footprint on the board", "create a fab package", "show the impedance targets", "route the differential pair at 90 ohm impedance"] {
-            assert!(!recipe(query).is_some_and(|calls| calls.contains("kelvin.lib.create") || calls.contains("kelvin.setup")), "{query}");
+            assert!(!recipe(query).is_some_and(|calls| calls.contains("falcon.lib.create") || calls.contains("falcon.setup")), "{query}");
         }
     }
 
     #[test]
     fn local_pad_connections_and_checked_alternatives_are_distinct_from_zone_stitching() {
         let mut docs = engine_docs();
-        docs.push(Doc { name: "kelvin.tryCopper".to_owned(), via: "execute", about: String::new(), args: Vec::new() });
+        docs.push(Doc { name: "falcon.tryCopper".to_owned(), via: "execute", about: String::new(), args: Vec::new() });
         for (query, name) in [
             ("connect power pads to a plane", "board.fanout"),
             ("fanout vias for ground pads", "board.fanout"),
             ("stitch ground vias along the board edge", "board.stitch_vias"),
-            ("try alternative tracks", "kelvin.tryCopper"),
+            ("try alternative tracks", "falcon.tryCopper"),
         ] {
             let first = search(&docs, query, 1, 0).1.first().map(|doc| doc.name.clone());
             assert_eq!(first.as_deref(), Some(name), "{query}");

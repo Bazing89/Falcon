@@ -4,11 +4,11 @@ use std::path::{Path, PathBuf};
 use std::env;
 use std::process::ExitCode;
 
-use kelvin_engine::core::{Call, Diff, DocId, Engine, Item, ItemChange};
-use kelvin_engine::kiid::Kiid;
-use kelvin_engine::sch::screen::SchItem;
-use kelvin_engine::sch::{self};
-use kelvin_engine::{pcb, sexpr};
+use falcon_engine::core::{Call, Diff, DocId, Engine, Item, ItemChange};
+use falcon_engine::kiid::Kiid;
+use falcon_engine::sch::screen::SchItem;
+use falcon_engine::sch::{self};
+use falcon_engine::{pcb, sexpr};
 use serde_json::{Value, json};
 
 use crate::pcb::Outcome;
@@ -358,7 +358,7 @@ fn zone_call(engine: &Engine, rng: &mut Rng) -> Call {
     let points = json!([[x, y], [x + w * 1_000_000, y], [x + w * 1_000_000, y + h * 1_000_000], [x, y + h * 1_000_000]]);
     let mut args = json!({ "layer": layer, "points": points });
     if rng.below(3) == 0 {
-        args["name"] = json!("kelvin");
+        args["name"] = json!("falcon");
     }
     if rng.below(4) == 0 {
         return Call { command: "board.add_rule_area".to_string(), args };
@@ -572,7 +572,7 @@ fn track_call(engine: &Engine, rng: &mut Rng) -> Call {
 
 fn text_call(rng: &mut Rng) -> Call {
     let layer = ["F.SilkS", "B.SilkS", "F.Cu", "B.Cu", "Edge.Cuts", "F.Fab", "Cmts.User", "F.CrtYd"][rng.below(8)];
-    let text = ["KELVIN", "say \"hi\"", "two\nlines", "${R1:VALUE}", "${REFERENCE}", "a\\b"][rng.below(6)];
+    let text = ["FALCON", "say \"hi\"", "two\nlines", "${R1:VALUE}", "${REFERENCE}", "a\\b"][rng.below(6)];
     let at = [rng.below(2000) as i64 * 100_000, rng.below(2000) as i64 * 100_000];
     Call { command: "board.add_text".to_string(), args: json!({ "layer": layer, "at": at, "text": text }) }
 }

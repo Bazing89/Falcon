@@ -31,8 +31,8 @@ pub const PART_IMPORT: CommandDef = CommandDef {
     name: "part.import",
     effects: &[Effect::StagesFiles, Effect::DownloadsPart],
     title: "Import LCSC part",
-    description: "Writes the symbol, footprint and 3D model of one LCSC part into libs/kelvin-parts of the open \
-                  project and registers the library there; then place kelvin-parts:<name>. The files are written \
+    description: "Writes the symbol, footprint and 3D model of one LCSC part into libs/falcon-parts of the open \
+                  project and registers the library there; then place falcon-parts:<name>. The files are written \
                   at once and undo does not remove them. Read notes in the output: it lists what the source did \
                   not state.",
     args: &[
