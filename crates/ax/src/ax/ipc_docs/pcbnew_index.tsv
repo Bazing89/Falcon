@@ -51,7 +51,7 @@ F	Cast_to_SHAPE_SIMPLE	(item)	_casts.py	_caster.<locals>.cast	-	-
 F	Cast_to_ZONE	(item)	_casts.py	_caster.<locals>.cast	-	-
 C	CompareByUuid	CompareByUuid,_plain._Plain
 F	CopperLayerToOrdinal	(layer)	_layer_ids.py	CopperLayerToOrdinal	-	-
-F	CreateEmptyBoard	()	_board.py	CreateEmptyBoard	-	kelvin
+F	CreateEmptyBoard	()	_board.py	CreateEmptyBoard	-	falcon
 C	D356_RECORD	D356_RECORD,_data_structs._Plain,_structs._Struct
 C	DELETED_BOARD_ITEM	DELETED_BOARD_ITEM,BOARD_ITEM,BOARD_ITEM_EXTRA,EDA_ITEM,EDA_ITEM_EXTRA,EDA_ITEM_READS
 C	DIFF_PAIR_DIMENSION	DIFF_PAIR_DIMENSION
@@ -80,9 +80,9 @@ F	EnsureFileExtension	(filename, extension)	_functions.py	EnsureFileExtension	-	
 F	ExpandEnvVarSubstitutions	(aString, aProject=None, aAllowEscapes=True)	_paths.py	ExpandEnvVarSubstitutions	-	-
 F	ExpandPathVariables	(aPath, aProject=None, aTextResolver=None)	_paths.py	ExpandPathVariables	-	-
 F	ExpandTextVars	(aSource, aProject=None, aFlags=0, aDepth=0)	_paths.py	ExpandTextVars	-	-
-F	ExportFootprintsToLibrary	(aStoreInNewLib, aLibName='', aLibPath=None)	_pcb_io.py	ExportFootprintsToLibrary	-	files,kelvin
+F	ExportFootprintsToLibrary	(aStoreInNewLib, aLibName='', aLibPath=None)	_pcb_io.py	ExportFootprintsToLibrary	-	falcon,files
 F	ExportSpecctraDSN	(*arguments)	_export_functions.py	ExportSpecctraDSN	ExportSpecctraDSN(wxString aFullFilename) -> bool ExportSpecctraDSN(BOARD aBoard, wxString aFullFilename) -> bool	files
-F	ExportVRML	(aFullFileName, aMMtoWRMLunit, aIncludeUnspecified, aIncludeDNP, aExport3DFiles, aUseRelativePaths, a3D_Subdir, aXRef, aYRef)	_export_functions.py	ExportVRML	ExportVRML(wxString aFullFileName, double aMMtoWRMLunit, bool aIncludeUnspecified, bool aIncludeDNP, bool aExport3DFiles, bool aUseRelativePaths, wxString a3D_Subdir, double aXRef, double aYRef) -> bool	files,kelvin
+F	ExportVRML	(aFullFileName, aMMtoWRMLunit, aIncludeUnspecified, aIncludeDNP, aExport3DFiles, aUseRelativePaths, a3D_Subdir, aXRef, aYRef)	_export_functions.py	ExportVRML	ExportVRML(wxString aFullFileName, double aMMtoWRMLunit, bool aIncludeUnspecified, bool aIncludeDNP, bool aExport3DFiles, bool aUseRelativePaths, wxString a3D_Subdir, double aXRef, double aYRef) -> bool	falcon,files
 C	FILE_LINE_READER	FILE_LINE_READER,LINE_READER
 C	FILE_OUTPUTFORMATTER	FILE_OUTPUTFORMATTER,OUTPUTFORMATTER
 C	FOOTPRINT	FOOTPRINT,FOOTPRINT_VIEW,FOOTPRINT_GEOMETRY,FOOTPRINT_EXTRA,BOARD_ITEM_CONTAINER,BOARD_ITEM,BOARD_ITEM_EXTRA,EDA_ITEM,EDA_ITEM_EXTRA,EDA_ITEM_READS
@@ -97,18 +97,19 @@ C	FP_3DMODEL	FP_3DMODEL,_structs._Struct
 C	FP_CACHE	FP_CACHE
 C	FP_CACHE_ENTRY	FP_CACHE_ENTRY
 C	FP_UNIT_INFO	FP_UNIT_INFO,_data_structs._Plain,_structs._Struct
+F	FalconCheckedSave	(board, *, expected_rules=None, refill=False)	_board.py	FalconCheckedSave	Save the open design after checks. Inspect ApiError.gate for holds. pcbnew.FalconCheckedSave(board, refill=True) updates stale pours in memory before checking.	board,files
 F	FetchUnitsFromString	(*args)	_units.py	FetchUnitsFromString	-	raises
 F	FieldNamesAreDuplicates	(aLhs, aRhs)	_functions.py	FieldNamesAreDuplicates	-	-
 C	FilePlugin	FilePlugin,KiCadPlugin
 F	FlipLayer	(layer, copper_layers_count=0)	_layer_ids.py	FlipLayer	-	-
 F	FocusOnItem	(aItem, aLayer=-1)	_export_functions.py	FocusOnItem	FocusOnItem(BOARD_ITEM aItem, PCB_LAYER_ID aLayer=UNDEFINED_LAYER)	-
-F	FootprintDelete	(libname, name)	_pcb_io.py	FootprintDelete	-	files,kelvin
+F	FootprintDelete	(libname, name)	_pcb_io.py	FootprintDelete	-	falcon,files
 F	FootprintEnumerate	(libname)	_pcb_io.py	FootprintEnumerate	-	-
 F	FootprintIsWritable	(libname)	_pcb_io.py	FootprintIsWritable	-	-
 F	FootprintLibCreate	(libname)	_pcb_io.py	FootprintLibCreate	-	files
 F	FootprintLibDelete	(libname)	_pcb_io.py	FootprintLibDelete	-	files
-F	FootprintLoad	(libname, name, preserveUUID=False)	_pcb_io.py	FootprintLoad	-	kelvin
-F	FootprintSave	(libname, module)	_pcb_io.py	FootprintSave	-	files,kelvin
+F	FootprintLoad	(libname, name, preserveUUID=False)	_pcb_io.py	FootprintLoad	-	falcon
+F	FootprintSave	(libname, module)	_pcb_io.py	FootprintSave	-	falcon,files
 C	FootprintWizardParameter	FootprintWizardParameter
 C	FootprintWizardPlugin	FootprintWizardPlugin,KiCadPlugin
 F	FormatAngle	(angle)	_units.py	FormatAngle	-	-
@@ -212,7 +213,6 @@ C	KIID_NIL_SET_RESET	KIID_NIL_SET_RESET,_plain._Plain
 C	KIID_PATH	KIID_PATH,KIID_VECT_LIST,_vector._SwigVector,_vector._SwigSequence
 C	KIID_VECT_LIST	KIID_VECT_LIST,_vector._SwigVector,_vector._SwigSequence
 C	KI_PARAM_ERROR	KI_PARAM_ERROR
-F	KelvinCheckedSave	(board, *, expected_rules=None, refill=False)	_board.py	KelvinCheckedSave	Save the open design after checks. Inspect ApiError.gate for holds. pcbnew.KelvinCheckedSave(board, refill=True) updates stale pours in memory before checking.	board,files
 C	KiCadPlugin	KiCadPlugin
 F	KiROUND	(*args)	_geometry.py	KiROUND	KiROUND(VECTOR2D const & vec) -> VECTOR2I KiROUND(double x, double y) -> VECTOR2I KiROUND(BOX2D const & aBoxD) -> BOX2I	-
 C	LAYER	LAYER,_structs._Struct
@@ -223,7 +223,7 @@ C	LINE_READER	LINE_READER
 C	LSEQ	LSEQ,base_seqVect,_vector._SwigVector,_vector._SwigSequence
 C	LSET	LSET,BASE_SET,_plain._Opaque
 F	LayerName	(layer)	_functions.py	LayerName	-	-
-F	LoadBoard	(filename, *_format)	_board.py	LoadBoard	Load once, edit, save once: board = pcbnew.LoadBoard(path); [f.GetReference() for f in board.GetFootprints()]; pcbnew.SaveBoard(path, board)	kelvin
+F	LoadBoard	(filename, *_format)	_board.py	LoadBoard	Load once, edit, save once: board = pcbnew.LoadBoard(path); [f.GetReference() for f in board.GetFootprints()]; pcbnew.SaveBoard(path, board)	falcon
 F	LoadPluginModule	(Dirname, ModuleName, FileName)	plugins.py	LoadPluginModule	-	-
 F	LoadPlugins	(bundlepath=None, userpath=None, thirdpartypath=None)	plugins.py	LoadPlugins	-	-
 C	MAP_STRING_STRING	MAP_STRING_STRING,_maps._SwigMap,_maps._SwigAssociative
@@ -242,7 +242,7 @@ C	NETINFO_ITEM	NETINFO_ITEM,BOARD_ITEM,BOARD_ITEM_EXTRA,EDA_ITEM,EDA_ITEM_EXTRA,
 C	NETINFO_LIST	NETINFO_LIST
 C	NETNAMES_MAP	NETNAMES_MAP,_maps._SwigMap,_maps._SwigAssociative
 C	NET_SETTINGS	NET_SETTINGS
-F	NewBoard	(filename)	_board.py	NewBoard	board = pcbnew.NewBoard(path); board.Add(item); pcbnew.SaveBoard(path, board)	kelvin
+F	NewBoard	(filename)	_board.py	NewBoard	board = pcbnew.NewBoard(path); board.Add(item); pcbnew.SaveBoard(path, board)	falcon
 F	NilUuid	()	_functions.py	NilUuid	-	-
 C	OPT_VECTOR2I	OPT_VECTOR2I
 C	ORTHOGONAL_SET	ORTHOGONAL_SET
@@ -372,7 +372,7 @@ C	VIA_VIEW	VIA_VIEW,TRACK_VIEW
 F	ValueFromString	(*args)	_units.py	ValueFromString	-	-
 F	Version	()	_board.py	Version	-	-
 F	WarnUserIfOperatingSystemUnsupported	()	_functions.py	WarnUserIfOperatingSystemUnsupported	-	-
-F	WriteDRCReport	(aBoard, aFileName, aUnits, aReportAllTrackErrors)	_export_functions.py	WriteDRCReport	WriteDRCReport(BOARD aBoard, wxString aFileName, EDA_UNITS aUnits, bool aReportAllTrackErrors) -> bool	files,kelvin
+F	WriteDRCReport	(aBoard, aFileName, aUnits, aReportAllTrackErrors)	_export_functions.py	WriteDRCReport	WriteDRCReport(BOARD aBoard, wxString aFileName, EDA_UNITS aUnits, bool aReportAllTrackErrors) -> bool	falcon,files
 C	ZONE	ZONE,ZONE_VIEW,ZONE_GEOMETRY,ZONE_EXTRA,BOARD_CONNECTED_ITEM,BOARD_CONNECTED_ITEM_EXTRA,BOARD_ITEM,BOARD_ITEM_EXTRA,EDA_ITEM,EDA_ITEM_EXTRA,EDA_ITEM_READS,TEARDROP_READS
 C	ZONES	ZONES,_vector._SwigVector,_vector._SwigSequence
 C	ZONE_EXTRA	ZONE_EXTRA
@@ -395,7 +395,7 @@ F	euclidean_norm	(x, y, integral)	_geometry.py	euclidean_norm	-	-
 F	hide_members	(cls, names)	_pad_extra.py	hide_members	-	-
 F	in_kept_order	(children, identifiers)	_items_footprint.py	in_kept_order	-	-
 F	install_overlays	(zone_class)	_zone_extra.py	install_overlays	-	-
-F	install_synced_readers	(zone_class)	_zone_geometry.py	install_synced_readers	-	kelvin
+F	install_synced_readers	(zone_class)	_zone_geometry.py	install_synced_readers	-	falcon
 C	intVector	intVector,_vector._SwigVector,_vector._SwigSequence
 F	layer_from_proto	(value)	_layers.py	layer_from_proto	-	-
 F	layer_to_proto	(layer_id)	_layers.py	layer_to_proto	-	-
@@ -570,8 +570,8 @@ M	BOARD_CONNECTED_ITEM_EXTRA	UnpackNet	method	(aProto)	_items_board_extra.py	BOA
 M	BOARD_DESIGN_SETTINGS	GetAuxOrigin	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetAuxOrigin	-	-
 M	BOARD_DESIGN_SETTINGS	GetBoardThickness	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetBoardThickness	-	-
 M	BOARD_DESIGN_SETTINGS	GetCopperLayerCount	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetCopperLayerCount	-	-
-M	BOARD_DESIGN_SETTINGS	GetCurrentDiffPairGap	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetCurrentDiffPairGap	-	kelvin
-M	BOARD_DESIGN_SETTINGS	GetCurrentDiffPairViaGap	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetCurrentDiffPairViaGap	-	kelvin
+M	BOARD_DESIGN_SETTINGS	GetCurrentDiffPairGap	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetCurrentDiffPairGap	-	falcon
+M	BOARD_DESIGN_SETTINGS	GetCurrentDiffPairViaGap	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetCurrentDiffPairViaGap	-	falcon
 M	BOARD_DESIGN_SETTINGS	GetCurrentDiffPairWidth	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetCurrentDiffPairWidth	-	-
 M	BOARD_DESIGN_SETTINGS	GetCurrentNetClassName	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetCurrentNetClassName	-	-
 M	BOARD_DESIGN_SETTINGS	GetCurrentTrackWidth	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetCurrentTrackWidth	-	-
@@ -590,7 +590,7 @@ M	BOARD_DESIGN_SETTINGS	GetGridOrigin	method	()	_design.py	BOARD_DESIGN_SETTINGS
 M	BOARD_DESIGN_SETTINGS	GetHolePlatingThickness	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetHolePlatingThickness	-	-
 M	BOARD_DESIGN_SETTINGS	GetLayerClass	method	(layer)	_design.py	BOARD_DESIGN_SETTINGS.GetLayerClass	-	-
 M	BOARD_DESIGN_SETTINGS	GetLineThickness	method	(layer)	_design.py	BOARD_DESIGN_SETTINGS.GetLineThickness	-	-
-M	BOARD_DESIGN_SETTINGS	GetSmallestClearanceValue	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetSmallestClearanceValue	-	kelvin
+M	BOARD_DESIGN_SETTINGS	GetSmallestClearanceValue	method	()	_design.py	BOARD_DESIGN_SETTINGS.GetSmallestClearanceValue	-	falcon
 M	BOARD_DESIGN_SETTINGS	GetTextItalic	method	(layer)	_design.py	BOARD_DESIGN_SETTINGS.GetTextItalic	-	-
 M	BOARD_DESIGN_SETTINGS	GetTextSize	method	(layer)	_design.py	BOARD_DESIGN_SETTINGS.GetTextSize	-	-
 M	BOARD_DESIGN_SETTINGS	GetTextThickness	method	(layer)	_design.py	BOARD_DESIGN_SETTINGS.GetTextThickness	-	-
@@ -654,7 +654,7 @@ M	BOARD_ITEM_EXTRA	DeleteStructure	method	()	_items_board_extra.py	BOARD_ITEM_EX
 M	BOARD_ITEM_EXTRA	GetEffectiveShape	method	(aLayer=-1, aFlash=0)	_items_board_extra.py	BOARD_ITEM_EXTRA.GetEffectiveShape	-	-
 M	BOARD_ITEM_EXTRA	GetFontMetrics	method	()	_items_board_extra.py	BOARD_ITEM_EXTRA.GetFontMetrics	-	-
 M	BOARD_ITEM_EXTRA	GetStroke	method	()	_items_board_extra.py	BOARD_ITEM_EXTRA.GetStroke	-	raises
-M	BOARD_ITEM_EXTRA	HitTest	method	(aPosition, *rest)	_items_board_extra.py	BOARD_ITEM_EXTRA.HitTest	-	kelvin
+M	BOARD_ITEM_EXTRA	HitTest	method	(aPosition, *rest)	_items_board_extra.py	BOARD_ITEM_EXTRA.HitTest	-	falcon
 M	BOARD_ITEM_EXTRA	IsKnockout	method	()	_items_board_extra.py	BOARD_ITEM_EXTRA.IsKnockout	-	-
 M	BOARD_ITEM_EXTRA	IsTented	method	(aLayer)	_items_board_extra.py	BOARD_ITEM_EXTRA.IsTented	-	-
 M	BOARD_ITEM_EXTRA	LayerMaskDescribe	method	()	_items_board_extra.py	BOARD_ITEM_EXTRA.LayerMaskDescribe	-	-
@@ -953,11 +953,11 @@ M	EDA_SHAPE	GetEndY	method	()	_eda_shape.py	EDA_SHAPE.GetEndY	-	-
 M	EDA_SHAPE	GetFillColor	method	()	_eda_shape.py	EDA_SHAPE.GetFillColor	-	-
 M	EDA_SHAPE	GetHatchLineSpacing	method	()	_eda_shape.py	EDA_SHAPE.GetHatchLineSpacing	-	-
 M	EDA_SHAPE	GetHatchLineWidth	method	()	_eda_shape.py	EDA_SHAPE.GetHatchLineWidth	-	-
-M	EDA_SHAPE	GetLength	method	()	_eda_shape.py	EDA_SHAPE.GetLength	-	kelvin
+M	EDA_SHAPE	GetLength	method	()	_eda_shape.py	EDA_SHAPE.GetLength	-	falcon
 M	EDA_SHAPE	GetLineColor	method	()	_eda_shape.py	EDA_SHAPE.GetLineColor	-	-
 M	EDA_SHAPE	GetPointCount	method	()	_eda_shape.py	EDA_SHAPE.GetPointCount	-	-
-M	EDA_SHAPE	GetPolyPoints	method	()	_eda_shape.py	EDA_SHAPE.GetPolyPoints	-	kelvin
-M	EDA_SHAPE	GetPosition	method	()	_eda_shape.py	EDA_SHAPE.GetPosition	-	kelvin
+M	EDA_SHAPE	GetPolyPoints	method	()	_eda_shape.py	EDA_SHAPE.GetPolyPoints	-	falcon
+M	EDA_SHAPE	GetPosition	method	()	_eda_shape.py	EDA_SHAPE.GetPosition	-	falcon
 M	EDA_SHAPE	GetRadius	method	()	_eda_shape.py	EDA_SHAPE.GetRadius	-	-
 M	EDA_SHAPE	GetRectCorners	method	()	_eda_shape.py	EDA_SHAPE.GetRectCorners	-	-
 M	EDA_SHAPE	GetRectangleHeight	method	()	_eda_shape.py	EDA_SHAPE.GetRectangleHeight	-	-
@@ -968,9 +968,9 @@ M	EDA_SHAPE	GetStartX	method	()	_eda_shape.py	EDA_SHAPE.GetStartX	-	-
 M	EDA_SHAPE	GetStartY	method	()	_eda_shape.py	EDA_SHAPE.GetStartY	-	-
 M	EDA_SHAPE	GetTopLeft	method	()	_eda_shape.py	EDA_SHAPE.GetTopLeft	-	-
 M	EDA_SHAPE	GetWidth	method	()	_eda_shape.py	EDA_SHAPE.GetWidth	-	-
-M	EDA_SHAPE	IsClockwiseArc	method	()	_eda_shape.py	EDA_SHAPE.IsClockwiseArc	-	kelvin
+M	EDA_SHAPE	IsClockwiseArc	method	()	_eda_shape.py	EDA_SHAPE.IsClockwiseArc	-	falcon
 M	EDA_SHAPE	IsClosed	method	()	_eda_shape.py	EDA_SHAPE.IsClosed	-	-
-M	EDA_SHAPE	IsFilledForHitTesting	method	()	_eda_shape.py	EDA_SHAPE.IsFilledForHitTesting	-	kelvin
+M	EDA_SHAPE	IsFilledForHitTesting	method	()	_eda_shape.py	EDA_SHAPE.IsFilledForHitTesting	-	falcon
 M	EDA_SHAPE	IsPolyShapeValid	method	()	_eda_shape.py	EDA_SHAPE.IsPolyShapeValid	-	-
 M	EDA_SHAPE	SHAPE_T_asString	method	()	_eda_shape.py	EDA_SHAPE.SHAPE_T_asString	-	-
 M	EDA_SHAPE	ShowShape	method	()	_eda_shape.py	EDA_SHAPE.ShowShape	-	-
@@ -1073,11 +1073,11 @@ M	EDA_TEXT_SET	SwapText	method	(aTradingPartner)	_eda_text_set.py	EDA_TEXT_SET.S
 M	EDA_TEXT_SET	TextHitTest	method	(aPoint, *arguments)	_eda_text_set.py	EDA_TEXT_SET.TextHitTest	-	-
 M	EDA_TEXT_SET	TransformTextToPolySet	method	(aBuffer, aClearance, aError, aErrorLoc)	_eda_text_set.py	EDA_TEXT_SET.TransformTextToPolySet	-	-
 M	EDA_TEXT_SET	ValidateHyperlink	static	(aURL)	_eda_text_set.py	EDA_TEXT_SET.ValidateHyperlink	-	-
-M	EXCELLON_WRITER	CreateDrillandMapFilesSet	method	(plot_directory, generate_drill, generate_map, reporter=None)	_drill.py	EXCELLON_WRITER.CreateDrillandMapFilesSet	-	files,kelvin
+M	EXCELLON_WRITER	CreateDrillandMapFilesSet	method	(plot_directory, generate_drill, generate_map, reporter=None)	_drill.py	EXCELLON_WRITER.CreateDrillandMapFilesSet	-	falcon,files
 M	EXCELLON_WRITER	SetFormat	method	(metric, zeros_format=0, left_digits=0, right_digits=0)	_drill.py	EXCELLON_WRITER.SetFormat	-	-
 M	EXCELLON_WRITER	SetOptions	method	(mirror, minimal_header, offset, merge_pth_npth)	_drill.py	EXCELLON_WRITER.SetOptions	-	-
 M	EXCELLON_WRITER	SetRouteModeForOvalHoles	method	(use_route_mode)	_drill.py	EXCELLON_WRITER.SetRouteModeForOvalHoles	-	-
-M	EXPORTER_VRML	ExportVRML_File	method	(project, messages, full_file_name, mm_to_wrml_unit, include_unspecified, include_dnp, export_3d_files, use_relative_paths, subdir, x_ref, y_ref)	_drill.py	EXPORTER_VRML.ExportVRML_File	-	files,kelvin
+M	EXPORTER_VRML	ExportVRML_File	method	(project, messages, full_file_name, mm_to_wrml_unit, include_unspecified, include_dnp, export_3d_files, use_relative_paths, subdir, x_ref, y_ref)	_drill.py	EXPORTER_VRML.ExportVRML_File	-	falcon,files
 M	FILE_LINE_READER	CurPos	method	()	_readers.py	FILE_LINE_READER.CurPos	-	-
 M	FILE_LINE_READER	FileLength	method	()	_readers.py	FILE_LINE_READER.FileLength	-	-
 M	FILE_LINE_READER	ReadLine	method	()	_readers.py	FILE_LINE_READER.ReadLine	-	-
@@ -1279,7 +1279,7 @@ M	FOOTPRINT_GEOMETRY	GetCoverageArea	static	(item, collector)	_item_geometry.py	
 M	FOOTPRINT_GEOMETRY	GetEffectiveShape	method	(layer=-1, flash=0)	_item_geometry.py	FOOTPRINT_GEOMETRY.GetEffectiveShape	-	-
 M	FOOTPRINT_GEOMETRY	GetLayerBoundingBox	method	(layers)	_item_geometry.py	FOOTPRINT_GEOMETRY.GetLayerBoundingBox	-	-
 M	FOOTPRINT_GEOMETRY	GetPad	method	(position, layers=None)	_item_geometry.py	FOOTPRINT_GEOMETRY.GetPad	-	-
-M	FOOTPRINT_GEOMETRY	HitTest	method	(*arguments)	_item_geometry.py	FOOTPRINT_GEOMETRY.HitTest	-	kelvin
+M	FOOTPRINT_GEOMETRY	HitTest	method	(*arguments)	_item_geometry.py	FOOTPRINT_GEOMETRY.HitTest	-	falcon
 M	FOOTPRINT_GEOMETRY	HitTestAccurate	method	(position, accuracy=0)	_item_geometry.py	FOOTPRINT_GEOMETRY.HitTestAccurate	-	-
 M	FOOTPRINT_GEOMETRY	HitTestOnLayer	method	(*arguments)	_item_geometry.py	FOOTPRINT_GEOMETRY.HitTestOnLayer	-	-
 M	FOOTPRINT_GEOMETRY	InvalidateGeometryCaches	method	()	_item_geometry.py	FOOTPRINT_GEOMETRY.InvalidateGeometryCaches	-	-
@@ -1308,8 +1308,8 @@ M	FP_CACHE	GetTimestamp	static	(aLibPath)	_pcb_io.py	FP_CACHE.GetTimestamp	-	-
 M	FP_CACHE	IsModified	method	()	_pcb_io.py	FP_CACHE.IsModified	-	-
 M	FP_CACHE	IsPath	method	(aPath)	_pcb_io.py	FP_CACHE.IsPath	-	-
 M	FP_CACHE	IsWritable	method	()	_pcb_io.py	FP_CACHE.IsWritable	-	-
-M	FP_CACHE	Load	method	()	_pcb_io.py	FP_CACHE.Load	-	kelvin
-M	FP_CACHE	Remove	method	(aFootprintName)	_pcb_io.py	FP_CACHE.Remove	-	files,kelvin
+M	FP_CACHE	Load	method	()	_pcb_io.py	FP_CACHE.Load	-	falcon
+M	FP_CACHE	Remove	method	(aFootprintName)	_pcb_io.py	FP_CACHE.Remove	-	falcon,files
 M	FP_CACHE	Save	method	(aFootprintFilter=None)	_pcb_io.py	FP_CACHE.Save	-	files
 M	FP_CACHE	SetPath	method	(aPath)	_pcb_io.py	FP_CACHE.SetPath	-	-
 M	FP_CACHE_ENTRY	GetFileName	method	()	_pcb_io.py	FP_CACHE_ENTRY.GetFileName	-	-
@@ -1354,17 +1354,17 @@ M	GAL_SET	Contains	method	(aPos)	_gal.py	GAL_SET.Contains	-	-
 M	GAL_SET	DefaultVisible	static	()	_gal.py	GAL_SET.DefaultVisible	-	-
 M	GAL_SET	Seq	method	()	_gal.py	GAL_SET.Seq	-	-
 M	GAL_SET	set	method	(*arguments)	_gal.py	GAL_SET.set	-	-
-M	GENDRILL_WRITER_BASE	CreateMapFilesSet	method	(plot_directory, reporter=None)	_drill.py	GENDRILL_WRITER_BASE.CreateMapFilesSet	-	files,kelvin
-M	GENDRILL_WRITER_BASE	GenDrillReportFile	method	(full_file_name, reporter=None)	_drill.py	GENDRILL_WRITER_BASE.GenDrillReportFile	-	files,kelvin
+M	GENDRILL_WRITER_BASE	CreateMapFilesSet	method	(plot_directory, reporter=None)	_drill.py	GENDRILL_WRITER_BASE.CreateMapFilesSet	-	falcon,files
+M	GENDRILL_WRITER_BASE	GenDrillReportFile	method	(full_file_name, reporter=None)	_drill.py	GENDRILL_WRITER_BASE.GenDrillReportFile	-	falcon,files
 M	GENDRILL_WRITER_BASE	GetDrillFileExt	method	()	_drill.py	GENDRILL_WRITER_BASE.GetDrillFileExt	-	-
 M	GENDRILL_WRITER_BASE	GetOffset	method	()	_drill.py	GENDRILL_WRITER_BASE.GetOffset	-	-
 M	GENDRILL_WRITER_BASE	SetMapFileFormat	method	(map_format)	_drill.py	GENDRILL_WRITER_BASE.SetMapFileFormat	-	-
 M	GENDRILL_WRITER_BASE	SetMergeOption	method	(merge)	_drill.py	GENDRILL_WRITER_BASE.SetMergeOption	-	-
 M	GENDRILL_WRITER_BASE	SetPageInfo	method	(page_info)	_drill.py	GENDRILL_WRITER_BASE.SetPageInfo	-	-
 M	GERBER_JOBFILE_WRITER	AddGbrFile	method	(layer, file_name)	_drill.py	GERBER_JOBFILE_WRITER.AddGbrFile	-	-
-M	GERBER_JOBFILE_WRITER	CreateJobFile	method	(full_file_name)	_drill.py	GERBER_JOBFILE_WRITER.CreateJobFile	-	files,kelvin
-M	GERBER_JOBFILE_WRITER	WriteJSONJobFile	method	(full_file_name)	_drill.py	GERBER_JOBFILE_WRITER.CreateJobFile	-	files,kelvin
-M	GERBER_WRITER	CreateDrillandMapFilesSet	method	(plot_directory, generate_drill, generate_map, generate_tenting, reporter=None)	_drill.py	GERBER_WRITER.CreateDrillandMapFilesSet	-	files,kelvin
+M	GERBER_JOBFILE_WRITER	CreateJobFile	method	(full_file_name)	_drill.py	GERBER_JOBFILE_WRITER.CreateJobFile	-	falcon,files
+M	GERBER_JOBFILE_WRITER	WriteJSONJobFile	method	(full_file_name)	_drill.py	GERBER_JOBFILE_WRITER.CreateJobFile	-	falcon,files
+M	GERBER_WRITER	CreateDrillandMapFilesSet	method	(plot_directory, generate_drill, generate_map, generate_tenting, reporter=None)	_drill.py	GERBER_WRITER.CreateDrillandMapFilesSet	-	falcon,files
 M	GERBER_WRITER	SetFormat	method	(right_digits=6)	_drill.py	GERBER_WRITER.SetFormat	-	-
 M	GERBER_WRITER	SetOptions	method	(offset)	_drill.py	GERBER_WRITER.SetOptions	-	-
 M	GROUP_VIEW	ViewGetLayers	method	()	_items_view.py	GROUP_VIEW.ViewGetLayers	-	-
@@ -1376,7 +1376,7 @@ M	IO_ERROR	Where	method	()	_formatter.py	IO_ERROR.Where	-	-
 M	IO_ERROR	init	method	(aProblem, aThrowersFile, aThrowersFunction, aThrowersLineNumber)	_formatter.py	IO_ERROR.init	-	-
 M	IO_ERROR	what	method	()	_formatter.py	IO_ERROR.what	-	-
 M	IPC356D_WRITER	SetDoNotExportUnconnectedPads	method	(aDoNotExportUnconnectedPads)	_drill.py	IPC356D_WRITER.SetDoNotExportUnconnectedPads	-	-
-M	IPC356D_WRITER	Write	method	(full_file_name)	_drill.py	IPC356D_WRITER.Write	-	files,kelvin
+M	IPC356D_WRITER	Write	method	(full_file_name)	_drill.py	IPC356D_WRITER.Write	-	falcon,files
 M	ItemList	back	method	()	_items.py	ItemList.back	-	-
 M	ItemList	empty	method	()	_items.py	ItemList.empty	-	-
 M	ItemList	front	method	()	_items.py	ItemList.front	-	-
@@ -1863,8 +1863,8 @@ M	PADSTACK_READS	SetSecondaryDrillShape	method	(shape)	_padstack_reads.py	PADSTA
 M	PADSTACK_READS	SetSecondaryDrillSize	method	(size)	_padstack_reads.py	PADSTACK_READS.SetSecondaryDrillSize	-	board
 M	PADSTACK_READS	SetTertiaryDrillShape	method	(shape)	_padstack_reads.py	PADSTACK_READS.SetTertiaryDrillShape	-	board
 M	PADSTACK_READS	SetTertiaryDrillSize	method	(size)	_padstack_reads.py	PADSTACK_READS.SetTertiaryDrillSize	-	board
-M	PAD_EXTRA	AddPrimitive	method	(*arguments)	_pad_extra.py	PAD_EXTRA.AddPrimitive	-	kelvin
-M	PAD_EXTRA	AddPrimitivePoly	method	(layer, poly, thickness, filled)	_pad_extra.py	PAD_EXTRA.AddPrimitivePoly	-	kelvin
+M	PAD_EXTRA	AddPrimitive	method	(*arguments)	_pad_extra.py	PAD_EXTRA.AddPrimitive	-	falcon
+M	PAD_EXTRA	AddPrimitivePoly	method	(layer, poly, thickness, filled)	_pad_extra.py	PAD_EXTRA.AddPrimitivePoly	-	falcon
 M	PAD_EXTRA	AddPrimitiveShape	method	(layer, shape)	_pad_extra.py	PAD_EXTRA.AddPrimitiveShape	-	-
 M	PAD_EXTRA	ApertureMask	static	()	_pad_extra.py	PAD_EXTRA.ApertureMask	-	-
 M	PAD_EXTRA	AppendPrimitives	method	(layer, shapes)	_pad_extra.py	PAD_EXTRA.AppendPrimitives	-	raises
@@ -1882,7 +1882,7 @@ M	PAD_EXTRA	GetPrimitives	method	(layer)	_pad_extra.py	PAD_EXTRA.GetPrimitives	-
 M	PAD_EXTRA	HasExplicitDefinitionForLayer	method	(layer)	_pad_extra.py	PAD_EXTRA.HasExplicitDefinitionForLayer	-	-
 M	PAD_EXTRA	ImportSettingsFrom	method	(master)	_pad_extra.py	PAD_EXTRA.ImportSettingsFrom	-	board
 M	PAD_EXTRA	PTHMask	static	()	_pad_extra.py	PAD_EXTRA.PTHMask	-	-
-M	PAD_EXTRA	Recombine	method	(dry_run, max_error)	_pad_extra.py	PAD_EXTRA.Recombine	-	board,kelvin
+M	PAD_EXTRA	Recombine	method	(dry_run, max_error)	_pad_extra.py	PAD_EXTRA.Recombine	-	board,falcon
 M	PAD_EXTRA	ReplacePrimitives	method	(layer, shapes)	_pad_extra.py	PAD_EXTRA.ReplacePrimitives	-	raises
 M	PAD_EXTRA	SMDMask	static	()	_pad_extra.py	PAD_EXTRA.SMDMask	-	-
 M	PAD_EXTRA	SameLogicalPadAs	method	(other)	_pad_extra.py	PAD_EXTRA.SameLogicalPadAs	-	-
@@ -1930,7 +1930,7 @@ M	PAD_GEOMETRY	GetEffectivePolygon	method	(layer, error_loc=1)	_item_geometry.py
 M	PAD_GEOMETRY	GetEffectiveShape	method	(layer, flash=0)	_item_geometry.py	PAD_GEOMETRY.GetEffectiveShape	-	-
 M	PAD_GEOMETRY	GetSolderMaskExpansion	method	(layer)	_item_geometry.py	PAD_GEOMETRY.GetSolderMaskExpansion	-	-
 M	PAD_GEOMETRY	GetSolderPasteMargin	method	(layer)	_item_geometry.py	PAD_GEOMETRY.GetSolderPasteMargin	-	-
-M	PAD_GEOMETRY	HitTest	method	(*arguments)	_item_geometry.py	PAD_GEOMETRY.HitTest	-	kelvin
+M	PAD_GEOMETRY	HitTest	method	(*arguments)	_item_geometry.py	PAD_GEOMETRY.HitTest	-	falcon
 M	PAD_GEOMETRY	TransformHoleToPolygon	method	(buffer, clearance, error, error_loc)	_item_geometry.py	PAD_GEOMETRY.TransformHoleToPolygon	-	-
 M	PAD_GEOMETRY	TransformShapeToPolygon	method	(buffer, layer, clearance, error, error_loc, ignore_line_width=False)	_item_geometry.py	PAD_GEOMETRY.TransformShapeToPolygon	-	-
 M	PAD_READS	CanHaveNumber	method	()	_padstack_reads.py	PAD_READS.CanHaveNumber	-	-
@@ -2132,25 +2132,25 @@ M	PCB_IO	CachesEnumeratedFootprints	method	()	_pcb_io.py	PCB_IO.CachesEnumerated
 M	PCB_IO	CanReadBoard	method	(aFileName)	_pcb_io.py	PCB_IO.CanReadBoard	-	-
 M	PCB_IO	CanReadFootprint	method	(aFileName)	_pcb_io.py	PCB_IO.CanReadFootprint	-	-
 M	PCB_IO	ClearCachedFootprints	method	(aLibraryPath)	_pcb_io.py	PCB_IO.ClearCachedFootprints	-	-
-M	PCB_IO	FootprintDelete	method	(aLibraryPath, aFootprintName, aProperties=None)	_pcb_io.py	PCB_IO.FootprintDelete	-	files,kelvin
+M	PCB_IO	FootprintDelete	method	(aLibraryPath, aFootprintName, aProperties=None)	_pcb_io.py	PCB_IO.FootprintDelete	-	falcon,files
 M	PCB_IO	FootprintEnumerate	method	(libname)	_pcb_io.py	PCB_IO.FootprintEnumerate	-	-
 M	PCB_IO	FootprintExists	method	(aLibraryPath, aFootprintName, aProperties=None)	_pcb_io.py	PCB_IO.FootprintExists	-	-
 M	PCB_IO	FootprintLibCreate	method	(aLibraryPath, aProperties=None)	_pcb_io.py	PCB_IO.FootprintLibCreate	-	files
 M	PCB_IO	FootprintLibDelete	method	(aLibraryPath, aProperties=None)	_pcb_io.py	PCB_IO.FootprintLibDelete	-	files
-M	PCB_IO	FootprintLoad	method	(aLibraryPath, aFootprintName, aKeepUUID=False, aProperties=None)	_pcb_io.py	PCB_IO.FootprintLoad	-	kelvin
-M	PCB_IO	FootprintSave	method	(aLibraryPath, aFootprint, aProperties=None)	_pcb_io.py	PCB_IO.FootprintSave	-	files,kelvin
+M	PCB_IO	FootprintLoad	method	(aLibraryPath, aFootprintName, aKeepUUID=False, aProperties=None)	_pcb_io.py	PCB_IO.FootprintLoad	-	falcon
+M	PCB_IO	FootprintSave	method	(aLibraryPath, aFootprint, aProperties=None)	_pcb_io.py	PCB_IO.FootprintSave	-	falcon,files
 M	PCB_IO	GetBoardFileDesc	method	()	_pcb_io.py	PCB_IO.GetBoardFileDesc	-	-
-M	PCB_IO	GetEnumeratedFootprint	method	(aLibraryPath, aFootprintName, aProperties=None)	_pcb_io.py	PCB_IO.GetEnumeratedFootprint	-	kelvin
+M	PCB_IO	GetEnumeratedFootprint	method	(aLibraryPath, aFootprintName, aProperties=None)	_pcb_io.py	PCB_IO.GetEnumeratedFootprint	-	falcon
 M	PCB_IO	GetImportedCachedLibraryFootprints	method	()	_pcb_io.py	PCB_IO.GetImportedCachedLibraryFootprints	-	-
 M	PCB_IO	GetLibraryOptions	method	(aListToAppendTo)	_pcb_io.py	PCB_IO.GetLibraryOptions	-	-
 M	PCB_IO	GetLibraryTimestamp	method	(aLibraryPath)	_pcb_io.py	PCB_IO.GetLibraryTimestamp	-	-
-M	PCB_IO	ImportFootprint	method	(aFootprintPath, aFootprintNameOut, aProperties=None)	_pcb_io.py	PCB_IO.ImportFootprint	-	kelvin
+M	PCB_IO	ImportFootprint	method	(aFootprintPath, aFootprintNameOut, aProperties=None)	_pcb_io.py	PCB_IO.ImportFootprint	-	falcon
 M	PCB_IO	IsFootprintLibWritable	method	(aLibraryPath)	_pcb_io.py	PCB_IO.IsFootprintLibWritable	-	-
 M	PCB_IO	IsPCB_IO	method	()	_pcb_io.py	PCB_IO.IsPCB_IO	-	-
 M	PCB_IO	LoadBoard	method	(aFileName, aAppendToMe, aProperties=None, aProject=None)	_pcb_io.py	PCB_IO.LoadBoard	-	raises
 M	PCB_IO	SaveBoard	method	(aFileName, aBoard, aProperties=None)	_pcb_io.py	PCB_IO.SaveBoard	-	raises
 M	PCB_IO	SetQueryUserCallback	method	(aCallback)	_pcb_io.py	PCB_IO.SetQueryUserCallback	-	-
-M	PCB_IO	footprintPyEnumerate	method	(aLibraryPath, aExitOnError)	_pcb_io.py	PCB_IO.footprintPyEnumerate	-	kelvin
+M	PCB_IO	footprintPyEnumerate	method	(aLibraryPath, aExitOnError)	_pcb_io.py	PCB_IO.footprintPyEnumerate	-	falcon
 M	PCB_IO_KICAD_SEXPR	CreateLibrary	method	(aLibraryPath, aProperties=None)	_pcb_io.py	PCB_IO_KICAD_SEXPR.CreateLibrary	-	files
 M	PCB_IO_KICAD_SEXPR	DeleteLibrary	method	(aLibraryPath, aProperties=None)	_pcb_io.py	PCB_IO_KICAD_SEXPR.DeleteLibrary	-	files
 M	PCB_IO_KICAD_SEXPR	DoLoad	method	(aReader, aAppendToMe, aProperties, aProgressReporter, aLineCount)	_pcb_io.py	PCB_IO_KICAD_SEXPR.DoLoad	-	raises
@@ -2286,7 +2286,7 @@ M	PCB_PLOT_PARAMS	m_PDFSingle	property	()	_plot.py	_bool_field.<locals>.fget	-	-
 M	PCB_REFERENCE_IMAGE	GetLayer	method	()	_items_text.py	PCB_REFERENCE_IMAGE.GetLayer	-	-
 M	PCB_REFERENCE_IMAGE	GetReferenceImage	method	(*arguments)	_items_text.py	PCB_REFERENCE_IMAGE.GetReferenceImage	-	-
 M	PCB_SHAPE	Deserialize	method	(aContainer)	_items_extra.py	EDA_ITEM_EXTRA.Deserialize	-	raises
-M	PCB_SHAPE	GetConnectionPoints	method	()	_items_text.py	PCB_SHAPE.GetConnectionPoints	-	kelvin
+M	PCB_SHAPE	GetConnectionPoints	method	()	_items_text.py	PCB_SHAPE.GetConnectionPoints	-	falcon
 M	PCB_SHAPE	GetFocusPosition	method	()	_items_text.py	PCB_SHAPE.GetFocusPosition	-	-
 M	PCB_SHAPE	GetFriendlyName	method	()	_items_text.py	PCB_SHAPE.GetFriendlyName	-	-
 M	PCB_SHAPE	GetParentFootprint	method	()	_items_text.py	PCB_SHAPE.GetParentFootprint	-	-
@@ -2456,8 +2456,8 @@ M	PCB_VIA	SetStartY	method	(value)	_items.py	PCB_VIA.SetStartY	-	board
 M	PCB_VIA	SetWidth	method	(*arguments)	_items.py	PCB_VIA.SetWidth	-	board
 M	PCB_VIA	TopLayer	method	()	_items.py	PCB_VIA.TopLayer	-	-
 M	PLACE_FILE_EXPORTER	DecorateFilename	static	(base_name, front, back)	_drill.py	PLACE_FILE_EXPORTER.DecorateFilename	-	-
-M	PLACE_FILE_EXPORTER	GenPositionData	method	()	_drill.py	PLACE_FILE_EXPORTER.GenPositionData	-	files,kelvin
-M	PLACE_FILE_EXPORTER	GenReportData	method	()	_drill.py	PLACE_FILE_EXPORTER.GenReportData	-	files,kelvin
+M	PLACE_FILE_EXPORTER	GenPositionData	method	()	_drill.py	PLACE_FILE_EXPORTER.GenPositionData	-	falcon,files
+M	PLACE_FILE_EXPORTER	GenReportData	method	()	_drill.py	PLACE_FILE_EXPORTER.GenReportData	-	falcon,files
 M	PLACE_FILE_EXPORTER	GetBackSideName	static	()	_drill.py	PLACE_FILE_EXPORTER.GetBackSideName	-	-
 M	PLACE_FILE_EXPORTER	GetFootprintCount	method	()	_drill.py	PLACE_FILE_EXPORTER.GetFootprintCount	-	-
 M	PLACE_FILE_EXPORTER	GetFrontSideName	static	()	_drill.py	PLACE_FILE_EXPORTER.GetFrontSideName	-	-
@@ -2480,15 +2480,15 @@ M	PLOTTER	FlashPadRect	method	(pos, size, orient, data=None)	_plotter_object.py	
 M	PLOTTER	FlashPadRoundRect	method	(pos, size, corner_radius, orient, data=None)	_plotter_object.py	PLOTTER.FlashPadRoundRect	-	-
 M	PLOTTER	FlashPadTrapez	method	(pos, corners, orient, data=None)	_plotter_object.py	PLOTTER.FlashPadTrapez	-	-
 M	PLOTTER	FlashRegularPolygon	method	(pos, diameter, corner_count, orient, data=None)	_plotter_object.py	PLOTTER.FlashRegularPolygon	-	-
-M	PLOTTER	GetColorMode	method	()	_plotter_object.py	PLOTTER.GetColorMode	-	kelvin
-M	PLOTTER	GetCurrentLineWidth	method	()	_plotter_object.py	PLOTTER.GetCurrentLineWidth	-	kelvin
-M	PLOTTER	GetIUsPerDecimil	method	()	_plotter_object.py	PLOTTER.GetIUsPerDecimil	-	kelvin
+M	PLOTTER	GetColorMode	method	()	_plotter_object.py	PLOTTER.GetColorMode	-	falcon
+M	PLOTTER	GetCurrentLineWidth	method	()	_plotter_object.py	PLOTTER.GetCurrentLineWidth	-	falcon
+M	PLOTTER	GetIUsPerDecimil	method	()	_plotter_object.py	PLOTTER.GetIUsPerDecimil	-	falcon
 M	PLOTTER	GetLayer	method	()	_plotter_object.py	PLOTTER.GetLayer	-	-
-M	PLOTTER	GetPlotMirrored	method	()	_plotter_object.py	PLOTTER.GetPlotMirrored	-	kelvin
-M	PLOTTER	GetPlotOffsetUserUnits	method	()	_plotter_object.py	PLOTTER.GetPlotOffsetUserUnits	-	kelvin
-M	PLOTTER	GetPlotterArcHighDef	method	()	_plotter_object.py	PLOTTER.GetPlotterArcHighDef	-	kelvin
-M	PLOTTER	GetPlotterArcLowDef	method	()	_plotter_object.py	PLOTTER.GetPlotterArcLowDef	-	kelvin
-M	PLOTTER	GetPlotterType	method	()	_plotter_object.py	PLOTTER.GetPlotterType	-	kelvin
+M	PLOTTER	GetPlotMirrored	method	()	_plotter_object.py	PLOTTER.GetPlotMirrored	-	falcon
+M	PLOTTER	GetPlotOffsetUserUnits	method	()	_plotter_object.py	PLOTTER.GetPlotOffsetUserUnits	-	falcon
+M	PLOTTER	GetPlotterArcHighDef	method	()	_plotter_object.py	PLOTTER.GetPlotterArcHighDef	-	falcon
+M	PLOTTER	GetPlotterArcLowDef	method	()	_plotter_object.py	PLOTTER.GetPlotterArcLowDef	-	falcon
+M	PLOTTER	GetPlotterType	method	()	_plotter_object.py	PLOTTER.GetPlotterType	-	falcon
 M	PLOTTER	HyperlinkBox	method	(box, destination_url)	_plotter_object.py	PLOTTER.HyperlinkBox	-	-
 M	PLOTTER	HyperlinkMenu	method	(box, destination_urls)	_plotter_object.py	PLOTTER.HyperlinkMenu	-	raises
 M	PLOTTER	LineTo	method	(pos)	_plotter_object.py	PLOTTER.LineTo	-	-
@@ -2533,7 +2533,7 @@ M	PLOTTER	ThickPoly	method	(poly, width, data=None)	_plotter_object.py	PLOTTER.T
 M	PLOTTER	ThickRect	method	(p1, p2, width, data=None)	_plotter_object.py	PLOTTER.ThickRect	-	-
 M	PLOTTER	ThickSegment	method	(start, end, width, data=None)	_plotter_object.py	PLOTTER.ThickSegment	-	-
 M	PLOTTER	WasFootprintPlotted	method	(footprint)	_plotter_object.py	PLOTTER.WasFootprintPlotted	-	-
-M	PLOT_CONTROLLER	ClosePlot	method	()	_plotter.py	PLOT_CONTROLLER.ClosePlot	-	kelvin,plot
+M	PLOT_CONTROLLER	ClosePlot	method	()	_plotter.py	PLOT_CONTROLLER.ClosePlot	-	falcon,plot
 M	PLOT_CONTROLLER	GetColorMode	method	()	_plotter.py	PLOT_CONTROLLER.GetColorMode	-	-
 M	PLOT_CONTROLLER	GetLayer	method	()	_plotter.py	PLOT_CONTROLLER.GetLayer	-	-
 M	PLOT_CONTROLLER	GetPlotDirName	method	()	_plotter.py	PLOT_CONTROLLER.GetPlotDirName	-	-
@@ -2541,14 +2541,14 @@ M	PLOT_CONTROLLER	GetPlotFileName	method	()	_plotter.py	PLOT_CONTROLLER.GetPlotF
 M	PLOT_CONTROLLER	GetPlotOptions	method	()	_plotter.py	PLOT_CONTROLLER.GetPlotOptions	-	-
 M	PLOT_CONTROLLER	GetPlotter	method	()	_plotter.py	PLOT_CONTROLLER.GetPlotter	-	-
 M	PLOT_CONTROLLER	IsPlotOpen	method	()	_plotter.py	PLOT_CONTROLLER.IsPlotOpen	-	-
-M	PLOT_CONTROLLER	OpenPlotfile	method	(suffix, plot_format, sheet_name='', sheet_path='')	_plotter.py	PLOT_CONTROLLER.OpenPlotfile	-	kelvin,plot
-M	PLOT_CONTROLLER	PlotLayer	method	()	_plotter.py	PLOT_CONTROLLER.PlotLayer	-	kelvin,plot
-M	PLOT_CONTROLLER	PlotLayers	method	(layers)	_plotter.py	PLOT_CONTROLLER.PlotLayers	-	kelvin,plot
+M	PLOT_CONTROLLER	OpenPlotfile	method	(suffix, plot_format, sheet_name='', sheet_path='')	_plotter.py	PLOT_CONTROLLER.OpenPlotfile	-	falcon,plot
+M	PLOT_CONTROLLER	PlotLayer	method	()	_plotter.py	PLOT_CONTROLLER.PlotLayer	-	falcon,plot
+M	PLOT_CONTROLLER	PlotLayers	method	(layers)	_plotter.py	PLOT_CONTROLLER.PlotLayers	-	falcon,plot
 M	PLOT_CONTROLLER	SetColorMode	method	(color_mode)	_plotter.py	PLOT_CONTROLLER.SetColorMode	-	-
 M	PLOT_CONTROLLER	SetLayer	method	(layer)	_plotter.py	PLOT_CONTROLLER.SetLayer	-	-
 M	PLOT_PARAMS	GetDXFPlotMode	method	()	_gal.py	PLOT_PARAMS.GetDXFPlotMode	-	-
 M	PLOT_PARAMS	GetTextMode	method	()	_gal.py	PLOT_PARAMS.GetTextMode	-	-
-M	PRETTIFIED_FILE_OUTPUTFORMATTER	Finish	method	()	_pcb_io.py	PRETTIFIED_FILE_OUTPUTFORMATTER.Finish	-	files,kelvin
+M	PRETTIFIED_FILE_OUTPUTFORMATTER	Finish	method	()	_pcb_io.py	PRETTIFIED_FILE_OUTPUTFORMATTER.Finish	-	falcon,files
 M	PYTHON_ACTION_PLUGINS	deregister_action	static	(action)	plugins.py	PYTHON_ACTION_PLUGINS.deregister_action	-	-
 M	PYTHON_ACTION_PLUGINS	register_action	static	(action)	plugins.py	PYTHON_ACTION_PLUGINS.register_action	-	-
 M	PYTHON_FOOTPRINT_WIZARD_LIST	deregister_wizard	static	(wizard)	plugins.py	PYTHON_FOOTPRINT_WIZARD_LIST.deregister_wizard	-	-
@@ -2635,59 +2635,59 @@ M	SHAPE	BBox	method	(aClearance=0)	_shape_base.py	SHAPE.BBox	-	raises
 M	SHAPE	Cast	method	()	_shape_base.py	SHAPE.Cast	-	-
 M	SHAPE	Centre	method	()	_shape_base.py	SHAPE.Centre	-	-
 M	SHAPE	Clone	method	()	_shape_base.py	SHAPE.Clone	-	raises
-M	SHAPE	Collide	method	(*arguments)	_shape_base.py	SHAPE.Collide	-	kelvin
+M	SHAPE	Collide	method	(*arguments)	_shape_base.py	SHAPE.Collide	-	falcon
 M	SHAPE	Distance	method	(aP)	_shape_base.py	SHAPE.Distance	-	-
 M	SHAPE	Format	method	(aCplusPlus=True)	_shape_base.py	SHAPE.Format	-	-
-M	SHAPE	GetClearance	method	(aOther)	_shape_base.py	SHAPE.GetClearance	-	kelvin
+M	SHAPE	GetClearance	method	(aOther)	_shape_base.py	SHAPE.GetClearance	-	falcon
 M	SHAPE	GetEnd	method	()	_shape_base.py	SHAPE.GetEnd	-	-
 M	SHAPE	GetStart	method	()	_shape_base.py	SHAPE.GetStart	-	-
 M	SHAPE	GetWidth	method	()	_shape_base.py	SHAPE.GetWidth	-	-
 M	SHAPE	IsNull	method	()	_shape_base.py	SHAPE.IsNull	-	-
 M	SHAPE	IsSolid	method	()	_shape_base.py	SHAPE.IsSolid	-	raises
 M	SHAPE	Move	method	(aVector)	_shape_base.py	SHAPE.Move	-	raises
-M	SHAPE	NearestPoints	method	(aOther, aPtThis, aPtOther)	_shape_base.py	SHAPE.NearestPoints	-	kelvin
+M	SHAPE	NearestPoints	method	(aOther, aPtThis, aPtOther)	_shape_base.py	SHAPE.NearestPoints	-	falcon
 M	SHAPE	Parse	method	(aStream)	_shape_base.py	SHAPE.Parse	-	raises
 M	SHAPE	PointInside	method	(aPt, aAccuracy=0, aUseBBoxCache=False)	_shape_base.py	SHAPE.PointInside	-	-
 M	SHAPE	Rotate	method	(aAngle, aCenter=None)	_shape_base.py	SHAPE.Rotate	-	raises
 M	SHAPE	SetWidth	method	(aWidth)	_shape_base.py	SHAPE.SetWidth	-	-
 M	SHAPE	SquaredDistance	method	(aP, aOutlineOnly=False)	_shape_base.py	SHAPE.SquaredDistance	-	-
 M	SHAPE	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_base.py	SHAPE.TransformToPolygon	-	raises
-M	SHAPE_ARC	BBox	method	(aClearance=0)	_shape_arc.py	SHAPE_ARC.BBox	-	kelvin
-M	SHAPE_ARC	Centre	method	()	_shape_arc.py	SHAPE_ARC.Centre	-	kelvin
+M	SHAPE_ARC	BBox	method	(aClearance=0)	_shape_arc.py	SHAPE_ARC.BBox	-	falcon
+M	SHAPE_ARC	Centre	method	()	_shape_arc.py	SHAPE_ARC.Centre	-	falcon
 M	SHAPE_ARC	Clone	method	()	_shape_arc.py	SHAPE_ARC.Clone	-	-
-M	SHAPE_ARC	Collide	method	(*arguments)	_shape_arc.py	SHAPE_ARC.Collide	-	kelvin
-M	SHAPE_ARC	ConstructFromStartEndAngle	method	(aStart, aEnd, aAngle, aWidth=0.0)	_shape_arc.py	SHAPE_ARC.ConstructFromStartEndAngle	-	kelvin
-M	SHAPE_ARC	ConstructFromStartEndCenter	method	(aStart, aEnd, aCenter, aClockwise=False, aWidth=0.0)	_shape_arc.py	SHAPE_ARC.ConstructFromStartEndCenter	-	kelvin
-M	SHAPE_ARC	ConvertToPolyline	method	(aAccuracy=5000, aEffectiveAccuracy=None)	_shape_arc.py	SHAPE_ARC.ConvertToPolyline	-	kelvin
+M	SHAPE_ARC	Collide	method	(*arguments)	_shape_arc.py	SHAPE_ARC.Collide	-	falcon
+M	SHAPE_ARC	ConstructFromStartEndAngle	method	(aStart, aEnd, aAngle, aWidth=0.0)	_shape_arc.py	SHAPE_ARC.ConstructFromStartEndAngle	-	falcon
+M	SHAPE_ARC	ConstructFromStartEndCenter	method	(aStart, aEnd, aCenter, aClockwise=False, aWidth=0.0)	_shape_arc.py	SHAPE_ARC.ConstructFromStartEndCenter	-	falcon
+M	SHAPE_ARC	ConvertToPolyline	method	(aAccuracy=5000, aEffectiveAccuracy=None)	_shape_arc.py	SHAPE_ARC.ConvertToPolyline	-	falcon
 M	SHAPE_ARC	DefaultAccuracyForPCB	static	()	_shape_arc.py	SHAPE_ARC.DefaultAccuracyForPCB	-	-
-M	SHAPE_ARC	GetArcMid	method	() -> VECTOR2I	_shape_engine.py	SHAPE_ARC.GetArcMid	-	kelvin
-M	SHAPE_ARC	GetCenter	method	() -> VECTOR2I	_shape_engine.py	SHAPE_ARC.GetCenter	-	kelvin
-M	SHAPE_ARC	GetCentralAngle	method	()	_shape_arc.py	SHAPE_ARC.GetCentralAngle	-	kelvin
-M	SHAPE_ARC	GetChord	method	() -> SEG	_shape_engine.py	SHAPE_ARC.GetChord	-	kelvin
+M	SHAPE_ARC	GetArcMid	method	() -> VECTOR2I	_shape_engine.py	SHAPE_ARC.GetArcMid	-	falcon
+M	SHAPE_ARC	GetCenter	method	() -> VECTOR2I	_shape_engine.py	SHAPE_ARC.GetCenter	-	falcon
+M	SHAPE_ARC	GetCentralAngle	method	()	_shape_arc.py	SHAPE_ARC.GetCentralAngle	-	falcon
+M	SHAPE_ARC	GetChord	method	() -> SEG	_shape_engine.py	SHAPE_ARC.GetChord	-	falcon
 M	SHAPE_ARC	GetEnd	method	()	_shape_arc.py	SHAPE_ARC.GetEnd	-	-
-M	SHAPE_ARC	GetEndAngle	method	()	_shape_arc.py	SHAPE_ARC.GetEndAngle	-	kelvin
-M	SHAPE_ARC	GetLength	method	() -> float	_shape_engine.py	SHAPE_ARC.GetLength	-	kelvin
-M	SHAPE_ARC	GetP0	method	() -> VECTOR2I	_shape_engine.py	SHAPE_ARC.GetP0	-	kelvin
-M	SHAPE_ARC	GetP1	method	() -> VECTOR2I	_shape_engine.py	SHAPE_ARC.GetP1	-	kelvin
-M	SHAPE_ARC	GetRadius	method	() -> float	_shape_engine.py	SHAPE_ARC.GetRadius	-	kelvin
+M	SHAPE_ARC	GetEndAngle	method	()	_shape_arc.py	SHAPE_ARC.GetEndAngle	-	falcon
+M	SHAPE_ARC	GetLength	method	() -> float	_shape_engine.py	SHAPE_ARC.GetLength	-	falcon
+M	SHAPE_ARC	GetP0	method	() -> VECTOR2I	_shape_engine.py	SHAPE_ARC.GetP0	-	falcon
+M	SHAPE_ARC	GetP1	method	() -> VECTOR2I	_shape_engine.py	SHAPE_ARC.GetP1	-	falcon
+M	SHAPE_ARC	GetRadius	method	() -> float	_shape_engine.py	SHAPE_ARC.GetRadius	-	falcon
 M	SHAPE_ARC	GetStart	method	()	_shape_arc.py	SHAPE_ARC.GetStart	-	-
-M	SHAPE_ARC	GetStartAngle	method	()	_shape_arc.py	SHAPE_ARC.GetStartAngle	-	kelvin
+M	SHAPE_ARC	GetStartAngle	method	()	_shape_arc.py	SHAPE_ARC.GetStartAngle	-	falcon
 M	SHAPE_ARC	GetWidth	method	()	_shape_arc.py	SHAPE_ARC.GetWidth	-	-
-M	SHAPE_ARC	Intersect	method	(*arguments)	_shape_arc.py	SHAPE_ARC.Intersect	-	kelvin
-M	SHAPE_ARC	IntersectLine	method	(aSeg, aIpsBuffer)	_shape_arc.py	SHAPE_ARC.IntersectLine	-	kelvin
-M	SHAPE_ARC	IsCCW	method	() -> bool	_shape_engine.py	SHAPE_ARC.IsCCW	-	kelvin
-M	SHAPE_ARC	IsClockwise	method	() -> bool	_shape_engine.py	SHAPE_ARC.IsClockwise	-	kelvin
-M	SHAPE_ARC	IsEffectiveLine	method	() -> bool	_shape_engine.py	SHAPE_ARC.IsEffectiveLine	-	kelvin
+M	SHAPE_ARC	Intersect	method	(*arguments)	_shape_arc.py	SHAPE_ARC.Intersect	-	falcon
+M	SHAPE_ARC	IntersectLine	method	(aSeg, aIpsBuffer)	_shape_arc.py	SHAPE_ARC.IntersectLine	-	falcon
+M	SHAPE_ARC	IsCCW	method	() -> bool	_shape_engine.py	SHAPE_ARC.IsCCW	-	falcon
+M	SHAPE_ARC	IsClockwise	method	() -> bool	_shape_engine.py	SHAPE_ARC.IsClockwise	-	falcon
+M	SHAPE_ARC	IsEffectiveLine	method	() -> bool	_shape_engine.py	SHAPE_ARC.IsEffectiveLine	-	falcon
 M	SHAPE_ARC	IsSolid	method	()	_shape_arc.py	SHAPE_ARC.IsSolid	-	-
-M	SHAPE_ARC	Mirror	method	(*arguments)	_shape_arc.py	SHAPE_ARC.Mirror	-	kelvin
-M	SHAPE_ARC	Move	method	(VECTOR2I) -> None	_shape_engine.py	SHAPE_ARC.Move	-	kelvin
-M	SHAPE_ARC	NearestPoint	method	(VECTOR2I) -> VECTOR2I	_shape_engine.py	SHAPE_ARC.NearestPoint	-	kelvin
+M	SHAPE_ARC	Mirror	method	(*arguments)	_shape_arc.py	SHAPE_ARC.Mirror	-	falcon
+M	SHAPE_ARC	Move	method	(VECTOR2I) -> None	_shape_engine.py	SHAPE_ARC.Move	-	falcon
+M	SHAPE_ARC	NearestPoint	method	(VECTOR2I) -> VECTOR2I	_shape_engine.py	SHAPE_ARC.NearestPoint	-	falcon
 M	SHAPE_ARC	NearestPoints	method	(*arguments)	_shape_arc.py	SHAPE_ARC.NearestPoints	-	raises
-M	SHAPE_ARC	Reverse	method	() -> None	_shape_engine.py	SHAPE_ARC.Reverse	-	kelvin
-M	SHAPE_ARC	Reversed	method	() -> SHAPE_ARC	_shape_engine.py	SHAPE_ARC.Reversed	-	kelvin
-M	SHAPE_ARC	Rotate	method	(aAngle, aCenter=None)	_shape_arc.py	SHAPE_ARC.Rotate	-	kelvin
-M	SHAPE_ARC	SetWidth	method	(int) -> None	_shape_engine.py	SHAPE_ARC.SetWidth	-	kelvin
-M	SHAPE_ARC	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_arc.py	SHAPE_ARC.TransformToPolygon	-	kelvin
+M	SHAPE_ARC	Reverse	method	() -> None	_shape_engine.py	SHAPE_ARC.Reverse	-	falcon
+M	SHAPE_ARC	Reversed	method	() -> SHAPE_ARC	_shape_engine.py	SHAPE_ARC.Reversed	-	falcon
+M	SHAPE_ARC	Rotate	method	(aAngle, aCenter=None)	_shape_arc.py	SHAPE_ARC.Rotate	-	falcon
+M	SHAPE_ARC	SetWidth	method	(int) -> None	_shape_engine.py	SHAPE_ARC.SetWidth	-	falcon
+M	SHAPE_ARC	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_arc.py	SHAPE_ARC.TransformToPolygon	-	falcon
 M	SHAPE_BASE	GetIndexableSubshapeCount	method	()	_shape_base.py	SHAPE_BASE.GetIndexableSubshapeCount	-	-
 M	SHAPE_BASE	GetIndexableSubshapes	method	(aSubshapes)	_shape_base.py	SHAPE_BASE.GetIndexableSubshapes	-	raises
 M	SHAPE_BASE	HasIndexableSubshapes	method	()	_shape_base.py	SHAPE_BASE.HasIndexableSubshapes	-	-
@@ -2704,7 +2704,7 @@ M	SHAPE_CIRCLE	Move	method	(aVector)	_shape_simple.py	SHAPE_CIRCLE.Move	-	-
 M	SHAPE_CIRCLE	Rotate	method	(aAngle, aCenter=None)	_shape_simple.py	SHAPE_CIRCLE.Rotate	-	-
 M	SHAPE_CIRCLE	SetCenter	method	(aCenter)	_shape_simple.py	SHAPE_CIRCLE.SetCenter	-	-
 M	SHAPE_CIRCLE	SetRadius	method	(aRadius)	_shape_simple.py	SHAPE_CIRCLE.SetRadius	-	-
-M	SHAPE_CIRCLE	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_simple.py	SHAPE_CIRCLE.TransformToPolygon	-	kelvin
+M	SHAPE_CIRCLE	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_simple.py	SHAPE_CIRCLE.TransformToPolygon	-	falcon
 M	SHAPE_COMPOUND	AddShape	method	(aShape)	_shape.py	SHAPE_COMPOUND.AddShape	-	-
 M	SHAPE_COMPOUND	BBox	method	(aClearance=0)	_shape.py	SHAPE_COMPOUND.BBox	-	-
 M	SHAPE_COMPOUND	Clone	method	()	_shape.py	SHAPE_COMPOUND.Clone	-	-
@@ -2720,103 +2720,103 @@ M	SHAPE_COMPOUND	Shapes	method	()	_shape.py	SHAPE_COMPOUND.Shapes	-	-
 M	SHAPE_COMPOUND	Size	method	()	_shape.py	SHAPE_COMPOUND.Size	-	-
 M	SHAPE_COMPOUND	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape.py	SHAPE_COMPOUND.TransformToPolygon	-	-
 M	SHAPE_COMPOUND	UniqueSubshape	method	()	_shape.py	SHAPE_COMPOUND.UniqueSubshape	-	-
-M	SHAPE_LINE_CHAIN	Append	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Append	-	kelvin
-M	SHAPE_LINE_CHAIN	Arc	method	(uint64) -> SHAPE_ARC	_shape_engine.py	SHAPE_LINE_CHAIN.Arc	-	kelvin
-M	SHAPE_LINE_CHAIN	ArcCount	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN.ArcCount	-	kelvin
+M	SHAPE_LINE_CHAIN	Append	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Append	-	falcon
+M	SHAPE_LINE_CHAIN	Arc	method	(uint64) -> SHAPE_ARC	_shape_engine.py	SHAPE_LINE_CHAIN.Arc	-	falcon
+M	SHAPE_LINE_CHAIN	ArcCount	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN.ArcCount	-	falcon
 M	SHAPE_LINE_CHAIN	ArcIndex	method	(aSegment)	_shape_chain.py	SHAPE_LINE_CHAIN.ArcIndex	-	-
-M	SHAPE_LINE_CHAIN	Area	method	(bool=True) -> float	_shape_engine.py	SHAPE_LINE_CHAIN.Area	-	kelvin
+M	SHAPE_LINE_CHAIN	Area	method	(bool=True) -> float	_shape_engine.py	SHAPE_LINE_CHAIN.Area	-	falcon
 M	SHAPE_LINE_CHAIN	CArcs	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.CArcs	-	-
-M	SHAPE_LINE_CHAIN	CLastPoint	method	() -> VECTOR2I	_shape_engine.py	SHAPE_LINE_CHAIN.CLastPoint	-	kelvin
-M	SHAPE_LINE_CHAIN	CPoint	method	(index)	_shape_chain.py	SHAPE_LINE_CHAIN.CPoint	-	kelvin
+M	SHAPE_LINE_CHAIN	CLastPoint	method	() -> VECTOR2I	_shape_engine.py	SHAPE_LINE_CHAIN.CLastPoint	-	falcon
+M	SHAPE_LINE_CHAIN	CPoint	method	(index)	_shape_chain.py	SHAPE_LINE_CHAIN.CPoint	-	falcon
 M	SHAPE_LINE_CHAIN	CPoints	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.CPoints	-	-
-M	SHAPE_LINE_CHAIN	CSegment	method	(int) -> SEG	_shape_engine.py	SHAPE_LINE_CHAIN.CSegment	-	kelvin
+M	SHAPE_LINE_CHAIN	CSegment	method	(int) -> SEG	_shape_engine.py	SHAPE_LINE_CHAIN.CSegment	-	falcon
 M	SHAPE_LINE_CHAIN	CShapes	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.CShapes	-	-
 M	SHAPE_LINE_CHAIN	Centre	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.Centre	-	-
-M	SHAPE_LINE_CHAIN	CheckClearance	method	(VECTOR2I, int) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.CheckClearance	-	kelvin
-M	SHAPE_LINE_CHAIN	Clear	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.Clear	-	kelvin
-M	SHAPE_LINE_CHAIN	ClearArcs	method	() -> None	_shape_engine.py	SHAPE_LINE_CHAIN.ClearArcs	-	kelvin
+M	SHAPE_LINE_CHAIN	CheckClearance	method	(VECTOR2I, int) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.CheckClearance	-	falcon
+M	SHAPE_LINE_CHAIN	Clear	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.Clear	-	falcon
+M	SHAPE_LINE_CHAIN	ClearArcs	method	() -> None	_shape_engine.py	SHAPE_LINE_CHAIN.ClearArcs	-	falcon
 M	SHAPE_LINE_CHAIN	Clone	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.Clone	-	-
 M	SHAPE_LINE_CHAIN	ClosestPoints	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.ClosestPoints	-	raises
 M	SHAPE_LINE_CHAIN	ClosestSegments	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.ClosestSegments	-	raises
-M	SHAPE_LINE_CHAIN	ClosestSegmentsFast	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.ClosestSegmentsFast	-	kelvin
-M	SHAPE_LINE_CHAIN	CompareGeometry	method	(SHAPE_LINE_CHAIN, bool=False, int=0) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.CompareGeometry	-	kelvin
-M	SHAPE_LINE_CHAIN	Distance	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Distance	-	kelvin
-M	SHAPE_LINE_CHAIN	Find	method	(VECTOR2I, int=0) -> int	_shape_engine.py	SHAPE_LINE_CHAIN.Find	-	kelvin
-M	SHAPE_LINE_CHAIN	FindSegment	method	(VECTOR2I, int=1) -> int	_shape_engine.py	SHAPE_LINE_CHAIN.FindSegment	-	kelvin
-M	SHAPE_LINE_CHAIN	Format	method	(bool=True) -> str	_shape_engine.py	SHAPE_LINE_CHAIN.Format	-	kelvin
-M	SHAPE_LINE_CHAIN	GenerateBBoxCache	method	() -> None	_shape_engine.py	SHAPE_LINE_CHAIN.GenerateBBoxCache	-	kelvin
+M	SHAPE_LINE_CHAIN	ClosestSegmentsFast	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.ClosestSegmentsFast	-	falcon
+M	SHAPE_LINE_CHAIN	CompareGeometry	method	(SHAPE_LINE_CHAIN, bool=False, int=0) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.CompareGeometry	-	falcon
+M	SHAPE_LINE_CHAIN	Distance	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Distance	-	falcon
+M	SHAPE_LINE_CHAIN	Find	method	(VECTOR2I, int=0) -> int	_shape_engine.py	SHAPE_LINE_CHAIN.Find	-	falcon
+M	SHAPE_LINE_CHAIN	FindSegment	method	(VECTOR2I, int=1) -> int	_shape_engine.py	SHAPE_LINE_CHAIN.FindSegment	-	falcon
+M	SHAPE_LINE_CHAIN	Format	method	(bool=True) -> str	_shape_engine.py	SHAPE_LINE_CHAIN.Format	-	falcon
+M	SHAPE_LINE_CHAIN	GenerateBBoxCache	method	() -> None	_shape_engine.py	SHAPE_LINE_CHAIN.GenerateBBoxCache	-	falcon
 M	SHAPE_LINE_CHAIN	GetWidth	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.GetWidth	-	-
-M	SHAPE_LINE_CHAIN	Insert	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Insert	-	kelvin
+M	SHAPE_LINE_CHAIN	Insert	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Insert	-	falcon
 M	SHAPE_LINE_CHAIN	Intersect	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Intersect	-	raises
-M	SHAPE_LINE_CHAIN	Intersects	method	(SEG) | (SHAPE_LINE_CHAIN) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.Intersects	-	kelvin
-M	SHAPE_LINE_CHAIN	IsArcEnd	method	(uint64) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.IsArcEnd	-	kelvin
-M	SHAPE_LINE_CHAIN	IsArcSegment	method	(uint64) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.IsArcSegment	-	kelvin
-M	SHAPE_LINE_CHAIN	IsArcStart	method	(uint64) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.IsArcStart	-	kelvin
+M	SHAPE_LINE_CHAIN	Intersects	method	(SEG) | (SHAPE_LINE_CHAIN) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.Intersects	-	falcon
+M	SHAPE_LINE_CHAIN	IsArcEnd	method	(uint64) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.IsArcEnd	-	falcon
+M	SHAPE_LINE_CHAIN	IsArcSegment	method	(uint64) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.IsArcSegment	-	falcon
+M	SHAPE_LINE_CHAIN	IsArcStart	method	(uint64) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.IsArcStart	-	falcon
 M	SHAPE_LINE_CHAIN	IsClosed	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.IsClosed	-	-
-M	SHAPE_LINE_CHAIN	IsPtOnArc	method	(uint64) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.IsPtOnArc	-	kelvin
-M	SHAPE_LINE_CHAIN	IsSharedPt	method	(uint64) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.IsSharedPt	-	kelvin
-M	SHAPE_LINE_CHAIN	Length	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN.Length	-	kelvin
-M	SHAPE_LINE_CHAIN	Mirror	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Mirror	-	kelvin
-M	SHAPE_LINE_CHAIN	NearestPoint	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.NearestPoint	-	kelvin
-M	SHAPE_LINE_CHAIN	NearestSegment	method	(VECTOR2I) -> int	_shape_engine.py	SHAPE_LINE_CHAIN.NearestSegment	-	kelvin
-M	SHAPE_LINE_CHAIN	NextShape	method	(int) -> int	_shape_engine.py	SHAPE_LINE_CHAIN.NextShape	-	kelvin
-M	SHAPE_LINE_CHAIN	OffsetLine	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.OffsetLine	-	kelvin
-M	SHAPE_LINE_CHAIN	PathLength	method	(VECTOR2I, int=-1) -> int	_shape_engine.py	SHAPE_LINE_CHAIN.PathLength	-	kelvin
-M	SHAPE_LINE_CHAIN	PointAlong	method	(int) -> VECTOR2I	_shape_engine.py	SHAPE_LINE_CHAIN.PointAlong	-	kelvin
+M	SHAPE_LINE_CHAIN	IsPtOnArc	method	(uint64) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.IsPtOnArc	-	falcon
+M	SHAPE_LINE_CHAIN	IsSharedPt	method	(uint64) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN.IsSharedPt	-	falcon
+M	SHAPE_LINE_CHAIN	Length	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN.Length	-	falcon
+M	SHAPE_LINE_CHAIN	Mirror	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Mirror	-	falcon
+M	SHAPE_LINE_CHAIN	NearestPoint	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.NearestPoint	-	falcon
+M	SHAPE_LINE_CHAIN	NearestSegment	method	(VECTOR2I) -> int	_shape_engine.py	SHAPE_LINE_CHAIN.NearestSegment	-	falcon
+M	SHAPE_LINE_CHAIN	NextShape	method	(int) -> int	_shape_engine.py	SHAPE_LINE_CHAIN.NextShape	-	falcon
+M	SHAPE_LINE_CHAIN	OffsetLine	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.OffsetLine	-	falcon
+M	SHAPE_LINE_CHAIN	PathLength	method	(VECTOR2I, int=-1) -> int	_shape_engine.py	SHAPE_LINE_CHAIN.PathLength	-	falcon
+M	SHAPE_LINE_CHAIN	PointAlong	method	(int) -> VECTOR2I	_shape_engine.py	SHAPE_LINE_CHAIN.PointAlong	-	falcon
 M	SHAPE_LINE_CHAIN	PointCount	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.PointCount	-	-
-M	SHAPE_LINE_CHAIN	Remove	method	(int, int) | (int) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.Remove	-	kelvin
-M	SHAPE_LINE_CHAIN	RemoveDuplicatePoints	method	() -> None	_shape_engine.py	SHAPE_LINE_CHAIN.RemoveDuplicatePoints	-	kelvin
-M	SHAPE_LINE_CHAIN	RemoveShape	method	(int) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.RemoveShape	-	kelvin
-M	SHAPE_LINE_CHAIN	Replace	method	(int, int, VECTOR2I) | (int, int, SHAPE_LINE_CHAIN) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.Replace	-	kelvin
+M	SHAPE_LINE_CHAIN	Remove	method	(int, int) | (int) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.Remove	-	falcon
+M	SHAPE_LINE_CHAIN	RemoveDuplicatePoints	method	() -> None	_shape_engine.py	SHAPE_LINE_CHAIN.RemoveDuplicatePoints	-	falcon
+M	SHAPE_LINE_CHAIN	RemoveShape	method	(int) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.RemoveShape	-	falcon
+M	SHAPE_LINE_CHAIN	Replace	method	(int, int, VECTOR2I) | (int, int, SHAPE_LINE_CHAIN) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.Replace	-	falcon
 M	SHAPE_LINE_CHAIN	ReservePoints	method	(aSize)	_shape_chain.py	SHAPE_LINE_CHAIN.ReservePoints	-	-
-M	SHAPE_LINE_CHAIN	Reverse	method	() -> SHAPE_LINE_CHAIN	_shape_engine.py	SHAPE_LINE_CHAIN.Reverse	-	kelvin
-M	SHAPE_LINE_CHAIN	Segment	method	(int) -> SEG	_shape_engine.py	SHAPE_LINE_CHAIN.Segment	-	kelvin
-M	SHAPE_LINE_CHAIN	SegmentCount	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN.SegmentCount	-	kelvin
+M	SHAPE_LINE_CHAIN	Reverse	method	() -> SHAPE_LINE_CHAIN	_shape_engine.py	SHAPE_LINE_CHAIN.Reverse	-	falcon
+M	SHAPE_LINE_CHAIN	Segment	method	(int) -> SEG	_shape_engine.py	SHAPE_LINE_CHAIN.Segment	-	falcon
+M	SHAPE_LINE_CHAIN	SegmentCount	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN.SegmentCount	-	falcon
 M	SHAPE_LINE_CHAIN	SelfIntersecting	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.SelfIntersecting	-	-
 M	SHAPE_LINE_CHAIN	SelfIntersectingWithArcs	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.SelfIntersectingWithArcs	-	-
-M	SHAPE_LINE_CHAIN	SetClosed	method	(bool) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.SetClosed	-	kelvin
-M	SHAPE_LINE_CHAIN	SetPoint	method	(int, VECTOR2I) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.SetPoint	-	kelvin
-M	SHAPE_LINE_CHAIN	ShapeCount	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN.ShapeCount	-	kelvin
-M	SHAPE_LINE_CHAIN	Simplify	method	(int=0) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.Simplify	-	kelvin
-M	SHAPE_LINE_CHAIN	Simplify2	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Simplify2	-	kelvin
-M	SHAPE_LINE_CHAIN	Slice	method	(int, int) | (int, int, int) -> SHAPE_LINE_CHAIN	_shape_engine.py	SHAPE_LINE_CHAIN.Slice	-	kelvin
-M	SHAPE_LINE_CHAIN	Split	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Split	-	kelvin
+M	SHAPE_LINE_CHAIN	SetClosed	method	(bool) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.SetClosed	-	falcon
+M	SHAPE_LINE_CHAIN	SetPoint	method	(int, VECTOR2I) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.SetPoint	-	falcon
+M	SHAPE_LINE_CHAIN	ShapeCount	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN.ShapeCount	-	falcon
+M	SHAPE_LINE_CHAIN	Simplify	method	(int=0) -> None	_shape_engine.py	SHAPE_LINE_CHAIN.Simplify	-	falcon
+M	SHAPE_LINE_CHAIN	Simplify2	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Simplify2	-	falcon
+M	SHAPE_LINE_CHAIN	Slice	method	(int, int) | (int, int, int) -> SHAPE_LINE_CHAIN	_shape_engine.py	SHAPE_LINE_CHAIN.Slice	-	falcon
+M	SHAPE_LINE_CHAIN	Split	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN.Split	-	falcon
 M	SHAPE_LINE_CHAIN	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_chain.py	SHAPE_LINE_CHAIN.TransformToPolygon	-	-
 M	SHAPE_LINE_CHAIN	Width	method	()	_shape_chain.py	SHAPE_LINE_CHAIN.Width	-	-
-M	SHAPE_LINE_CHAIN_BASE	BBox	method	(int=0) -> BOX2I	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.BBox	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	Collide	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN_BASE.Collide	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	Distance	method	(VECTOR2I) -> int	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.Distance	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	EdgeContainingPoint	method	(VECTOR2I, int=0) -> int	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.EdgeContainingPoint	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	GetCachedBBox	method	() -> BOX2I	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.GetCachedBBox	-	kelvin
+M	SHAPE_LINE_CHAIN_BASE	BBox	method	(int=0) -> BOX2I	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.BBox	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	Collide	method	(*arguments)	_shape_chain.py	SHAPE_LINE_CHAIN_BASE.Collide	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	Distance	method	(VECTOR2I) -> int	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.Distance	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	EdgeContainingPoint	method	(VECTOR2I, int=0) -> int	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.EdgeContainingPoint	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	GetCachedBBox	method	() -> BOX2I	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.GetCachedBBox	-	falcon
 M	SHAPE_LINE_CHAIN_BASE	GetEnd	method	()	_shape_chain.py	SHAPE_LINE_CHAIN_BASE.GetEnd	-	-
-M	SHAPE_LINE_CHAIN_BASE	GetPoint	method	(int) -> VECTOR2I	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.GetPoint	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	GetPointCount	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.GetPointCount	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	GetSegment	method	(int) -> SEG	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.GetSegment	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	GetSegmentCount	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.GetSegmentCount	-	kelvin
+M	SHAPE_LINE_CHAIN_BASE	GetPoint	method	(int) -> VECTOR2I	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.GetPoint	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	GetPointCount	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.GetPointCount	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	GetSegment	method	(int) -> SEG	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.GetSegment	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	GetSegmentCount	method	() -> int	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.GetSegmentCount	-	falcon
 M	SHAPE_LINE_CHAIN_BASE	GetStart	method	()	_shape_chain.py	SHAPE_LINE_CHAIN_BASE.GetStart	-	-
 M	SHAPE_LINE_CHAIN_BASE	GetWidth	method	()	_shape_chain.py	SHAPE_LINE_CHAIN_BASE.GetWidth	-	-
-M	SHAPE_LINE_CHAIN_BASE	IsClosed	method	() -> bool	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.IsClosed	-	kelvin
+M	SHAPE_LINE_CHAIN_BASE	IsClosed	method	() -> bool	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.IsClosed	-	falcon
 M	SHAPE_LINE_CHAIN_BASE	IsSolid	method	()	_shape_chain.py	SHAPE_LINE_CHAIN_BASE.IsSolid	-	-
-M	SHAPE_LINE_CHAIN_BASE	Move	method	(VECTOR2I) -> None	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.Move	-	kelvin
+M	SHAPE_LINE_CHAIN_BASE	Move	method	(VECTOR2I) -> None	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.Move	-	falcon
 M	SHAPE_LINE_CHAIN_BASE	Parse	method	(aStream)	_shape_chain.py	SHAPE_LINE_CHAIN_BASE.Parse	-	raises
-M	SHAPE_LINE_CHAIN_BASE	PointInside	method	(VECTOR2I, int=0, bool=False) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.PointInside	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	PointOnEdge	method	(VECTOR2I, int=0) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.PointOnEdge	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	Rotate	method	(aAngle, aCenter=None)	_shape_chain.py	SHAPE_LINE_CHAIN_BASE.Rotate	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	SetWidth	method	(int) -> None	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.SetWidth	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	SquaredDistance	method	(VECTOR2I, bool=False) -> int	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.SquaredDistance	-	kelvin
-M	SHAPE_LINE_CHAIN_BASE	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_chain.py	SHAPE_LINE_CHAIN_BASE.TransformToPolygon	-	kelvin
-M	SHAPE_POLY_SET	AddHole	method	(SHAPE_LINE_CHAIN, int=-1) -> int	_shape_engine.py	SHAPE_POLY_SET.AddHole	-	kelvin
-M	SHAPE_POLY_SET	AddOutline	method	(SHAPE_LINE_CHAIN) -> int	_shape_engine.py	SHAPE_POLY_SET.AddOutline	-	kelvin
+M	SHAPE_LINE_CHAIN_BASE	PointInside	method	(VECTOR2I, int=0, bool=False) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.PointInside	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	PointOnEdge	method	(VECTOR2I, int=0) -> bool	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.PointOnEdge	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	Rotate	method	(aAngle, aCenter=None)	_shape_chain.py	SHAPE_LINE_CHAIN_BASE.Rotate	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	SetWidth	method	(int) -> None	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.SetWidth	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	SquaredDistance	method	(VECTOR2I, bool=False) -> int	_shape_engine.py	SHAPE_LINE_CHAIN_BASE.SquaredDistance	-	falcon
+M	SHAPE_LINE_CHAIN_BASE	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_chain.py	SHAPE_LINE_CHAIN_BASE.TransformToPolygon	-	falcon
+M	SHAPE_POLY_SET	AddHole	method	(SHAPE_LINE_CHAIN, int=-1) -> int	_shape_engine.py	SHAPE_POLY_SET.AddHole	-	falcon
+M	SHAPE_POLY_SET	AddOutline	method	(SHAPE_LINE_CHAIN) -> int	_shape_engine.py	SHAPE_POLY_SET.AddOutline	-	falcon
 M	SHAPE_POLY_SET	AddPolygon	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.AddPolygon	-	raises
-M	SHAPE_POLY_SET	Append	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.Append	-	kelvin
-M	SHAPE_POLY_SET	ArcCount	method	() -> int	_shape_engine.py	SHAPE_POLY_SET.ArcCount	-	kelvin
-M	SHAPE_POLY_SET	Area	method	() -> float	_shape_engine.py	SHAPE_POLY_SET.Area	-	kelvin
-M	SHAPE_POLY_SET	BBox	method	(int=0) -> BOX2I	_shape_engine.py	SHAPE_POLY_SET.BBox	-	kelvin
+M	SHAPE_POLY_SET	Append	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.Append	-	falcon
+M	SHAPE_POLY_SET	ArcCount	method	() -> int	_shape_engine.py	SHAPE_POLY_SET.ArcCount	-	falcon
+M	SHAPE_POLY_SET	Area	method	() -> float	_shape_engine.py	SHAPE_POLY_SET.Area	-	falcon
+M	SHAPE_POLY_SET	BBox	method	(int=0) -> BOX2I	_shape_engine.py	SHAPE_POLY_SET.BBox	-	falcon
 M	SHAPE_POLY_SET	BBoxFromCaches	method	()	_shape_poly.py	SHAPE_POLY_SET.BBoxFromCaches	-	-
-M	SHAPE_POLY_SET	BooleanAdd	method	(SHAPE_POLY_SET) | (SHAPE_POLY_SET, SHAPE_POLY_SET) -> None	_shape_engine.py	SHAPE_POLY_SET.BooleanAdd	-	kelvin
-M	SHAPE_POLY_SET	BooleanIntersection	method	(SHAPE_POLY_SET) | (SHAPE_POLY_SET, SHAPE_POLY_SET) -> None	_shape_engine.py	SHAPE_POLY_SET.BooleanIntersection	-	kelvin
-M	SHAPE_POLY_SET	BooleanSubtract	method	(SHAPE_POLY_SET) | (SHAPE_POLY_SET, SHAPE_POLY_SET) -> None	_shape_engine.py	SHAPE_POLY_SET.BooleanSubtract	-	kelvin
-M	SHAPE_POLY_SET	BooleanXor	method	(SHAPE_POLY_SET) | (SHAPE_POLY_SET, SHAPE_POLY_SET) -> None	_shape_engine.py	SHAPE_POLY_SET.BooleanXor	-	kelvin
+M	SHAPE_POLY_SET	BooleanAdd	method	(SHAPE_POLY_SET) | (SHAPE_POLY_SET, SHAPE_POLY_SET) -> None	_shape_engine.py	SHAPE_POLY_SET.BooleanAdd	-	falcon
+M	SHAPE_POLY_SET	BooleanIntersection	method	(SHAPE_POLY_SET) | (SHAPE_POLY_SET, SHAPE_POLY_SET) -> None	_shape_engine.py	SHAPE_POLY_SET.BooleanIntersection	-	falcon
+M	SHAPE_POLY_SET	BooleanSubtract	method	(SHAPE_POLY_SET) | (SHAPE_POLY_SET, SHAPE_POLY_SET) -> None	_shape_engine.py	SHAPE_POLY_SET.BooleanSubtract	-	falcon
+M	SHAPE_POLY_SET	BooleanXor	method	(SHAPE_POLY_SET) | (SHAPE_POLY_SET, SHAPE_POLY_SET) -> None	_shape_engine.py	SHAPE_POLY_SET.BooleanXor	-	falcon
 M	SHAPE_POLY_SET	BuildBBoxCaches	method	()	_shape_poly.py	SHAPE_POLY_SET.BuildBBoxCaches	-	-
 M	SHAPE_POLY_SET	BuildPolysetFromOrientedPaths	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.BuildPolysetFromOrientedPaths	-	raises
 M	SHAPE_POLY_SET	CHole	method	(outline, index)	_shape_poly.py	SHAPE_POLY_SET.Hole	-	-
@@ -2827,26 +2827,26 @@ M	SHAPE_POLY_SET	CIterateWithHoles	method	(*arguments)	_shape_poly.py	_opaque.<l
 M	SHAPE_POLY_SET	COutline	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.Outline	-	-
 M	SHAPE_POLY_SET	CPolygon	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.CPolygon	-	-
 M	SHAPE_POLY_SET	CPolygons	method	()	_shape_poly.py	SHAPE_POLY_SET.CPolygons	-	-
-M	SHAPE_POLY_SET	CVertex	method	(int, int, int) | (int) -> VECTOR2I	_shape_engine.py	SHAPE_POLY_SET.CVertex	-	kelvin
-M	SHAPE_POLY_SET	CacheTriangulation	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.CacheTriangulation	-	kelvin
-M	SHAPE_POLY_SET	Chamfer	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.Chamfer	-	kelvin
-M	SHAPE_POLY_SET	ChamferPolygon	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.ChamferPolygon	-	kelvin
-M	SHAPE_POLY_SET	ClearArcs	method	() -> None	_shape_engine.py	SHAPE_POLY_SET.ClearArcs	-	kelvin
+M	SHAPE_POLY_SET	CVertex	method	(int, int, int) | (int) -> VECTOR2I	_shape_engine.py	SHAPE_POLY_SET.CVertex	-	falcon
+M	SHAPE_POLY_SET	CacheTriangulation	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.CacheTriangulation	-	falcon
+M	SHAPE_POLY_SET	Chamfer	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.Chamfer	-	falcon
+M	SHAPE_POLY_SET	ChamferPolygon	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.ChamferPolygon	-	falcon
+M	SHAPE_POLY_SET	ClearArcs	method	() -> None	_shape_engine.py	SHAPE_POLY_SET.ClearArcs	-	falcon
 M	SHAPE_POLY_SET	Clone	method	()	_shape_poly.py	SHAPE_POLY_SET.Clone	-	-
 M	SHAPE_POLY_SET	CloneDropTriangulation	method	()	_shape_poly.py	SHAPE_POLY_SET.CloneDropTriangulation	-	-
-M	SHAPE_POLY_SET	Collide	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.Collide	-	kelvin
-M	SHAPE_POLY_SET	CollideEdge	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.CollideEdge	-	kelvin
-M	SHAPE_POLY_SET	CollideVertex	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.CollideVertex	-	kelvin
-M	SHAPE_POLY_SET	Contains	method	(VECTOR2I, int=-1, int=0, bool=False) -> bool	_shape_engine.py	SHAPE_POLY_SET.Contains	-	kelvin
-M	SHAPE_POLY_SET	Deflate	method	(int, int, int) -> None	_shape_engine.py	SHAPE_POLY_SET.Deflate	-	kelvin
-M	SHAPE_POLY_SET	DeletePolygon	method	(int) -> None	_shape_engine.py	SHAPE_POLY_SET.DeletePolygon	-	kelvin
-M	SHAPE_POLY_SET	DeletePolygonAndTriangulationData	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.DeletePolygonAndTriangulationData	-	kelvin
-M	SHAPE_POLY_SET	Distance	method	(VECTOR2I) -> int	_shape_engine.py	SHAPE_POLY_SET.Distance	-	kelvin
-M	SHAPE_POLY_SET	Fillet	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.Fillet	-	kelvin
-M	SHAPE_POLY_SET	FilletPolygon	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.FilletPolygon	-	kelvin
-M	SHAPE_POLY_SET	Format	method	(bool=True) -> str	_shape_engine.py	SHAPE_POLY_SET.Format	-	kelvin
-M	SHAPE_POLY_SET	Fracture	method	(bool=True) -> None	_shape_engine.py	SHAPE_POLY_SET.Fracture	-	kelvin
-M	SHAPE_POLY_SET	FullPointCount	method	() -> int	_shape_engine.py	SHAPE_POLY_SET.FullPointCount	-	kelvin
+M	SHAPE_POLY_SET	Collide	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.Collide	-	falcon
+M	SHAPE_POLY_SET	CollideEdge	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.CollideEdge	-	falcon
+M	SHAPE_POLY_SET	CollideVertex	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.CollideVertex	-	falcon
+M	SHAPE_POLY_SET	Contains	method	(VECTOR2I, int=-1, int=0, bool=False) -> bool	_shape_engine.py	SHAPE_POLY_SET.Contains	-	falcon
+M	SHAPE_POLY_SET	Deflate	method	(int, int, int) -> None	_shape_engine.py	SHAPE_POLY_SET.Deflate	-	falcon
+M	SHAPE_POLY_SET	DeletePolygon	method	(int) -> None	_shape_engine.py	SHAPE_POLY_SET.DeletePolygon	-	falcon
+M	SHAPE_POLY_SET	DeletePolygonAndTriangulationData	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.DeletePolygonAndTriangulationData	-	falcon
+M	SHAPE_POLY_SET	Distance	method	(VECTOR2I) -> int	_shape_engine.py	SHAPE_POLY_SET.Distance	-	falcon
+M	SHAPE_POLY_SET	Fillet	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.Fillet	-	falcon
+M	SHAPE_POLY_SET	FilletPolygon	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.FilletPolygon	-	falcon
+M	SHAPE_POLY_SET	Format	method	(bool=True) -> str	_shape_engine.py	SHAPE_POLY_SET.Format	-	falcon
+M	SHAPE_POLY_SET	Fracture	method	(bool=True) -> None	_shape_engine.py	SHAPE_POLY_SET.Fracture	-	falcon
+M	SHAPE_POLY_SET	FullPointCount	method	() -> int	_shape_engine.py	SHAPE_POLY_SET.FullPointCount	-	falcon
 M	SHAPE_POLY_SET	GenerateHatchLines	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.GenerateHatchLines	-	raises
 M	SHAPE_POLY_SET	GetArcs	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.GetArcs	-	raises
 M	SHAPE_POLY_SET	GetGlobalIndex	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.GetGlobalIndex	-	raises
@@ -2854,58 +2854,58 @@ M	SHAPE_POLY_SET	GetHash	method	()	_shape_poly.py	SHAPE_POLY_SET.GetHash	-	-
 M	SHAPE_POLY_SET	GetNeighbourIndexes	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.GetNeighbourIndexes	-	raises
 M	SHAPE_POLY_SET	GetRelativeIndices	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.GetRelativeIndices	-	raises
 M	SHAPE_POLY_SET	HasHoles	method	()	_shape_poly.py	SHAPE_POLY_SET.HasHoles	-	-
-M	SHAPE_POLY_SET	HasTouchingHoles	method	() -> bool	_shape_engine.py	SHAPE_POLY_SET.HasTouchingHoles	-	kelvin
+M	SHAPE_POLY_SET	HasTouchingHoles	method	() -> bool	_shape_engine.py	SHAPE_POLY_SET.HasTouchingHoles	-	falcon
 M	SHAPE_POLY_SET	Hole	method	(outline, index)	_shape_poly.py	SHAPE_POLY_SET.Hole	-	-
 M	SHAPE_POLY_SET	HoleCount	method	(index)	_shape_poly.py	SHAPE_POLY_SET.HoleCount	-	-
-M	SHAPE_POLY_SET	Inflate	method	(int, int, int, bool=False) -> None	_shape_engine.py	SHAPE_POLY_SET.Inflate	-	kelvin
-M	SHAPE_POLY_SET	InflateWithLinkedHoles	method	(int, int, int) -> None	_shape_engine.py	SHAPE_POLY_SET.InflateWithLinkedHoles	-	kelvin
-M	SHAPE_POLY_SET	InsertVertex	method	(int, VECTOR2I) -> None	_shape_engine.py	SHAPE_POLY_SET.InsertVertex	-	kelvin
+M	SHAPE_POLY_SET	Inflate	method	(int, int, int, bool=False) -> None	_shape_engine.py	SHAPE_POLY_SET.Inflate	-	falcon
+M	SHAPE_POLY_SET	InflateWithLinkedHoles	method	(int, int, int) -> None	_shape_engine.py	SHAPE_POLY_SET.InflateWithLinkedHoles	-	falcon
+M	SHAPE_POLY_SET	InsertVertex	method	(int, VECTOR2I) -> None	_shape_engine.py	SHAPE_POLY_SET.InsertVertex	-	falcon
 M	SHAPE_POLY_SET	IsEmpty	method	()	_shape_poly.py	SHAPE_POLY_SET.IsEmpty	-	-
-M	SHAPE_POLY_SET	IsPolygonSelfIntersecting	method	(int) -> bool	_shape_engine.py	SHAPE_POLY_SET.IsPolygonSelfIntersecting	-	kelvin
-M	SHAPE_POLY_SET	IsSelfIntersecting	method	() -> bool	_shape_engine.py	SHAPE_POLY_SET.IsSelfIntersecting	-	kelvin
+M	SHAPE_POLY_SET	IsPolygonSelfIntersecting	method	(int) -> bool	_shape_engine.py	SHAPE_POLY_SET.IsPolygonSelfIntersecting	-	falcon
+M	SHAPE_POLY_SET	IsSelfIntersecting	method	() -> bool	_shape_engine.py	SHAPE_POLY_SET.IsSelfIntersecting	-	falcon
 M	SHAPE_POLY_SET	IsSolid	method	()	_shape_poly.py	SHAPE_POLY_SET.IsSolid	-	-
 M	SHAPE_POLY_SET	IsTriangulationUpToDate	method	()	_shape_poly.py	SHAPE_POLY_SET.IsTriangulationUpToDate	-	-
-M	SHAPE_POLY_SET	IsVertexInHole	method	(int) -> bool	_shape_engine.py	SHAPE_POLY_SET.IsVertexInHole	-	kelvin
+M	SHAPE_POLY_SET	IsVertexInHole	method	(int) -> bool	_shape_engine.py	SHAPE_POLY_SET.IsVertexInHole	-	falcon
 M	SHAPE_POLY_SET	Iterate	method	(*arguments)	_shape_poly.py	_opaque.<locals>.function	-	-
 M	SHAPE_POLY_SET	IterateFromVertexWithHoles	method	(*arguments)	_shape_poly.py	_opaque.<locals>.function	-	-
 M	SHAPE_POLY_SET	IterateSegments	method	(*arguments)	_shape_poly.py	_opaque.<locals>.function	-	-
 M	SHAPE_POLY_SET	IterateSegmentsWithHoles	method	(*arguments)	_shape_poly.py	_opaque.<locals>.function	-	-
 M	SHAPE_POLY_SET	IterateWithHoles	method	(*arguments)	_shape_poly.py	_opaque.<locals>.function	-	-
-M	SHAPE_POLY_SET	Mirror	method	(*arguments)	_shape_poly.py	_keep_triangulation.<locals>.wrapper	-	kelvin
-M	SHAPE_POLY_SET	Move	method	(*arguments)	_shape_poly.py	_keep_triangulation.<locals>.wrapper	-	kelvin
-M	SHAPE_POLY_SET	NewHole	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.NewHole	-	kelvin
-M	SHAPE_POLY_SET	NewOutline	method	()	_shape_poly.py	SHAPE_POLY_SET.NewOutline	-	kelvin
-M	SHAPE_POLY_SET	NormalizeAreaOutlines	method	() -> int	_shape_engine.py	SHAPE_POLY_SET.NormalizeAreaOutlines	-	kelvin
-M	SHAPE_POLY_SET	OffsetLineChain	method	(SHAPE_LINE_CHAIN, int, int, int, bool) -> None	_shape_engine.py	SHAPE_POLY_SET.OffsetLineChain	-	kelvin
+M	SHAPE_POLY_SET	Mirror	method	(*arguments)	_shape_poly.py	_keep_triangulation.<locals>.wrapper	-	falcon
+M	SHAPE_POLY_SET	Move	method	(*arguments)	_shape_poly.py	_keep_triangulation.<locals>.wrapper	-	falcon
+M	SHAPE_POLY_SET	NewHole	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.NewHole	-	falcon
+M	SHAPE_POLY_SET	NewOutline	method	()	_shape_poly.py	SHAPE_POLY_SET.NewOutline	-	falcon
+M	SHAPE_POLY_SET	NormalizeAreaOutlines	method	() -> int	_shape_engine.py	SHAPE_POLY_SET.NormalizeAreaOutlines	-	falcon
+M	SHAPE_POLY_SET	OffsetLineChain	method	(SHAPE_LINE_CHAIN, int, int, int, bool) -> None	_shape_engine.py	SHAPE_POLY_SET.OffsetLineChain	-	falcon
 M	SHAPE_POLY_SET	Outline	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.Outline	-	-
 M	SHAPE_POLY_SET	OutlineCount	method	()	_shape_poly.py	SHAPE_POLY_SET.OutlineCount	-	-
-M	SHAPE_POLY_SET	PointInside	method	(VECTOR2I, int=0, bool=False) -> bool	_shape_engine.py	SHAPE_POLY_SET.PointInside	-	kelvin
-M	SHAPE_POLY_SET	PointOnEdge	method	(VECTOR2I, int=0) -> bool	_shape_engine.py	SHAPE_POLY_SET.PointOnEdge	-	kelvin
+M	SHAPE_POLY_SET	PointInside	method	(VECTOR2I, int=0, bool=False) -> bool	_shape_engine.py	SHAPE_POLY_SET.PointInside	-	falcon
+M	SHAPE_POLY_SET	PointOnEdge	method	(VECTOR2I, int=0) -> bool	_shape_engine.py	SHAPE_POLY_SET.PointOnEdge	-	falcon
 M	SHAPE_POLY_SET	Polygon	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.Polygon	-	-
-M	SHAPE_POLY_SET	RebuildHolesFromContours	method	() -> None	_shape_engine.py	SHAPE_POLY_SET.RebuildHolesFromContours	-	kelvin
-M	SHAPE_POLY_SET	RemoveAllContours	method	() -> None	_shape_engine.py	SHAPE_POLY_SET.RemoveAllContours	-	kelvin
-M	SHAPE_POLY_SET	RemoveContour	method	(int, int) -> None	_shape_engine.py	SHAPE_POLY_SET.RemoveContour	-	kelvin
-M	SHAPE_POLY_SET	RemoveNullSegments	method	() -> int	_shape_engine.py	SHAPE_POLY_SET.RemoveNullSegments	-	kelvin
-M	SHAPE_POLY_SET	RemoveOutline	method	(int) -> None	_shape_engine.py	SHAPE_POLY_SET.RemoveOutline	-	kelvin
-M	SHAPE_POLY_SET	RemoveVertex	method	(int) -> None	_shape_engine.py	SHAPE_POLY_SET.RemoveVertex	-	kelvin
-M	SHAPE_POLY_SET	Rotate	method	(*arguments)	_shape_poly.py	_keep_triangulation.<locals>.wrapper	-	kelvin
-M	SHAPE_POLY_SET	Scale	method	(float, float, VECTOR2I) -> None	_shape_engine.py	SHAPE_POLY_SET.Scale	-	kelvin
-M	SHAPE_POLY_SET	SetVertex	method	(int, VECTOR2I) -> None	_shape_engine.py	SHAPE_POLY_SET.SetVertex	-	kelvin
+M	SHAPE_POLY_SET	RebuildHolesFromContours	method	() -> None	_shape_engine.py	SHAPE_POLY_SET.RebuildHolesFromContours	-	falcon
+M	SHAPE_POLY_SET	RemoveAllContours	method	() -> None	_shape_engine.py	SHAPE_POLY_SET.RemoveAllContours	-	falcon
+M	SHAPE_POLY_SET	RemoveContour	method	(int, int) -> None	_shape_engine.py	SHAPE_POLY_SET.RemoveContour	-	falcon
+M	SHAPE_POLY_SET	RemoveNullSegments	method	() -> int	_shape_engine.py	SHAPE_POLY_SET.RemoveNullSegments	-	falcon
+M	SHAPE_POLY_SET	RemoveOutline	method	(int) -> None	_shape_engine.py	SHAPE_POLY_SET.RemoveOutline	-	falcon
+M	SHAPE_POLY_SET	RemoveVertex	method	(int) -> None	_shape_engine.py	SHAPE_POLY_SET.RemoveVertex	-	falcon
+M	SHAPE_POLY_SET	Rotate	method	(*arguments)	_shape_poly.py	_keep_triangulation.<locals>.wrapper	-	falcon
+M	SHAPE_POLY_SET	Scale	method	(float, float, VECTOR2I) -> None	_shape_engine.py	SHAPE_POLY_SET.Scale	-	falcon
+M	SHAPE_POLY_SET	SetVertex	method	(int, VECTOR2I) -> None	_shape_engine.py	SHAPE_POLY_SET.SetVertex	-	falcon
 M	SHAPE_POLY_SET	SetWidth	method	(aWidth)	_shape_poly.py	_set_width	-	-
-M	SHAPE_POLY_SET	Simplify	method	() -> None	_shape_engine.py	SHAPE_POLY_SET.Simplify	-	kelvin
-M	SHAPE_POLY_SET	SimplifyOutlines	method	(int=0) -> None	_shape_engine.py	SHAPE_POLY_SET.SimplifyOutlines	-	kelvin
-M	SHAPE_POLY_SET	SquaredDistance	method	(VECTOR2I, bool=False) -> int	_shape_engine.py	SHAPE_POLY_SET.SquaredDistance	-	kelvin
-M	SHAPE_POLY_SET	SquaredDistanceToPolygon	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.SquaredDistanceToPolygon	-	kelvin
-M	SHAPE_POLY_SET	SquaredDistanceToSeg	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.SquaredDistanceToSeg	-	kelvin
-M	SHAPE_POLY_SET	Subset	method	(int, int) -> SHAPE_POLY_SET	_shape_engine.py	SHAPE_POLY_SET.Subset	-	kelvin
-M	SHAPE_POLY_SET	TotalVertices	method	() -> int	_shape_engine.py	SHAPE_POLY_SET.TotalVertices	-	kelvin
-M	SHAPE_POLY_SET	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_poly.py	SHAPE_POLY_SET.TransformToPolygon	-	kelvin
+M	SHAPE_POLY_SET	Simplify	method	() -> None	_shape_engine.py	SHAPE_POLY_SET.Simplify	-	falcon
+M	SHAPE_POLY_SET	SimplifyOutlines	method	(int=0) -> None	_shape_engine.py	SHAPE_POLY_SET.SimplifyOutlines	-	falcon
+M	SHAPE_POLY_SET	SquaredDistance	method	(VECTOR2I, bool=False) -> int	_shape_engine.py	SHAPE_POLY_SET.SquaredDistance	-	falcon
+M	SHAPE_POLY_SET	SquaredDistanceToPolygon	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.SquaredDistanceToPolygon	-	falcon
+M	SHAPE_POLY_SET	SquaredDistanceToSeg	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.SquaredDistanceToSeg	-	falcon
+M	SHAPE_POLY_SET	Subset	method	(int, int) -> SHAPE_POLY_SET	_shape_engine.py	SHAPE_POLY_SET.Subset	-	falcon
+M	SHAPE_POLY_SET	TotalVertices	method	() -> int	_shape_engine.py	SHAPE_POLY_SET.TotalVertices	-	falcon
+M	SHAPE_POLY_SET	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_poly.py	SHAPE_POLY_SET.TransformToPolygon	-	falcon
 M	SHAPE_POLY_SET	TriangulatedPolyCount	method	()	_shape_poly.py	SHAPE_POLY_SET.TriangulatedPolyCount	-	-
 M	SHAPE_POLY_SET	TriangulatedPolygon	method	(*arguments)	_shape_poly.py	SHAPE_POLY_SET.TriangulatedPolygon	-	-
-M	SHAPE_POLY_SET	Unfracture	method	() -> None	_shape_engine.py	SHAPE_POLY_SET.Unfracture	-	kelvin
-M	SHAPE_POLY_SET	UnitSet	method	(int) -> SHAPE_POLY_SET	_shape_engine.py	SHAPE_POLY_SET.UnitSet	-	kelvin
+M	SHAPE_POLY_SET	Unfracture	method	() -> None	_shape_engine.py	SHAPE_POLY_SET.Unfracture	-	falcon
+M	SHAPE_POLY_SET	UnitSet	method	(int) -> SHAPE_POLY_SET	_shape_engine.py	SHAPE_POLY_SET.UnitSet	-	falcon
 M	SHAPE_POLY_SET	UpdateTriangulationDataHash	method	()	_shape_poly.py	SHAPE_POLY_SET.UpdateTriangulationDataHash	-	-
-M	SHAPE_POLY_SET	VertexCount	method	(int=-1, int=-1) -> int	_shape_engine.py	SHAPE_POLY_SET.VertexCount	-	kelvin
+M	SHAPE_POLY_SET	VertexCount	method	(int=-1, int=-1) -> int	_shape_engine.py	SHAPE_POLY_SET.VertexCount	-	falcon
 M	SHAPE_RECT	BBox	method	(aClearance=0)	_shape_simple.py	SHAPE_RECT.BBox	-	-
 M	SHAPE_RECT	Clone	method	()	_shape_simple.py	SHAPE_RECT.Clone	-	-
 M	SHAPE_RECT	Diagonal	method	()	_shape_simple.py	SHAPE_RECT.Diagonal	-	-
@@ -2921,10 +2921,10 @@ M	SHAPE_RECT	MajorDimension	method	()	_shape_simple.py	SHAPE_RECT.MajorDimension
 M	SHAPE_RECT	MinorDimension	method	()	_shape_simple.py	SHAPE_RECT.MinorDimension	-	-
 M	SHAPE_RECT	Move	method	(aVector)	_shape_simple.py	SHAPE_RECT.Move	-	-
 M	SHAPE_RECT	Normalize	method	()	_shape_simple.py	SHAPE_RECT.Normalize	-	-
-M	SHAPE_RECT	Outline	method	()	_shape_simple.py	SHAPE_RECT.Outline	-	kelvin
+M	SHAPE_RECT	Outline	method	()	_shape_simple.py	SHAPE_RECT.Outline	-	falcon
 M	SHAPE_RECT	Rotate	method	(aAngle, aCenter=None)	_shape_simple.py	SHAPE_RECT.Rotate	-	-
 M	SHAPE_RECT	SetRadius	method	(aRadius)	_shape_simple.py	SHAPE_RECT.SetRadius	-	-
-M	SHAPE_RECT	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_simple.py	SHAPE_RECT.TransformToPolygon	-	kelvin
+M	SHAPE_RECT	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_simple.py	SHAPE_RECT.TransformToPolygon	-	falcon
 M	SHAPE_SEGMENT	BBox	method	(aClearance=0)	_shape_simple.py	SHAPE_SEGMENT.BBox	-	-
 M	SHAPE_SEGMENT	BySizeAndCenter	static	(aSize, aCenter, aRotation)	_shape_simple.py	SHAPE_SEGMENT.BySizeAndCenter	-	-
 M	SHAPE_SEGMENT	Clone	method	()	_shape_simple.py	SHAPE_SEGMENT.Clone	-	-
@@ -2942,15 +2942,15 @@ M	SHAPE_SEGMENT	Move	method	(aVector)	_shape_simple.py	SHAPE_SEGMENT.Move	-	-
 M	SHAPE_SEGMENT	Rotate	method	(aAngle, aCenter=None)	_shape_simple.py	SHAPE_SEGMENT.Rotate	-	-
 M	SHAPE_SEGMENT	SetSeg	method	(aSeg)	_shape_simple.py	SHAPE_SEGMENT.SetSeg	-	-
 M	SHAPE_SEGMENT	SetWidth	method	(aWidth)	_shape_simple.py	SHAPE_SEGMENT.SetWidth	-	-
-M	SHAPE_SEGMENT	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_simple.py	SHAPE_SEGMENT.TransformToPolygon	-	kelvin
-M	SHAPE_SIMPLE	Append	method	(*arguments)	_shape_chain.py	SHAPE_SIMPLE.Append	-	kelvin
-M	SHAPE_SIMPLE	BBox	method	(int=0) -> BOX2I	_shape_engine.py	SHAPE_SIMPLE.BBox	-	kelvin
-M	SHAPE_SIMPLE	CDPoint	method	(aIndex)	_shape_chain.py	SHAPE_SIMPLE.CDPoint	-	kelvin
-M	SHAPE_SIMPLE	CPoint	method	(int) -> VECTOR2I	_shape_engine.py	SHAPE_SIMPLE.CPoint	-	kelvin
+M	SHAPE_SEGMENT	TransformToPolygon	method	(aBuffer, aError, aErrorLoc)	_shape_simple.py	SHAPE_SEGMENT.TransformToPolygon	-	falcon
+M	SHAPE_SIMPLE	Append	method	(*arguments)	_shape_chain.py	SHAPE_SIMPLE.Append	-	falcon
+M	SHAPE_SIMPLE	BBox	method	(int=0) -> BOX2I	_shape_engine.py	SHAPE_SIMPLE.BBox	-	falcon
+M	SHAPE_SIMPLE	CDPoint	method	(aIndex)	_shape_chain.py	SHAPE_SIMPLE.CDPoint	-	falcon
+M	SHAPE_SIMPLE	CPoint	method	(int) -> VECTOR2I	_shape_engine.py	SHAPE_SIMPLE.CPoint	-	falcon
 M	SHAPE_SIMPLE	Centre	method	()	_shape_chain.py	SHAPE_SIMPLE.Centre	-	-
-M	SHAPE_SIMPLE	Clear	method	()	_shape_chain.py	SHAPE_SIMPLE.Clear	-	kelvin
+M	SHAPE_SIMPLE	Clear	method	()	_shape_chain.py	SHAPE_SIMPLE.Clear	-	falcon
 M	SHAPE_SIMPLE	Clone	method	()	_shape_chain.py	SHAPE_SIMPLE.Clone	-	-
-M	SHAPE_SIMPLE	Collide	method	(*arguments)	_shape_chain.py	SHAPE_SIMPLE.Collide	-	kelvin
+M	SHAPE_SIMPLE	Collide	method	(*arguments)	_shape_chain.py	SHAPE_SIMPLE.Collide	-	falcon
 M	SHAPE_SIMPLE	Distance	method	(aP)	_shape_base.py	SHAPE.Distance	-	-
 M	SHAPE_SIMPLE	GetCachedBBox	method	()	_shape_chain.py	SHAPE_SIMPLE.GetCachedBBox	-	-
 M	SHAPE_SIMPLE	GetWidth	method	()	_shape_chain.py	SHAPE_SIMPLE.GetWidth	-	-
@@ -3003,7 +3003,7 @@ M	Session	save	method	()	_session.py	Session.save	-	files
 M	Session	save_as	method	(filename)	_session.py	Session.save_as	-	files
 M	Session	selected_ids	method	()	_session.py	Session.selected_ids	-	-
 M	Session	send	method	(command, response_type)	_session.py	Session.send	-	-
-M	Session	serve	static	(filename)	_session.py	Session.serve	-	kelvin
+M	Session	serve	static	(filename)	_session.py	Session.serve	-	falcon
 M	Session	set_item_settings	method	(item_id, text_box=None, dimension_units=None)	_session.py	Session.set_item_settings	-	board
 M	Session	set_title_block	method	(title_block)	_session.py	Session.set_title_block	-	board
 M	Session	text_shapes	method	(text)	_session.py	Session.text_shapes	-	-
@@ -3109,7 +3109,7 @@ M	TRACK_EXTRA	Serialize	method	(*_arguments)	_track_extra.py	TRACK_EXTRA.Seriali
 M	TRACK_EXTRA	SetHasSolderMask	method	(value)	_track_extra.py	TRACK_EXTRA.SetHasSolderMask	-	board
 M	TRACK_EXTRA	SetLocalSolderMaskMargin	method	(margin)	_track_extra.py	TRACK_EXTRA.SetLocalSolderMaskMargin	-	board
 M	TRACK_EXTRA	ViewGetLOD	method	(layer, view)	_track_extra.py	TRACK_EXTRA.ViewGetLOD	-	raises
-M	TRACK_GEOMETRY	HitTest	method	(*arguments)	_item_geometry.py	TRACK_GEOMETRY.HitTest	-	kelvin
+M	TRACK_GEOMETRY	HitTest	method	(*arguments)	_item_geometry.py	TRACK_GEOMETRY.HitTest	-	falcon
 M	TRACK_GEOMETRY	TransformShapeToPolygon	method	(buffer, layer, clearance, error, error_loc, ignore_line_width=False)	_item_geometry.py	TRACK_GEOMETRY.TransformShapeToPolygon	-	-
 M	TRACK_VIEW	Mirror	method	(aCentre, aFlipDirection)	_items_view.py	TRACK_VIEW.Mirror	-	board
 M	TRACK_VIEW	SetLayerSet	method	(aLayerSet)	_items_view.py	TRACK_VIEW.SetLayerSet	-	-
@@ -3151,8 +3151,8 @@ M	UTILS_BOX3D	GetSize	method	()	_structs.py	UTILS_BOX3D.GetSize	-	-
 M	UTILS_BOX3D	Max	method	()	_structs.py	UTILS_BOX3D.Max	-	-
 M	UTILS_BOX3D	Min	method	()	_structs.py	UTILS_BOX3D.Min	-	-
 M	UTILS_STEP_MODEL	GetBoundingBox	method	()	_step_model.py	UTILS_STEP_MODEL.GetBoundingBox	-	-
-M	UTILS_STEP_MODEL	LoadSTEP	static	(aFileName)	_step_model.py	UTILS_STEP_MODEL.LoadSTEP	-	kelvin
-M	UTILS_STEP_MODEL	SaveSTEP	method	(aFileName)	_step_model.py	UTILS_STEP_MODEL.SaveSTEP	-	files,kelvin
+M	UTILS_STEP_MODEL	LoadSTEP	static	(aFileName)	_step_model.py	UTILS_STEP_MODEL.LoadSTEP	-	falcon
+M	UTILS_STEP_MODEL	SaveSTEP	method	(aFileName)	_step_model.py	UTILS_STEP_MODEL.SaveSTEP	-	falcon,files
 M	UTILS_STEP_MODEL	Scale	method	(aScale)	_step_model.py	UTILS_STEP_MODEL.Scale	-	-
 M	UTILS_STEP_MODEL	Translate	method	(aX, aY, aZ)	_step_model.py	UTILS_STEP_MODEL.Translate	-	-
 M	VECTOR2I	Cross	method	(other)	_geometry.py	VECTOR2I.Cross	-	-
@@ -3224,9 +3224,9 @@ M	VIA_VIEW	ViewBBox	method	()	_items_view.py	VIA_VIEW.ViewBBox	-	-
 M	VIA_VIEW	ViewGetLayers	method	()	_items_view.py	VIA_VIEW.ViewGetLayers	-	-
 M	ZONE	GetAssignedPriority	method	()	_items.py	ZONE.GetAssignedPriority	-	-
 M	ZONE	GetBorderHatchPitch	method	(original=..., key='border_hatch_pitch')	_zone_extra.py	install_overlays.<locals>.getter	-	-
-M	ZONE	GetBoundingBox	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	kelvin
-M	ZONE	GetCenter	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	kelvin
-M	ZONE	GetCornerPosition	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	kelvin
+M	ZONE	GetBoundingBox	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	falcon
+M	ZONE	GetCenter	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	falcon
+M	ZONE	GetCornerPosition	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	falcon
 M	ZONE	GetCornerRadius	method	(original=..., key='corner_radius')	_zone_extra.py	install_overlays.<locals>.getter	-	-
 M	ZONE	GetCornerSmoothingType	method	(original=..., key='corner_smoothing')	_zone_extra.py	install_overlays.<locals>.getter	-	-
 M	ZONE	GetDefaultHatchPitch	method	()	_items.py	ZONE.GetDefaultHatchPitch	-	-
@@ -3256,13 +3256,13 @@ M	ZONE	GetLocalClearance	method	(original=..., key='local_clearance')	_zone_extr
 M	ZONE	GetLocalFlags	method	(original=..., key='local_flags')	_zone_extra.py	install_overlays.<locals>.getter	-	-
 M	ZONE	GetMinIslandArea	method	(original=..., key='min_island_area')	_zone_extra.py	install_overlays.<locals>.getter	-	-
 M	ZONE	GetMinThickness	method	(original=..., key='min_thickness')	_zone_extra.py	install_overlays.<locals>.getter	-	-
-M	ZONE	GetNumCorners	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	kelvin
-M	ZONE	GetOutlineArea	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	kelvin
+M	ZONE	GetNumCorners	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	falcon
+M	ZONE	GetOutlineArea	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	falcon
 M	ZONE	GetPadConnection	method	(original=..., key='pad_connection')	_zone_extra.py	install_overlays.<locals>.getter	-	-
 M	ZONE	GetPlacementAreaEnabled	method	(original=..., key='placement_enabled')	_zone_extra.py	install_overlays.<locals>.getter	-	-
 M	ZONE	GetPlacementAreaSource	method	(original=..., key='placement_source')	_zone_extra.py	install_overlays.<locals>.getter	-	-
 M	ZONE	GetPlacementAreaSourceType	method	(original=..., key='placement_source_type')	_zone_extra.py	install_overlays.<locals>.getter	-	-
-M	ZONE	GetPosition	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	kelvin
+M	ZONE	GetPosition	method	(*arguments, original=...)	_zone_geometry.py	install_synced_readers.<locals>.reader	-	falcon
 M	ZONE	GetThermalReliefGap	method	(original=..., key='thermal_gap')	_zone_extra.py	install_overlays.<locals>.getter	-	-
 M	ZONE	GetThermalReliefSpokeWidth	method	(original=..., key='thermal_spoke_width')	_zone_extra.py	install_overlays.<locals>.getter	-	-
 M	ZONE	GetZoneName	method	()	_items.py	ZONE.GetZoneName	-	-
@@ -3328,40 +3328,40 @@ M	ZONE_FILLER	Fill	method	(zones, check=False, parent=None)	_zone_fill.py	ZONE_F
 M	ZONE_FILLER	GetProgressReporter	method	()	_zone_fill.py	ZONE_FILLER.GetProgressReporter	-	-
 M	ZONE_FILLER	IsDebug	method	()	_zone_fill.py	ZONE_FILLER.IsDebug	-	-
 M	ZONE_FILLER	SetProgressReporter	method	(reporter)	_zone_fill.py	ZONE_FILLER.SetProgressReporter	-	-
-M	ZONE_GEOMETRY	AddPolygon	method	(polygon)	_zone_geometry.py	ZONE_GEOMETRY.AddPolygon	-	kelvin
-M	ZONE_GEOMETRY	AppendCorner	method	(position, hole_index, allow_duplication=False)	_zone_geometry.py	ZONE_GEOMETRY.AppendCorner	-	kelvin
+M	ZONE_GEOMETRY	AddPolygon	method	(polygon)	_zone_geometry.py	ZONE_GEOMETRY.AddPolygon	-	falcon
+M	ZONE_GEOMETRY	AppendCorner	method	(position, hole_index, allow_duplication=False)	_zone_geometry.py	ZONE_GEOMETRY.AppendCorner	-	falcon
 M	ZONE_GEOMETRY	BuildHashValue	method	(layer)	_zone_geometry.py	ZONE_GEOMETRY.BuildHashValue	-	-
-M	ZONE_GEOMETRY	BuildSmoothedPoly	method	(smoothed, layer, board_outline, smoothed_with_apron=None)	_zone_geometry.py	ZONE_GEOMETRY.BuildSmoothedPoly	-	kelvin
+M	ZONE_GEOMETRY	BuildSmoothedPoly	method	(smoothed, layer, board_outline, smoothed_with_apron=None)	_zone_geometry.py	ZONE_GEOMETRY.BuildSmoothedPoly	-	falcon
 M	ZONE_GEOMETRY	CIterateWithHoles	method	()	_zone_geometry.py	ZONE_GEOMETRY.CIterateWithHoles	-	-
 M	ZONE_GEOMETRY	CalculateFilledArea	method	()	_zone_geometry.py	ZONE_GEOMETRY.CalculateFilledArea	-	-
-M	ZONE_GEOMETRY	CalculateOutlineArea	method	()	_zone_geometry.py	ZONE_GEOMETRY.CalculateOutlineArea	-	kelvin
+M	ZONE_GEOMETRY	CalculateOutlineArea	method	()	_zone_geometry.py	ZONE_GEOMETRY.CalculateOutlineArea	-	falcon
 M	ZONE_GEOMETRY	GetEffectiveShape	method	(layer=-1, flash=0)	_zone_geometry.py	ZONE_GEOMETRY.GetEffectiveShape	-	-
 M	ZONE_GEOMETRY	GetFill	method	(layer)	_zone_geometry.py	ZONE_GEOMETRY.GetFill	-	-
 M	ZONE_GEOMETRY	GetHashValue	method	(layer)	_zone_geometry.py	ZONE_GEOMETRY.GetHashValue	-	-
 M	ZONE_GEOMETRY	GetHatchLines	method	()	_zone_geometry.py	ZONE_GEOMETRY.GetHatchLines	-	-
-M	ZONE_GEOMETRY	GetInteractingZones	method	(layer, same_net, other_net)	_zone_geometry.py	ZONE_GEOMETRY.GetInteractingZones	-	kelvin
+M	ZONE_GEOMETRY	GetInteractingZones	method	(layer, same_net, other_net)	_zone_geometry.py	ZONE_GEOMETRY.GetInteractingZones	-	falcon
 M	ZONE_GEOMETRY	HatchBorder	method	()	_zone_geometry.py	ZONE_GEOMETRY.HatchBorder	-	-
-M	ZONE_GEOMETRY	HitTest	method	(*arguments)	_zone_geometry.py	ZONE_GEOMETRY.HitTest	-	kelvin
-M	ZONE_GEOMETRY	HitTestCutout	method	(position, outline_index=None, hole_index=None)	_zone_geometry.py	ZONE_GEOMETRY.HitTestCutout	-	kelvin
-M	ZONE_GEOMETRY	HitTestFilledArea	method	(layer, position, accuracy=0)	_zone_geometry.py	ZONE_GEOMETRY.HitTestFilledArea	-	kelvin
-M	ZONE_GEOMETRY	HitTestForCorner	method	(position, accuracy, corner_hit=None)	_zone_geometry.py	ZONE_GEOMETRY.HitTestForCorner	-	kelvin
-M	ZONE_GEOMETRY	HitTestForEdge	method	(position, accuracy, corner_hit=None)	_zone_geometry.py	ZONE_GEOMETRY.HitTestForEdge	-	kelvin
+M	ZONE_GEOMETRY	HitTest	method	(*arguments)	_zone_geometry.py	ZONE_GEOMETRY.HitTest	-	falcon
+M	ZONE_GEOMETRY	HitTestCutout	method	(position, outline_index=None, hole_index=None)	_zone_geometry.py	ZONE_GEOMETRY.HitTestCutout	-	falcon
+M	ZONE_GEOMETRY	HitTestFilledArea	method	(layer, position, accuracy=0)	_zone_geometry.py	ZONE_GEOMETRY.HitTestFilledArea	-	falcon
+M	ZONE_GEOMETRY	HitTestForCorner	method	(position, accuracy, corner_hit=None)	_zone_geometry.py	ZONE_GEOMETRY.HitTestForCorner	-	falcon
+M	ZONE_GEOMETRY	HitTestForEdge	method	(position, accuracy, corner_hit=None)	_zone_geometry.py	ZONE_GEOMETRY.HitTestForEdge	-	falcon
 M	ZONE_GEOMETRY	IsIsland	method	(layer, polygon_index)	_zone_geometry.py	ZONE_GEOMETRY.IsIsland	-	-
 M	ZONE_GEOMETRY	Iterate	method	()	_zone_geometry.py	ZONE_GEOMETRY.Iterate	-	-
 M	ZONE_GEOMETRY	IterateWithHoles	method	()	_zone_geometry.py	ZONE_GEOMETRY.IterateWithHoles	-	-
 M	ZONE_GEOMETRY	LayerProperties	method	(*arguments)	_zone_geometry.py	ZONE_GEOMETRY.LayerProperties	-	-
-M	ZONE_GEOMETRY	MoveEdge	method	(offset, edge)	_zone_geometry.py	ZONE_GEOMETRY.MoveEdge	-	kelvin
-M	ZONE_GEOMETRY	NewHole	method	()	_zone_geometry.py	ZONE_GEOMETRY.NewHole	-	kelvin
-M	ZONE_GEOMETRY	Outline	method	()	_zone_geometry.py	ZONE_GEOMETRY.Outline	-	kelvin
-M	ZONE_GEOMETRY	RemoveAllContours	method	()	_zone_geometry.py	ZONE_GEOMETRY.RemoveAllContours	-	kelvin
-M	ZONE_GEOMETRY	RemoveCutout	method	(outline_index, hole_index)	_zone_geometry.py	ZONE_GEOMETRY.RemoveCutout	-	kelvin
-M	ZONE_GEOMETRY	SetFilledPolysList	method	(layer, polys)	_zone_geometry.py	ZONE_GEOMETRY.SetFilledPolysList	-	board,kelvin
+M	ZONE_GEOMETRY	MoveEdge	method	(offset, edge)	_zone_geometry.py	ZONE_GEOMETRY.MoveEdge	-	falcon
+M	ZONE_GEOMETRY	NewHole	method	()	_zone_geometry.py	ZONE_GEOMETRY.NewHole	-	falcon
+M	ZONE_GEOMETRY	Outline	method	()	_zone_geometry.py	ZONE_GEOMETRY.Outline	-	falcon
+M	ZONE_GEOMETRY	RemoveAllContours	method	()	_zone_geometry.py	ZONE_GEOMETRY.RemoveAllContours	-	falcon
+M	ZONE_GEOMETRY	RemoveCutout	method	(outline_index, hole_index)	_zone_geometry.py	ZONE_GEOMETRY.RemoveCutout	-	falcon
+M	ZONE_GEOMETRY	SetFilledPolysList	method	(layer, polys)	_zone_geometry.py	ZONE_GEOMETRY.SetFilledPolysList	-	board,falcon
 M	ZONE_GEOMETRY	SetIsIsland	method	(layer, polygon_index)	_zone_geometry.py	ZONE_GEOMETRY.SetIsIsland	-	-
 M	ZONE_GEOMETRY	SetLayerProperties	method	(properties)	_zone_geometry.py	ZONE_GEOMETRY.SetLayerProperties	-	-
-M	ZONE_GEOMETRY	SetOutline	method	(outline)	_zone_geometry.py	ZONE_GEOMETRY.SetOutline	-	kelvin
-M	ZONE_GEOMETRY	TransformShapeToPolygon	method	(buffer, layer, clearance, error, error_loc, ignore_line_width=False)	_zone_geometry.py	ZONE_GEOMETRY.TransformShapeToPolygon	-	kelvin
-M	ZONE_GEOMETRY	TransformSmoothedOutlineToPolygon	method	(buffer, clearance, error, error_loc, board_outline)	_zone_geometry.py	ZONE_GEOMETRY.TransformSmoothedOutlineToPolygon	-	kelvin
-M	ZONE_GEOMETRY	TransformSolidAreasShapesToPolygon	method	(layer, buffer)	_zone_geometry.py	ZONE_GEOMETRY.TransformSolidAreasShapesToPolygon	-	kelvin
+M	ZONE_GEOMETRY	SetOutline	method	(outline)	_zone_geometry.py	ZONE_GEOMETRY.SetOutline	-	falcon
+M	ZONE_GEOMETRY	TransformShapeToPolygon	method	(buffer, layer, clearance, error, error_loc, ignore_line_width=False)	_zone_geometry.py	ZONE_GEOMETRY.TransformShapeToPolygon	-	falcon
+M	ZONE_GEOMETRY	TransformSmoothedOutlineToPolygon	method	(buffer, clearance, error, error_loc, board_outline)	_zone_geometry.py	ZONE_GEOMETRY.TransformSmoothedOutlineToPolygon	-	falcon
+M	ZONE_GEOMETRY	TransformSolidAreasShapesToPolygon	method	(layer, buffer)	_zone_geometry.py	ZONE_GEOMETRY.TransformSolidAreasShapesToPolygon	-	falcon
 M	ZONE_GEOMETRY	UnHatchBorder	method	()	_zone_geometry.py	ZONE_GEOMETRY.UnHatchBorder	-	-
 M	ZONE_SETTINGS	CopyFrom	method	(other, copy_full=True)	_zone_settings.py	ZONE_SETTINGS.CopyFrom	-	-
 M	ZONE_SETTINGS	ExportSetting	method	(target, full_export=True)	_zone_settings.py	ZONE_SETTINGS.ExportSetting	-	board
@@ -3592,80 +3592,80 @@ M	_design_extra.BDS_EXTRA	m_TextThickness	property	()	_design_extra.py	_pointer_
 M	_design_extra.BDS_EXTRA	m_TextUpright	property	()	_design_extra.py	_pointer_attribute.<locals>.get	-	-
 M	_design_extra.BDS_EXTRA	m_UserLayerNames	property	()	_design_extra.py	_pointer_attribute.<locals>.get	-	-
 M	_design_extra.BDS_EXTRA	m_ZoneLayerProperties	property	()	_design_extra.py	_pointer_attribute.<locals>.get	-	-
-M	_eda_shape_set.EDA_SHAPE_SET	CalcArcAngles	method	(aStartAngle, aEndAngle)	_eda_shape_set.py	EDA_SHAPE_SET.CalcArcAngles	-	kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	Compare	method	(aOther)	_eda_shape_set.py	EDA_SHAPE_SET.Compare	-	kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	CalcArcAngles	method	(aStartAngle, aEndAngle)	_eda_shape_set.py	EDA_SHAPE_SET.CalcArcAngles	-	falcon
+M	_eda_shape_set.EDA_SHAPE_SET	Compare	method	(aOther)	_eda_shape_set.py	EDA_SHAPE_SET.Compare	-	falcon
 M	_eda_shape_set.EDA_SHAPE_SET	Deserialize	method	(aContainer)	_eda_shape_set.py	EDA_SHAPE_SET.Deserialize	-	raises
 M	_eda_shape_set.EDA_SHAPE_SET	EndsSwapped	method	()	_eda_shape_set.py	EDA_SHAPE_SET.EndsSwapped	-	-
-M	_eda_shape_set.EDA_SHAPE_SET	GetArcMid	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetArcMid	-	kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	GetArcMid	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetArcMid	-	falcon
 M	_eda_shape_set.EDA_SHAPE_SET	GetBezierC1	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetBezierC1	-	-
 M	_eda_shape_set.EDA_SHAPE_SET	GetBezierC2	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetBezierC2	-	-
-M	_eda_shape_set.EDA_SHAPE_SET	GetBezierPoints	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetBezierPoints	-	kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	GetBezierPoints	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetBezierPoints	-	falcon
 M	_eda_shape_set.EDA_SHAPE_SET	GetCenter	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetCenter	-	-
 M	_eda_shape_set.EDA_SHAPE_SET	GetCornerRadius	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetCornerRadius	-	-
-M	_eda_shape_set.EDA_SHAPE_SET	GetCorners	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetCorners	-	kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	GetCorners	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetCorners	-	falcon
 M	_eda_shape_set.EDA_SHAPE_SET	GetEnd	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetEnd	-	-
-M	_eda_shape_set.EDA_SHAPE_SET	GetFillMode	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetFillMode	-	kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	GetFillModeProp	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetFillModeProp	-	kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	GetFillMode	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetFillMode	-	falcon
+M	_eda_shape_set.EDA_SHAPE_SET	GetFillModeProp	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetFillModeProp	-	falcon
 M	_eda_shape_set.EDA_SHAPE_SET	GetHatchLines	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetHatchLines	-	-
 M	_eda_shape_set.EDA_SHAPE_SET	GetHatching	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetHatching	-	-
 M	_eda_shape_set.EDA_SHAPE_SET	GetLineStyle	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetLineStyle	-	-
 M	_eda_shape_set.EDA_SHAPE_SET	GetPolyShape	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetPolyShape	-	-
 M	_eda_shape_set.EDA_SHAPE_SET	GetStart	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetStart	-	-
 M	_eda_shape_set.EDA_SHAPE_SET	GetStroke	method	()	_eda_shape_set.py	EDA_SHAPE_SET.GetStroke	-	-
-M	_eda_shape_set.EDA_SHAPE_SET	IsAnyFill	method	()	_eda_shape_set.py	EDA_SHAPE_SET.IsAnyFill	-	kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	IsHatchedFill	method	()	_eda_shape_set.py	EDA_SHAPE_SET.IsHatchedFill	-	kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	IsAnyFill	method	()	_eda_shape_set.py	EDA_SHAPE_SET.IsAnyFill	-	falcon
+M	_eda_shape_set.EDA_SHAPE_SET	IsHatchedFill	method	()	_eda_shape_set.py	EDA_SHAPE_SET.IsHatchedFill	-	falcon
 M	_eda_shape_set.EDA_SHAPE_SET	IsProxyItem	method	()	_eda_shape_set.py	EDA_SHAPE_SET.IsProxyItem	-	-
-M	_eda_shape_set.EDA_SHAPE_SET	IsSolidFill	method	()	_eda_shape_set.py	EDA_SHAPE_SET.IsSolidFill	-	kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	IsSolidFill	method	()	_eda_shape_set.py	EDA_SHAPE_SET.IsSolidFill	-	falcon
 M	_eda_shape_set.EDA_SHAPE_SET	MakeEffectiveShapes	method	(aEdgeOnly=False)	_eda_shape_set.py	EDA_SHAPE_SET.MakeEffectiveShapes	-	-
 M	_eda_shape_set.EDA_SHAPE_SET	MakeEffectiveShapesForHitTesting	method	()	_eda_shape_set.py	EDA_SHAPE_SET.MakeEffectiveShapesForHitTesting	-	-
 M	_eda_shape_set.EDA_SHAPE_SET	MakeEffectiveShapesForStroking	method	()	_eda_shape_set.py	EDA_SHAPE_SET.MakeEffectiveShapesForStroking	-	-
-M	_eda_shape_set.EDA_SHAPE_SET	Move	method	(aMoveVector)	_eda_shape_set.py	EDA_SHAPE_SET.Move	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	RebuildBezierToSegmentsPointsList	method	(aMaxError)	_eda_shape_set.py	EDA_SHAPE_SET.RebuildBezierToSegmentsPointsList	-	kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	Rotate	method	(aRotCentre, aAngle)	_eda_shape_set.py	EDA_SHAPE_SET.Rotate	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	Scale	method	(aScale)	_eda_shape_set.py	EDA_SHAPE_SET.Scale	-	board,kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	Move	method	(aMoveVector)	_eda_shape_set.py	EDA_SHAPE_SET.Move	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	RebuildBezierToSegmentsPointsList	method	(aMaxError)	_eda_shape_set.py	EDA_SHAPE_SET.RebuildBezierToSegmentsPointsList	-	falcon
+M	_eda_shape_set.EDA_SHAPE_SET	Rotate	method	(aRotCentre, aAngle)	_eda_shape_set.py	EDA_SHAPE_SET.Rotate	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	Scale	method	(aScale)	_eda_shape_set.py	EDA_SHAPE_SET.Scale	-	board,falcon
 M	_eda_shape_set.EDA_SHAPE_SET	Serialize	method	(aContainer)	_eda_shape_set.py	EDA_SHAPE_SET.Serialize	-	raises
-M	_eda_shape_set.EDA_SHAPE_SET	SetArcAngle	method	(aAngle)	_eda_shape_set.py	EDA_SHAPE_SET.SetArcAngle	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetArcAngleAndEnd	method	(aAngle, aCheckNegativeAngle=False)	_eda_shape_set.py	EDA_SHAPE_SET.SetArcAngleAndEnd	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetArcGeometry	method	(aStart, aMid, aEnd)	_eda_shape_set.py	EDA_SHAPE_SET.SetArcGeometry	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetBezierC1	method	(aPt)	_eda_shape_set.py	EDA_SHAPE_SET.SetBezierC1	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetBezierC2	method	(aPt)	_eda_shape_set.py	EDA_SHAPE_SET.SetBezierC2	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetBottom	method	(val)	_eda_shape_set.py	EDA_SHAPE_SET.SetBottom	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetCachedArcData	method	(aStart, aMid, aEnd, aCenter)	_eda_shape_set.py	EDA_SHAPE_SET.SetCachedArcData	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetCenter	method	(aCenter)	_eda_shape_set.py	EDA_SHAPE_SET.SetCenter	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetCenterX	method	(x)	_eda_shape_set.py	EDA_SHAPE_SET.SetCenterX	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetCenterY	method	(y)	_eda_shape_set.py	EDA_SHAPE_SET.SetCenterY	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetCornerRadius	method	(aRadius)	_eda_shape_set.py	EDA_SHAPE_SET.SetCornerRadius	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetEnd	method	(aEnd)	_eda_shape_set.py	EDA_SHAPE_SET.SetEnd	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetEndX	method	(x)	_eda_shape_set.py	EDA_SHAPE_SET.SetEndX	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetEndY	method	(y)	_eda_shape_set.py	EDA_SHAPE_SET.SetEndY	-	board,kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	SetArcAngle	method	(aAngle)	_eda_shape_set.py	EDA_SHAPE_SET.SetArcAngle	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetArcAngleAndEnd	method	(aAngle, aCheckNegativeAngle=False)	_eda_shape_set.py	EDA_SHAPE_SET.SetArcAngleAndEnd	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetArcGeometry	method	(aStart, aMid, aEnd)	_eda_shape_set.py	EDA_SHAPE_SET.SetArcGeometry	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetBezierC1	method	(aPt)	_eda_shape_set.py	EDA_SHAPE_SET.SetBezierC1	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetBezierC2	method	(aPt)	_eda_shape_set.py	EDA_SHAPE_SET.SetBezierC2	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetBottom	method	(val)	_eda_shape_set.py	EDA_SHAPE_SET.SetBottom	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetCachedArcData	method	(aStart, aMid, aEnd, aCenter)	_eda_shape_set.py	EDA_SHAPE_SET.SetCachedArcData	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetCenter	method	(aCenter)	_eda_shape_set.py	EDA_SHAPE_SET.SetCenter	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetCenterX	method	(x)	_eda_shape_set.py	EDA_SHAPE_SET.SetCenterX	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetCenterY	method	(y)	_eda_shape_set.py	EDA_SHAPE_SET.SetCenterY	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetCornerRadius	method	(aRadius)	_eda_shape_set.py	EDA_SHAPE_SET.SetCornerRadius	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetEnd	method	(aEnd)	_eda_shape_set.py	EDA_SHAPE_SET.SetEnd	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetEndX	method	(x)	_eda_shape_set.py	EDA_SHAPE_SET.SetEndX	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetEndY	method	(y)	_eda_shape_set.py	EDA_SHAPE_SET.SetEndY	-	board,falcon
 M	_eda_shape_set.EDA_SHAPE_SET	SetFillColor	method	(aColor)	_eda_shape_set.py	EDA_SHAPE_SET.SetFillColor	-	board
-M	_eda_shape_set.EDA_SHAPE_SET	SetFillMode	method	(aFill)	_eda_shape_set.py	EDA_SHAPE_SET.SetFillMode	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetFillModeProp	method	(aFill)	_eda_shape_set.py	EDA_SHAPE_SET.SetFillModeProp	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetFilled	method	(aFlag)	_eda_shape_set.py	EDA_SHAPE_SET.SetFilled	-	board,kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	SetFillMode	method	(aFill)	_eda_shape_set.py	EDA_SHAPE_SET.SetFillMode	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetFillModeProp	method	(aFill)	_eda_shape_set.py	EDA_SHAPE_SET.SetFillModeProp	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetFilled	method	(aFlag)	_eda_shape_set.py	EDA_SHAPE_SET.SetFilled	-	board,falcon
 M	_eda_shape_set.EDA_SHAPE_SET	SetHatchingDirty	method	()	_eda_shape_set.py	EDA_SHAPE_SET.SetHatchingDirty	-	-
-M	_eda_shape_set.EDA_SHAPE_SET	SetIsProxyItem	method	(aIsProxy=True)	_eda_shape_set.py	EDA_SHAPE_SET.SetIsProxyItem	-	kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetLeft	method	(val)	_eda_shape_set.py	EDA_SHAPE_SET.SetLeft	-	board,kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	SetIsProxyItem	method	(aIsProxy=True)	_eda_shape_set.py	EDA_SHAPE_SET.SetIsProxyItem	-	falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetLeft	method	(val)	_eda_shape_set.py	EDA_SHAPE_SET.SetLeft	-	board,falcon
 M	_eda_shape_set.EDA_SHAPE_SET	SetLineColor	method	(aColor)	_eda_shape_set.py	EDA_SHAPE_SET.SetLineColor	-	board
 M	_eda_shape_set.EDA_SHAPE_SET	SetLineStyle	method	(aStyle)	_eda_shape_set.py	EDA_SHAPE_SET.SetLineStyle	-	raises
-M	_eda_shape_set.EDA_SHAPE_SET	SetPolyPoints	method	(aPoints)	_eda_shape_set.py	EDA_SHAPE_SET.SetPolyPoints	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetPolyShape	method	(aShape)	_eda_shape_set.py	EDA_SHAPE_SET.SetPolyShape	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetPos	method	(aPos)	_eda_shape_set.py	EDA_SHAPE_SET.SetPosition	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetPosition	method	(aPos)	_eda_shape_set.py	EDA_SHAPE_SET.SetPosition	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetRadius	method	(aX)	_eda_shape_set.py	EDA_SHAPE_SET.SetRadius	-	board,kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	SetPolyPoints	method	(aPoints)	_eda_shape_set.py	EDA_SHAPE_SET.SetPolyPoints	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetPolyShape	method	(aShape)	_eda_shape_set.py	EDA_SHAPE_SET.SetPolyShape	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetPos	method	(aPos)	_eda_shape_set.py	EDA_SHAPE_SET.SetPosition	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetPosition	method	(aPos)	_eda_shape_set.py	EDA_SHAPE_SET.SetPosition	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetRadius	method	(aX)	_eda_shape_set.py	EDA_SHAPE_SET.SetRadius	-	board,falcon
 M	_eda_shape_set.EDA_SHAPE_SET	SetRectangle	method	(aHeight, aWidth)	_eda_shape_set.py	EDA_SHAPE_SET.SetRectangle	-	-
-M	_eda_shape_set.EDA_SHAPE_SET	SetRectangleHeight	method	(aHeight)	_eda_shape_set.py	EDA_SHAPE_SET.SetRectangleHeight	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetRectangleWidth	method	(aWidth)	_eda_shape_set.py	EDA_SHAPE_SET.SetRectangleWidth	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetRight	method	(val)	_eda_shape_set.py	EDA_SHAPE_SET.SetRight	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetShape	method	(aShape)	_eda_shape_set.py	EDA_SHAPE_SET.SetShape	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetStart	method	(aStart)	_eda_shape_set.py	EDA_SHAPE_SET.SetStart	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetStartX	method	(x)	_eda_shape_set.py	EDA_SHAPE_SET.SetStartX	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetStartY	method	(y)	_eda_shape_set.py	EDA_SHAPE_SET.SetStartY	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SetTop	method	(val)	_eda_shape_set.py	EDA_SHAPE_SET.SetTop	-	board,kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	SetRectangleHeight	method	(aHeight)	_eda_shape_set.py	EDA_SHAPE_SET.SetRectangleHeight	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetRectangleWidth	method	(aWidth)	_eda_shape_set.py	EDA_SHAPE_SET.SetRectangleWidth	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetRight	method	(val)	_eda_shape_set.py	EDA_SHAPE_SET.SetRight	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetShape	method	(aShape)	_eda_shape_set.py	EDA_SHAPE_SET.SetShape	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetStart	method	(aStart)	_eda_shape_set.py	EDA_SHAPE_SET.SetStart	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetStartX	method	(x)	_eda_shape_set.py	EDA_SHAPE_SET.SetStartX	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetStartY	method	(y)	_eda_shape_set.py	EDA_SHAPE_SET.SetStartY	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SetTop	method	(val)	_eda_shape_set.py	EDA_SHAPE_SET.SetTop	-	board,falcon
 M	_eda_shape_set.EDA_SHAPE_SET	SetWidth	method	(aWidth)	_eda_shape_set.py	EDA_SHAPE_SET.SetWidth	-	board
 M	_eda_shape_set.EDA_SHAPE_SET	ShapeGetMsgPanelInfo	method	(aFrame, aList)	_eda_shape_set.py	EDA_SHAPE_SET.ShapeGetMsgPanelInfo	-	raises
-M	_eda_shape_set.EDA_SHAPE_SET	Similarity	method	(aOther)	_eda_shape_set.py	EDA_SHAPE_SET.Similarity	-	kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	SwapShape	method	(aImage)	_eda_shape_set.py	EDA_SHAPE_SET.SwapShape	-	board,kelvin
-M	_eda_shape_set.EDA_SHAPE_SET	TransformShapeToPolygon	method	(aBuffer, aClearance, aError, aErrorLoc, ignoreLineWidth=False, includeFill=False)	_eda_shape_set.py	EDA_SHAPE_SET.TransformShapeToPolygon	-	kelvin
+M	_eda_shape_set.EDA_SHAPE_SET	Similarity	method	(aOther)	_eda_shape_set.py	EDA_SHAPE_SET.Similarity	-	falcon
+M	_eda_shape_set.EDA_SHAPE_SET	SwapShape	method	(aImage)	_eda_shape_set.py	EDA_SHAPE_SET.SwapShape	-	board,falcon
+M	_eda_shape_set.EDA_SHAPE_SET	TransformShapeToPolygon	method	(aBuffer, aClearance, aError, aErrorLoc, ignoreLineWidth=False, includeFill=False)	_eda_shape_set.py	EDA_SHAPE_SET.TransformShapeToPolygon	-	falcon
 M	_eda_shape_set.EDA_SHAPE_SET	UpdateHatching	method	()	_eda_shape_set.py	EDA_SHAPE_SET.UpdateHatching	-	-
 M	_maps._SwigAssociative	begin	method	()	_maps.py	_SwigAssociative.begin	-	-
 M	_maps._SwigAssociative	clear	method	()	_maps.py	_SwigAssociative.clear	-	-
