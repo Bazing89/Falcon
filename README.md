@@ -1,10 +1,8 @@
 <p align="center">
-  <a href="https://trykelvin.app/">
-    <picture>
+  <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
       <img alt="Falcon" src=".github/assets/banner-light.svg" width="52%">
-    </picture>
-  </a>
+  </picture>
 </p>
 
 <h3 align="center">PCB design, reimagined.</h3>
@@ -12,7 +10,6 @@
 <p align="center">An open-source editor for KiCad 10 projects.<br>Six views, one window. Built in Rust.</p>
 
 <p align="center">
-  <a href="https://github.com/hridaya423/kelvin/releases/latest"><img alt="Download the latest beta" src="https://img.shields.io/github/v/release/hridaya423/kelvin?style=flat-square&amp;label=beta&amp;labelColor=252525&amp;color=b05420"></a>
   <a href="LICENSE"><img alt="GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-6b665f?style=flat-square&amp;labelColor=252525"></a>
 </p>
 
@@ -27,7 +24,7 @@
   </picture>
 </a>
 
-<p align="center"><sub>Follow U3 from schematic to board. <a href="https://raw.githubusercontent.com/hridaya423/kelvin/main/.github/assets/board-and-3d.webp">Replay</a> · <a href="https://trykelvin.app/">Website</a></sub></p>
+<p align="center"><sub>Follow U3 from schematic to board. <a href=".github/assets/board-and-3d.webp">Replay</a></sub></p>
 
 <a id="install"></a>
 
@@ -35,26 +32,7 @@
 
 Falcon opens and saves KiCad 10 files directly. Bring your shortcuts, colors and libraries with you, or start with one of the two included boards.
 
-| Falcon 0.2.0 beta | Size |
-| --- | ---: |
-| **[macOS (DMG)](https://github.com/hridaya423/kelvin/releases/download/v0.2.0/Kelvin-macos-arm64.dmg)** · Notarized<br>11+ · Apple silicon | 139.5 MB |
-| **[Windows (EXE)](https://github.com/hridaya423/kelvin/releases/download/v0.2.0/Kelvin-windows-x64.exe)** · Unsigned<br>10 or 11 · x64 | 97.8 MB |
-| **[Linux (tar.xz)](https://github.com/hridaya423/kelvin/releases/download/v0.2.0/Kelvin-linux-x86_64.tar.xz)** · Unsigned<br>x86_64 · glibc 2.35+ | 98.8 MB |
-
-On Arch Linux, you can also install [`falcon-bin` from the AUR](https://aur.archlinux.org/packages/kelvin-bin), a community package of the Linux build.
-
-<details>
-<summary><strong>First launch on macOS, Windows and Linux</strong></summary>
-
-- **Mac** · Drag Falcon to Applications. Apple has notarized both the signed app and disk image.
-- **Windows** · Extract the files and run `Start Falcon.cmd`.
-- **Linux** · Extract the archive and run `Falcon/falcon.sh`. Install `libngspice` for simulation.
-
-</details>
-
-If you installed an earlier 0.2.0, download the 17 December build manually.
-
-[Release notes and limits](docs/release/0.2.0-notes.md) · [SHA-256](https://github.com/hridaya423/kelvin/releases/download/v0.2.0/SHA256SUMS)
+Check the [Falcon releases page](https://github.com/Bazing89/Falcon/releases) for available downloads, or [build Falcon from source](docs/development.md).
 
 > [!WARNING]
 > Open a **copy** of your project in the beta. Falcon reads and writes KiCad files, and the two editors can report different violations. [Check the differences](docs/deviations.md) before fabrication.
@@ -175,15 +153,15 @@ We compared a Falcon performance build with KiCad 10.0.8 on Windows using an Int
 
 [All timings](docs/speed/scoreboard.md) · [Raw data](docs/speed/scoreboard.json) · [Method and limits](docs/speed/README.md#how-to-interpret-this-run)
 
-[Report a slowdown](https://github.com/hridaya423/kelvin/issues/new?template=performance.yml). Include the operation, hardware and timings. A public demo or a stripped-down example is enough.
+[Report a slowdown](https://github.com/Bazing89/Falcon/issues/new?template=performance.yml). Include the operation, hardware and timings. A public demo or a stripped-down example is enough.
 
 ## Development
 
 Falcon ports KiCad 10.0.8 to Rust and uses wgpu for the canvas. The CLI accepts KiCad's `fp`, `jobset`, `pcb`, `sch`, `sym`, and `version` command families, plus `mcp` for agents and `ax` for read-only inspection.
 
-[Contribute](CONTRIBUTING.md) · [Build and test](docs/development.md) · [Architecture](docs/plans/2026-11-16-agent-native-eda.md) · [Sponsor Falcon](https://github.com/sponsors/hridaya423)
+[Contribute](CONTRIBUTING.md) · [Build and test](docs/development.md) · [Architecture](docs/plans/2026-11-16-agent-native-eda.md)
 
-[Report a bug](https://github.com/hridaya423/kelvin/issues/new?template=bug.yml) · [Request a feature](https://github.com/hridaya423/kelvin/issues/new?template=feature.yml)
+[Report a bug](https://github.com/Bazing89/Falcon/issues/new?template=bug.yml) · [Request a feature](https://github.com/Bazing89/Falcon/issues/new?template=feature.yml)
 
 ## License
 
